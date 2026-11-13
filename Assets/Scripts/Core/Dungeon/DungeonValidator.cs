@@ -1,0 +1,304 @@
+using System;
+using System.Collections.Generic;
+
+namespace DBV.Core.Dungeon
+{
+    /// <summary>
+    /// 던전 구조 검증 (docs/DUNGEON_SCHEMA.md §2). 외부 입력을 신뢰하지 않는다: null이나 이상한 값에도 예외를 던지지 않고 오류 목록으로 보고한다.
+    /// 같은 입력은 같은 순서의 오류를 낸다(결정적). 도달 가능성 같은 의미 검증은 솔버(M2)의 몫이다.
+    /// </summary>
+    public static class DungeonValidator
+    {
+        public static List<ValidationError> Validate(DungeonData dungeon)
+        {
+            var errors = new List<ValidationError>();
+            if (dungeon == null)
+            {
+                Add(errors, ValidationCode.NullField, "$", "dungeon is null");
+                return errors;
+            }
+
+            if (dungeon.SchemaVersion != DungeonLimits.SupportedSchemaVersion)
+            {
+                Add(errors, ValidationCode.UnsupportedSchemaVersion, "schemaVersion",
+                    "unsupported schemaVersion " + dungeon.SchemaVersion);
+            }
+
+            CheckId(errors, dungeon.Id, "id");
+
+            if (dungeon.Name == null)
+            {
+                Add(errors, ValidationCode.NullField, "name", "name is null");
+            }
+            else if (dungeon.Name.Length > DungeonLimits.MaxNameLength)
+            {
+                Add(errors, ValidationCode.NameTooLong, "name",
+                    "name length " + dungeon.Name.Length + " exceeds " + DungeonLimits.MaxNameLength);
+            }
+
+            if (dungeon.Author == null)
+            {
+                Add(errors, ValidationCode.NullField, "author", "author is null");
+            }
+
+            // 방 id 집합과 엔티티 id 집합(던전 전체에서 유일)을 먼저 모은다. 참조 검사에 쓴다.
+            var roomSizes = new Dictionary<string, GridSize>();
+            var entityIds = new HashSet<string>();
+
+            if (dungeon.Rooms == null)
+            {
+                Add(errors, ValidationCode.NullField, "rooms", "rooms is null");
+            }
+            else
+            {
+                if (dungeon.Rooms.Count > DungeonLimits.MaxRooms)
+                {
+                    Add(errors, ValidationCode.TooManyRooms, "rooms",
+                        dungeon.Rooms.Count + " rooms exceeds " + DungeonLimits.MaxRooms);
+                }
+
+                for (int i = 0; i < dungeon.Rooms.Count; i++)
+                {
+                    ValidateRoom(errors, dungeon.Rooms[i], "rooms[" + i + "]", roomSizes, entityIds);
+                }
+
+                // switch targets는 모든 엔티티 id가 모인 뒤에 검사한다.
+                for (int i = 0; i < dungeon.Rooms.Count; i++)
+                {
+                    CheckTargets(errors, dungeon.Rooms[i], "rooms[" + i + "]", entityIds);
+                }
+            }
+
+            if (dungeon.Links == null)
+            {
+                Add(errors, ValidationCode.NullField, "links", "links is null");
+            }
+            else
+            {
+                for (int i = 0; i < dungeon.Links.Count; i++)
+                {
+                    LinkData link = dungeon.Links[i];
+                    string path = "links[" + i + "]";
+                    if (link == null)
+                    {
+                        Add(errors, ValidationCode.NullField, path, "link is null");
+                        continue;
+                    }
+
+                    CheckEndpoint(errors, link.From, path + ".from", roomSizes);
+                    CheckEndpoint(errors, link.To, path + ".to", roomSizes);
+                }
+            }
+
+            CheckEndpoint(errors, dungeon.Start, "start", roomSizes);
+
+            if (dungeon.Goal == null)
+            {
+                Add(errors, ValidationCode.NullField, "goal", "goal is null");
+            }
+            else
+            {
+                CheckPoint(errors, dungeon.Goal.Room, dungeon.Goal.Pos, "goal", roomSizes);
+            }
+
+            return errors;
+        }
+
+        private static void ValidateRoom(List<ValidationError> errors, RoomData room, string path,
+            Dictionary<string, GridSize> roomSizes, HashSet<string> entityIds)
+        {
+            if (room == null)
+            {
+                Add(errors, ValidationCode.NullField, path, "room is null");
+                return;
+            }
+
+            if (CheckId(errors, room.Id, path + ".id"))
+            {
+                if (roomSizes.ContainsKey(room.Id))
+                {
+                    Add(errors, ValidationCode.DuplicateRoomId, path + ".id", "duplicate room id '" + room.Id + "'");
+                }
+                else
+                {
+                    roomSizes[room.Id] = room.Size;
+                }
+            }
+
+            GridSize size = room.Size;
+            if (size.W <= 0 || size.H <= 0)
+            {
+                Add(errors, ValidationCode.InvalidRoomSize, path + ".size",
+                    "size " + size.W + "x" + size.H + " must be positive");
+            }
+            else if (size.W > DungeonLimits.MaxRoomWidth || size.H > DungeonLimits.MaxRoomHeight)
+            {
+                Add(errors, ValidationCode.RoomTooLarge, path + ".size",
+                    "size " + size.W + "x" + size.H + " exceeds " +
+                    DungeonLimits.MaxRoomWidth + "x" + DungeonLimits.MaxRoomHeight);
+            }
+
+            ValidateTiles(errors, room, path);
+
+            if (room.Entities == null)
+            {
+                Add(errors, ValidationCode.NullField, path + ".entities", "entities is null");
+                return;
+            }
+
+            if (room.Entities.Count > DungeonLimits.MaxEntitiesPerRoom)
+            {
+                Add(errors, ValidationCode.TooManyEntities, path + ".entities",
+                    room.Entities.Count + " entities exceeds " + DungeonLimits.MaxEntitiesPerRoom);
+            }
+
+            for (int i = 0; i < room.Entities.Count; i++)
+            {
+                EntityData entity = room.Entities[i];
+                string epath = path + ".entities[" + i + "]";
+                if (entity == null)
+                {
+                    Add(errors, ValidationCode.NullField, epath, "entity is null");
+                    continue;
+                }
+
+                if (CheckId(errors, entity.Id, epath + ".id") && !entityIds.Add(entity.Id))
+                {
+                    Add(errors, ValidationCode.DuplicateEntityId, epath + ".id",
+                        "duplicate entity id '" + entity.Id + "'");
+                }
+
+                if (entity.Type == EntityType.Unknown || !Enum.IsDefined(typeof(EntityType), entity.Type))
+                {
+                    Add(errors, ValidationCode.UnknownEntityType, epath + ".type", "unknown entity type");
+                }
+
+                if (!InRange(entity.Pos, size))
+                {
+                    Add(errors, ValidationCode.PositionOutOfRange, epath + ".pos",
+                        "pos (" + entity.Pos.X + "," + entity.Pos.Y + ") is outside " + size.W + "x" + size.H);
+                }
+            }
+        }
+
+        private static void ValidateTiles(List<ValidationError> errors, RoomData room, string path)
+        {
+            if (room.Tiles == null)
+            {
+                Add(errors, ValidationCode.NullField, path + ".tiles", "tiles is null");
+                return;
+            }
+
+            if (room.Tiles.Count != room.Size.H)
+            {
+                Add(errors, ValidationCode.TilesSizeMismatch, path + ".tiles",
+                    "tiles has " + room.Tiles.Count + " rows, size.h is " + room.Size.H);
+            }
+
+            for (int y = 0; y < room.Tiles.Count; y++)
+            {
+                string row = room.Tiles[y];
+                string rpath = path + ".tiles[" + y + "]";
+                if (row == null)
+                {
+                    Add(errors, ValidationCode.NullField, rpath, "row is null");
+                    continue;
+                }
+
+                if (row.Length != room.Size.W)
+                {
+                    Add(errors, ValidationCode.TilesSizeMismatch, rpath,
+                        "row length " + row.Length + ", size.w is " + room.Size.W);
+                }
+
+                for (int x = 0; x < row.Length; x++)
+                {
+                    if (!TileLegend.IsKnown(row[x]))
+                    {
+                        Add(errors, ValidationCode.UnknownTile, rpath,
+                            "unknown tile character at column " + x);
+                        break; // 행마다 한 번만 보고한다.
+                    }
+                }
+            }
+        }
+
+        private static void CheckTargets(List<ValidationError> errors, RoomData room, string path, HashSet<string> entityIds)
+        {
+            if (room == null || room.Entities == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < room.Entities.Count; i++)
+            {
+                EntityData entity = room.Entities[i];
+                if (entity == null || entity.Params == null || entity.Params.Targets == null)
+                {
+                    continue;
+                }
+
+                for (int t = 0; t < entity.Params.Targets.Count; t++)
+                {
+                    string target = entity.Params.Targets[t];
+                    if (target == null || !entityIds.Contains(target))
+                    {
+                        Add(errors, ValidationCode.UnknownEntityReference,
+                            path + ".entities[" + i + "].params.targets[" + t + "]",
+                            "unknown entity id '" + target + "'");
+                    }
+                }
+            }
+        }
+
+        private static void CheckEndpoint(List<ValidationError> errors, EndpointData endpoint, string path,
+            Dictionary<string, GridSize> roomSizes)
+        {
+            if (endpoint == null)
+            {
+                Add(errors, ValidationCode.NullField, path, "endpoint is null");
+                return;
+            }
+
+            CheckPoint(errors, endpoint.Room, endpoint.Pos, path, roomSizes);
+        }
+
+        private static void CheckPoint(List<ValidationError> errors, string room, GridPos pos, string path,
+            Dictionary<string, GridSize> roomSizes)
+        {
+            GridSize size;
+            if (room == null || !roomSizes.TryGetValue(room, out size))
+            {
+                Add(errors, ValidationCode.UnknownRoomReference, path + ".room", "unknown room id '" + room + "'");
+                return;
+            }
+
+            if (!InRange(pos, size))
+            {
+                Add(errors, ValidationCode.PositionOutOfRange, path + ".pos",
+                    "pos (" + pos.X + "," + pos.Y + ") is outside " + size.W + "x" + size.H);
+            }
+        }
+
+        private static bool CheckId(List<ValidationError> errors, string id, string path)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                Add(errors, ValidationCode.EmptyId, path, "id is null or empty");
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool InRange(GridPos pos, GridSize size)
+        {
+            return pos.X >= 0 && pos.Y >= 0 && pos.X < size.W && pos.Y < size.H;
+        }
+
+        private static void Add(List<ValidationError> errors, ValidationCode code, string path, string message)
+        {
+            errors.Add(new ValidationError(code, path, message));
+        }
+    }
+}
