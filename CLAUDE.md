@@ -6,7 +6,7 @@
 DungeonBuildersVillage (display name: 던전 빌더들의 마을, provisional). An idle village produces resources; the player spends them to build and maintain Animal-Crossing-style room-based puzzle dungeons; other players explore those dungeons. 3D, fixed camera. Solo developer.
 - The display name is provisional. **Code, folders and namespaces are fixed as `DungeonBuildersVillage`, abbreviated `DBV`. Never rename them.**
 - **Engine**: Unity 6000.3.23f1, URP 17.3.0, Input System 1.20.0, Test Framework 1.6.0. C# (practically C# 9, the Unity-compatible range).
-- **Source control**: Git, remote `git@github.com:ddongsang/DungeonBuildersVillage_Unity_LoopEngineering.git`, default branch `main`. Auth uses the SSH key already configured on this PC.
+- **Source control**: Git, remote `git@github.com:ddongsang/DungeonBuildersVillage_Unity_LoopEngineering.git`, default branch `master` (same as FantasyManager_Unity). Auth uses the SSH key already configured on this PC.
 - **CLAUDE.md is English-only.** Korean is fine in chat, code comments, commit message bodies and `docs/` content. If Korean text appears in CLAUDE.md, translate it on next touch.
 
 ## Read first

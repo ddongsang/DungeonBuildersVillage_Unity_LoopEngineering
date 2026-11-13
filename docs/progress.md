@@ -15,7 +15,7 @@ M0 완료. 첫 커밋 후 시범 루프(마감 1~2시간)로 루프 규칙(가�
 - 2026-11-13: 첫 커밋 6개(Unity 프로젝트 / 기본 문서 / 작업 규칙 문서 / DBV.Core / 하네스 / Claude 환경)로 나눠 커밋. **push는 아직 안 함**(사용자가 직접).
 
 ## Next up
-- [ ] `git push -u origin main` (사용자가 직접)
+- [ ] `git push -u origin master` (사용자가 직접)
 - [ ] 시범 루프: 마감 1~2시간의 작은 `/goal`로 가드(`session.json`), 주간 사용량 읽기, `end-of-day`, 권한 allow/ask 동작 시험
 - [ ] M1 던전 코어 (`docs/LOOPS.md`의 M1 `/goal`)
 
