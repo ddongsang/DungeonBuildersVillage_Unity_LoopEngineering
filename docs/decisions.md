@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-13: JSON은 Newtonsoft 하나로 쓰고, 던전만 엄격 매핑 계층을 둔다 (b+)
+**Context**: JSON 용도가 셋이다: 신뢰하지 않는 던전 파일(M1, M6), 로컬 저장(M3 이후), 서버 통신 DTO(M7). Core는 UnityEngine 참조 금지라 `JsonUtility`를 쓸 수 없다. 던전 입력은 모르는 필드/type 거부, 깊이/크기 제한, 형 변환 금지가 필요하다.
+**Decision**: `com.unity.nuget.newtonsoft-json` 3.2.1을 Core의 단일 JSON 스택으로 쓴다(dotnet 테스트는 `Newtonsoft.Json` 13.0.2로 Unity 번들과 맞춤). 저장과 서버 DTO는 자동 바인딩, 던전은 `JToken` 트리로 파싱한 뒤(`MaxDepth`, `DateParseHandling.None`, 길이 사전 검사) 직접 짠 엄격 매핑으로 `DungeonData`를 만든다. `DungeonData`는 JSON 라이브러리를 모른다.
+**Alternatives considered**: (a) System.Text.Json: Unity 6 기본 포함이 아니고 AOT 위험. (c) Core 안에 파서와 writer 직접 구현: 의존성은 없지만 저장/DTO가 늘수록 손 매핑과 숫자/이스케이프 버그 위험이 커진다.
+**Why this**: 직접 짜야 하는 부분(엄격 매핑)만 직접 짜고 토크나이저와 writer는 검증된 라이브러리에 맡긴다. 매핑 계층이 라이브러리를 숨겨서 나중에 교체해도 피해가 작다.
+**Trade-offs accepted**: 패키지 의존성 추가(Unity와 NuGet 버전을 수동으로 맞춰야 함). 저장/DTO 쪽은 IL2CPP/AOT 제약이 생길 수 있다. 서버 스택이 JSON이 아니면 그때 다시 본다(M7).
+
 ## 2026-11-13: 마무리 절차를 `end-of-day` 스킬 하나로 두고 대화/루프 두 모드로 나눔
 **Context**: FM의 `end-of-day`는 사람이 단계마다 확인하는 방식이라 무인 루프와 맞지 않는다. 루프는 이전 컨텍스트 없이 시작하므로 `progress.md`가 최신이어야 한다.
 **Decision**: 스킬 하나에 두 갈래를 둔다. 대화 모드는 승인 후 갱신하고 `git-commit`으로 인계한다. 루프 모드는 승인 없이 `progress.md`를 갱신하고, 선택 사항과 문서 어긋남은 `PROPOSALS.md`에 기록하며(`decisions.md`와 GDD/ECONOMY/SCHEMA는 쓰지 않음), 테스트 통과 시 `docs:` 커밋을 한다. 루프는 완료, 마감, 주간 한도, 막힘 어느 경우에도 종료 전에 이 절차를 실행한다. 읽기 전용 루프(야간 회귀)는 제외한다.
