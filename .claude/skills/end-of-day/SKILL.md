@@ -12,6 +12,17 @@ Pick the mode first:
 - **Loop mode**: unattended (a `/goal`, `/loop` or scheduled run). Never ask a question. See "Loop mode".
 - A **read-only loop** (e.g. the nightly regression run that must not change code) does not run this skill; it only writes `docs/BLOCKED.md` and `docs/reports/` as its own prompt says.
 
+## Keeping progress.md short (both modes)
+
+`docs/progress.md` is read at the start of every session, so its size is a recurring token cost. Every time this skill updates it, also apply these rules:
+- **Recently done**: keep only the latest **7** entries. Move older entries unchanged (do not shorten them) to the END of `docs/progress-archive.md`, appending; create the file with a one-line header if it does not exist. Never delete history.
+- **Next up**: remove finished items (their record is in Recently done), add new ones.
+- **Blocked / Open questions**: remove resolved items. If a resolved item was a decision, check it is in `docs/decisions.md` (conversation mode: propose the entry; loop mode: note it in `docs/PROPOSALS.md`).
+- **Notes for future me**: remove notes that are stale or no longer true; keep it short.
+- **Size cap**: if `progress.md` is still over 80 lines afterwards, reduce Recently done to 5 entries and condense the notes.
+- `docs/progress-archive.md` is never read at session start. Open it only when the history is needed.
+- Stage `docs/progress-archive.md` together with `docs/progress.md` in the same `docs:` commit.
+
 ## Conversation mode
 
 Each step requires the user's confirmation before the next one. Never batch them.
