@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Unity 없이 Core 규칙을 빠르게 검증하는 dotnet 테스트 프로젝트.
+    Unity 프로젝트의 소스를 링크로 가져온다(복사하지 않는다).
+    - Core: Assets/Scripts/Core/**
+    - Tests: Assets/Tests/Core/**  (순수 NUnit만 허용)
+    가정: .NET 10 SDK 설치(개발 PC에 10.0.x만 있어 net8.0에서 net10.0으로 변경). 다른 버전이면 TargetFramework를 맞춘다.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>DBV.Core.Tests</RootNamespace>
+    <AssemblyName>DBV.Core.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Assets/Scripts/Core/**/*.cs" />
+    <Compile Include="../../Assets/Tests/Core/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+
+</Project>
