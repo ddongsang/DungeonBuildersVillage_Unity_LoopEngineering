@@ -14,7 +14,7 @@ DungeonBuildersVillage (display name: 던전 빌더들의 마을, provisional). 
 - `docs/ECONOMY.md` resources, costs, upkeep, allowed ranges
 - `docs/DUNGEON_SCHEMA.md` dungeon data (JSON) schema and solver state model
 - `docs/LOOPS.md` loop operating rules and `/goal` prompts
-- `docs/progress.md` current progress and next steps. **Read it at session start** (create it if missing).
+- `docs/progress.md` current progress and next steps. **Read it at session start** (create it if missing). Do not read `docs/progress-archive.md` at session start; it holds older entries and is opened only when history is needed.
 - A **[임시]** tag in a document means a human has not confirmed the assumption yet. Implement it, but isolate it in constants/data so it is easy to change, and never harden it as if confirmed.
 
 ## Two working modes
@@ -50,10 +50,12 @@ A loop runs inside a bounded window and must not starve the user's other project
 
 **State file**: `Logs/loop/session.json` (git-ignored, survives context resets and restarts). Created when the user gives a loop instruction:
 ```json
-{ "goal": "<the /goal text>", "startedAt": "<local ISO 8601 with offset>", "deadline": "<local ISO 8601 with offset>", "model": "<model the user started the loop with>", "escalations": [], "status": "running", "iteration": 0, "stopReason": null }
+{ "goal": "<the /goal text>", "startedAt": "<local ISO 8601 with offset>", "deadline": "<local ISO 8601 with offset>", "deadlineSource": "default|prompt", "model": "<model the user started the loop with>", "escalations": [], "status": "running", "iteration": 0, "stopReason": null }
 ```
 - `status`: `running` | `stopped-deadline` | `stopped-weekly-cap` | `stopped-done` | `stopped-blocked`.
-- **Deadline = the first 05:00 (machine local time) after the instruction time.** Instructed at 23:00 means next day 05:00. Instructed at 02:00 means the same day 05:00. Read the time with `Get-Date`; never assume it.
+- **Default deadline = the first 05:00 (machine local time) after the instruction time** (`deadlineSource: default`). Instructed at 23:00 means next day 05:00. Instructed at 02:00 means the same day 05:00. Read the time with `Get-Date`; never assume it.
+- **The `/goal` prompt may state its own deadline** (an absolute time or a duration, e.g. "deadline: 16:30"). It replaces the default (`deadlineSource: prompt`); convert it to an absolute local time with `Get-Date` and write it to `deadline`. A deadline in the prompt is the user's decision, so it is allowed to be earlier or later than 05:00. Without one, the default applies.
+- **A loop normally ends because its completion conditions are met, not because of the deadline.** The `/goal` prompt states the purpose and verifiable completion conditions (format in `docs/LOOPS.md`). The deadline, the iteration cap and the weekly cap are safety limits. At the end, judge each completion condition from command output only, and list each as met or not met with its evidence in the exit report.
 
 **Guard check** runs at the start of every iteration, and first thing after any resume (see below), before touching code:
 1. Read `Logs/loop/session.json`. If `status` is not `running`, do nothing and wait for the user's instruction.
