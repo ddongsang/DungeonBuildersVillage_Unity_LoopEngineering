@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "PowerShell(git status*)",
+      "PowerShell(git diff*)",
+      "PowerShell(git log*)",
+      "PowerShell(git add *)",
+      "PowerShell(git commit *)",
+      "PowerShell(powershell -File scripts/test-core.ps1*)",
+      "PowerShell(powershell -File scripts/test-unity.ps1*)",
+      "PowerShell(dotnet test *)",
+      "PowerShell(dotnet build *)",
+      "PowerShell(Get-Date*)",
+      "PowerShell(Get-CimInstance Win32_Process*)"
+    ],
+    "ask": [
+      "Edit(docs/ECONOMY.md)",
+      "Edit(scripts/**)",
+      "Edit(Tools/CoreTests/*.csproj)",
+      "Edit(**/*.asmdef)",
+      "Edit(Packages/manifest.json)",
+      "Edit(ProjectSettings/**)",
+      "Edit(.gitignore)",
+      "Edit(.claude/**)",
+      "Bash(git remote*)",
+      "PowerShell(git remote*)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "PowerShell(git push*)",
+      "Bash(git reset --hard*)",
+      "PowerShell(git reset --hard*)",
+      "Bash(git rebase*)",
+      "PowerShell(git rebase*)",
+      "Bash(git tag*)",
+      "PowerShell(git tag*)",
+      "Bash(git branch -D*)",
+      "PowerShell(git branch -D*)",
+      "Bash(git clean*)",
+      "PowerShell(git clean*)",
+      "Edit(Library/**)",
+      "Edit(Temp/**)",
+      "Edit(UserSettings/**)",
+      "Edit(**/*.meta)"
+    ]
+  }
+}
