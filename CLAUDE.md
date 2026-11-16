@@ -10,6 +10,7 @@ DungeonBuildersVillage (display name: 던전 빌더들의 마을, provisional). 
 - **CLAUDE.md is English-only.** Korean is fine in chat, code comments, commit message bodies and `docs/` content. If Korean text appears in CLAUDE.md, translate it on next touch.
 
 ## Read first
+- `docs/README.md` document index: which doc to read for which task, folder rules (`design/` human-owned, `specs/` loop inputs)
 - `docs/design/GDD.md` game design, milestones and completion conditions
 - `docs/design/ECONOMY.md` resources, costs, upkeep, allowed ranges
 - `docs/specs/DUNGEON_SCHEMA.md` dungeon data (JSON) schema and solver state model
