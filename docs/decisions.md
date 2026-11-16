@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-16: 엔티티 id는 던전 전체 유일, params는 type별 허용 필드를 닫힌 규칙으로 검증
+**Context**: 스키마가 엔티티 id의 유일 범위와 params 내용을 정하지 않았다. 스위치는 다른 방의 엔티티를 가리킬 수 있어야 하고, 잘못된 params가 구조 검증을 통과하면 솔버(M2)가 데이터를 믿을 수 없다.
+**Decision**: 엔티티 id는 던전 전체에서 유일하다. `door_locked`는 `lock`(`key_small` 또는 `key_boss`)이 필수, `switch`는 `targets`가 1개 이상이고 대상은 `door_switch`만 가능, 그 외 type은 params를 가질 수 없다. 규칙은 `DUNGEON_SCHEMA.md` §2.3에 명시하고 Validator와 테스트로 보호한다.
+**Alternatives considered**: 엔티티 id를 방 안에서만 유일(다른 방 참조에 '방id.엔티티id' 주소 형식이 필요). params 검증을 lock 값만 하거나 M2로 미룸(솔버가 잘못된 params를 따로 걸러야 함).
+**Why this**: 참조가 모호하지 않고, 솔버가 "params는 믿을 수 있다"는 전제로 설계된다. 규칙이 단순해 지금 확정해도 비용이 작다.
+**Trade-offs accepted**: 스위치와 연동되는 블록 type이 생기면 허용 대상 목록을 고치고 테스트를 추가해야 한다.
+
 ## 2026-11-13: JSON은 Newtonsoft 하나로 쓰고, 던전만 엄격 매핑 계층을 둔다 (b+)
 **Context**: JSON 용도가 셋이다: 신뢰하지 않는 던전 파일(M1, M6), 로컬 저장(M3 이후), 서버 통신 DTO(M7). Core는 UnityEngine 참조 금지라 `JsonUtility`를 쓸 수 없다. 던전 입력은 모르는 필드/type 거부, 깊이/크기 제한, 형 변환 금지가 필요하다.
 **Decision**: `com.unity.nuget.newtonsoft-json` 3.2.1을 Core의 단일 JSON 스택으로 쓴다(dotnet 테스트는 `Newtonsoft.Json` 13.0.2로 Unity 번들과 맞춤). 저장과 서버 DTO는 자동 바인딩, 던전은 `JToken` 트리로 파싱한 뒤(`MaxDepth`, `DateParseHandling.None`, 길이 사전 검사) 직접 짠 엄격 매핑으로 `DungeonData`를 만든다. `DungeonData`는 JSON 라이브러리를 모른다.
