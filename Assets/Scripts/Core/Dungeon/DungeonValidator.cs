@@ -43,7 +43,7 @@ namespace DBV.Core.Dungeon
 
             // 방 id 집합과 엔티티 id 집합(던전 전체에서 유일)을 먼저 모은다. 참조 검사에 쓴다.
             var roomSizes = new Dictionary<string, GridSize>();
-            var entityIds = new HashSet<string>();
+            var entityTypes = new Dictionary<string, EntityType>(); // id -> type
 
             if (dungeon.Rooms == null)
             {
@@ -59,13 +59,13 @@ namespace DBV.Core.Dungeon
 
                 for (int i = 0; i < dungeon.Rooms.Count; i++)
                 {
-                    ValidateRoom(errors, dungeon.Rooms[i], "rooms[" + i + "]", roomSizes, entityIds);
+                    ValidateRoom(errors, dungeon.Rooms[i], "rooms[" + i + "]", roomSizes, entityTypes);
                 }
 
                 // switch targets는 모든 엔티티 id가 모인 뒤에 검사한다.
                 for (int i = 0; i < dungeon.Rooms.Count; i++)
                 {
-                    CheckTargets(errors, dungeon.Rooms[i], "rooms[" + i + "]", entityIds);
+                    CheckTargets(errors, dungeon.Rooms[i], "rooms[" + i + "]", entityTypes);
                 }
             }
 
@@ -105,7 +105,7 @@ namespace DBV.Core.Dungeon
         }
 
         private static void ValidateRoom(List<ValidationError> errors, RoomData room, string path,
-            Dictionary<string, GridSize> roomSizes, HashSet<string> entityIds)
+            Dictionary<string, GridSize> roomSizes, Dictionary<string, EntityType> entityTypes)
         {
             if (room == null)
             {
@@ -162,15 +162,26 @@ namespace DBV.Core.Dungeon
                     continue;
                 }
 
-                if (CheckId(errors, entity.Id, epath + ".id") && !entityIds.Add(entity.Id))
+                if (CheckId(errors, entity.Id, epath + ".id"))
                 {
-                    Add(errors, ValidationCode.DuplicateEntityId, epath + ".id",
-                        "duplicate entity id '" + entity.Id + "'");
+                    if (entityTypes.ContainsKey(entity.Id))
+                    {
+                        Add(errors, ValidationCode.DuplicateEntityId, epath + ".id",
+                            "duplicate entity id '" + entity.Id + "'");
+                    }
+                    else
+                    {
+                        entityTypes[entity.Id] = entity.Type;
+                    }
                 }
 
                 if (entity.Type == EntityType.Unknown || !Enum.IsDefined(typeof(EntityType), entity.Type))
                 {
                     Add(errors, ValidationCode.UnknownEntityType, epath + ".type", "unknown entity type");
+                }
+                else
+                {
+                    ValidateParams(errors, entity, epath);
                 }
 
                 if (!InRange(entity.Pos, size))
@@ -223,7 +234,54 @@ namespace DBV.Core.Dungeon
             }
         }
 
-        private static void CheckTargets(List<ValidationError> errors, RoomData room, string path, HashSet<string> entityIds)
+        // docs/DUNGEON_SCHEMA.md §2.3
+        private static void ValidateParams(List<ValidationError> errors, EntityData entity, string path)
+        {
+            EntityParams p = entity.Params;
+            switch (entity.Type)
+            {
+                case EntityType.DoorLocked:
+                    if (p == null || !LockNames.IsKnown(p.Lock))
+                    {
+                        Add(errors, ValidationCode.InvalidLockParam,
+                            p == null ? path + ".params" : path + ".params.lock",
+                            "lock must be " + LockNames.KeySmall + " or " + LockNames.KeyBoss);
+                    }
+
+                    if (p != null && p.Targets != null)
+                    {
+                        Add(errors, ValidationCode.ParamsNotAllowed, path + ".params.targets",
+                            "door_locked allows only lock");
+                    }
+
+                    break;
+                case EntityType.Switch:
+                    if (p == null || p.Targets == null || p.Targets.Count == 0)
+                    {
+                        Add(errors, ValidationCode.InvalidTargetsParam,
+                            p == null ? path + ".params" : path + ".params.targets",
+                            "switch needs at least one target");
+                    }
+
+                    if (p != null && p.Lock != null)
+                    {
+                        Add(errors, ValidationCode.ParamsNotAllowed, path + ".params.lock",
+                            "switch allows only targets");
+                    }
+
+                    break;
+                default:
+                    if (p != null)
+                    {
+                        Add(errors, ValidationCode.ParamsNotAllowed, path + ".params",
+                            "this entity type takes no params");
+                    }
+
+                    break;
+            }
+        }
+
+        private static void CheckTargets(List<ValidationError> errors, RoomData room, string path, Dictionary<string, EntityType> entityTypes)
         {
             if (room == null || room.Entities == null)
             {
@@ -241,11 +299,17 @@ namespace DBV.Core.Dungeon
                 for (int t = 0; t < entity.Params.Targets.Count; t++)
                 {
                     string target = entity.Params.Targets[t];
-                    if (target == null || !entityIds.Contains(target))
+                    string tpath = path + ".entities[" + i + "].params.targets[" + t + "]";
+                    EntityType targetType = EntityType.Unknown;
+                    if (target == null || !entityTypes.TryGetValue(target, out targetType))
                     {
-                        Add(errors, ValidationCode.UnknownEntityReference,
-                            path + ".entities[" + i + "].params.targets[" + t + "]",
+                        Add(errors, ValidationCode.UnknownEntityReference, tpath,
                             "unknown entity id '" + target + "'");
+                    }
+                    else if (entity.Type == EntityType.Switch && targetType != EntityType.DoorSwitch)
+                    {
+                        Add(errors, ValidationCode.InvalidTargetsParam, tpath,
+                            "switch target must be door_switch");
                     }
                 }
             }

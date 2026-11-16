@@ -81,6 +81,18 @@ namespace DBV.Core.Dungeon
         public EntityParams Params;
     }
 
+    /// <summary>door_locked의 lock 값(열쇠 종류 이름). docs/DUNGEON_SCHEMA.md §2.3.</summary>
+    public static class LockNames
+    {
+        public const string KeySmall = "key_small";
+        public const string KeyBoss = "key_boss";
+
+        public static bool IsKnown(string value)
+        {
+            return value == KeySmall || value == KeyBoss;
+        }
+    }
+
     /// <summary>엔티티 부가 값. Lock은 열쇠 종류 이름, Targets는 연동 대상 엔티티 id 목록.</summary>
     public sealed class EntityParams
     {

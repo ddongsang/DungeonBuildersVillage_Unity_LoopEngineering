@@ -424,6 +424,109 @@ namespace DBV.Core.Tests.Dungeon
             AssertSingleError(d, ValidationCode.UnknownEntityType, "rooms[0].entities[0].type");
         }
 
+        // ---- params 규칙 (docs/DUNGEON_SCHEMA.md §2.3) ------------------------
+        // Valid() 샘플: entities[1]=door_locked(lock), [2]=switch(targets=[e4]), [3]=door_switch, [0]=key_small
+
+        [Test]
+        public void DoorLocked_WithBossKeyLock_IsAccepted()
+        {
+            DungeonData d = Valid();
+            d.Rooms[0].Entities[1].Params.Lock = LockNames.KeyBoss;
+
+            AssertValid(d);
+        }
+
+        [Test]
+        public void Switch_WithMultipleDoorSwitchTargets_IsAccepted()
+        {
+            DungeonData d = Valid();
+            d.Rooms[1].Entities.Add(Entity("e5", EntityType.DoorSwitch, 1, 1));
+            d.Rooms[0].Entities[2].Params.Targets = new List<string> { "e4", "e5" };
+
+            AssertValid(d);
+        }
+
+        [Test]
+        public void DoorLocked_WithoutParams_IsRejected()
+        {
+            DungeonData d = Valid();
+            d.Rooms[0].Entities[1].Params = null;
+
+            AssertSingleError(d, ValidationCode.InvalidLockParam, "rooms[0].entities[1].params");
+        }
+
+        [Test]
+        public void DoorLocked_WithUnknownLock_IsRejected()
+        {
+            DungeonData d = Valid();
+            d.Rooms[0].Entities[1].Params.Lock = "banana";
+
+            AssertSingleError(d, ValidationCode.InvalidLockParam, "rooms[0].entities[1].params.lock");
+        }
+
+        [Test]
+        public void DoorLocked_WithTargets_IsRejected()
+        {
+            DungeonData d = Valid();
+            d.Rooms[0].Entities[1].Params.Targets = new List<string> { "e4" };
+
+            AssertSingleError(d, ValidationCode.ParamsNotAllowed, "rooms[0].entities[1].params.targets");
+        }
+
+        [Test]
+        public void Switch_WithoutParams_IsRejected()
+        {
+            DungeonData d = Valid();
+            d.Rooms[0].Entities[2].Params = null;
+
+            AssertSingleError(d, ValidationCode.InvalidTargetsParam, "rooms[0].entities[2].params");
+        }
+
+        [Test]
+        public void Switch_WithEmptyTargets_IsRejected()
+        {
+            DungeonData d = Valid();
+            d.Rooms[0].Entities[2].Params.Targets = new List<string>();
+
+            AssertSingleError(d, ValidationCode.InvalidTargetsParam, "rooms[0].entities[2].params.targets");
+        }
+
+        [Test]
+        public void Switch_TargetingNonDoorSwitch_IsRejected()
+        {
+            DungeonData d = Valid();
+            d.Rooms[0].Entities[2].Params.Targets = new List<string> { "e1" };
+
+            AssertSingleError(d, ValidationCode.InvalidTargetsParam, "rooms[0].entities[2].params.targets[0]");
+        }
+
+        [Test]
+        public void Switch_WithLock_IsRejected()
+        {
+            DungeonData d = Valid();
+            d.Rooms[0].Entities[2].Params.Lock = LockNames.KeySmall;
+
+            AssertSingleError(d, ValidationCode.ParamsNotAllowed, "rooms[0].entities[2].params.lock");
+        }
+
+        [Test]
+        public void KeyWithParams_IsRejected()
+        {
+            DungeonData d = Valid();
+            d.Rooms[0].Entities[0].Params = new EntityParams { Lock = LockNames.KeySmall };
+
+            AssertSingleError(d, ValidationCode.ParamsNotAllowed, "rooms[0].entities[0].params");
+        }
+
+        [Test]
+        public void Switch_UnknownTargetId_StillReportsUnknownEntityReference()
+        {
+            DungeonData d = Valid();
+            d.Rooms[0].Entities[2].Params.Targets = new List<string> { "e99" };
+
+            AssertSingleError(d, ValidationCode.UnknownEntityReference, "rooms[0].entities[2].params.targets[0]");
+        }
+
         // ---- 신뢰하지 않는 입력: null 방어 -----------------------------------
 
         [Test]
