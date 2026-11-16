@@ -10,9 +10,9 @@ DungeonBuildersVillage (display name: 던전 빌더들의 마을, provisional). 
 - **CLAUDE.md is English-only.** Korean is fine in chat, code comments, commit message bodies and `docs/` content. If Korean text appears in CLAUDE.md, translate it on next touch.
 
 ## Read first
-- `docs/GDD.md` game design, milestones and completion conditions
-- `docs/ECONOMY.md` resources, costs, upkeep, allowed ranges
-- `docs/DUNGEON_SCHEMA.md` dungeon data (JSON) schema and solver state model
+- `docs/design/GDD.md` game design, milestones and completion conditions
+- `docs/design/ECONOMY.md` resources, costs, upkeep, allowed ranges
+- `docs/specs/DUNGEON_SCHEMA.md` dungeon data (JSON) schema and solver state model
 - `docs/LOOPS.md` loop operating rules and `/goal` prompts
 - `docs/progress.md` current progress and next steps. **Read it at session start** (create it if missing). Do not read `docs/progress-archive.md` at session start; it holds older entries and is opened only when history is needed.
 - A **[임시]** tag in a document means a human has not confirmed the assumption yet. Implement it, but isolate it in constants/data so it is easy to change, and never harden it as if confirmed.
@@ -90,7 +90,7 @@ A loop runs inside a bounded window and must not starve the user's other project
    - Same input always gives the same result (deterministic). Simulation uses a fixed timestep.
 2. **Unity-side code lives in `Assets/Scripts/Unity`** (asmdef `DBV.Unity`): MonoBehaviours, views, input, storage only. It calls Core and holds no rules.
 3. **Village (`Core/Village`) and Dungeon (`Core/Dungeon`) never reference each other.** They connect only through the Ledger interface in `Core/Economy`.
-4. A dungeon is data: the JSON in `docs/DUNGEON_SCHEMA.md`, `schemaVersion` required. Dungeon files from outside are **untrusted input** and must be validated.
+4. A dungeon is data: the JSON in `docs/specs/DUNGEON_SCHEMA.md`, `schemaVersion` required. Dungeon files from outside are **untrusted input** and must be validated.
 5. Every visual resource is referenced only by an `ArtManifest` ID (no direct path references).
 6. Tests run in two places. `Assets/Tests/Core/*` is **pure NUnit** (no Unity API), so it runs under both dotnet and Unity.
 
@@ -116,7 +116,7 @@ Adapted from FantasyManager_Unity, where these were validated.
 
 ## Verifier integrity (do not cheat)
 - Never delete, disable, or weaken tests (fitting expected values, swallowing exceptions). Change expected values only when GDD/ECONOMY changed, and give the reason in the commit message.
-- Never edit the allowed ranges in `docs/ECONOMY.md`. To change them, only write a proposal to `docs/PROPOSALS.md`.
+- Never edit the allowed ranges in `docs/design/ECONOMY.md`. To change them, only write a proposal to `docs/PROPOSALS.md`.
 - Edit `scripts/` and `Tools/CoreTests/*.csproj` only in the M0 (harness verification) phase. After that, only when the human asks.
 - When you create a new rule, create the test that guards it in the same change. If the agent repeats the same mistake, add a test/verifier, not another prompt warning.
 

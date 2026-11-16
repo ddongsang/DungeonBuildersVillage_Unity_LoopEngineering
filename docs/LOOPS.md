@@ -42,7 +42,7 @@
 /goal [시범 루프]
 목적: 던전 데이터 모델과 구조 검증기(Validator)를 만든다. 동시에 루프 장치(세션 가드, 자동 커밋, end-of-day, 권한)가 실제로 동작하는지 확인한다.
 범위: Assets/Scripts/Core/Dungeon (모델, Validator)과 Assets/Tests/Core (테스트)만 건드린다. 범위 밖: JSON 직렬화(라이브러리 결정 필요, 필요하면 docs/PROPOSALS.md에 선택지만 적는다), 솔버, 경제, Unity 쪽 코드.
-기준 문서: docs/DUNGEON_SCHEMA.md §1, §2, docs/GDD.md §5.
+기준 문서: docs/specs/DUNGEON_SCHEMA.md §1, §2, docs/design/GDD.md §5.
 완료 조건:
 (1) 던전/방/엔티티/연결/시작/목표를 표현하는 모델이 있고, tiles 범례(# . ~ 등)는 코드의 한 곳에서만 정의한다.
 (2) Validator가 §2의 구조 규칙을 구현한다: id 중복, 존재하지 않는 방/엔티티 참조, 범위 밖 좌표, tiles 크기 불일치, 한도 초과(방 수, 방당 엔티티 수, 방 크기, 이름 길이). 한도는 [임시] 상수로 분리한다. 오류는 코드와 경로를 가진 구조화된 목록으로 반환한다.
@@ -62,17 +62,17 @@
 
 ### M1 던전 코어
 ```
-/goal docs/GDD.md 의 M1 완료 조건을 만족시킨다. docs/DUNGEON_SCHEMA.md 의 모델, 직렬화, Validator를 Assets/Scripts/Core/Dungeon 에 구현하고, 정상/비정상 샘플 파일 테스트를 Assets/Tests/Core 에 작성한다. 각 규칙은 테스트로 보호한다. 완료 조건: test-core.ps1 통과, 비정상 샘플이 각각 의도한 오류 코드를 낸다. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
+/goal docs/design/GDD.md 의 M1 완료 조건을 만족시킨다. docs/specs/DUNGEON_SCHEMA.md 의 모델, 직렬화, Validator를 Assets/Scripts/Core/Dungeon 에 구현하고, 정상/비정상 샘플 파일 테스트를 Assets/Tests/Core 에 작성한다. 각 규칙은 테스트로 보호한다. 완료 조건: test-core.ps1 통과, 비정상 샘플이 각각 의도한 오류 코드를 낸다. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
 ### M2 솔버
 ```
-/goal M2를 구현한다. docs/DUNGEON_SCHEMA.md §3 의 솔버와 샘플 던전 모음(해결 가능 5+, 불가능 5+, 사유 라벨)을 만든다. 완료 조건: test-core.ps1 통과, 샘플 판정 100% 일치, 상태 상한 초과 시 Unknown 반환 테스트, 결정성 테스트. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
+/goal M2를 구현한다. docs/specs/DUNGEON_SCHEMA.md §3 의 솔버와 샘플 던전 모음(해결 가능 5+, 불가능 5+, 사유 라벨)을 만든다. 완료 조건: test-core.ps1 통과, 샘플 판정 100% 일치, 상태 상한 초과 시 Unknown 반환 테스트, 결정성 테스트. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
 ### M3 경제 (참고: 의존 순서 M1 → M3 가능)
 ```
-/goal docs/ECONOMY.md 의 불변식과 허용 범위를 만족하는 Ledger, 최소 마을, 던전 비용/유지비, 경제 시뮬레이터를 구현한다. 마을과 던전은 Ledger 인터페이스로만 연결한다. 허용 범위 수치는 수정하지 않는다. 완료 조건: test-core.ps1 통과, 불변식 테스트 전부 통과, 시뮬레이터 리포트가 허용 범위 안. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
+/goal docs/design/ECONOMY.md 의 불변식과 허용 범위를 만족하는 Ledger, 최소 마을, 던전 비용/유지비, 경제 시뮬레이터를 구현한다. 마을과 던전은 Ledger 인터페이스로만 연결한다. 허용 범위 수치는 수정하지 않는다. 완료 조건: test-core.ps1 통과, 불변식 테스트 전부 통과, 시뮬레이터 리포트가 허용 범위 안. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
 ### 야간 회귀 (M2 이후)

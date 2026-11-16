@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-16: 문서를 design/ 과 specs/ 로 나누고 운영 문서는 docs/ 루트에 둔다
+**Context**: `docs/`에 기획, 구현 기준, 운영 기록이 평평하게 섞여 읽기 어려웠다. 무인 루프(`/goal`)는 "판정 가능한 완료 조건이 있는 구현 명세"를 입력으로 받아야 하는데, 지금은 완료 조건이 GDD §8 표 안에 기획 내용과 섞여 있다.
+**Decision**: FM 구조를 참고해 `docs/design/`(기획, 사람 소유: `GDD.md`, `ECONOMY.md`)과 `docs/specs/`(구현 명세: `DUNGEON_SCHEMA.md`, 앞으로 마일스톤별 명세, 구현이 끝나면 `_archive/`)로 나눈다. `progress.md`, `decisions.md`, `LOOPS.md`, `PROPOSALS.md` 같은 운영 문서는 `docs/` 루트에 둔다. 명세 템플릿에는 범위(포함/제외), 기준 문서, 명령 출력으로 판정되는 완료 조건, 검증 데이터, Open Questions를 넣어 루프 준비 조건을 문서 구조로 만든다. 파일 이름은 바꾸지 않고 경로 참조만 수정했다.
+**Alternatives considered**: 운영 문서를 `ops/`로 분리(지금은 5개뿐이라 이득보다 경로 변경 비용이 커서 보류, `BLOCKED.md`와 `reports/`가 늘면 재검토). 파일 이름을 FM식 소문자 kebab-case로 변경(변경만 늘어서 제외). 구조를 그대로 두고 인덱스만 추가.
+**Why this**: 경로만 보고 "사람이 정하는 것 / 구현 기준 / 작업 기록"을 구분할 수 있고, `/goal`이 명세 하나를 기준으로 쓰이게 된다. 루트의 `progress.md`와 `decisions.md`는 세션 시작 때 읽는 파일이라 경로가 바뀌지 않아 스킬과 지침 수정이 줄었다.
+**Trade-offs accepted**: 경로 참조를 한 번 고쳐야 했고(9개 파일), `.claude/settings.json`의 `ECONOMY.md` 보호 규칙 경로를 놓치면 보호가 조용히 풀리는 위험이 있어 grep으로 잔존 경로가 없음을 확인했다. 파일 이름만 쓴 본문 표기는 그대로 두었다.
+
 ## 2026-11-16: 엔티티 id는 던전 전체 유일, params는 type별 허용 필드를 닫힌 규칙으로 검증
 **Context**: 스키마가 엔티티 id의 유일 범위와 params 내용을 정하지 않았다. 스위치는 다른 방의 엔티티를 가리킬 수 있어야 하고, 잘못된 params가 구조 검증을 통과하면 솔버(M2)가 데이터를 믿을 수 없다.
 **Decision**: 엔티티 id는 던전 전체에서 유일하다. `door_locked`는 `lock`(`key_small` 또는 `key_boss`)이 필수, `switch`는 `targets`가 1개 이상이고 대상은 `door_switch`만 가능, 그 외 type은 params를 가질 수 없다. 규칙은 `DUNGEON_SCHEMA.md` §2.3에 명시하고 Validator와 테스트로 보호한다.
