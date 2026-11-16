@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace DBV.Core.Dungeon
 {
     /// <summary>
-    /// 던전 데이터 모델 (docs/DUNGEON_SCHEMA.md §1). 단순 데이터 컨테이너이고 규칙은 DungeonValidator가 가진다.
+    /// 던전 데이터 모델 (docs/specs/DUNGEON_SCHEMA.md §1). 단순 데이터 컨테이너이고 규칙은 DungeonValidator가 가진다.
     /// cost/upkeep은 파일에 저장하지 않으므로 모델에도 두지 않는다.
     /// 외부에서 온 값은 신뢰하지 않는다: 컬렉션/참조 필드는 null일 수 있다.
     /// </summary>
@@ -81,7 +81,7 @@ namespace DBV.Core.Dungeon
         public EntityParams Params;
     }
 
-    /// <summary>door_locked의 lock 값(열쇠 종류 이름). docs/DUNGEON_SCHEMA.md §2.3.</summary>
+    /// <summary>door_locked의 lock 값(열쇠 종류 이름). docs/specs/DUNGEON_SCHEMA.md §2.3.</summary>
     public static class LockNames
     {
         public const string KeySmall = "key_small";

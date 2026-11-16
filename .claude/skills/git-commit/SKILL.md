@@ -39,7 +39,7 @@ Report by category:
 <type>: <summary, max 50 chars, imperative, no period>
 
 <body: WHY this change exists, not WHAT — the diff shows what>
-<reference: "Implements docs/GDD.md M1 item ..." when applicable>
+<reference: "Implements docs/design/GDD.md M1 item ..." when applicable>
 
 <optional footer notes>
 ```

@@ -20,7 +20,7 @@
       "PowerShell(Get-CimInstance Win32_Process*)"
     ],
     "ask": [
-      "Edit(docs/ECONOMY.md)",
+      "Edit(docs/design/ECONOMY.md)",
       "Edit(scripts/**)",
       "Edit(Tools/CoreTests/*.csproj)",
       "Edit(**/*.asmdef)",

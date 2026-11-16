@@ -7,7 +7,7 @@ using DBV.Core.Dungeon;
 namespace DBV.Core.Tests.Dungeon
 {
     /// <summary>
-    /// 구조 검증 규칙 테스트(docs/DUNGEON_SCHEMA.md §2). 규칙마다 정상 샘플과 비정상 샘플을 둔다.
+    /// 구조 검증 규칙 테스트(docs/specs/DUNGEON_SCHEMA.md §2). 규칙마다 정상 샘플과 비정상 샘플을 둔다.
     /// 비정상 샘플은 의도한 오류 코드와 경로를 정확히 낸다. 순수 NUnit만 사용한다.
     /// </summary>
     public class DungeonValidatorTests
@@ -424,7 +424,7 @@ namespace DBV.Core.Tests.Dungeon
             AssertSingleError(d, ValidationCode.UnknownEntityType, "rooms[0].entities[0].type");
         }
 
-        // ---- params 규칙 (docs/DUNGEON_SCHEMA.md §2.3) ------------------------
+        // ---- params 규칙 (docs/specs/DUNGEON_SCHEMA.md §2.3) ------------------------
         // Valid() 샘플: entities[1]=door_locked(lock), [2]=switch(targets=[e4]), [3]=door_switch, [0]=key_small
 
         [Test]

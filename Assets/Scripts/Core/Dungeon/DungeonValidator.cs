@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace DBV.Core.Dungeon
 {
     /// <summary>
-    /// 던전 구조 검증 (docs/DUNGEON_SCHEMA.md §2). 외부 입력을 신뢰하지 않는다: null이나 이상한 값에도 예외를 던지지 않고 오류 목록으로 보고한다.
+    /// 던전 구조 검증 (docs/specs/DUNGEON_SCHEMA.md §2). 외부 입력을 신뢰하지 않는다: null이나 이상한 값에도 예외를 던지지 않고 오류 목록으로 보고한다.
     /// 같은 입력은 같은 순서의 오류를 낸다(결정적). 도달 가능성 같은 의미 검증은 솔버(M2)의 몫이다.
     /// </summary>
     public static class DungeonValidator
@@ -234,7 +234,7 @@ namespace DBV.Core.Dungeon
             }
         }
 
-        // docs/DUNGEON_SCHEMA.md §2.3
+        // docs/specs/DUNGEON_SCHEMA.md §2.3
         private static void ValidateParams(List<ValidationError> errors, EntityData entity, string path)
         {
             EntityParams p = entity.Params;
