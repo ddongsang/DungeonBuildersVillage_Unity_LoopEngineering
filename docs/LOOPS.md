@@ -60,19 +60,45 @@
 /goal M0 하네스를 검증한다. 완료 조건: (1) powershell -File scripts/test-core.ps1 이 통과한다, (2) scripts/test-unity.ps1 이 통과하거나, 실행 불가면 그 사유를 docs/BLOCKED.md에 적는다, (3) Assets/Scripts/Core 와 Assets/Tests/Core 의 asmdef가 Unity에서 컴파일된다(Unity 로그로 확인). 하네스(csproj, scripts)의 오류는 이 작업에서만 고칠 수 있다. CLAUDE.md의 루프 운영 규칙을 따른다. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
-### M1 던전 코어
+실행 순서: **M1(나머지) → M2, M3**(M2와 M3는 서로 독립, 어느 쪽이 먼저여도 된다). 각 명세의 §0 점검이 모두 체크된 것을 확인한 뒤 시작한다. 모델: M1과 M3는 기본(Sonnet 5.5), **M2는 Opus 5.5로 시작하는 것을 추천**(CLAUDE.md 승격 기준 a).
+
+### M1 던전 코어(나머지)
+명세: `docs/specs/m1-dungeon-core.md`
 ```
-/goal docs/design/GDD.md 의 M1 완료 조건을 만족시킨다. docs/specs/DUNGEON_SCHEMA.md 의 모델, 직렬화, Validator를 Assets/Scripts/Core/Dungeon 에 구현하고, 정상/비정상 샘플 파일 테스트를 Assets/Tests/Core 에 작성한다. 각 규칙은 테스트로 보호한다. 완료 조건: test-core.ps1 통과, 비정상 샘플이 각각 의도한 오류 코드를 낸다. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
+/goal [M1 던전 코어(나머지)]
+목적: 던전 JSON을 엄격하게 읽고 쓰는 계층(Reader, Writer, Loader), 방 그래프(RoomGraph), item_bomb 엔티티, 링크 oneWay 필드를 추가해 GDD M1 완료 조건(왕복 테스트, 알 수 없는 필드/한도 초과 거부)을 만족시킨다.
+범위: Assets/Scripts/Core/Dungeon, Assets/Tests/Core(샘플은 Assets/Tests/Core/Samples/dungeon)만 건드린다. 범위 밖: 솔버, 경제, Unity 쪽 코드, 디스크 입출력, 의미 검증, asmdef/csproj/manifest 수정.
+기준 문서: docs/specs/m1-dungeon-core.md (전체, 이 명세의 §4~§6이 세부 규칙), docs/specs/DUNGEON_SCHEMA.md §1, §2.
+완료 조건: docs/specs/m1-dungeon-core.md §5 의 1~7을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(test-core.ps1 실패 0과 통과 90개 이상, 샘플 테스트, 왕복, prefix 무예외, ItemBomb, Select-String 순수성 점검, test-unity.ps1).
+제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 한도와 [임시] 값은 DungeonLimits 상수로 분리, 규칙마다 같은 변경에서 테스트 작성. 기대값을 바꿔 통과시키지 않는다. 명세가 틀렸거나 asmdef/csproj 변경이 필요해 보이면 docs/PROPOSALS.md에 쓰고 멈춘다.
+상한: 반복 최대 12회. 마감은 기본값을 쓴다.
+종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
 ### M2 솔버
+명세: `docs/specs/m2-solver.md` · 선행: M1 완료 · 권장 모델: Opus
 ```
-/goal M2를 구현한다. docs/specs/DUNGEON_SCHEMA.md §3 의 솔버와 샘플 던전 모음(해결 가능 5+, 불가능 5+, 사유 라벨)을 만든다. 완료 조건: test-core.ps1 통과, 샘플 판정 100% 일치, 상태 상한 초과 시 Unknown 반환 테스트, 결정성 테스트. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
+/goal [M2 솔버]
+목적: 던전 퍼즐 레이어의 클리어 가능 여부를 판정하는 결정적 솔버를 만든다(해결 가능/불가능/판정 불가).
+범위: Assets/Scripts/Core/Dungeon/Solver, Assets/Tests/Core(샘플은 Assets/Tests/Core/Samples/solver)만 건드린다. 범위 밖: 적 이동/전투, 갈고리와 색깔 문, 경제, Unity 쪽 코드, asmdef/csproj/manifest 수정.
+기준 문서: docs/specs/m2-solver.md (전체, §4가 이동 규칙, §6이 샘플 목록), docs/specs/DUNGEON_SCHEMA.md §3.
+완료 조건: docs/specs/m2-solver.md §5 의 1~8을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(샘플 판정 100% 일치와 해결 가능/불가능 샘플 개수, steps 골든 값, 불가능 사유 매핑, 상한 초과 시 Unknown, 결정성/경로 재생/순서 무관, 순수성 점검, test-unity.ps1).
+제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 시간은 IClock, 난수 금지, [임시] 값은 상수로 분리. 샘플의 기대값을 솔버 출력에 맞춰 바꾸지 않는다. 샘플이 틀렸다고 판단되면 사유를 docs/PROPOSALS.md에 쓰고 멈춘다. 같은 실패가 2번 나오면 systematic-debugging 스킬을 쓴다.
+상한: 반복 최대 20회. 마감은 기본값을 쓴다.
+종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
-### M3 경제 (참고: 의존 순서 M1 → M3 가능)
+### M3 경제
+명세: `docs/specs/m3-economy.md` · 선행: M1 완료(M2와 독립)
 ```
-/goal docs/design/ECONOMY.md 의 불변식과 허용 범위를 만족하는 Ledger, 최소 마을, 던전 비용/유지비, 경제 시뮬레이터를 구현한다. 마을과 던전은 Ledger 인터페이스로만 연결한다. 허용 범위 수치는 수정하지 않는다. 완료 조건: test-core.ps1 통과, 불변식 테스트 전부 통과, 시뮬레이터 리포트가 허용 범위 안. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
+/goal [M3 경제]
+목적: Ledger, 최소 마을, 던전 비용/유지비/수입(휴면 포함), 경제 시뮬레이터를 만들어 ECONOMY.md 의 불변식과 허용 범위를 자동 판정한다.
+범위: Assets/Scripts/Core/Economy, Core/Village, Core/Dungeon(비용과 운영만), Core/Simulation, Assets/Tests/Core만 건드린다. 범위 밖: 방문자 보너스, Gold 주간 한도, 성장 시스템, 건물 3종 이상, Unity 쪽 코드, 저장/불러오기, asmdef/csproj/manifest 수정.
+기준 문서: docs/specs/m3-economy.md (전체), docs/design/ECONOMY.md §2~§6.
+완료 조건: docs/specs/m3-economy.md §5 의 1~10을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(불변식 6개 테스트, 골든 값, 결정성, Village와 Dungeon 상호 비참조 점검, 순수성 점검, 허용 범위 판정, test-unity.ps1).
+제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 시간은 IClock, 모든 경제 수치는 EconomyTable 한 곳. docs/design/ECONOMY.md(허용 범위 포함)는 수정하지 않는다. 시뮬레이터가 허용 범위 밖이면 수치와 테스트를 고치지 않고, 측정값과 조정 제안을 docs/PROPOSALS.md에 쓴 뒤 "사람 결정 필요"로 종료한다(명세 §5-9).
+상한: 반복 최대 20회. 마감은 기본값을 쓴다.
+종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
 ### 야간 회귀 (M2 이후)
