@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using DBV.Core.Common;
 using DBV.Core.Dungeon;
 using DBV.Core.Dungeon.Solver;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Solver
 {
-    /// <summary>docs/specs/m2-solver.md §5, §6. 샘플은 Assets/Tests/Core/Samples/solver, 기대 결과는 manifest.json(한 줄에 객체 하나).</summary>
+    /// <summary>docs/specs/m2-solver.md §5, §6. 샘플은 Assets/Tests/Core/Samples/solver, 기대 결과는 manifest.json(JSON 배열, Newtonsoft로 읽는다).</summary>
     public class DungeonSolverTests
     {
         public sealed class Sample
@@ -58,40 +58,28 @@ namespace DBV.Core.Tests.Dungeon.Solver
         private static List<Sample> Manifest()
         {
             var list = new List<Sample>();
-            foreach (string line in File.ReadAllLines(Path.Combine(Root, "manifest.json")))
+            foreach (JObject o in JArray.Parse(File.ReadAllText(Path.Combine(Root, "manifest.json"))))
             {
-                if (!line.Contains("\"file\""))
-                {
-                    continue;
-                }
-
                 var s = new Sample
                 {
-                    File = Str(line, "file"),
-                    Expected = Str(line, "expected"),
-                    Label = Str(line, "label")
+                    File = (string)o["file"],
+                    Expected = (string)o["expected"],
+                    Label = (string)o["label"]
                 };
-                Match steps = Regex.Match(line, "\"steps\"\\s*:\\s*(\\d+)");
-                if (steps.Success)
+                if (o["steps"] != null)
                 {
-                    s.Steps = int.Parse(steps.Groups[1].Value);
+                    s.Steps = (int)o["steps"];
                 }
 
-                Match max = Regex.Match(line, "\"maxStates\"\\s*:\\s*(\\d+)");
-                if (max.Success)
+                if (o["maxStates"] != null)
                 {
-                    s.MaxStates = int.Parse(max.Groups[1].Value);
+                    s.MaxStates = (int)o["maxStates"];
                 }
 
                 list.Add(s);
             }
 
             return list;
-        }
-
-        private static string Str(string line, string key)
-        {
-            return Regex.Match(line, "\"" + key + "\"\\s*:\\s*\"([^\"]*)\"").Groups[1].Value;
         }
 
         public static IEnumerable<Sample> Samples()
