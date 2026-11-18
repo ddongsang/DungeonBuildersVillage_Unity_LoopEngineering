@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "id": "d-limit",
+  "name": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 16, "h": 12 },
+      "tiles": [
+        "################",
+        "#..............#",
+        "#..............#",
+        "#..............#",
+        "#..............#",
+        "#..............#",
+        "#..............#",
+        "#..............#",
+        "#..............#",
+        "#..............#",
+        "#..............#",
+        "################"
+      ],
+      "entities": [
+        { "id": "e1", "type": "enemy_basic", "pos": [1, 1] },
+        { "id": "e2", "type": "enemy_basic", "pos": [2, 1] },
+        { "id": "e3", "type": "enemy_basic", "pos": [3, 1] },
+        { "id": "e4", "type": "enemy_basic", "pos": [4, 1] },
+        { "id": "e5", "type": "enemy_basic", "pos": [5, 1] },
+        { "id": "e6", "type": "enemy_basic", "pos": [6, 1] },
+        { "id": "e7", "type": "enemy_basic", "pos": [7, 1] },
+        { "id": "e8", "type": "enemy_basic", "pos": [8, 1] },
+        { "id": "e9", "type": "enemy_basic", "pos": [9, 1] },
+        { "id": "e10", "type": "enemy_basic", "pos": [10, 1] },
+        { "id": "e11", "type": "enemy_basic", "pos": [11, 1] },
+        { "id": "e12", "type": "enemy_basic", "pos": [12, 1] },
+        { "id": "e13", "type": "enemy_basic", "pos": [13, 1] },
+        { "id": "e14", "type": "enemy_basic", "pos": [14, 1] },
+        { "id": "e15", "type": "enemy_basic", "pos": [1, 2] },
+        { "id": "e16", "type": "enemy_basic", "pos": [2, 2] },
+        { "id": "e17", "type": "enemy_basic", "pos": [3, 2] },
+        { "id": "e18", "type": "enemy_basic", "pos": [4, 2] },
+        { "id": "e19", "type": "enemy_basic", "pos": [5, 2] },
+        { "id": "e20", "type": "enemy_basic", "pos": [6, 2] },
+        { "id": "e21", "type": "enemy_basic", "pos": [7, 2] },
+        { "id": "e22", "type": "enemy_basic", "pos": [8, 2] },
+        { "id": "e23", "type": "enemy_basic", "pos": [9, 2] },
+        { "id": "e24", "type": "enemy_basic", "pos": [10, 2] },
+        { "id": "e25", "type": "enemy_basic", "pos": [11, 2] },
+        { "id": "e26", "type": "enemy_basic", "pos": [12, 2] },
+        { "id": "e27", "type": "enemy_basic", "pos": [13, 2] },
+        { "id": "e28", "type": "enemy_basic", "pos": [14, 2] },
+        { "id": "e29", "type": "enemy_basic", "pos": [1, 3] },
+        { "id": "e30", "type": "enemy_basic", "pos": [2, 3] },
+        { "id": "e31", "type": "enemy_basic", "pos": [3, 3] },
+        { "id": "e32", "type": "enemy_basic", "pos": [4, 3] },
+        { "id": "e33", "type": "enemy_basic", "pos": [5, 3] },
+        { "id": "e34", "type": "enemy_basic", "pos": [6, 3] },
+        { "id": "e35", "type": "enemy_basic", "pos": [7, 3] },
+        { "id": "e36", "type": "enemy_basic", "pos": [8, 3] },
+        { "id": "e37", "type": "enemy_basic", "pos": [9, 3] },
+        { "id": "e38", "type": "enemy_basic", "pos": [10, 3] },
+        { "id": "e39", "type": "enemy_basic", "pos": [11, 3] },
+        { "id": "e40", "type": "enemy_basic", "pos": [12, 3] },
+        { "id": "e41", "type": "enemy_basic", "pos": [13, 3] },
+        { "id": "e42", "type": "enemy_basic", "pos": [14, 3] },
+        { "id": "e43", "type": "enemy_basic", "pos": [1, 4] },
+        { "id": "e44", "type": "enemy_basic", "pos": [2, 4] },
+        { "id": "e45", "type": "enemy_basic", "pos": [3, 4] },
+        { "id": "e46", "type": "enemy_basic", "pos": [4, 4] },
+        { "id": "e47", "type": "enemy_basic", "pos": [5, 4] },
+        { "id": "e48", "type": "enemy_basic", "pos": [6, 4] },
+        { "id": "e49", "type": "enemy_basic", "pos": [7, 4] },
+        { "id": "e50", "type": "enemy_basic", "pos": [8, 4] },
+        { "id": "e51", "type": "enemy_basic", "pos": [9, 4] },
+        { "id": "e52", "type": "enemy_basic", "pos": [10, 4] },
+        { "id": "e53", "type": "enemy_basic", "pos": [11, 4] },
+        { "id": "e54", "type": "enemy_basic", "pos": [12, 4] },
+        { "id": "e55", "type": "enemy_basic", "pos": [13, 4] },
+        { "id": "e56", "type": "enemy_basic", "pos": [14, 4] },
+        { "id": "e57", "type": "enemy_basic", "pos": [1, 5] },
+        { "id": "e58", "type": "enemy_basic", "pos": [2, 5] },
+        { "id": "e59", "type": "enemy_basic", "pos": [3, 5] },
+        { "id": "e60", "type": "enemy_basic", "pos": [4, 5] },
+        { "id": "e61", "type": "enemy_basic", "pos": [5, 5] },
+        { "id": "e62", "type": "enemy_basic", "pos": [6, 5] },
+        { "id": "e63", "type": "enemy_basic", "pos": [7, 5] },
+        { "id": "e64", "type": "enemy_basic", "pos": [8, 5] },
+        { "id": "e65", "type": "enemy_basic", "pos": [9, 5] },
+        { "id": "e66", "type": "enemy_basic", "pos": [10, 5] },
+        { "id": "e67", "type": "enemy_basic", "pos": [11, 5] },
+        { "id": "e68", "type": "enemy_basic", "pos": [12, 5] },
+        { "id": "e69", "type": "enemy_basic", "pos": [13, 5] },
+        { "id": "e70", "type": "enemy_basic", "pos": [14, 5] },
+        { "id": "e71", "type": "enemy_basic", "pos": [1, 6] },
+        { "id": "e72", "type": "enemy_basic", "pos": [2, 6] },
+        { "id": "e73", "type": "enemy_basic", "pos": [3, 6] },
+        { "id": "e74", "type": "enemy_basic", "pos": [4, 6] },
+        { "id": "e75", "type": "enemy_basic", "pos": [5, 6] },
+        { "id": "e76", "type": "enemy_basic", "pos": [6, 6] },
+        { "id": "e77", "type": "enemy_basic", "pos": [7, 6] },
+        { "id": "e78", "type": "enemy_basic", "pos": [8, 6] },
+        { "id": "e79", "type": "enemy_basic", "pos": [9, 6] },
+        { "id": "e80", "type": "enemy_basic", "pos": [10, 6] },
+        { "id": "e81", "type": "enemy_basic", "pos": [11, 6] },
+        { "id": "e82", "type": "enemy_basic", "pos": [12, 6] },
+        { "id": "e83", "type": "enemy_basic", "pos": [13, 6] },
+        { "id": "e84", "type": "enemy_basic", "pos": [14, 6] },
+        { "id": "e85", "type": "enemy_basic", "pos": [1, 7] },
+        { "id": "e86", "type": "enemy_basic", "pos": [2, 7] },
+        { "id": "e87", "type": "enemy_basic", "pos": [3, 7] },
+        { "id": "e88", "type": "enemy_basic", "pos": [4, 7] },
+        { "id": "e89", "type": "enemy_basic", "pos": [5, 7] },
+        { "id": "e90", "type": "enemy_basic", "pos": [6, 7] },
+        { "id": "e91", "type": "enemy_basic", "pos": [7, 7] },
+        { "id": "e92", "type": "enemy_basic", "pos": [8, 7] },
+        { "id": "e93", "type": "enemy_basic", "pos": [9, 7] },
+        { "id": "e94", "type": "enemy_basic", "pos": [10, 7] },
+        { "id": "e95", "type": "enemy_basic", "pos": [11, 7] },
+        { "id": "e96", "type": "enemy_basic", "pos": [12, 7] },
+        { "id": "e97", "type": "enemy_basic", "pos": [13, 7] },
+        { "id": "e98", "type": "enemy_basic", "pos": [14, 7] },
+        { "id": "e99", "type": "enemy_basic", "pos": [1, 8] },
+        { "id": "e100", "type": "enemy_basic", "pos": [2, 8] }
+      ]
+    },
+    {
+      "id": "r2",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r3",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r4",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r5",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r6",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r7",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r8",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r9",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r10",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r11",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r12",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r13",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r14",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r15",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r16",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r17",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r18",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r19",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r20",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r21",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r22",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r23",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r24",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r25",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r26",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r27",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r28",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r29",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    },
+    {
+      "id": "r30",
+      "size": { "w": 1, "h": 1 },
+      "tiles": [
+        "."
+      ],
+      "entities": []
+    }
+  ],
+  "links": [],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r1", "pos": [2, 1], "type": "exit" }
+}

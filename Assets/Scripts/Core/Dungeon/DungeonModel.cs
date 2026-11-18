@@ -70,7 +70,8 @@ namespace DBV.Core.Dungeon
         BombWall,
         HookPoint,
         EnemyBasic,
-        Boss
+        Boss,
+        ItemBomb
     }
 
     public sealed class EntityData
@@ -111,6 +112,9 @@ namespace DBV.Core.Dungeon
     {
         public EndpointData From;
         public EndpointData To;
+
+        /// <summary>true이면 From에서 To로만 갈 수 있다(낙하, 일방통행 문). 기본 false = 양방향.</summary>
+        public bool OneWay;
     }
 
     public enum GoalType

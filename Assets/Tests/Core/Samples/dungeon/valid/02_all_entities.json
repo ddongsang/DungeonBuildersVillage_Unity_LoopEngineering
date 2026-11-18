@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "d-all",
+  "name": "all entities",
+  "author": { "id": "u1", "name": "author" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 6, "h": 4 },
+      "tiles": [
+        "######",
+        "#....#",
+        "#..~.#",
+        "######"
+      ],
+      "entities": [
+        { "id": "e1", "type": "key_small", "pos": [1, 1] },
+        { "id": "e2", "type": "key_boss", "pos": [2, 1] },
+        { "id": "e3", "type": "door_locked", "pos": [3, 1], "params": { "lock": "key_small" } },
+        { "id": "e4", "type": "door_locked", "pos": [4, 1], "params": { "lock": "key_boss" } },
+        { "id": "e5", "type": "switch", "pos": [1, 2], "params": { "targets": ["e6", "e12"] } },
+        { "id": "e6", "type": "door_switch", "pos": [2, 2] },
+        { "id": "e7", "type": "push_block", "pos": [4, 2] },
+        { "id": "e8", "type": "bomb_wall", "pos": [5, 1] },
+        { "id": "e9", "type": "item_bomb", "pos": [1, 1] },
+        { "id": "e10", "type": "hook_point", "pos": [3, 2] },
+        { "id": "e11", "type": "enemy_basic", "pos": [4, 1] }
+      ]
+    },
+    {
+      "id": "r2",
+      "size": { "w": 3, "h": 3 },
+      "tiles": [
+        "###",
+        "#.#",
+        "###"
+      ],
+      "entities": [
+        { "id": "e12", "type": "door_switch", "pos": [1, 1] },
+        { "id": "e13", "type": "boss", "pos": [1, 1] }
+      ]
+    }
+  ],
+  "links": [
+    { "from": { "room": "r1", "pos": [5, 2] }, "to": { "room": "r2", "pos": [0, 1] } }
+  ],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r2", "pos": [1, 1], "type": "boss" }
+}

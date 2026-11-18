@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "d-oneway",
+  "name": "oneway and far links",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    { "id": "r1", "size": { "w": 3, "h": 3 }, "tiles": ["###", "#.#", "###"], "entities": [] },
+    { "id": "r2", "size": { "w": 3, "h": 3 }, "tiles": ["###", "#.#", "###"], "entities": [] },
+    { "id": "r3", "size": { "w": 3, "h": 3 }, "tiles": ["###", "#.#", "###"], "entities": [] },
+    { "id": "r4", "size": { "w": 3, "h": 3 }, "tiles": ["###", "#.#", "###"], "entities": [] }
+  ],
+  "links": [
+    { "from": { "room": "r1", "pos": [1, 1] }, "to": { "room": "r2", "pos": [1, 1] }, "oneWay": true },
+    { "from": { "room": "r2", "pos": [1, 0] }, "to": { "room": "r3", "pos": [1, 2] } },
+    { "from": { "room": "r3", "pos": [0, 0] }, "to": { "room": "r3", "pos": [2, 2] }, "oneWay": false }
+  ],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r3", "pos": [1, 1], "type": "exit" }
+}

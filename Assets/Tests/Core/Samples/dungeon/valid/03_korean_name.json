@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "d1",
+  "name": "던전 빌더들의 마을 \"첫 번째\" 던전",
+  "author": { "id": "u1", "name": "작성자" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 3, "h": 3 },
+      "tiles": [
+        "###",
+        "#.#",
+        "###"
+      ],
+      "entities": []
+    }
+  ],
+  "links": [],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r1", "pos": [1, 1], "type": "exit" }
+}
