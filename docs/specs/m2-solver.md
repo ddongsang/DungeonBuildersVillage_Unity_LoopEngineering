@@ -68,7 +68,7 @@
 | 4 | 불가능 샘플의 라벨이 기대 `UnsolvableReason`과 매핑 표대로 일치 | 위와 같음 | 통과 |
 | 5 | 상태 상한/시간 상한 초과 시 `Unknown`(`MaxStates`를 작게, 시간은 호출마다 시간이 흐르는 테스트용 시계로) | 위와 같음 | 통과 |
 | 6 | 결정성, 경로 재생, 순서 무관 불변식 | 위와 같음 | 통과 |
-| 7 | Core가 Unity/시간/난수를 직접 쓰지 않는다 | `Select-String -Path Assets/Scripts/Core -Recurse -Pattern 'UnityEngine\|DateTime\.(Now\|UtcNow)\|System\.Random'` | 출력 없음 |
+| 7 | Core가 Unity/시간/난수를 직접 쓰지 않는다 | `Get-ChildItem Assets/Scripts/Core -Recurse -Filter *.cs \| Select-String -Pattern '^\s*[^/\s].*(UnityEngine\|DateTime\.(Now\|UtcNow)\|System\.Random)'` | 출력 없음(`//`, `///` 주석 줄은 패턴이 제외한다) |
 | 8 | Unity에서도 통과 | `powershell -File scripts/test-unity.ps1` | 종료 코드 0 (10/11/198은 "실행 못 함" 보고) |
 
 ## 6. 검증 데이터

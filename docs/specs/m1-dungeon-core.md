@@ -35,6 +35,7 @@
   - 필요한 필드 없음 → `MissingField`
   - 타입이 다름(정수 칸에 소수/문자열/null/불리언, 문자열 칸에 숫자 등) → `WrongFieldType`
   - 모르는 엔티티 type → `UnknownEntityType`, 모르는 goal type → `UnknownGoalType`
+  - 표준이 아닌 JSON → `InvalidJson` (후행 쉼표, 작은따옴표 문자열, 따옴표 없는 키, 주석, `NaN`/`Infinity`/범위를 넘는 수, 빈 원소 `[1,,2]`, 최상위 뒤 추가 텍스트). 규칙의 정본은 `DUNGEON_SCHEMA.md` §2.1
 - 링크의 `oneWay`는 선택 필드(불리언만 허용, 그 외 `WrongFieldType`). 모델은 `Link.OneWay`(기본 false).
 - 읽는 것: `pos`는 정수 2개 배열, `size`는 `{w,h}`, `tiles`는 문자열 배열, `params`는 `lock`(문자열)과 `targets`(문자열 배열)만.
 - **Validator는 Reader가 호출하지 않는다.**
@@ -61,7 +62,7 @@
 | 3 | 정상 샘플은 `Load` 성공, 왕복(`Write`→`Read`→`Write`)에서 모델이 같고 문자열이 같다 | 위와 같음 | 통과 |
 | 4 | 어떤 입력에도 예외가 없다(정상 샘플을 잘라낸 모든 prefix 테스트) | 위와 같음 | 통과 |
 | 5 | `ItemBomb`을 Validator가 받아들이고 params를 거부한다 | 위와 같음 | 통과 |
-| 6 | Core가 Unity/시간/난수를 직접 쓰지 않는다 | `Select-String -Path Assets/Scripts/Core -Recurse -Pattern 'UnityEngine\|DateTime\.(Now\|UtcNow)\|System\.Random'` | 출력 없음 |
+| 6 | Core가 Unity/시간/난수를 직접 쓰지 않는다 | `Get-ChildItem Assets/Scripts/Core -Recurse -Filter *.cs \| Select-String -Pattern '^\s*[^/\s].*(UnityEngine\|DateTime\.(Now\|UtcNow)\|System\.Random)'` | 출력 없음(`//`, `///` 주석 줄은 패턴이 제외한다) |
 | 7 | Unity에서도 통과 | `powershell -File scripts/test-unity.ps1` | 종료 코드 0. 10/11/198이면 "실행 못 함"과 사유 보고 |
 
 ## 6. 검증 데이터

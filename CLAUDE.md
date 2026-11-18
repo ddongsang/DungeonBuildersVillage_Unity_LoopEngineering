@@ -93,7 +93,8 @@ A loop runs inside a bounded window and must not starve the user's other project
 3. **Village (`Core/Village`) and Dungeon (`Core/Dungeon`) never reference each other.** They connect only through the Ledger interface in `Core/Economy`.
 4. A dungeon is data: the JSON in `docs/specs/DUNGEON_SCHEMA.md`, `schemaVersion` required. Dungeon files from outside are **untrusted input** and must be validated.
 5. Every visual resource is referenced only by an `ArtManifest` ID (no direct path references).
-6. Tests run in two places. `Assets/Tests/Core/*` is **pure NUnit** (no Unity API), so it runs under both dotnet and Unity.
+6. Tests run in two places. `Assets/Tests/Core/*` is **pure NUnit** (no Unity API), so it runs under both dotnet and Unity. The two NUnit versions differ: for collection negation use `Has.None.EqualTo(x)`, never `Does.Not.Contain(x)` (Unity's NUnit fails to compile it for non-string items). A test that passes under dotnet is not proven to compile under Unity.
+7. Purity checks (no `UnityEngine`, `DateTime.Now/UtcNow`, `System.Random` in Core) use the pattern in the milestone specs, which skips comment lines. `Select-String` has no `-Recurse`: pipe `Get-ChildItem -Recurse -Filter *.cs` into it.
 
 ## Verification commands (sensors)
 | Purpose | Command | Notes |

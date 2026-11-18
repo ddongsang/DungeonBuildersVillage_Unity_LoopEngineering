@@ -72,8 +72,8 @@
 | 2 | 불변식 6개 각각을 보호하는 테스트(§6)가 있고 통과 | 위와 같음 | 통과 |
 | 3 | 정수 계산 골든 값(§6)이 일치 | 위와 같음 | 통과 |
 | 4 | 같은 입력으로 시뮬레이터를 두 번 돌리면 리포트가 같다 | 위와 같음 | 통과 |
-| 5 | Village와 Dungeon이 서로를 참조하지 않는다 | `Select-String -Path Assets/Scripts/Core/Village -Recurse -Pattern 'DBV\.Core\.Dungeon'`, 그리고 `Assets/Scripts/Core/Dungeon`에서 `DBV\.Core\.Village` | 두 검색 모두 출력 없음 |
-| 6 | Core가 Unity/시간/난수를 직접 쓰지 않는다 | `Select-String -Path Assets/Scripts/Core -Recurse -Pattern 'UnityEngine\|DateTime\.(Now\|UtcNow)\|System\.Random'` | 출력 없음 |
+| 5 | Village와 Dungeon이 서로를 참조하지 않는다 | `Get-ChildItem Assets/Scripts/Core/Village -Recurse -Filter *.cs \| Select-String -Pattern 'DBV\.Core\.Dungeon'`, 그리고 `Assets/Scripts/Core/Dungeon`에서 `DBV\.Core\.Village` | 두 검색 모두 출력 없음 |
+| 6 | Core가 Unity/시간/난수를 직접 쓰지 않는다 | `Get-ChildItem Assets/Scripts/Core -Recurse -Filter *.cs \| Select-String -Pattern '^\s*[^/\s].*(UnityEngine\|DateTime\.(Now\|UtcNow)\|System\.Random)'` | 출력 없음(`//`, `///` 주석 줄은 패턴이 제외한다) |
 | 7 | 허용 범위: 최적 봇 첫 던전 완성 2~6시간 | 위 테스트의 리포트 출력 | 범위 안 |
 | 8 | 허용 범위: 방치 봇(하루 1회) 휴면 비율 < 20%, 모든 봇 소비 비율 ≥ 0.3 | 위와 같음 | 범위 안 |
 | 9 | 7, 8이 범위 밖이면: 수치를 고치지 않고 측정값과 제안(생산량/비용 조정안)을 `docs/PROPOSALS.md`에 쓴 뒤 "사람 결정 필요"로 종료한다 | — | 종료 보고에 명시 |
