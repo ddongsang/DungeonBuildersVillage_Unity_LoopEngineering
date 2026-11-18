@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "one_way_fall",
+  "name": "one_way_fall",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 7, "h": 3 },
+      "tiles": [
+        "#######",
+        "#.....#",
+        "#######"
+      ],
+      "entities": [
+
+      ]
+    },
+    {
+      "id": "r2",
+      "size": { "w": 5, "h": 3 },
+      "tiles": [
+        "#####",
+        "#...#",
+        "#####"
+      ],
+      "entities": [
+
+      ]
+    },
+    {
+      "id": "r3",
+      "size": { "w": 5, "h": 3 },
+      "tiles": [
+        "#####",
+        "#...#",
+        "#####"
+      ],
+      "entities": [
+
+      ]
+    }
+  ],
+  "links": [
+    { "from": { "room": "r1", "pos": [3, 1] }, "to": { "room": "r3", "pos": [1, 1] }, "oneWay": true }
+  ],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r3", "pos": [3, 1], "type": "exit" }
+}

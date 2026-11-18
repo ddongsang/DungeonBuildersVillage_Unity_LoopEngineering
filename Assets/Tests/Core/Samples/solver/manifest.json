@@ -1,0 +1,18 @@
+[
+  { "file": "basic_key.json", "expected": "solvable", "label": "basic_key", "steps": 4 },
+  { "file": "two_keys.json", "expected": "solvable", "label": "two_keys", "steps": 6 },
+  { "file": "switch_door.json", "expected": "solvable", "label": "switch_door", "steps": 6 },
+  { "file": "push_block.json", "expected": "solvable", "label": "push_block", "steps": 6 },
+  { "file": "bomb_wall.json", "expected": "solvable", "label": "bomb_wall", "steps": 4 },
+  { "file": "multi_room_boss.json", "expected": "solvable", "label": "multi_room_boss", "steps": 6 },
+  { "file": "one_way_fall.json", "expected": "solvable", "label": "one_way_fall", "steps": 4 },
+  { "file": "unreachable_goal.json", "expected": "unsolvable", "label": "unreachable_goal" },
+  { "file": "missing_key.json", "expected": "unsolvable", "label": "missing_key" },
+  { "file": "key_deadlock.json", "expected": "unsolvable", "label": "key_deadlock" },
+  { "file": "switch_cycle.json", "expected": "unsolvable", "label": "switch_cycle" },
+  { "file": "block_deadlock.json", "expected": "unsolvable", "label": "block_deadlock" },
+  { "file": "bomb_missing.json", "expected": "unsolvable", "label": "bomb_missing" },
+  { "file": "one_way_trap.json", "expected": "unsolvable", "label": "one_way_trap" },
+  { "file": "state_limit.json", "expected": "unknown", "label": "state_limit", "maxStates": 20 },
+  { "file": "unsupported_hook.json", "expected": "unknown", "label": "unsupported_hook" }
+]

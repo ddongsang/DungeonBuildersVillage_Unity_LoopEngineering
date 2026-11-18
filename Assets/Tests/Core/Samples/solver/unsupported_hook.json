@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "unsupported_hook",
+  "name": "unsupported_hook",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 7, "h": 3 },
+      "tiles": [
+        "#######",
+        "#.....#",
+        "#######"
+      ],
+      "entities": [
+        { "id": "e1", "type": "hook_point", "pos": [3, 1] }
+      ]
+    }
+  ],
+  "links": [],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r1", "pos": [5, 1], "type": "exit" }
+}

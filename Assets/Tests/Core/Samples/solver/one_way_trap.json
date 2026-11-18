@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "one_way_trap",
+  "name": "one_way_trap",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 9, "h": 4 },
+      "tiles": [
+        "#########",
+        "#.......#",
+        "##.######",
+        "#########"
+      ],
+      "entities": [
+        { "id": "e1", "type": "door_locked", "pos": [5, 1], "params": { "lock": "key_small" } }
+      ]
+    },
+    {
+      "id": "r2",
+      "size": { "w": 5, "h": 3 },
+      "tiles": [
+        "#####",
+        "#...#",
+        "#####"
+      ],
+      "entities": [
+        { "id": "e2", "type": "key_small", "pos": [2, 1] }
+      ]
+    }
+  ],
+  "links": [
+    { "from": { "room": "r1", "pos": [2, 2] }, "to": { "room": "r2", "pos": [1, 1] }, "oneWay": true }
+  ],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r1", "pos": [7, 1], "type": "exit" }
+}

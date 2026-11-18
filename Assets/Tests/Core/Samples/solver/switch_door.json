@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "switch_door",
+  "name": "switch_door",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 7, "h": 4 },
+      "tiles": [
+        "#######",
+        "#.....#",
+        "###.###",
+        "#######"
+      ],
+      "entities": [
+        { "id": "e1", "type": "switch", "pos": [3, 2], "params": { "targets": ["e2"] } },
+        { "id": "e2", "type": "door_switch", "pos": [4, 1] }
+      ]
+    }
+  ],
+  "links": [],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r1", "pos": [5, 1], "type": "exit" }
+}

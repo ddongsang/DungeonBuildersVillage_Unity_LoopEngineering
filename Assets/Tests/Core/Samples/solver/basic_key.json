@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "basic_key",
+  "name": "basic_key",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 7, "h": 3 },
+      "tiles": [
+        "#######",
+        "#.....#",
+        "#######"
+      ],
+      "entities": [
+        { "id": "e1", "type": "key_small", "pos": [2, 1] },
+        { "id": "e2", "type": "door_locked", "pos": [4, 1], "params": { "lock": "key_small" } }
+      ]
+    }
+  ],
+  "links": [],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r1", "pos": [5, 1], "type": "exit" }
+}

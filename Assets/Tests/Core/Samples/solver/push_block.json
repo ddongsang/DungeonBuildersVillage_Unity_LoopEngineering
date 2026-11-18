@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "push_block",
+  "name": "push_block",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 8, "h": 5 },
+      "tiles": [
+        "########",
+        "#......#",
+        "#####.##",
+        "#####.##",
+        "########"
+      ],
+      "entities": [
+        { "id": "e1", "type": "push_block", "pos": [2, 1] }
+      ]
+    }
+  ],
+  "links": [],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r1", "pos": [5, 3], "type": "exit" }
+}

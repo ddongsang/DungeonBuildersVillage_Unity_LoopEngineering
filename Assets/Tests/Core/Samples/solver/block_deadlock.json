@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "block_deadlock",
+  "name": "block_deadlock",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 7, "h": 3 },
+      "tiles": [
+        "#######",
+        "#.....#",
+        "#######"
+      ],
+      "entities": [
+        { "id": "e1", "type": "push_block", "pos": [2, 1] }
+      ]
+    }
+  ],
+  "links": [],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r1", "pos": [5, 1], "type": "exit" }
+}

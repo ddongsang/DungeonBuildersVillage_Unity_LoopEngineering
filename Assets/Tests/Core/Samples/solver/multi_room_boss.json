@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "multi_room_boss",
+  "name": "multi_room_boss",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 5, "h": 3 },
+      "tiles": [
+        "#####",
+        "#...#",
+        "#####"
+      ],
+      "entities": [
+
+      ]
+    },
+    {
+      "id": "r2",
+      "size": { "w": 5, "h": 3 },
+      "tiles": [
+        "#####",
+        "#...#",
+        "#####"
+      ],
+      "entities": [
+
+      ]
+    },
+    {
+      "id": "r3",
+      "size": { "w": 5, "h": 3 },
+      "tiles": [
+        "#####",
+        "#...#",
+        "#####"
+      ],
+      "entities": [
+        { "id": "e1", "type": "boss", "pos": [2, 1] }
+      ]
+    }
+  ],
+  "links": [
+    { "from": { "room": "r1", "pos": [3, 1] }, "to": { "room": "r2", "pos": [1, 1] } },
+    { "from": { "room": "r2", "pos": [3, 1] }, "to": { "room": "r3", "pos": [1, 1] } }
+  ],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r3", "pos": [3, 1], "type": "boss" }
+}

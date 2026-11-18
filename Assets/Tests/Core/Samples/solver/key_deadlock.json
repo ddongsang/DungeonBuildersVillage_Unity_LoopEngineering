@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "key_deadlock",
+  "name": "key_deadlock",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 9, "h": 5 },
+      "tiles": [
+        "#########",
+        "#.......#",
+        "###.#####",
+        "###.#####",
+        "#########"
+      ],
+      "entities": [
+        { "id": "e1", "type": "key_small", "pos": [2, 1] },
+        { "id": "e2", "type": "door_locked", "pos": [3, 2], "params": { "lock": "key_small" } },
+        { "id": "e3", "type": "key_small", "pos": [3, 3] },
+        { "id": "e4", "type": "door_locked", "pos": [5, 1], "params": { "lock": "key_small" } },
+        { "id": "e5", "type": "door_locked", "pos": [6, 1], "params": { "lock": "key_small" } }
+      ]
+    }
+  ],
+  "links": [],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r1", "pos": [7, 1], "type": "exit" }
+}

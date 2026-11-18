@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "two_keys",
+  "name": "two_keys",
+  "author": { "id": "u1", "name": "a" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 9, "h": 3 },
+      "tiles": [
+        "#########",
+        "#.......#",
+        "#########"
+      ],
+      "entities": [
+        { "id": "e1", "type": "key_small", "pos": [2, 1] },
+        { "id": "e2", "type": "door_locked", "pos": [3, 1], "params": { "lock": "key_small" } },
+        { "id": "e3", "type": "key_small", "pos": [4, 1] },
+        { "id": "e4", "type": "door_locked", "pos": [5, 1], "params": { "lock": "key_small" } }
+      ]
+    }
+  ],
+  "links": [],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r1", "pos": [7, 1], "type": "exit" }
+}
