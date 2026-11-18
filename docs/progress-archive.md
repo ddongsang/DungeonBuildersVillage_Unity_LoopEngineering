@@ -9,3 +9,4 @@
 - 2026-11-13: M0 하네스 검증 완료. `test-core.ps1`은 .NET 8 런타임 부재로 실패해 csproj를 `net10.0`으로 변경 후 7개 통과. `test-unity.ps1`도 EditMode 7개 통과(`Exiting with code 0 (Ok)`), `DBV.Core`/`DBV.Core.Tests` asmdef 컴파일 확인.
 - 2026-11-13: 시범 루프(반복 1회): 던전 모델/Validator 구현(`Assets/Scripts/Core/Dungeon`), 테스트 39개 추가. `test-core.ps1` 46/46 통과, `test-unity.ps1` EditMode 46/46 통과(exit 0). 커밋 c02ab95. 시작 때 가드: 주간 32%. 샘플 오류 1건을 샘플 쪽 수정으로 해결(검증기 불변).
 - 2026-11-13: JSON 직렬화 방식을 b+(Newtonsoft 단일 스택, 던전만 엄격 매핑)로 결정하고 `decisions.md`에 기록. `com.unity.nuget.newtonsoft-json` 3.2.1 추가(`manifest.json`, `DBV.Core.asmdef`, `.csproj`), dotnet 쪽은 Unity 번들에 맞춰 13.0.2. 적용 후 `test-core.ps1` 46/46, `test-unity.ps1` 46/46 통과. 커밋 `b832b8e`(docs), `f9601b1`(config).
+- 2026-11-16: P2 결정 반영: 엔티티 id는 던전 전체 유일, params는 type별 규칙(`DUNGEON_SCHEMA.md` §2.1~2.3 신설). Validator에 오류 코드 3개와 `LockNames` 추가, 테스트 11개 추가. `test-core.ps1` 57/57, `test-unity.ps1` 57/57 통과. 커밋 `d88f647`(docs), `815dc47`(feat).
