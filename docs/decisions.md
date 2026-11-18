@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-18: M2 솔버 규칙 선택 승인 (P-M2-1) — 도착 칸 막힘, 시작 칸, 상태 수 정의, 테스트 asmdef Newtonsoft
+**Context**: M2 루프가 명세가 닫지 않은 규칙 6건을 구현으로 골랐다(`PuzzleModel.cs`).
+**Decision**: (1) 링크 도착 칸에 미해제 문, 폭탄벽, 적, 블록, 벽/구덩이가 있으면 그 이동은 불가능하다(도착 칸에서는 열지도 처치하지도 않는다. 줍기와 스위치 효과는 적용). (2) 시작 칸의 문/폭탄벽/블록은 열거나 밀지 않는다(줍기, 스위치, 적 처치만). (3) 링크 끝점 칸의 엔티티는 정상 규칙으로 처리한 뒤 반대편으로 이동한다. (4) `StatesExplored`는 발견한 서로 다른 상태 수(초기 포함), `MaxStates`는 이 수가 상한에 닿은 뒤 새 상태가 나올 때 `StateLimitExceeded`. (5) Unsolvable 사유의 완화 문제는 문/블록/폭탄벽/적을 바닥으로 보되 링크는 그대로 따른다. (6) 테스트 asmdef(`DBV.Core.Tests`)가 `Unity.Nuget.Newtonsoft-Json`을 참조하고 `precompiledReferences`에 `Newtonsoft.Json.dll`을 추가하며(`overrideReferences: true`라서 DLL을 직접 적어야 컴파일된다, 참조만 추가했을 때는 CS0246), 솔버 샘플 `manifest.json`은 Newtonsoft로 읽는다.
+**Alternatives considered**: (1) 도착 칸에서도 열쇠로 문을 열고 적을 처치. (6) manifest를 한 줄에 객체 하나로 두고 정규식 파싱.
+**Why this**: (1) 명세 문구("막혀 있으면(미해제 문, 벽, 블록, 적 등)")와 일치하고 맵 제작자가 의도하지 않은 우회를 막는다. (6) 샘플이 늘어도 형식 제약 없이 표준 파서를 쓴다.
+**Trade-offs accepted**: 테스트 asmdef가 Newtonsoft에 의존한다(Core는 이미 의존). (1)은 도착 칸에 적이 서 있으면 낙하/문 이동이 막혀 일부 배치가 해결 불가가 된다.
+
 ## 2026-11-18: M1 루프 결과 반영 — 순수성 점검 패턴, Reader 엄격성, 테스트 단언 규칙
 **Context**: M1 루프가 제안 3건(P-M1-1~3)을 남겼다. (1) 순수성 점검이 `IClock`/`IRandom`의 "쓰지 마라" 안내 주석에 걸렸고, 명세의 `Select-String -Recurse`는 존재하지 않는 옵션이라 그대로는 실행되지 않았다. (2) Newtonsoft가 후행 쉼표, 작은따옴표, `NaN`, `1e999`, `[1,,2]`를 받아들여 Reader에 엄격 검사를 추가했다. (3) Unity NUnit에서 `Does.Not.Contain(<enum>)`이 컴파일되지 않아 Unity 테스트가 한 번 실패했다.
 **Decision**: (1) 순수성 점검은 `Get-ChildItem ... -Recurse -Filter *.cs | Select-String -Pattern '^\s*[^/\s].*(...)'`로 주석 줄을 제외한다(M1/M2/M3 명세 반영, 주석 문구는 그대로). (2) 표준이 아닌 JSON은 모두 `InvalidJson`으로 거부하는 것을 공식 규칙으로 하고 `DUNGEON_SCHEMA.md` §2.1과 M1 명세에 적는다. (3) 컬렉션 부정 단언은 `Has.None.EqualTo`를 쓴다는 규칙을 `CLAUDE.md` Architecture rules에 올린다.

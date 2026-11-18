@@ -4,10 +4,10 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M1 던전 코어(`63f9f51`)와 M2 솔버(`8efd8fe`) 완료. 다음은 M3 경제 `/goal`(Sonnet, M2와 독립)과 PROPOSALS P-M2-1 검토.
+M1 던전 코어(`63f9f51`)와 M2 솔버(`8efd8fe`) 완료. 다음은 M3 경제 `/goal`(Sonnet, M2와 독립). P-M2-1은 승인되어 `decisions.md`에 반영됨.
 
 ## Recently done
-- 2026-11-18: M2 솔버 `/goal` 완료(반복 1회, Sonnet 5.5, 승격 없음). `DungeonSolver`(BFS, 최단 경로, 상태 수/`IClock` 시간 상한 시 Unknown), `PuzzleModel`(이동 규칙 한 곳), `SolverOptions`/`SolveResult`, `Replay`, 샘플 16개(해결 가능 7, 불가능 7, 판정 불가 2)와 manifest, 테스트 160개 추가. `test-core.ps1` 281/281, `test-unity.ps1` 281/281(exit 0), 순수성 점검 출력 없음. `multi_room_boss` 골든을 7→6으로 정정(손으로 재계산, `PROPOSALS.md` 기록). 명세가 닫지 않은 규칙 선택 6건은 P-M2-1. 커밋 `8efd8fe`(feat). 시작 때 주간 사용률 5%.
+- 2026-11-18: M2 솔버 `/goal` 완료(반복 1회, Sonnet 5.5, 승격 없음). `DungeonSolver`(BFS, 최단 경로, 상태 수/`IClock` 시간 상한 시 Unknown), `PuzzleModel`(이동 규칙 한 곳), `SolverOptions`/`SolveResult`, `Replay`, 샘플 16개(해결 가능 7, 불가능 7, 판정 불가 2)와 manifest, 테스트 160개 추가. `test-core.ps1` 281/281, `test-unity.ps1` 281/281(exit 0), 순수성 점검 출력 없음. `multi_room_boss` 골든을 7→6으로 정정(손으로 재계산, 사람이 6 확인함). 명세가 닫지 않은 규칙 선택 6건(P-M2-1)은 승인됨. 커밋 `8efd8fe`(feat). 시작 때 주간 사용률 5%.
 - 2026-11-18: M1 제안 P-M1-1~3 승인 반영. 순수성 점검을 주석 제외 패턴으로 바꾸고(`Select-String`에 `-Recurse`가 없어 원래 명령은 실행 불가였음, 명세 3개 수정), Reader 엄격성을 `DUNGEON_SCHEMA.md` §2.1 공식 규칙으로 올리고, Unity NUnit 단언 규칙을 `CLAUDE.md`에 추가. `decisions.md`에 ADR 1건. 문서만 변경, 코드와 테스트는 그대로.
 - 2026-11-18: M1 던전 코어(나머지) `/goal` 완료(반복 2회, 첫 무인 루프). `DungeonReader`(엄격 읽기, 후행 쉼표/NaN 등 비표준 JSON 거부 포함), `DungeonWriter`(결정적 출력), `DungeonLoader`, `RoomGraph`, `EntityType.ItemBomb`, 링크 `OneWay`, `DungeonLimits.MaxFileBytes/MaxJsonDepth`, 샘플 24개, 테스트 121개 추가. `test-core.ps1` 178/178, `test-unity.ps1` 178/178(exit 0). 순수성 점검은 `IClock`/`IRandom`의 기존 주석 2줄만 걸림(실사용 없음, PROPOSALS P-M1-1). 커밋 `aa520c4`(docs), `63f9f51`(feat). 시작 때 주간 사용률 3%.
 - 2026-11-18: 기획 세션: M1~M3 구현 명세(`docs/specs/m1-dungeon-core.md`, `m2-solver.md`, `m3-economy.md`, 모두 템플릿 §0 통과)와 `/goal` 프롬프트(`LOOPS.md`) 작성. 열린 결정 확정: 실시간 전투(솔버는 퍼즐 레이어만), Gold 성장과 일반/하드 모드와 주간 한도, 첫 던전 시간 문제 해결(생산량 2.5배, 시작 Wood 50), 오프라인 상한 24시간, 링크 자동 이동과 `oneWay`. ECONOMY/GDD/SCHEMA 갱신과 ADR 5건 추가. 문서만 변경. 커밋 대기.
@@ -19,7 +19,6 @@ M1 던전 코어(`63f9f51`)와 M2 솔버(`8efd8fe`) 완료. 다음은 M3 경제 
 - [ ] `git push` (사용자가 직접). `origin/master`는 `f9601b1`이고 이후 커밋은 푸시 전
 - [ ] `docs/specs/m1-dungeon-core.md` §10 구현 커밋(`63f9f51`) 기록과 명세 상태 갱신(구현이 끝나면 `_archive/`)
 - [ ] M3 경제 `/goal`(Sonnet 5.5, M2와 독립)
-- [ ] M2 샘플 `steps` 골든 검토(사람이 센 값. `multi_room_boss`는 7→6 정정됨, `PROPOSALS.md` 참고)와 P-M2-1 승인/수정
 - [ ] `docs/specs/m2-solver.md` §10 구현 커밋(`8efd8fe`) 기록과 명세 `_archive/` 이동
 
 ## Blocked / Open questions
@@ -42,4 +41,4 @@ M1 던전 코어(`63f9f51`)와 M2 솔버(`8efd8fe`) 완료. 다음은 M3 경제 
 - 시작/목표/연결 위치가 벽 위인지, 연결이 문 엔티티와 맞는지 같은 의미 검증은 Validator가 아니라 솔버(M2) 범위다.
 - 문서 구조: `docs/design/`(기획, 사람 소유), `docs/specs/`(구현 명세, 루프의 입력, 구현이 끝나면 `_archive/`), 운영 문서는 `docs/` 루트. 경로는 `docs/design/GDD.md`처럼 전체 경로로 적는다. `ops/` 폴더는 `BLOCKED.md`와 `reports/`가 늘면 그때 검토.
 - 파일을 `git mv`한 뒤 `git add`에 옛 경로를 넣으면 명령 전체가 실패한다(`pathspec ... did not match`). 커밋 전에 `git add`의 종료 코드와 `git diff --cached --stat`로 스테이징 목록이 계획과 같은지 확인한다.
-- 솔버 구조: 규칙은 `Core/Dungeon/Solver/PuzzleModel.cs` 한 곳(상태는 int[]: 방,x,y,열쇠,보스열쇠,폭탄,블록 위치,해제 비트). 새 기믹(갈고리, 색깔 문)은 스키마, 명세, 샘플, `PuzzleModel` 순서로 추가한다. 샘플 manifest는 한 줄에 객체 하나(테스트 asmdef에 Newtonsoft 참조 없음). Bash heredoc이 한글/따옴표 섞인 긴 코드에서 깨지면 Write 도구를 쓴다.
+- 솔버 구조: 규칙은 `Core/Dungeon/Solver/PuzzleModel.cs` 한 곳(상태는 int[]: 방,x,y,열쇠,보스열쇠,폭탄,블록 위치,해제 비트). 새 기믹(갈고리, 색깔 문)은 스키마, 명세, 샘플, `PuzzleModel` 순서로 추가한다. 샘플 manifest는 Newtonsoft로 읽는다(테스트 asmdef에 참조 추가됨, 결정 기록 참고). Bash heredoc이 한글/따옴표 섞인 긴 코드에서 깨지면 Write 도구를 쓴다.
