@@ -39,47 +39,35 @@ namespace DBV.Core.Village
             return type == BuildingType.LumberYard ? ResourceType.Wood : ResourceType.Stone;
         }
 
-        private static long BaseProduction(BuildingType type)
+        private static long[] ProductionTable(BuildingType type)
         {
             return type == BuildingType.LumberYard
-                ? EconomyTable.LumberYardBaseProductionPerHour
-                : EconomyTable.QuarryBaseProductionPerHour;
+                ? EconomyTable.LumberYardProductionPerHour
+                : EconomyTable.QuarryProductionPerHour;
         }
 
-        private static Resources BaseCost(BuildingType type)
+        private static long[] CostTable(BuildingType type)
         {
-            return type == BuildingType.LumberYard ? EconomyTable.LumberYardBaseCost : EconomyTable.QuarryBaseCost;
+            return type == BuildingType.LumberYard
+                ? EconomyTable.LumberYardLevelCostWood
+                : EconomyTable.QuarryLevelCostWood;
         }
 
-        private static long Pow(long b, int e)
-        {
-            long r = 1;
-            for (int i = 0; i < e; i++) r = checked(r * b);
-            return r;
-        }
-
-        /// <summary>시간당 생산 = floor(기본 x 3^(L-1) / 2^(L-1)). 레벨 0은 0.</summary>
+        /// <summary>시간당 생산(레벨 표 조회). 레벨 0은 0. 표 밖의 레벨은 ArgumentOutOfRangeException.</summary>
         public static long ProductionPerHour(BuildingType type, int level)
         {
-            if (level <= 0) return 0;
-            long num = checked(BaseProduction(type) * Pow(EconomyTable.ProductionGrowthNumerator, level - 1));
-            return num / Pow(EconomyTable.ProductionGrowthDenominator, level - 1);
+            if (level == 0) return 0;
+            long[] table = ProductionTable(type);
+            if (level < 0 || level > table.Length) throw new ArgumentOutOfRangeException(nameof(level));
+            return table[level - 1];
         }
 
-        /// <summary>레벨 targetLevel(1 이상)로 만드는 비용 = ceil(기본 x 18^(L-1) / 10^(L-1)).</summary>
+        /// <summary>레벨 targetLevel(1 이상)로 만드는 Wood 비용(레벨 표 조회).</summary>
         public static Resources LevelCost(BuildingType type, int targetLevel)
         {
-            if (targetLevel < 1) throw new ArgumentOutOfRangeException(nameof(targetLevel));
-            long num = Pow(EconomyTable.CostGrowthNumerator, targetLevel - 1);
-            long den = Pow(EconomyTable.CostGrowthDenominator, targetLevel - 1);
-            Resources b = BaseCost(type);
-            return new Resources(CeilScale(b.Wood, num, den), CeilScale(b.Stone, num, den), CeilScale(b.Gold, num, den));
-        }
-
-        private static long CeilScale(long value, long num, long den)
-        {
-            long n = checked(value * num);
-            return (n + den - 1) / den;
+            long[] table = CostTable(type);
+            if (targetLevel < 1 || targetLevel > table.Length) throw new ArgumentOutOfRangeException(nameof(targetLevel));
+            return new Resources(table[targetLevel - 1], 0, 0);
         }
 
         public bool IsMaxLevel(BuildingType type)

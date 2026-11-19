@@ -35,21 +35,21 @@ namespace DBV.Core.Economy
     {
         // ---- 시간 ----
         public const int OfflineCapHours = 24;           // [임시] 생산과 정산 양쪽의 오프라인 상한
-        public const int MaxBuildingLevel = 10;          // [임시]
         public const long SecondsPerHour = 3600;
 
         // ---- 시작 자원 ----
         public static readonly Resources StartBalances = new Resources(50, 0, 0); // [임시] 시작 Wood 50
 
         // ---- 마을 ----
-        public const long LumberYardBaseProductionPerHour = 75;  // Wood, Lv1
-        public const long QuarryBaseProductionPerHour = 50;      // Stone, Lv1
-        public const long ProductionGrowthNumerator = 3;         // 레벨당 x1.5 = 3/2
-        public const long ProductionGrowthDenominator = 2;
-        public static readonly Resources LumberYardBaseCost = new Resources(20, 0, 0);
-        public static readonly Resources QuarryBaseCost = new Resources(30, 0, 0);
-        public const long CostGrowthNumerator = 18;              // 레벨당 x1.8 = 18/10
-        public const long CostGrowthDenominator = 10;
+        // 레벨 표(ECONOMY.md 2절, [임시]). 인덱스 = 레벨 - 1. 비용은 그 레벨로 올리는 Wood 비용.
+        // 처음에는 "생산 x1.5, 비용 x1.8"로 뽑았고 이후에는 이 표가 기준이다. 최대 레벨 = 표 길이.
+        public static readonly long[] LumberYardProductionPerHour = { 75, 112, 168, 253, 379, 569, 854, 1281, 1922, 2883 }; // Wood
+        public static readonly long[] LumberYardLevelCostWood = { 20, 36, 65, 117, 210, 378, 681, 1225, 2204, 3968 };
+        public static readonly long[] QuarryProductionPerHour = { 50, 75, 112, 168, 253, 379, 569, 854, 1281, 1922 };      // Stone
+        public static readonly long[] QuarryLevelCostWood = { 30, 54, 97, 175, 315, 567, 1021, 1837, 3306, 5951 };
+
+        /// <summary>건물 최대 레벨 = 레벨 표 길이. 표 길이가 두 건물에서 같아야 한다(테스트가 확인).</summary>
+        public static int MaxBuildingLevel => LumberYardProductionPerHour.Length;
 
         // ---- 던전 ----
         public const string RoomKey = "room";

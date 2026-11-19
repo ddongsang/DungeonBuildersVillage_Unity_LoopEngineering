@@ -49,6 +49,7 @@ namespace DBV.Core.Simulation
     {
         public string Name;
         public bool Passed;
+        public bool Judged = true;           // false이면 값만 리포트하고 통과/실패 판정에서 제외
         public string Detail;
     }
 
@@ -94,6 +95,11 @@ namespace DBV.Core.Simulation
 
                     if (kind == BotKind.Wasteful)
                     {
+                        BuyEverything(village);
+                    }
+                    else if (run.DungeonCompleted && kind == BotKind.Idle)
+                    {
+                        // 방치 봇도 완성 후 접속 때 구매 가능한 업그레이드를 모두 산다(명세 4절).
                         BuyEverything(village);
                     }
                     else if (!run.DungeonCompleted)
@@ -264,15 +270,28 @@ namespace DBV.Core.Simulation
                     });
                 }
 
+                // 낭비 봇은 판정에서 제외하고 값만 남긴다(ECONOMY.md 5절, 던전 확장 싱크 도입 전까지).
                 checks.Add(new RangeCheck
                 {
                     Name = run.Kind.ToString().ToLowerInvariant() + ".consumption_ratio",
                     Passed = run.ConsumptionRatio >= EconomyTable.ConsumptionRatioMin,
+                    Judged = run.Kind != BotKind.Wasteful,
                     Detail = Fmt(run.ConsumptionRatio)
                 });
             }
 
             return checks;
+        }
+
+        /// <summary>판정 대상(Judged) 항목이 모두 통과했는가.</summary>
+        public static bool AllJudgedPassed(IList<RangeCheck> checks)
+        {
+            foreach (RangeCheck c in checks)
+            {
+                if (c.Judged && !c.Passed) return false;
+            }
+
+            return true;
         }
 
         private static string Fmt(double v)
@@ -317,7 +336,8 @@ namespace DBV.Core.Simulation
             sb.Append("check,result,value\n");
             foreach (RangeCheck c in Judge(runs))
             {
-                sb.Append(c.Name).Append(',').Append(c.Passed ? "PASS" : "FAIL").Append(',').Append(c.Detail).Append('\n');
+                string result = !c.Judged ? "INFO" : (c.Passed ? "PASS" : "FAIL");
+                sb.Append(c.Name).Append(',').Append(result).Append(',').Append(c.Detail).Append('\n');
             }
 
             return sb.ToString();

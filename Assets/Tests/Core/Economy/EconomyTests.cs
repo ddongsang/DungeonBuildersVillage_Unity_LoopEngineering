@@ -113,12 +113,54 @@ namespace DBV.Core.Tests.Economy
             Assert.AreEqual(175, VillageModel.LevelCost(BuildingType.Quarry, 4).Wood);
         }
 
-        // 명세 6절 골든은 채석장 L3 = 97이지만 같은 명세의 식 ceil(30 x 18^2 / 10^2) = ceil(97.2) = 98과 어긋난다.
-        // 식을 따라 98로 구현하고, 불일치는 docs/PROPOSALS.md P-M3-1에 기록했다(사람 결정 필요).
+        // 레벨 표는 ECONOMY.md 2절과 일치해야 한다(채석장 L3 = 97, decisions.md 2026-11-19).
         [Test]
-        public void QuarryUpgradeCost_L3_FollowsFormula()
+        public void QuarryUpgradeCost_L3_Is97()
         {
-            Assert.AreEqual(98, VillageModel.LevelCost(BuildingType.Quarry, 3).Wood);
+            Assert.AreEqual(97, VillageModel.LevelCost(BuildingType.Quarry, 3).Wood);
+        }
+
+        [Test]
+        public void LevelTables_MatchEconomyDoc_AllTenLevels()
+        {
+            long[] lumP = { 75, 112, 168, 253, 379, 569, 854, 1281, 1922, 2883 };
+            long[] lumC = { 20, 36, 65, 117, 210, 378, 681, 1225, 2204, 3968 };
+            long[] quaP = { 50, 75, 112, 168, 253, 379, 569, 854, 1281, 1922 };
+            long[] quaC = { 30, 54, 97, 175, 315, 567, 1021, 1837, 3306, 5951 };
+            Assert.AreEqual(10, EconomyTable.MaxBuildingLevel);
+            for (int l = 1; l <= 10; l++)
+            {
+                Assert.AreEqual(lumP[l - 1], VillageModel.ProductionPerHour(BuildingType.LumberYard, l), "lumber prod L" + l);
+                Assert.AreEqual(lumC[l - 1], VillageModel.LevelCost(BuildingType.LumberYard, l).Wood, "lumber cost L" + l);
+                Assert.AreEqual(quaP[l - 1], VillageModel.ProductionPerHour(BuildingType.Quarry, l), "quarry prod L" + l);
+                Assert.AreEqual(quaC[l - 1], VillageModel.LevelCost(BuildingType.Quarry, l).Wood, "quarry cost L" + l);
+            }
+        }
+
+        [Test]
+        public void LevelTables_HaveEqualLength_AndAreMonotonic()
+        {
+            Assert.AreEqual(EconomyTable.LumberYardProductionPerHour.Length, EconomyTable.LumberYardLevelCostWood.Length);
+            Assert.AreEqual(EconomyTable.LumberYardProductionPerHour.Length, EconomyTable.QuarryProductionPerHour.Length);
+            Assert.AreEqual(EconomyTable.LumberYardProductionPerHour.Length, EconomyTable.QuarryLevelCostWood.Length);
+            long[][] all =
+            {
+                EconomyTable.LumberYardProductionPerHour, EconomyTable.LumberYardLevelCostWood,
+                EconomyTable.QuarryProductionPerHour, EconomyTable.QuarryLevelCostWood
+            };
+            foreach (long[] t in all)
+            {
+                for (int i = 1; i < t.Length; i++) Assert.Greater(t[i], t[i - 1]);
+            }
+        }
+
+        [Test]
+        public void LevelLookup_OutOfRange_Throws()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => VillageModel.LevelCost(BuildingType.Quarry, 0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => VillageModel.LevelCost(BuildingType.Quarry, 11));
+            Assert.Throws<ArgumentOutOfRangeException>(() => VillageModel.ProductionPerHour(BuildingType.LumberYard, 11));
+            Assert.AreEqual(0, VillageModel.ProductionPerHour(BuildingType.LumberYard, 0));
         }
 
         [Test]
@@ -483,10 +525,49 @@ namespace DBV.Core.Tests.Economy
             Assert.IsFalse(EconomySimulator.Judge(new[] { idleDormant })[0].Passed, "20% is out of range (< 20% required)");
             Assert.IsTrue(EconomySimulator.Judge(new[] { idleFine })[0].Passed);
 
-            var lowSpend = new BotRun { Kind = BotKind.Wasteful, ConsumptionRatio = 0.29 };
-            var okSpend = new BotRun { Kind = BotKind.Wasteful, ConsumptionRatio = 0.3 };
-            Assert.IsFalse(EconomySimulator.Judge(new[] { lowSpend })[0].Passed);
-            Assert.IsTrue(EconomySimulator.Judge(new[] { okSpend })[0].Passed);
+            var lowIdle = new BotRun { Kind = BotKind.Idle, DungeonCompleted = true, DormantRatio = 0.0, ConsumptionRatio = 0.29 };
+            var okIdle = new BotRun { Kind = BotKind.Idle, DungeonCompleted = true, DormantRatio = 0.0, ConsumptionRatio = 0.3 };
+            Assert.IsFalse(EconomySimulator.AllJudgedPassed(EconomySimulator.Judge(new[] { lowIdle })));
+            Assert.IsTrue(EconomySimulator.AllJudgedPassed(EconomySimulator.Judge(new[] { okIdle })));
+        }
+
+        // 낭비 봇은 소비 비율 판정에서 제외된다(ECONOMY.md 5절). 값은 리포트에 남는다.
+        [Test]
+        public void Judge_WastefulBot_IsInformationalOnly()
+        {
+            var wasteful = new BotRun { Kind = BotKind.Wasteful, ConsumptionRatio = 0.01 };
+            List<RangeCheck> checks = EconomySimulator.Judge(new[] { wasteful });
+            Assert.AreEqual(1, checks.Count);
+            Assert.IsFalse(checks[0].Judged);
+            Assert.IsFalse(checks[0].Passed);
+            Assert.IsTrue(EconomySimulator.AllJudgedPassed(checks));
+
+            var sim = new EconomySimulator();
+            StringAssert.Contains("wasteful.consumption_ratio,INFO,", sim.BuildReport(sim.RunAll()));
+        }
+
+        // 방치 봇은 던전 완성 후에도 업그레이드를 산다(명세 4절)
+        [Test]
+        public void IdleBot_KeepsUpgradingAfterDungeon()
+        {
+            BotRun idle = new EconomySimulator().Run(BotKind.Idle);
+            Assert.IsTrue(idle.DungeonCompleted);
+            Assert.Greater(idle.LumberYardLevel, 1);
+            Assert.Greater(idle.QuarryLevel, 1);
+        }
+
+        // 허용 범위 판정 (ECONOMY.md 5절, 명세 5-7, 5-8): 판정 대상이 전부 범위 안
+        [Test]
+        public void RealSimulation_AllJudgedChecksPass()
+        {
+            var sim = new EconomySimulator();
+            List<RangeCheck> checks = EconomySimulator.Judge(sim.RunAll());
+            foreach (RangeCheck c in checks)
+            {
+                if (c.Judged) Assert.IsTrue(c.Passed, c.Name + " = " + c.Detail);
+            }
+
+            Assert.IsTrue(EconomySimulator.AllJudgedPassed(checks));
         }
     }
 }
