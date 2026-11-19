@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-19: 보호 대상 파일은 `ask`가 아니라 `deny`로 막는다 (루프 권한 프롬프트)
+**Context**: M1~M3 루프에서 권한 요청이 반복돼 자는 동안 일하게 한다는 목적에 어긋났다. 편집 기록 약 215건 중 `ask` 규칙 대상이 약 23건(`ECONOMY.md` 10, `.claude/**` 4, `.csproj` 4, `asmdef` 3, `scripts` 1, `Packages/ProjectSettings` 1)이었고, 루프에는 답할 사람이 없어 그 자리에서 멈춘다. 앱 세션 권한 모드가 프로젝트 `defaultMode`를 덮어쓰는 것으로 의심된다.
+**Decision**: `.claude/settings.json`의 `ask` 10개(`ECONOMY.md`, `scripts/**`, `Tools/CoreTests/*.csproj`, `**/*.asmdef`, `Packages/manifest.json`, `ProjectSettings/**`, `.gitignore`, `.claude/**`, `git remote`)를 모두 `deny`로 옮기고 `ask`는 비운다. `defaultMode`는 `auto`로 한다. 막힌 작업은 `PROPOSALS.md`/`BLOCKED.md`에 적고 넘어간다.
+**Alternatives considered**: `ask` 유지(루프가 멈춤), 규칙 삭제(검증기 보호 상실), 루프 때만 bypass 모드(`deny`도 우회될 위험).
+**Why this**: 검증기 무결성 규칙을 지키면서 루프가 멈추지 않는다. 사람이 고쳐야 하는 파일은 낮의 대화 모드에서 직접 편집한다.
+**Trade-offs accepted**: 에이전트가 `.claude/**`와 `scripts/**`를 고칠 수 없어서, 허용 목록 보강이나 스킬 수정은 사용자가 직접 하거나 `deny`를 잠시 빼야 한다. 자동 모드에서 어떤 요청이 아직 걸리는지는 첫 무인 루프에서 확인한다.
+
 ## 2026-11-19: 마을 레벨 값을 데이터 표로, 소비 비율 판정을 최적·방치 봇으로 한정 (P-M3-1, P-M3-2)
 **Context**: M3 시뮬레이터가 소비 비율 0.3을 방치 봇(0.158)과 낭비 봇(0.078)이 못 채운다고 판정했다. 방치 봇은 명세가 완성 후 구매를 금지해서, 낭비 봇은 최대 레벨 10 이후 싱크가 없어서였다. 또 명세 식 `ceil(30×18²/10²)=98`과 골든 97이 어긋났고, 식 방식은 최대 레벨을 올리면 `long` 오버플로가 났다.
 **Decision**: (1) 레벨별 생산량과 비용은 계산식 대신 `ECONOMY.md` §2의 표를 `EconomyTable`에 그대로 옮겨 조회한다(채석장 L3 = 97, 이후 사람이 칸 단위로 조정). (2) 방치 봇은 던전 완성 후에도 접속 때 구매 가능한 업그레이드를 모두 산다. (3) 낭비 봇은 소비 비율 판정에서 제외하고 값만 리포트한다. 던전 확장 싱크가 들어오면(M4 이후) 다시 적용한다. 최대 레벨은 10 그대로.
