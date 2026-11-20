@@ -4,22 +4,23 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M1(`63f9f51`), M2(`8efd8fe`), M3 경제 완료(허용 범위 판정 전부 통과). 다음은 M4(카메라 결정 포함)이고, 완료된 명세 3개의 `_archive/` 이동과 §10 구현 커밋 기록이 남아 있다.
+M1(`63f9f51`), M2(`8efd8fe`), M3 경제 완료. M4 명세(`docs/specs/m4-unity-view.md`)와 `LOOPS.md`의 M4 `/goal`이 확정됐다. 변경을 커밋한 뒤 M4 루프를 시작한다. 완료된 명세 3개의 `_archive/` 이동과 §10 구현 커밋 기록이 남아 있다.
 
 ## Recently done
+- 2026-11-20: M4 명세 확정(대화 모드). 카메라 쿼터뷰, 이동은 실시간 + 칸 규칙 호출(`DungeonSession`/`PlayerMotion`), 검증은 NUnit + PlayMode 굵은 시나리오 5개. `m4-unity-view.md`, `LOOPS.md`의 M4 `/goal`, GDD §4/§9-6, `decisions.md` ADR 1건, asmdef 3개(`DBV.Unity`, `EditTests`, `PlayTests`). 발견: `.claude/settings.json`의 `Edit(scripts/**)`가 `Assets/Scripts/**`까지 막아 `Edit(/scripts/**)`로 수정. 코드와 테스트는 변경 없음.
 - 2026-11-19: 루프 권한 프롬프트 정리(대화 모드). M1~M3 편집 기록 분석 결과 `ask` 규칙 대상 편집이 약 23건(`ECONOMY.md` 10, `.claude/**` 4, `.csproj` 4, `asmdef` 3 등)이었음. `.claude/settings.json`의 `ask` 10개를 `deny`로 이전(`.claude/**` 포함, 루프와 에이전트가 설정을 못 고침), `defaultMode`는 사용자가 `auto`로 변경. `decisions.md` ADR 1건. 테스트 코드는 변경 없음.
 - 2026-11-19: M3 사람 결정 반영(대화 모드). 소비 비율 판정을 최적·방치 봇으로 한정(낭비 봇은 값만 리포트), 방치 봇은 완성 후에도 업그레이드 구매, 마을 레벨 생산/비용을 계산식 대신 L1~L10 표로 전환(채석장 L3 = 97, 오버플로 제거). `ECONOMY.md` §2/§5, `m3-economy.md` §4~§7, `decisions.md` ADR 1건, `PROPOSALS.md` 정리. 측정: 최적 첫 던전 3.9h, 방치 휴면 0%·소비 비율 0.664, 최적 1.04, 낭비 0.078(INFO). `test-core.ps1` 320/320, `test-unity.ps1` 320/320(exit 0). 라이선스 문제(198)로 한 번 못 돌렸다가 Hub 로그인 후 통과.
 - 2026-11-18: M3 경제 `/goal`(반복 1회, Sonnet 5.5, 승격 없음) 구현 완료, 허용 범위 일부 미충족으로 "사람 결정 필요" 종료. `Resources`/`Ledger`, `VillageModel`(벌목장/채석장), `DungeonCosts`/`DungeonOperation`(휴면), `EconomySimulator`+3종 봇+CSV 리포트, `EconomyTable`(모든 수치 한 곳). 테스트 33개 추가: `test-core.ps1` 314/314, `test-unity.ps1` 314/314(exit 0), Village↔Dungeon 상호 참조 점검과 순수성 점검 출력 없음. 측정: 최적 봇 첫 던전 3.9h(통과), 방치 봇 휴면 0%(통과), 소비 비율 최적 1.04 통과 / **방치 0.158, 낭비 0.078 실패**(≥0.3 필요). 수치와 테스트는 고치지 않음. 채석장 L3 골든 97이 명세 식(98)과 어긋나 식을 따름. 커밋 `ce0e5cc`(feat). 시작 때 주간 사용률 8%.
 - 2026-11-18: M2 솔버 `/goal` 완료(반복 1회, Sonnet 5.5, 승격 없음). `DungeonSolver`(BFS, 최단 경로, 상태 수/`IClock` 시간 상한 시 Unknown), `PuzzleModel`(이동 규칙 한 곳), `SolverOptions`/`SolveResult`, `Replay`, 샘플 16개(해결 가능 7, 불가능 7, 판정 불가 2)와 manifest, 테스트 160개 추가. `test-core.ps1` 281/281, `test-unity.ps1` 281/281(exit 0), 순수성 점검 출력 없음. `multi_room_boss` 골든을 7→6으로 정정(손으로 재계산, 사람이 6 확인함). 명세가 닫지 않은 규칙 선택 6건(P-M2-1)은 승인됨. 커밋 `8efd8fe`(feat). 시작 때 주간 사용률 5%.
 - 2026-11-18: M1 제안 P-M1-1~3 승인 반영. 순수성 점검을 주석 제외 패턴으로 바꾸고(`Select-String`에 `-Recurse`가 없어 원래 명령은 실행 불가였음, 명세 3개 수정), Reader 엄격성을 `DUNGEON_SCHEMA.md` §2.1 공식 규칙으로 올리고, Unity NUnit 단언 규칙을 `CLAUDE.md`에 추가. `decisions.md`에 ADR 1건. 문서만 변경, 코드와 테스트는 그대로.
 - 2026-11-18: M1 던전 코어(나머지) `/goal` 완료(반복 2회, 첫 무인 루프). `DungeonReader`(엄격 읽기, 후행 쉼표/NaN 등 비표준 JSON 거부 포함), `DungeonWriter`(결정적 출력), `DungeonLoader`, `RoomGraph`, `EntityType.ItemBomb`, 링크 `OneWay`, `DungeonLimits.MaxFileBytes/MaxJsonDepth`, 샘플 24개, 테스트 121개 추가. `test-core.ps1` 178/178, `test-unity.ps1` 178/178(exit 0). 순수성 점검은 `IClock`/`IRandom`의 기존 주석 2줄만 걸림(실사용 없음, PROPOSALS P-M1-1). 커밋 `aa520c4`(docs), `63f9f51`(feat). 시작 때 주간 사용률 3%.
-- 2026-11-18: 기획 세션: M1~M3 구현 명세(`docs/specs/m1-dungeon-core.md`, `m2-solver.md`, `m3-economy.md`, 모두 템플릿 §0 통과)와 `/goal` 프롬프트(`LOOPS.md`) 작성. 열린 결정 확정: 실시간 전투(솔버는 퍼즐 레이어만), Gold 성장과 일반/하드 모드와 주간 한도, 첫 던전 시간 문제 해결(생산량 2.5배, 시작 Wood 50), 오프라인 상한 24시간, 링크 자동 이동과 `oneWay`. ECONOMY/GDD/SCHEMA 갱신과 ADR 5건 추가. 문서만 변경. 커밋 대기.
 
 ## Next up
 - [ ] `git push` (사용자가 직접). `origin/master`는 `f9601b1`이고 이후 커밋은 푸시 전
 - [ ] `docs/specs/m1-dungeon-core.md` §10 구현 커밋(`63f9f51`) 기록과 명세 상태 갱신(구현이 끝나면 `_archive/`)
 - [ ] `docs/specs/m3-economy.md` §10 구현 커밋 기록(`ce0e5cc` 및 이번 커밋)과 `_archive/` 이동
-- [ ] M4 명세 작성(GDD §9 카메라 결정 포함)
+- [ ] 변경 커밋(`docs:` M4 명세/GDD/ADR/LOOPS, `config:` settings/asmdef)
+- [ ] M4 `/goal` 실행(`LOOPS.md` "M4 Unity 뷰"; Unity Editor 닫고 `git status` 깨끗하게)
 - [ ] 던전 확장 싱크 설계(낭비 봇 소비 비율 재적용 조건, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] `docs/specs/m2-solver.md` §10 구현 커밋(`8efd8fe`) 기록과 명세 `_archive/` 이동
 - [ ] 첫 무인 루프에서 남은 프롬프트 확인 후 Bash/PowerShell 허용 목록 보강(`Set-Location ...; powershell -File ...`처럼 이어 붙인 명령이 규칙에 안 맞았을 가능성). `.claude/**`가 deny라 사용자가 직접 편집
@@ -27,13 +28,13 @@ M1(`63f9f51`), M2(`8efd8fe`), M3 경제 완료(허용 범위 판정 전부 통�
 ## Blocked / Open questions
 - Git LFS / `.gitattributes` 미설정. 바이너리 아트가 들어오기 전에 결정 필요.
 - 루프 중 5시간 한도 도달 후 자동 재개가 이 환경에서 동작하는지 미검증(FM에서는 동작했다고 함).
-- GDD §9는 카메라(6번)만 남음(M4 전용). 나머지는 확정 또는 [임시]로 정리됨.
 - 낭비 봇의 무한 누적(최대 레벨 이후)은 던전 확장 싱크가 들어올 때까지 검증하지 않음(`decisions.md` 2026-11-19).
 - 아직 시험하지 못한 것: 에디터 열림 검사(코드 10), `deny` 규칙(`ask`에서 이전)과 `.meta` 편집 차단, 마감 도달, 5시간 한도 재개. 확인됨: 스킬 호출, 세션 가드, 자동 커밋, Unity 배치 테스트, 반복 사이 가드(2회).
 - M1 루프 중 `RoomGraph.cs` 쓰기가 "permission request aborted"로 1회 취소됨(`acceptEdits` 설정에도 발생. 세션 권한 모드 선택기가 프로젝트 `defaultMode`를 덮어쓰는 것으로 의심). `defaultMode`는 `auto`로 바꿨다. 다음 루프 전에 새 세션 선택기가 "자동"으로 시작하는지 확인하고, 아니면 `/goal` 전에 직접 바꾼다.
 - `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
+- `.claude/settings.json`의 `Edit` 패턴은 Windows에서 대소문자를 구분하지 않고 어느 깊이에서든 매치된다(`scripts/**`가 `Assets/Scripts/**`까지 막았음). 루트 폴더만 막으려면 `/scripts/**`처럼 앞에 `/`를 붙인다. 새 `deny`를 넣을 때 `Assets` 하위와 겹치는지 확인한다. 새 `Assets/Scripts` 쓰기는 M4 루프에서 처음 시험된다.
 - Core 테스트는 dotnet `net10.0`에서 돈다. Core는 `LangVersion 9.0` 유지. 최종 API 호환 확인은 Unity 테스트.
 - 루프 세션 상태는 `Logs/loop/session.json` (`CLAUDE.md`의 "Loop session guard" 참고).
 - Unity 배치모드 테스트 결과는 `Logs/cli/unity-<Platform>-results.xml`. 에디터가 열려 있으면 `test-unity.ps1`이 코드 10으로 끝나며, 10/11/198은 "실행 못 함"이라 3연속 실패 카운트에 넣지 않는다.

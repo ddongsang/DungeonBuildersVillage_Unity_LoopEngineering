@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-20: M4 카메라는 쿼터뷰, 이동은 실시간 + 칸 규칙 호출, 검증은 NUnit + PlayMode 굵은 시나리오
+**Context**: M4(Unity 뷰) 명세를 쓰면서 카메라(GDD §9-6), 이동 방식, Unity 검증 범위를 정해야 했다. GDD는 실시간 전투가 확정이고 솔버는 칸 단위다.
+**Decision**: (1) 고정 카메라는 쿼터뷰(직교, 방 단위, 방 전환은 즉시 컷). (2) 플레이어 이동은 실시간이고 칸 중앙에서만 방향을 바꾸며, 칸에 들어갈 때 Core `DungeonSession`(솔버와 같은 `PuzzleModel` 규칙)을 호출한다. (3) M4 검증은 Core NUnit, Unity EditMode, PlayMode 굵은 시나리오 5개이고, PlayMode는 `Tick()`을 직접 호출해 프레임 의존을 없앤다. 적 AI/공격은 M4 범위 밖이다.
+**Alternatives considered**: 탑다운 카메라, 자유 이동과 연속 충돌 판정, PlayMode를 넓게 자동화.
+**Why this**: 쿼터뷰가 꿈꾸는 섬 분위기에 가깝다. 솔버와 규칙을 공유하면 해결 가능으로 판정된 던전은 실시간으로도 깰 수 있다. PlayMode는 프레임 타이밍과 입력 시뮬레이션 때문에 불안정해지기 쉬워 굵은 시나리오로 제한한다.
+**Trade-offs accepted**: 틱 사이 시각 보간이 없어 조작감이 거칠 수 있다(점검 후 결정). 가까운 벽을 낮추는 처리로 쿼터뷰에서 일부 시야 손실이 있다. 자유 이동의 대각선 감각은 포기한다.
+
 ## 2026-11-19: 보호 대상 파일은 `ask`가 아니라 `deny`로 막는다 (루프 권한 프롬프트)
 **Context**: M1~M3 루프에서 권한 요청이 반복돼 자는 동안 일하게 한다는 목적에 어긋났다. 편집 기록 약 215건 중 `ask` 규칙 대상이 약 23건(`ECONOMY.md` 10, `.claude/**` 4, `.csproj` 4, `asmdef` 3, `scripts` 1, `Packages/ProjectSettings` 1)이었고, 루프에는 답할 사람이 없어 그 자리에서 멈춘다. 앱 세션 권한 모드가 프로젝트 `defaultMode`를 덮어쓰는 것으로 의심된다.
 **Decision**: `.claude/settings.json`의 `ask` 10개(`ECONOMY.md`, `scripts/**`, `Tools/CoreTests/*.csproj`, `**/*.asmdef`, `Packages/manifest.json`, `ProjectSettings/**`, `.gitignore`, `.claude/**`, `git remote`)를 모두 `deny`로 옮기고 `ask`는 비운다. `defaultMode`는 `auto`로 한다. 막힌 작업은 `PROPOSALS.md`/`BLOCKED.md`에 적고 넘어간다.

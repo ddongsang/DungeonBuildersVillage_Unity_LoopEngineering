@@ -60,7 +60,7 @@
 /goal M0 하네스를 검증한다. 완료 조건: (1) powershell -File scripts/test-core.ps1 이 통과한다, (2) scripts/test-unity.ps1 이 통과하거나, 실행 불가면 그 사유를 docs/BLOCKED.md에 적는다, (3) Assets/Scripts/Core 와 Assets/Tests/Core 의 asmdef가 Unity에서 컴파일된다(Unity 로그로 확인). 하네스(csproj, scripts)의 오류는 이 작업에서만 고칠 수 있다. CLAUDE.md의 루프 운영 규칙을 따른다. 종료 시 end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
-실행 순서: **M1(나머지) → M2, M3**(M2와 M3는 서로 독립, 어느 쪽이 먼저여도 된다). 각 명세의 §0 점검이 모두 체크된 것을 확인한 뒤 시작한다. 모델: M1과 M3는 기본(Sonnet 5.5), **M2는 Opus 5.5로 시작하는 것을 추천**(CLAUDE.md 승격 기준 a).
+실행 순서: **M1(나머지) → M2, M3 → M4**(M2와 M3는 서로 독립, 어느 쪽이 먼저여도 된다). 각 명세의 §0 점검이 모두 체크된 것을 확인한 뒤 시작한다. 모델: M1과 M3는 기본(Sonnet 5.5), **M2는 Opus 5.5로 시작하는 것을 추천**(CLAUDE.md 승격 기준 a).
 
 ### M1 던전 코어(나머지)
 명세: `docs/specs/m1-dungeon-core.md`
@@ -97,6 +97,20 @@
 기준 문서: docs/specs/m3-economy.md (전체), docs/design/ECONOMY.md §2~§6.
 완료 조건: docs/specs/m3-economy.md §5 의 1~10을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(불변식 6개 테스트, 골든 값, 결정성, Village와 Dungeon 상호 비참조 점검, 순수성 점검, 허용 범위 판정, test-unity.ps1).
 제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 시간은 IClock, 모든 경제 수치는 EconomyTable 한 곳. docs/design/ECONOMY.md(허용 범위 포함)는 수정하지 않는다. 시뮬레이터가 허용 범위 밖이면 수치와 테스트를 고치지 않고, 측정값과 조정 제안을 docs/PROPOSALS.md에 쓴 뒤 "사람 결정 필요"로 종료한다(명세 §5-9).
+상한: 반복 최대 20회. 마감은 기본값을 쓴다.
+종료: end-of-day 스킬을 루프 모드로 실행한다.
+```
+
+### M4 Unity 뷰
+명세: `docs/specs/m4-unity-view.md` · 선행: M1~M3 완료, 명세 §8 사람 선행 작업(asmdef 3개) 완료, 변경 커밋(`git status` 깨끗) · 기본 모델: Sonnet
+```
+/goal [M4 Unity 뷰]
+목적: 던전 1개를 플레이스홀더(프리미티브)로 실시간 플레이할 수 있는 Unity 뷰를 만든다. 규칙은 Core(DungeonSession, PlayerMotion)에 두고 Unity는 그리기, 입력, 쿼터뷰 카메라만 맡는다.
+범위: Assets/Scripts/Core/Dungeon/Play, Assets/Scripts/Unity, Assets/Editor(PlaySceneMenu만), Assets/Content/Dungeons, Assets/Tests/Core, Assets/Tests/Unity, ASSET_REQUESTS.md만 건드린다. 범위 밖: 적 AI/전투, 마을 화면, 에디터(M5), 저장, 사운드, undo, asmdef/csproj/manifest/ProjectSettings/scripts 수정, 씬/프리팹 YAML 직접 편집.
+기준 문서: docs/specs/m4-unity-view.md (전체, §4가 규칙, §6이 검증 데이터), docs/specs/m2-solver.md §4, docs/specs/DUNGEON_SCHEMA.md.
+완료 조건: docs/specs/m4-unity-view.md §5 의 1~10을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(조건 11은 사람 확인이라 "사람 확인 필요"로 적는다).
+제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 시간은 틱 정수, [임시] 값은 상수로 분리, 아트는 플레이스홀더와 ArtManifest ID만, 이동 규칙을 Unity에 복제하지 않는다. 기대값을 바꿔 통과시키지 않는다. 명세가 틀렸다고 판단되면 docs/PROPOSALS.md에 쓰고 멈춘다. 같은 실패가 2번 나오면 systematic-debugging 스킬을 쓴다.
+반복 순서: Core(세션, 모션) → 콘텐츠 → Unity 뷰 → Unity 테스트. test-unity.ps1은 Unity 코드를 건드린 반복과 마지막 반복(EditMode와 PlayMode 둘 다)에서만 돌린다.
 상한: 반복 최대 20회. 마감은 기본값을 쓴다.
 종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
