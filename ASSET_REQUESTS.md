@@ -13,3 +13,20 @@
 | ID | 용도 | 형식/크기 | 스타일 | 우선순위 | 상태 |
 |---|---|---|---|---|---|
 | (예) tile.floor.stone | 던전 바닥 | 3D 모듈 1×1 칸, 프리팹 또는 FBX | 로우폴리 | P1 | requested |
+| tile.floor | 던전 바닥 칸 | 3D 모듈 1×1, 프리팹 또는 FBX | 로우폴리 | P2 | requested (M4 플레이스홀더: 단색 납작 큐브) |
+| tile.wall | 던전 벽 칸(가까운 변은 낮은 벽 변형 필요) | 3D 모듈 1×1×1 + 낮은 변형 | 로우폴리 | P2 | requested (M4 플레이스홀더: 단색 큐브) |
+| tile.pit | 구덩이 칸 | 3D 모듈 1×1 | 로우폴리 | P2 | requested (M4 플레이스홀더: 어두운 낮은 큐브) |
+| marker.start | 시작 칸 표식 | 바닥 데칼 또는 작은 모델 | 단순 | P2 | requested (M4 플레이스홀더: 파란 원판) |
+| marker.goal | 목표 칸 표식 | 바닥 데칼 또는 작은 모델 | 단순 | P2 | requested (M4 플레이스홀더: 노란 원판) |
+| player | 플레이어 캐릭터 | 3D 모델 1칸 크기, 4방향 | 로우폴리 | P2 | requested (M4 플레이스홀더: 파란 캡슐) |
+| entity.key_small | 소형 열쇠 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 노란 구) |
+| entity.key_boss | 보스 열쇠 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 빨간 구) |
+| entity.door_locked | 잠긴 문 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4 플레이스홀더: 갈색 큐브) |
+| entity.switch | 스위치(눌림 상태 변형 필요) | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 초록 원판) |
+| entity.door_switch | 스위치로 열리는 문 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4 플레이스홀더: 청록 큐브) |
+| entity.push_block | 미는 블록 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4 플레이스홀더: 주황 큐브) |
+| entity.bomb_wall | 폭탄으로 부서지는 벽 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4 플레이스홀더: 회갈색 큐브) |
+| entity.item_bomb | 폭탄 아이템 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 검은 구) |
+| entity.hook_point | 갈고리 지점(후속 기믹) | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 회색 원기둥) |
+| entity.enemy_basic | 기본 적 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 붉은 캡슐) |
+| entity.boss | 보스 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 보라 캡슐) |
