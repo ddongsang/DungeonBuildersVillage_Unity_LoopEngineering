@@ -282,6 +282,40 @@ namespace DBV.Core.Dungeon.Solver
             return false;
         }
 
+        // --- 읽기 전용 접근자 (플레이 세션용, 규칙은 위의 한 곳에만 있다) ---
+
+        public int EntityCount { get { return _all.Count; } }
+
+        public int BlockCount { get { return _blockEntity.Length; } }
+
+        public EntityData EntityAt(int index) { return _all[index]; }
+
+        public int EntityRoom(int index) { return _allRoom[index]; }
+
+        public int BlockEntityIndex(int block) { return _blockEntity[block]; }
+
+        public int RoomIndexOf(int[] s) { return s[HRoom]; }
+
+        public int XOfState(int[] s) { return s[HX]; }
+
+        public int YOfState(int[] s) { return s[HY]; }
+
+        public int SmallKeysOf(int[] s) { return s[HSmall]; }
+
+        public bool HasBossKeyIn(int[] s) { return s[HBoss] != 0; }
+
+        public bool HasBombIn(int[] s) { return s[HBomb] != 0; }
+
+        public bool IsEntityGone(int[] s, int entity) { return IsGone(s, entity); }
+
+        public int BlockCell(int[] s, int block) { return s[_blockStart + block]; }
+
+        public static int CellRoom(int cell) { return RoomOf(cell); }
+
+        public static int CellX(int cell) { return XOf(cell); }
+
+        public static int CellY(int cell) { return YOf(cell); }
+
         private bool IsFloor(int room, int x, int y)
         {
             return x >= 0 && y >= 0 && x < _roomW[room] && y < _roomH[room] && _tiles[room][y][x] == TileLegend.Floor;

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "first-dungeon",
+  "name": "첫 번째 던전",
+  "author": { "id": "dbv", "name": "DBV" },
+  "rooms": [
+    {
+      "id": "r1",
+      "size": { "w": 9, "h": 7 },
+      "tiles": [
+        "#########",
+        "#.......#",
+        "#.#####.#",
+        "#.......#",
+        "#.#####.#",
+        "#.......#",
+        "#########"
+      ],
+      "entities": [
+        { "id": "r1_key", "type": "key_small", "pos": [7, 1] },
+        { "id": "r1_door", "type": "door_locked", "pos": [4, 5], "params": { "lock": "key_small" } }
+      ]
+    },
+    {
+      "id": "r2",
+      "size": { "w": 9, "h": 7 },
+      "tiles": [
+        "#########",
+        "#...#...#",
+        "#...#.###",
+        "#...#...#",
+        "#...#..##",
+        "#.......#",
+        "#########"
+      ],
+      "entities": [
+        { "id": "r2_bomb", "type": "item_bomb", "pos": [1, 4] },
+        { "id": "r2_wall", "type": "bomb_wall", "pos": [4, 5] },
+        { "id": "r2_switch", "type": "switch", "pos": [7, 5], "params": { "targets": ["r2_door"] } },
+        { "id": "r2_door", "type": "door_switch", "pos": [6, 1] }
+      ]
+    },
+    {
+      "id": "r3",
+      "size": { "w": 9, "h": 5 },
+      "tiles": [
+        "#########",
+        "###.#####",
+        "#.......#",
+        "#...#####",
+        "#########"
+      ],
+      "entities": [
+        { "id": "r3_block", "type": "push_block", "pos": [3, 2] },
+        { "id": "r3_enemy", "type": "enemy_basic", "pos": [5, 2] },
+        { "id": "r3_boss", "type": "boss", "pos": [6, 2] }
+      ]
+    }
+  ],
+  "links": [
+    { "from": { "room": "r1", "pos": [7, 5] }, "to": { "room": "r2", "pos": [1, 1] }, "oneWay": true },
+    { "from": { "room": "r2", "pos": [7, 1] }, "to": { "room": "r3", "pos": [1, 2] } }
+  ],
+  "start": { "room": "r1", "pos": [1, 1] },
+  "goal": { "room": "r3", "pos": [7, 2], "type": "boss" }
+}
