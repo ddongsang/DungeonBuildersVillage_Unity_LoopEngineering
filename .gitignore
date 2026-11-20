@@ -40,3 +40,6 @@
 # OS
 .DS_Store
 Thumbs.db
+
+# Unity가 자동 생성하는 씬 템플릿 기본값 (프로젝트 설정 아님)
+/ProjectSettings/SceneTemplateSettings.json
