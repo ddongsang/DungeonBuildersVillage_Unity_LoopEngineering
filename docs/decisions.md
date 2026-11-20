@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-20: M4 구현 선택 승인 (P-M4-1 포함) — PlayMode asmdef, InternalsVisibleTo, 도착 이벤트 반영
+**Context**: M4 루프가 명세가 닫지 않은 선택 몇 가지를 구현으로 정했고, 명세 §8 A3의 PlayTests asmdef 형식(Editor 전용)이 틀렸다. `-Platform PlayMode`가 `total=0`으로 끝났다.
+**Decision**: (1) PlayMode 테스트 asmdef는 `includePlatforms: []`로 둔다(사람이 수정, 이후 `total=6 passed=6`). (2) Core에 `InternalsVisibleTo("DBV.Core.Tests")`를 두어 테스트가 `PuzzleModel`(internal)과 `DungeonSession`을 직접 대조한다. (3) `PuzzleModel`에는 읽기 전용 접근자만 공개하고 이동 규칙은 그대로 한 곳에 둔다. (4) 시각 변화는 도착 이벤트 때 반영하고, 뷰가 화면에 반영한 상태(`ViewState`)를 따로 둔다.
+**Alternatives considered**: PlayMode 시나리오를 EditMode에서만 실행(실제 PlayMode 환경 검증 불가), 테스트용으로 `PuzzleModel`을 public으로 공개, 세션에 규칙 복제.
+**Why this**: 규칙이 한 곳이라 솔버와 세션이 어긋날 수 없고, PlayMode 실행으로 씬 로드와 오브젝트 생성까지 검증된다.
+**Trade-offs accepted**: Core가 테스트 어셈블리 이름을 안다. PlayMode 테스트가 EditMode 실행에서 빠진다. `ViewState`가 세션 상태를 일부 중복 보관한다.
+
 ## 2026-11-20: M4 카메라는 쿼터뷰, 이동은 실시간 + 칸 규칙 호출, 검증은 NUnit + PlayMode 굵은 시나리오
 **Context**: M4(Unity 뷰) 명세를 쓰면서 카메라(GDD §9-6), 이동 방식, Unity 검증 범위를 정해야 했다. GDD는 실시간 전투가 확정이고 솔버는 칸 단위다.
 **Decision**: (1) 고정 카메라는 쿼터뷰(직교, 방 단위, 방 전환은 즉시 컷). (2) 플레이어 이동은 실시간이고 칸 중앙에서만 방향을 바꾸며, 칸에 들어갈 때 Core `DungeonSession`(솔버와 같은 `PuzzleModel` 규칙)을 호출한다. (3) M4 검증은 Core NUnit, Unity EditMode, PlayMode 굵은 시나리오 5개이고, PlayMode는 `Tick()`을 직접 호출해 프레임 의존을 없앤다. 적 AI/공격은 M4 범위 밖이다.

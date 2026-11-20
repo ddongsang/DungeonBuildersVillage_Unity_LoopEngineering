@@ -1,6 +1,6 @@
 # M4 Unity 뷰 — 구현 명세
 
-> 상태: 초안 · 마지막 업데이트: 2026-11-19
+> 상태: 구현됨(수동 플레이 점검 조건 11 제외) · 마지막 업데이트: 2026-11-20
 > 이 명세를 기준으로 `/goal`이 구현하고 검증한다. 승인 전에는 루프에 넘기지 않는다.
 
 ## 0. 루프 준비 점검 (모두 체크되어야 무인 루프에 넘긴다)
@@ -113,10 +113,10 @@ Unity 쪽은 규칙을 갖지 않는다. 막히는지, 줍는지, 열리는지�
 Open Questions: (없음)
 
 **사람 선행 작업**(대화 모드에서 이 명세 승인 후 처리, 이것이 끝나야 루프를 시작한다):
-- [ ] A1. `Assets/Scripts/Unity/DBV.Unity.asmdef`(참조: `DBV.Core`, `Unity.InputSystem`, `Unity.ugui`/`UnityEngine.UI`, `Unity.Nuget.Newtonsoft-Json` 필요 시)
-- [ ] A2. `Assets/Tests/Unity/EditMode/DBV.Unity.EditTests.asmdef`(Editor 전용, 기존 Core 테스트 asmdef와 같은 형식)
-- [ ] A3. `Assets/Tests/Unity/PlayMode/DBV.Unity.PlayTests.asmdef`(Editor 플랫폼에서 PlayMode로 실행)
-- [ ] A4. `design/GDD.md` §4와 §9-6을 "쿼터뷰 [확정]"으로 갱신(사람 소유 문서라 초안을 보여주고 승인 후), `decisions.md` ADR 1건
+- [x] A1. `Assets/Scripts/Unity/DBV.Unity.asmdef`(참조: `DBV.Core`, `Unity.InputSystem`, `Unity.ugui`/`UnityEngine.UI`, `Unity.Nuget.Newtonsoft-Json` 필요 시)
+- [x] A2. `Assets/Tests/Unity/EditMode/DBV.Unity.EditTests.asmdef`(Editor 전용, 기존 Core 테스트 asmdef와 같은 형식)
+- [x] A3. `Assets/Tests/Unity/PlayMode/DBV.Unity.PlayTests.asmdef`(`includePlatforms: []`, 모든 플랫폼. Editor 전용이면 PlayMode가 테스트를 찾지 못한다: P-M4-1)
+- [x] A4. `design/GDD.md` §4와 §9-6을 "쿼터뷰 [확정]"으로 갱신(사람 소유 문서라 초안을 보여주고 승인 후), `decisions.md` ADR 1건
 - 씬 파일은 YAML을 직접 쓰지 않는다. `Assets/Editor/PlaySceneMenu.cs`(메뉴 `DBV/Create Play Scene`, 빈 오브젝트 + `PlayBootstrap` + 던전 `TextAsset` 지정 후 `Assets/Scenes/PlayScene.unity` 저장)는 루프가 작성하고, 씬 생성은 사람이 수동 점검 때 한 번 실행한다. PlayMode 테스트는 이 씬에 의존하지 않고 코드로 오브젝트를 만든다.
 
 ## 9. 제약
@@ -128,5 +128,5 @@ Open Questions: (없음)
 - 기대값을 구현에 맞춰 바꾸지 않는다. 명세가 틀렸다고 판단되면 `docs/PROPOSALS.md`에 쓰고 멈춘다.
 
 ## 10. 구현 상태와 `/goal`
-- 구현 커밋: (구현 후 기록)
+- 구현 커밋: `5c8d46f`(Core 세션/모션/콘텐츠), `66a0165`(Unity 뷰/테스트), `0a4e1fd`(docs). 조건 11(수동 플레이 점검)은 사람 확인 대기.
 - `/goal` 프롬프트: `docs/LOOPS.md`의 "M4 Unity 뷰"(승인 후 추가). 상한과 마감은 `LOOPS.md` 형식을 따른다. 종료 시 `end-of-day`를 루프 모드로 실행한다.
