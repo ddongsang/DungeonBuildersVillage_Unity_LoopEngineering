@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+using DBV.Core.Dungeon;
+using UnityEngine;
+
+namespace DBV.Unity
+{
+    /// <summary>플레이스홀더 규격: 프리미티브 종류, 색, 크기, 바닥 위 높이(중심의 y).</summary>
+    public struct PlaceholderSpec
+    {
+        public PrimitiveType Primitive;
+        public Color Color;
+        public Vector3 Scale;
+        public float CenterY;
+
+        public PlaceholderSpec(PrimitiveType primitive, Color color, Vector3 scale, float centerY)
+        {
+            Primitive = primitive;
+            Color = color;
+            Scale = scale;
+            CenterY = centerY;
+        }
+    }
+
+    /// <summary>
+    /// 시각 요소는 문자열 ID로만 참조한다 (CLAUDE.md Architecture rule 5). 지금은 모든 ID가 프리미티브 플레이스홀더이고,
+    /// 실제 아트가 들어오면 이 표의 규격만 바꾼다. GameObject.CreatePrimitive는 이 파일에서만 호출한다.
+    /// </summary>
+    public static class ArtManifest
+    {
+        public const string TileFloor = "tile.floor";
+        public const string TileWall = "tile.wall";
+        public const string TilePit = "tile.pit";
+        public const string MarkerGoal = "marker.goal";
+        public const string MarkerStart = "marker.start";
+        public const string Player = "player";
+
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+
+        private static readonly Dictionary<string, PlaceholderSpec> Specs = Build();
+
+        private static Dictionary<string, PlaceholderSpec> Build()
+        {
+            var cube = PrimitiveType.Cube;
+            var d = new Dictionary<string, PlaceholderSpec>
+            {
+                { TileFloor, new PlaceholderSpec(cube, new Color(0.62f, 0.58f, 0.5f), new Vector3(1f, 0.1f, 1f), -0.05f) },
+                { TileWall, new PlaceholderSpec(cube, new Color(0.35f, 0.33f, 0.38f), new Vector3(1f, 1f, 1f), 0.5f) },
+                { TilePit, new PlaceholderSpec(cube, new Color(0.08f, 0.08f, 0.1f), new Vector3(1f, 0.1f, 1f), -0.35f) },
+                { MarkerGoal, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.85f, 0.2f), new Vector3(0.8f, 0.02f, 0.8f), 0.02f) },
+                { MarkerStart, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.3f, 0.7f, 1f), new Vector3(0.7f, 0.02f, 0.7f), 0.02f) },
+                { Player, new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.2f, 0.6f, 1f), new Vector3(0.6f, 0.5f, 0.6f), 0.5f) },
+                { "entity.key_small", new PlaceholderSpec(PrimitiveType.Sphere, new Color(1f, 0.9f, 0.2f), new Vector3(0.4f, 0.4f, 0.4f), 0.4f) },
+                { "entity.key_boss", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.9f, 0.2f, 0.2f), new Vector3(0.5f, 0.5f, 0.5f), 0.4f) },
+                { "entity.door_locked", new PlaceholderSpec(cube, new Color(0.55f, 0.35f, 0.15f), new Vector3(0.9f, 0.9f, 0.9f), 0.45f) },
+                { "entity.switch", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.2f, 0.9f, 0.4f), new Vector3(0.6f, 0.05f, 0.6f), 0.05f) },
+                { "entity.door_switch", new PlaceholderSpec(cube, new Color(0.2f, 0.6f, 0.4f), new Vector3(0.9f, 0.9f, 0.9f), 0.45f) },
+                { "entity.push_block", new PlaceholderSpec(cube, new Color(0.7f, 0.5f, 0.3f), new Vector3(0.9f, 0.9f, 0.9f), 0.45f) },
+                { "entity.bomb_wall", new PlaceholderSpec(cube, new Color(0.45f, 0.4f, 0.4f), new Vector3(0.95f, 0.95f, 0.95f), 0.475f) },
+                { "entity.item_bomb", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.1f, 0.1f, 0.1f), new Vector3(0.45f, 0.45f, 0.45f), 0.3f) },
+                { "entity.hook_point", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.7f, 0.7f, 0.7f), new Vector3(0.3f, 0.5f, 0.3f), 0.5f) },
+                { "entity.enemy_basic", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.85f, 0.25f, 0.25f), new Vector3(0.5f, 0.4f, 0.5f), 0.4f) },
+                { "entity.boss", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.6f, 0.1f, 0.5f), new Vector3(0.9f, 0.7f, 0.9f), 0.7f) },
+            };
+            return d;
+        }
+
+        public static IReadOnlyCollection<string> AllIds
+        {
+            get { return Specs.Keys; }
+        }
+
+        public static bool TryGet(string id, out PlaceholderSpec spec)
+        {
+            return Specs.TryGetValue(id, out spec);
+        }
+
+        /// <summary>타일 문자(TileLegend)의 ID. 모르는 문자는 null.</summary>
+        public static string IdForTile(char tile)
+        {
+            switch (tile)
+            {
+                case TileLegend.Floor: return TileFloor;
+                case TileLegend.Wall: return TileWall;
+                case TileLegend.Pit: return TilePit;
+                default: return null;
+            }
+        }
+
+        /// <summary>엔티티 종류의 ID. Unknown은 null.</summary>
+        public static string IdForEntity(EntityType type)
+        {
+            switch (type)
+            {
+                case EntityType.KeySmall: return "entity.key_small";
+                case EntityType.KeyBoss: return "entity.key_boss";
+                case EntityType.DoorLocked: return "entity.door_locked";
+                case EntityType.Switch: return "entity.switch";
+                case EntityType.DoorSwitch: return "entity.door_switch";
+                case EntityType.PushBlock: return "entity.push_block";
+                case EntityType.BombWall: return "entity.bomb_wall";
+                case EntityType.HookPoint: return "entity.hook_point";
+                case EntityType.EnemyBasic: return "entity.enemy_basic";
+                case EntityType.Boss: return "entity.boss";
+                case EntityType.ItemBomb: return "entity.item_bomb";
+                default: return null;
+            }
+        }
+
+        /// <summary>
+        /// ID의 플레이스홀더를 parent 아래 basePos(바닥 기준 위치)에 만든다. 콜라이더는 쓰지 않으므로 제거한다.
+        /// heightOverride가 양수이면 높이를 그 값으로 바꾼다(벽 높이 조절용).
+        /// </summary>
+        public static GameObject Create(string id, string objectName, Transform parent, Vector3 basePos, float heightOverride = -1f)
+        {
+            PlaceholderSpec spec;
+            if (!Specs.TryGetValue(id, out spec))
+            {
+                throw new ArgumentException("unknown art id: " + id);
+            }
+
+            GameObject go = GameObject.CreatePrimitive(spec.Primitive);
+            go.name = objectName;
+            Collider col = go.GetComponent<Collider>();
+            if (col != null)
+            {
+                ViewObjects.Dispose(col);
+            }
+
+            Vector3 scale = spec.Scale;
+            float centerY = spec.CenterY;
+            if (heightOverride > 0f)
+            {
+                scale.y = heightOverride;
+                centerY = heightOverride * 0.5f;
+            }
+
+            go.transform.SetParent(parent, false);
+            go.transform.localScale = scale;
+            go.transform.localPosition = basePos + new Vector3(0f, centerY, 0f);
+
+            var block = new MaterialPropertyBlock();
+            block.SetColor(BaseColorId, spec.Color);
+            block.SetColor(ColorId, spec.Color);
+            go.GetComponent<Renderer>().SetPropertyBlock(block);
+            return go;
+        }
+    }
+}

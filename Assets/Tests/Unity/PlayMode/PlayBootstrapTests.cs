@@ -1,0 +1,196 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using DBV.Core.Common;
+using DBV.Core.Dungeon;
+using DBV.Core.Dungeon.Play;
+using DBV.Core.Dungeon.Solver;
+using DBV.Unity;
+using NUnit.Framework;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace DBV.Unity.PlayTests
+{
+    /// <summary>
+    /// docs/specs/m4-unity-view.md §6 PlayMode 굵은 시나리오 5개. 전부 AutoTick=false, 입력은 Tick(held)로 직접 넣는다
+    /// (프레임 대기와 실제 키 입력 없음, 그래서 타이밍에 흔들리지 않는다).
+    /// </summary>
+    public class PlayBootstrapTests
+    {
+        private const string DungeonPath = "Assets/Content/Dungeons/first_dungeon.json";
+        private GameObject _root;
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_root != null)
+            {
+                ViewObjects.Dispose(_root);
+            }
+        }
+
+        private static TextAsset LoadDungeon()
+        {
+#if UNITY_EDITOR
+            return AssetDatabase.LoadAssetAtPath<TextAsset>(DungeonPath);
+#else
+            return null;
+#endif
+        }
+
+        private PlayBootstrap Boot()
+        {
+            var text = LoadDungeon();
+            Assert.IsNotNull(text, "content dungeon missing: " + DungeonPath);
+            _root = new GameObject("TestBootstrap");
+            PlayBootstrap b = _root.AddComponent<PlayBootstrap>();
+            b.AutoTick = false;
+            Assert.IsTrue(b.Initialize(text.text, null));
+            return b;
+        }
+
+        private static List<MoveDirection> SolverPath(PlayBootstrap b)
+        {
+            SolveResult r = DungeonSolver.Solve(b.Session.Dungeon, new SolverOptions(), new ManualClock(new System.DateTime(2026, 1, 1, 0, 0, 0, System.DateTimeKind.Utc)));
+            Assert.AreEqual(SolveStatus.Solvable, r.Status);
+            return r.Path;
+        }
+
+        /// <summary>경로를 "계속 누름"으로 바꿔 넣는다. 반환값은 지나간 방 id의 순서(중복 제거).</summary>
+        private static List<string> Play(PlayBootstrap b, List<MoveDirection> path, int steps)
+        {
+            var rooms = new List<string> { b.Room.RoomId };
+            int total = steps * PlayerMotion.TicksPerCell + 1;
+            for (int t = 1; t <= total; t++)
+            {
+                int step = (t - 1) / PlayerMotion.TicksPerCell;
+                b.Tick(step < steps ? (MoveDirection?)path[step] : null);
+                if (rooms[rooms.Count - 1] != b.Room.RoomId)
+                {
+                    rooms.Add(b.Room.RoomId);
+                }
+            }
+
+            return rooms;
+        }
+
+        private static int ExpectedObjects(PlayBootstrap b)
+        {
+            foreach (RoomData room in b.Session.Dungeon.Rooms)
+            {
+                if (room.Id == b.Room.RoomId)
+                {
+                    return RoomView.ExpectedObjectCount(b.Session.Dungeon, room, b.View);
+                }
+            }
+
+            return -1;
+        }
+
+        // 시나리오 1
+        [UnityTest]
+        public IEnumerator Boot_BuildsStartRoom_AndPlacesPlayerAtStart()
+        {
+            PlayBootstrap b = Boot();
+            yield return null;
+            DungeonData d = b.Session.Dungeon;
+            Assert.AreEqual(d.Start.Room, b.Room.RoomId);
+            Assert.Greater(b.Room.ObjectCount, 0);
+            Assert.AreEqual(ExpectedObjects(b), b.Room.ObjectCount);
+            Vector3 p = b.PlayerObject.transform.localPosition;
+            Assert.AreEqual(d.Start.Pos.X, p.x, 0.001f);
+            Assert.AreEqual(-d.Start.Pos.Y, p.z, 0.001f);
+        }
+
+        // 시나리오 2
+        [UnityTest]
+        public IEnumerator SolverPath_AsHeldKey_ClearsDungeon_AndShowsClear()
+        {
+            PlayBootstrap b = Boot();
+            yield return null;
+            List<MoveDirection> path = SolverPath(b);
+            Play(b, path, path.Count);
+            Assert.IsTrue(b.Session.IsCleared);
+            Assert.IsTrue(b.ClearedShown);
+            StringAssert.Contains("CLEARED", b.HudText);
+        }
+
+        // 시나리오 3
+        [UnityTest]
+        public IEnumerator BlockedDirection_DoesNotMovePlayer()
+        {
+            PlayBootstrap b = Boot();
+            yield return null;
+            Vector3 before = b.PlayerObject.transform.localPosition;
+            for (int i = 0; i < 5; i++)
+            {
+                b.Tick(MoveDirection.Up); // 시작 칸 위는 벽
+            }
+
+            b.UpdatePlayerTransform();
+            Assert.IsFalse(b.Motion.IsMoving);
+            Assert.AreEqual(0, b.Session.MoveCount);
+            Assert.AreEqual(before, b.PlayerObject.transform.localPosition);
+        }
+
+        // 시나리오 4
+        [UnityTest]
+        public IEnumerator RoomChange_RebuildsRoomAndReframesCamera()
+        {
+            PlayBootstrap b = Boot();
+            yield return null;
+            List<MoveDirection> path = SolverPath(b);
+            List<string> rooms = Play(b, path, path.Count);
+            CollectionAssert.AreEqual(new[] { "r1", "r2", "r3" }, rooms);
+
+            Assert.AreEqual("r3", b.Room.RoomId);
+            Assert.AreEqual(ExpectedObjects(b), b.Room.ObjectCount);
+            CameraFrame f = QuarterViewCamera.Frame(9, 5, b.ViewCamera.aspect); // r3는 9x5
+            Assert.AreEqual(f.OrthoSize, b.ViewCamera.orthographicSize, 0.001f);
+            Assert.AreEqual(f.Position.x, b.ViewCamera.transform.position.x, 0.001f);
+            Assert.AreEqual(f.Position.z, b.ViewCamera.transform.position.z, 0.001f);
+        }
+
+        // 시나리오 5
+        [UnityTest]
+        public IEnumerator Restart_ReturnsToStart_WithSameObjectCount()
+        {
+            PlayBootstrap b = Boot();
+            yield return null;
+            int initialCount = b.Room.ObjectCount;
+            string startRoom = b.Room.RoomId;
+            List<MoveDirection> path = SolverPath(b);
+            Play(b, path, path.Count);
+            Assert.IsTrue(b.ClearedShown);
+
+            b.Restart();
+            Assert.AreEqual(startRoom, b.Room.RoomId);
+            Assert.AreEqual(initialCount, b.Room.ObjectCount);
+            Assert.AreEqual(0, b.Session.MoveCount);
+            Assert.IsFalse(b.ClearedShown);
+            Assert.IsFalse(b.Motion.IsMoving);
+            Vector3 p = b.PlayerObject.transform.localPosition;
+            DungeonData d = b.Session.Dungeon;
+            Assert.AreEqual(d.Start.Pos.X, p.x, 0.001f);
+            Assert.AreEqual(-d.Start.Pos.Y, p.z, 0.001f);
+        }
+
+        [UnityTest]
+        public IEnumerator Initialize_RejectsBadDungeon_AndBuildsNothing()
+        {
+            _root = new GameObject("TestBootstrapBad");
+            PlayBootstrap b = _root.AddComponent<PlayBootstrap>();
+            b.AutoTick = false;
+            LogAssert.Expect(LogType.Error, new Regex("DBV: dungeon load failed"));
+            Assert.IsFalse(b.Initialize("{}", null));
+            yield return null;
+            Assert.IsNull(b.Session);
+            Assert.IsNull(b.Room);
+            Assert.IsNull(b.PlayerObject);
+        }
+    }
+}
