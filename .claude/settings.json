@@ -22,7 +22,7 @@
     "ask": [],
     "deny": [
       "Edit(docs/design/ECONOMY.md)",
-      "Edit(scripts/**)",
+      "Edit(/scripts/**)",
       "Edit(Tools/CoreTests/*.csproj)",
       "Edit(**/*.asmdef)",
       "Edit(Packages/manifest.json)",
