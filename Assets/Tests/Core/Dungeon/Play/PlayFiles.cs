@@ -57,6 +57,21 @@ namespace DBV.Core.Tests.Dungeon.Play
             return list;
         }
 
+        /// <summary>manifest.json에서 expected가 unsolvable인 파일 이름.</summary>
+        public static List<string> UnsolvableSolverSamples()
+        {
+            var list = new List<string>();
+            foreach (JObject o in JArray.Parse(File.ReadAllText(Path.Combine(SolverRoot, "manifest.json"))))
+            {
+                if ((string)o["expected"] == "unsolvable")
+                {
+                    list.Add((string)o["file"]);
+                }
+            }
+
+            return list;
+        }
+
         /// <summary>manifest.json의 모든 파일 이름(미지원 엔티티 샘플 제외).</summary>
         public static List<string> PlayableSolverSamples()
         {

@@ -14,6 +14,7 @@ namespace DBV.Core.Dungeon.Play
         private readonly PuzzleModel _model;
         private readonly Dictionary<string, int> _entityIndex = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _blockIndex = new Dictionary<string, int>();
+        private readonly List<MoveDirection> _history = new List<MoveDirection>();
         private int[] _state;
 
         private DungeonSession(DungeonData dungeon, PuzzleModel model)
@@ -72,6 +73,9 @@ namespace DBV.Core.Dungeon.Play
         public bool IsCleared { get { return _model.IsGoal(_state); } }
 
         public int MoveCount { get; private set; }
+
+        /// <summary>Moved가 true였던 이동만 순서대로(클리어 증명의 원본, m5-editor.md §4.3). Restart가 비운다. Count == MoveCount.</summary>
+        public IReadOnlyList<MoveDirection> History { get { return _history; } }
 
         /// <summary>엔티티가 사라졌는가(주운 아이템, 연 문, 부서진 벽, 처치한 적, 누른 스위치). 모르는 id는 ArgumentException.</summary>
         public bool IsEntityGone(string entityId)
@@ -178,6 +182,7 @@ namespace DBV.Core.Dungeon.Play
 
             _state = next;
             MoveCount++;
+            _history.Add(dir);
             return result;
         }
 
@@ -185,6 +190,7 @@ namespace DBV.Core.Dungeon.Play
         {
             _state = _model.Initial();
             MoveCount = 0;
+            _history.Clear();
         }
 
         private int IndexOf(string entityId)
