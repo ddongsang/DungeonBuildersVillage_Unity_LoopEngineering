@@ -30,3 +30,8 @@
 | entity.hook_point | 갈고리 지점(후속 기믹) | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 회색 원기둥) |
 | entity.enemy_basic | 기본 적 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 붉은 캡슐) |
 | entity.boss | 보스 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 보라 캡슐) |
+| marker.link | 방 연결(양방향) 끝점 표식(에디터) | 바닥 데칼 또는 작은 모델 | 단순 | P2 | requested (M5 플레이스홀더: 보라 원판) |
+| marker.link_oneway | 일방 연결(낙하 등) 끝점 표식(에디터) | 바닥 데칼 또는 작은 모델 | 단순 | P2 | requested (M5 플레이스홀더: 주황 원판) |
+| marker.cursor | 에디터 커서(포인터가 가리키는 칸) | 바닥 데칼 | 단순 | P2 | requested (M5 플레이스홀더: 흰 원판) |
+| marker.pending | 에디터 2단계 클릭 도구의 대기 표식 | 바닥 데칼 | 단순 | P2 | requested (M5 플레이스홀더: 분홍 원판) |
+| font.ui | 에디터 UI 한글 폰트(지금은 영문 라벨, 내장 LegacyRuntime 폰트 사용) | TTF/OTF | 가독성 우선 | P2 | requested (UI 정리 때 라벨 언어와 함께 정한다) |

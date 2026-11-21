@@ -49,7 +49,8 @@ namespace DBV.Unity.EditTests
             {
                 "tile.floor", "tile.wall", "tile.pit", "entity.key_small", "entity.key_boss", "entity.door_locked",
                 "entity.switch", "entity.door_switch", "entity.push_block", "entity.bomb_wall", "entity.item_bomb",
-                "entity.hook_point", "entity.enemy_basic", "entity.boss", "marker.goal", "marker.start", "player"
+                "entity.hook_point", "entity.enemy_basic", "entity.boss", "marker.goal", "marker.start", "player",
+                "marker.link", "marker.link_oneway", "marker.cursor", "marker.pending"
             })
             {
                 PlaceholderSpec spec;

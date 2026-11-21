@@ -33,6 +33,10 @@ namespace DBV.Unity
         public const string TilePit = "tile.pit";
         public const string MarkerGoal = "marker.goal";
         public const string MarkerStart = "marker.start";
+        public const string MarkerLink = "marker.link";
+        public const string MarkerLinkOneWay = "marker.link_oneway";
+        public const string MarkerCursor = "marker.cursor";
+        public const string MarkerPending = "marker.pending";
         public const string Player = "player";
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -50,6 +54,10 @@ namespace DBV.Unity
                 { TilePit, new PlaceholderSpec(cube, new Color(0.08f, 0.08f, 0.1f), new Vector3(1f, 0.1f, 1f), -0.35f) },
                 { MarkerGoal, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.85f, 0.2f), new Vector3(0.8f, 0.02f, 0.8f), 0.02f) },
                 { MarkerStart, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.3f, 0.7f, 1f), new Vector3(0.7f, 0.02f, 0.7f), 0.02f) },
+                { MarkerLink, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.7f, 0.4f, 1f), new Vector3(0.7f, 0.02f, 0.7f), 0.03f) },
+                { MarkerLinkOneWay, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.5f, 0.1f), new Vector3(0.7f, 0.02f, 0.7f), 0.03f) },
+                { MarkerCursor, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 1f, 1f), new Vector3(0.95f, 0.02f, 0.95f), 0.06f) },
+                { MarkerPending, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.2f, 0.9f), new Vector3(0.5f, 0.03f, 0.5f), 0.09f) },
                 { Player, new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.2f, 0.6f, 1f), new Vector3(0.6f, 0.5f, 0.6f), 0.5f) },
                 { "entity.key_small", new PlaceholderSpec(PrimitiveType.Sphere, new Color(1f, 0.9f, 0.2f), new Vector3(0.4f, 0.4f, 0.4f), 0.4f) },
                 { "entity.key_boss", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.9f, 0.2f, 0.2f), new Vector3(0.5f, 0.5f, 0.5f), 0.4f) },

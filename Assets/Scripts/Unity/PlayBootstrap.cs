@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using DBV.Core.Dungeon;
+using DBV.Core.Dungeon.Edit;
 using DBV.Core.Dungeon.Play;
 using DBV.Core.Dungeon.Solver;
 using UnityEngine;
@@ -40,6 +41,12 @@ namespace DBV.Unity
 
         /// <summary>도착 이벤트로 클리어를 화면에 반영했는가.</summary>
         public bool ClearedShown { get; private set; }
+
+        /// <summary>
+        /// 처음 클리어한 이동까지의 입력 기록(에디터의 테스트 플레이가 클리어 증명으로 쓴다). 클리어 전에는 null, Restart가 지운다.
+        /// 클리어 이동이 도착하는 틱에 키를 계속 누르고 있으면 다음 이동이 같은 틱에 시작되므로 그 이동은 뺀다.
+        /// </summary>
+        public ClearProof ClearedProof { get; private set; }
 
         public string HudText { get { return _hud; } }
 
@@ -160,12 +167,14 @@ namespace DBV.Unity
                 return;
             }
 
+            int movesBefore = Session.History.Count;
             List<MotionEvent> events = Motion.Tick(held);
+            int startedThisTick = Session.History.Count - movesBefore;
             for (int i = 0; i < events.Count; i++)
             {
                 if (events[i].Type == MotionEventType.Arrived)
                 {
-                    ApplyMove(events[i].Move);
+                    ApplyMove(events[i].Move, startedThisTick);
                 }
             }
         }
@@ -181,6 +190,7 @@ namespace DBV.Unity
             Motion.Reset();
             _viewState.ResetFrom(Session);
             ClearedShown = false;
+            ClearedProof = null;
             ShowRoom(Session.RoomId);
             RefreshHud();
             UpdatePlayerTransform();
@@ -207,7 +217,7 @@ namespace DBV.Unity
             _player.transform.localPosition = p + new Vector3(0f, _player.transform.localScale.y, 0f);
         }
 
-        private void ApplyMove(MoveResult move)
+        private void ApplyMove(MoveResult move, int startedThisTick)
         {
             for (int i = 0; i < move.Events.Count; i++)
             {
@@ -229,11 +239,33 @@ namespace DBV.Unity
                         break;
                     case SessionEventType.Cleared:
                         ClearedShown = true;
+                        if (ClearedProof == null)
+                        {
+                            RecordClearedProof(startedThisTick);
+                        }
+
                         break;
                 }
             }
 
             RefreshHud();
+        }
+
+        private void RecordClearedProof(int startedThisTick)
+        {
+            int count = Session.History.Count - startedThisTick;
+            if (count < 1 || count > ClearProof.MaxMoves)
+            {
+                return;
+            }
+
+            var moves = new List<MoveDirection>(count);
+            for (int i = 0; i < count; i++)
+            {
+                moves.Add(Session.History[i]);
+            }
+
+            ClearedProof = ClearProof.FromMoves(moves);
         }
 
         private void ShowRoom(string roomId)
