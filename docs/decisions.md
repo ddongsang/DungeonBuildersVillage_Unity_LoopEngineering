@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-21: M5 구현 선택 8건 승인 (P-M5-1)
+**Context**: M5 루프가 명세가 닫지 않거나 어긋난 부분을 구현으로 정했다.
+**Decision**: (1) `EditError.NothingToErase`를 추가한다. (2) 값이 바뀌지 않는 명령은 성공이지만 상태, `Revision`, undo를 바꾸지 않는다. (3) 테스트 플레이 증명은 `PlayBootstrap.ClearedProof`(클리어 이동까지 자른 기록)로 만들고 `FromSession`은 Core에 남긴다. (4) 저장 게이트의 솔버 `Unknown` 통과는 코드 분기만 있고 직접 테스트는 없는 채로 둔다(게이트가 `SolverOptions`를 받게 하는 변경은 하지 않음). (5) UI 세부(방 크기 9×7 고정, 오른쪽 버튼/Esc 취소, 초안/저장본은 현재 id 또는 마지막 키, 영문 라벨, 내장 폰트)는 UI 정리 때 함께 다시 정한다. (6) `FileDungeonStorage`는 `dbv_` 접두사, 임시 파일 교체 쓰기, 증명 먼저 쓰기. (7) 퍼즈 테스트 성공 명령 하한은 2000(명세 값이 아니라 커버리지 하한). (8) PlayMode 포인터 경로 테스트는 뷰포트가 0이면 건너뛴다.
+**Alternatives considered**: 명세대로 `FromSession`만 사용(키를 계속 누르면 `TrailingMoves`로 거부), no-op도 `Revision` 증가(undo 항목 폭증), 게이트에 `SolverOptions` 주입.
+**Why this**: 실제 조작에서 깨지는 부분을 피하고 undo를 쓸 만하게 유지한다.
+**Trade-offs accepted**: `Unknown` 통과 경로가 테스트로 보호되지 않는다. 증명 캡처가 `FromSession`과 두 갈래다.
+
 ## 2026-11-21: M5 에디터는 클리어 증명 사이드카, 저장 시 총액 차감, Core 편집 모델 + 최소 UI, 샌드박스 원장
 **Context**: M5(에디터) 명세를 쓰면서 "클리어 후 저장"의 증명 방식, 건설 비용 차감 시점, UI 범위, 저장 위치, 마을 연결을 정해야 했다. 마을은 아직 저장도 화면도 없고 시작 자원(Wood 50)으로는 던전 하나를 저장해 볼 수 없다.
 **Decision**: (1) 제작자 클리어는 입력 리플레이를 `<id>.clear.json`에 따로 저장하고 저장 때마다 `DungeonSession`으로 재생해 검증한다(던전 스키마와 해시 없음). 유효한 증명이 있으면 솔버 `Unknown`도 저장을 허용하고 `Unsolvable`만 거부한다. (2) 건설 비용은 저장(확정) 시 총액을 한 번 차감하고, 재저장은 저장본 대비 증가분만 청구하며 환불은 없다. (3) 편집 규칙, 도구 변환, 예산, 저장 게이트는 Core에 두고 Unity는 포인터/그리기/버튼만 맡는다. (4) 저장은 `IDungeonStorage` 뒤의 로컬 파일(`persistentDataPath`)이고 키는 `[A-Za-z0-9_-]{1,64}`만 허용한다. (5) Unity는 마을과 연결하기 전까지 샌드박스 원장(Wood/Stone 1000)을 쓴다. UI 라벨은 영문, 이름 입력 UI는 없다(UI 정리 때 재논의).

@@ -1,6 +1,6 @@
 # M5 에디터 — 구현 명세
 
-> 상태: 승인됨(루프 시작 전) · 마지막 업데이트: 2026-11-21
+> 상태: 구현됨(수동 점검 조건 16 제외) · 마지막 업데이트: 2026-11-21
 > 이 명세를 기준으로 `/goal`이 구현하고 검증한다.
 > 2026-11-20 대화에서 확정한 4가지: (1) 클리어 증명은 **입력 리플레이 사이드카**, (2) 건설 비용은 **저장(확정) 시 총액 차감**, (3) 범위는 **Core 편집 모델 + 최소 UI**, (4) 저장 위치는 **로컬 파일(`persistentDataPath`)**. 2026-11-21에 §8의 선택 6개를 모두 정리했다(§7 참고).
 
@@ -31,7 +31,7 @@
 ## 4. 규칙과 모델
 
 ### 4.1 Core: `DungeonEditor` (`Assets/Scripts/Core/Dungeon/Edit/`, 네임스페이스 `DBV.Core.Dungeon.Edit`)
-작업 중인 `DungeonData` 한 개를 소유한다(깊은 복사본). **어떤 입력에도 예외를 던지지 않는다**(null 문자열, 범위 밖 좌표 포함). 실패한 명령은 상태와 `Revision`을 바꾸지 않는다(원자적). 성공하면 `Revision`이 1 오른다.
+작업 중인 `DungeonData` 한 개를 소유한다(깊은 복사본). **어떤 입력에도 예외를 던지지 않는다**(null 문자열, 범위 밖 좌표 포함). 실패한 명령은 상태와 `Revision`을 바꾸지 않는다(원자적). 성공하면 `Revision`이 1 오른다. 단 **값이 바뀌지 않는 명령**(같은 타일 문자 칠하기, 같은 칸으로 엔티티 옮기기, 같은 값의 `SetLinkOneWay`, 같은 이름의 `SetName`)은 성공이지만 상태, `Revision`, undo 기록을 바꾸지 않는다(칠하기를 끌 때 undo 항목이 쌓이지 않게. 2026-11-21 승인).
 - 생성: `DungeonEditor.NewDungeon(IRandom rng, string authorId, string authorName)`: 방 `r1`(11×8, 테두리 벽, 안쪽 바닥), `start`=(1,1), `goal`=(9,6) `exit`, 이름 "새 던전", `id` = `"d-"` + 난수 12자리 16진(소문자). `DungeonEditor.FromData(DungeonData)` → `EditorOpenResult { Editor, Error }`: 시작/목표가 null이거나 §4.1 불변(아래)을 만족하지 못하면 실패. 깊은 복사한다.
 - 읽기: `Snapshot()`(깊은 복사), `Revision`, `CanUndo`, `CanRedo`.
 - 명령은 모두 `EditResult { bool Ok; EditError Error; string NewId }`를 돌려준다.
@@ -53,7 +53,7 @@
 | `Undo()`, `Redo()` | 스냅샷 스택(최대 100단계 [임시]). 새 성공 명령은 redo를 비운다. 없으면 `NothingToUndo`/`NothingToRedo` |
 
 **불변(모든 상태에서 성립, 테스트로 보호)**: 시작/목표/링크 끝점 칸은 항상 바닥이고 엔티티가 없으며 서로 겹치지 않는다. 엔티티 id와 방 id는 유일. 칸당 엔티티 1개. 모든 한도 이내. `Start`와 `Goal`은 항상 존재. 허용되지 않은 엔티티 타입은 없다. **어떤 편집 상태도 `DungeonWriter.Write` → `DungeonReader.TryRead`로 왕복된다**(초안 저장의 전제).
-- `EditError`: `None, UnknownRoom, UnknownEntity, OutOfRange, TooManyRooms, TooManyEntities, InvalidTile, Occupied, ReservedCell, NotFloor, UnsupportedType, InvalidParam, RoomHasStartOrGoal, InvalidName, NothingToUndo, NothingToRedo, InvalidDungeon`.
+- `EditError`: `None, UnknownRoom, UnknownEntity, OutOfRange, TooManyRooms, TooManyEntities, InvalidTile, Occupied, ReservedCell, NotFloor, UnsupportedType, InvalidParam, RoomHasStartOrGoal, InvalidName, NothingToUndo, NothingToRedo, NothingToErase, InvalidDungeon`.
 - 분석(상태를 바꾸지 않음): `Validate()` → 기존 `DungeonValidator` 결과, `Cost()` → 기존 `DungeonCosts.Calculate`, `Solve(SolverOptions, IClock)` → 기존 `DungeonSolver`(참고용, §4.4 게이트와 별개). **규칙을 새로 쓰지 않는다.**
 
 ### 4.2 Core: `EditorToolController`
@@ -70,7 +70,7 @@ Unity 입력과 편집 명령 사이의 변환을 Core에 두어 dotnet 테스�
 제작자가 에디터 안에서 **직접 깬 입력열**을 기록하고, **재생으로 검증**한다. 증명은 저장 때마다 현재 던전에 대해 다시 재생해 판정한다(**던전 해시를 두지 않는다**: 재생이 통과하면 그 던전은 그 입력열로 깰 수 있으므로 증명으로 충분하고, 던전을 고쳐서 입력열이 막히면 자동으로 무효가 된다).
 - `DungeonSession.History`: `IReadOnlyList<MoveDirection>`. `Moved == true`였던 `TryMove`만 순서대로 기록. `Restart()`가 비운다. 불변: `History.Count == MoveCount`. (M4 코드 변경은 이것 하나.)
 - `ClearProof { int SchemaVersion (=1); string Moves }`: `Moves`는 `U`(위) `R` `D` `L` 문자열(`MoveDirection` 값 순서). 길이 1~20000 [임시].
-- `ClearProof.FromSession(DungeonSession)` → `IsCleared`가 아니면 null, 맞으면 `History`를 문자열로. (Unity는 `Cleared` 이벤트가 난 직후에 호출한다. 클리어 후 더 움직이지 않는다.)
+- `ClearProof.FromSession(DungeonSession)` → `IsCleared`가 아니면 null, 맞으면 `History`를 문자열로. (Unity 테스트 플레이는 이것을 쓰지 않고 `PlayBootstrap.ClearedProof`를 쓴다: 키를 계속 누르면 클리어 이동이 도착하는 같은 틱에 다음 이동이 시작되어 `History` 끝에 군더더기가 붙기 때문이다. 도착 틱에 시작된 이동 수를 빼고 기록을 자른다. 2026-11-21 승인.)
 - `ClearProofJson.Write(proof)`, `TryRead(string json, out ClearProof, out ProofReadError)`: **신뢰하지 않는 입력**. 크기 ≤ 64 KB [임시], 표준 JSON만(주석/후행 쉼표/중복 키 거부), 필드는 `schemaVersion`(정수 1), `moves`(문자열)만. 모르는 필드, 형 불일치, `moves`에 `URDL` 외 문자, 빈/초과 길이, 최상위가 객체 아님, 모르는 버전은 거부. 어떤 입력에도 예외 없음.
 - `ClearProofVerifier.Verify(DungeonData, ClearProof)` → `ProofResult { bool Valid; ProofFailure Reason; int Index }`. `DungeonSession.Create`로 재생: `InvalidDungeon`(세션 생성 실패), `MoveBlocked`(`Index`번째 이동이 `Moved`가 아님), `NotCleared`(끝까지 가도 `IsCleared`가 아님), `TrailingMoves`(마지막 이동 전에 이미 `IsCleared`). 성공 조건은 **모든 이동이 `Moved`이고 마지막 이동 직후 처음으로 `IsCleared`**.
 
@@ -177,5 +177,5 @@ Open Questions: (없음)
 - 반복 순서 권장: `History` → 편집기 + 퍼즈 → 도구 컨트롤러 → 증명 → 예산 → 저장 게이트/저장소 → Unity(포인터 변환, 뷰, UI, 저장소, 부트스트랩) → Unity 테스트. `test-unity.ps1`은 Unity 코드를 건드린 반복에서만 돌리고 마지막 반복에서 EditMode와 PlayMode 둘 다 돌린다.
 
 ## 10. 구현 상태와 `/goal`
-- 구현 커밋: (구현 후 기록)
+- 구현 커밋: `cac4013`(Core), `b43e275`(Unity), `3fd0de6`(docs). 조건 1~15 충족(`test-core` 570, EditMode 609, PlayMode 13), 조건 16(수동 점검)은 사람 확인 대기. 구현 선택 8건은 `decisions.md` 2026-11-21 항목에서 승인.
 - `/goal` 프롬프트: `docs/LOOPS.md`의 "M5 에디터"(승인 후 추가). 상한(반복 20회)과 마감은 `LOOPS.md` 형식을 따른다. 종료 시 `end-of-day`를 루프 모드로 실행한다.
