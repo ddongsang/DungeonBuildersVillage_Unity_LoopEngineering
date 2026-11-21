@@ -163,6 +163,31 @@ namespace DBV.Core.Tests.Dungeon.Edit
         }
 
         [Test]
+        public void SameValueCommands_AreNoOps_WithoutRevisionOrUndoEntry()
+        {
+            DungeonEditor e = EditUtil.New();
+            e.AddRoom(6, 6);
+            e.AddLink("r1", 5, 5, "r2", 1, 1, true);
+            e.SetName("Fixed");
+            string key = e.PlaceEntity("r1", EntityType.KeySmall, 3, 3).NewId;
+            string before = EditUtil.Json(e);
+            int rev = e.Revision;
+
+            EditUtil.AssertOk(e.SetTile("r1", 4, 3, '.'));
+            EditUtil.AssertOk(e.SetLinkOneWay(0, true));
+            EditUtil.AssertOk(e.SetName("Fixed"));
+            EditUtil.AssertOk(e.SetName("  Fixed  "));
+            EditUtil.AssertOk(e.MoveEntity(key, "r1", 3, 3));
+
+            Assert.AreEqual(rev, e.Revision);
+            Assert.AreEqual(before, EditUtil.Json(e));
+
+            // undo 기록도 늘지 않았다: 한 번 undo하면 마지막 "진짜" 명령(열쇠 배치)이 취소된다.
+            EditUtil.AssertOk(e.Undo());
+            Assert.AreEqual(0, e.Snapshot().Rooms[0].Entities.Count);
+        }
+
+        [Test]
         public void SetTile_Rejections()
         {
             DungeonEditor e = EditUtil.New();
