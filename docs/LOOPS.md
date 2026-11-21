@@ -115,6 +115,20 @@
 종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
+### M5 에디터
+명세: `docs/specs/m5-editor.md` · 선행: M1~M4 완료, 변경 커밋(`git status` 깨끗) · 기본 모델: Sonnet. 명세 §4.4(저장 게이트와 보존 법칙)는 CLAUDE.md 승격 기준 (a)에 해당하므로 그 부분만 Opus 서브에이전트 승격 후보(예산 단계에 따름, 최대 3회).
+```
+/goal [M5 에디터]
+목적: 플레이어가 그리드에서 던전을 편집하고, 직접 깬 입력 기록(클리어 증명)으로 검증한 뒤, 건설 비용을 내고 로컬에 저장하는 에디터를 만든다. 규칙은 Core(DungeonEditor, EditorToolController, ClearProof, DungeonBudget, DungeonSaver)에 두고 Unity는 포인터 입력, 그리기, 버튼만 맡는다.
+범위: Assets/Scripts/Core/Dungeon/Edit, Assets/Scripts/Core/Dungeon/Play(DungeonSession.History만), Assets/Scripts/Unity, Assets/Editor(EditorSceneMenu만), Assets/Tests/Core, Assets/Tests/Unity, ASSET_REQUESTS.md만 건드린다. 범위 밖: 방 크기 변경, 이름 입력 UI, 마을 화면과 실제 원장 연결(샌드박스 원장 사용), 유지비 정산 연결, 공유/import/export, 서버, 새 기믹, asmdef/csproj/manifest/ProjectSettings/scripts 수정, 씬/프리팹 YAML 직접 편집.
+기준 문서: docs/specs/m5-editor.md (전체, §4가 규칙, §6이 검증 데이터), docs/specs/m2-solver.md, docs/specs/m4-unity-view.md §4, docs/specs/DUNGEON_SCHEMA.md, docs/design/ECONOMY.md §3.
+완료 조건: docs/specs/m5-editor.md §5 의 1~15를 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(조건 16은 사람 확인이라 "사람 확인 필요"로 적는다). 조건 15는 PlayMode total이 0이 아님을 함께 보고한다.
+제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 시간은 IClock, 난수는 IRandom, [임시] 값은 상수로 분리, 아트는 플레이스홀더와 ArtManifest ID만, 편집/예산/증명 규칙을 Unity에 복제하지 않는다. 던전 JSON, 증명 JSON, 저장소 키는 신뢰하지 않는 입력으로 다룬다. 기대값을 바꿔 통과시키지 않는다. 명세가 틀렸다고 판단되면 docs/PROPOSALS.md에 쓰고 멈춘다. 같은 실패가 2번 나오면 systematic-debugging 스킬을 쓴다.
+반복 순서: DungeonSession.History → 편집기와 퍼즈 → 도구 컨트롤러 → 증명 → 예산 → 저장 게이트/저장소 → Unity(포인터 변환, 뷰, UI, 저장소, 부트스트랩) → Unity 테스트. test-unity.ps1은 Unity 코드를 건드린 반복과 마지막 반복(EditMode와 PlayMode 둘 다)에서만 돌린다.
+상한: 반복 최대 20회. 마감은 기본값을 쓴다.
+종료: end-of-day 스킬을 루프 모드로 실행한다.
+```
+
 ### 야간 회귀 (M2 이후)
 ```
 /loop 매일 새벽에 test-core.ps1 을 실행하고, 실패하면 원인을 docs/BLOCKED.md 에 요약하되 코드를 수정하지 않는다. 경제 시뮬레이터 리포트를 docs/reports/ 에 날짜별로 저장한다.

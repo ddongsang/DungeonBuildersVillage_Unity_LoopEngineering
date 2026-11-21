@@ -4,23 +4,23 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M1~M4 구현과 자동 검증이 모두 통과했다. 사람의 수동 플레이 점검(`DBV/Create Play Scene` → `PlayScene` 재생)만 남았고, 그 뒤 M5(에디터) 명세를 쓴다. 완료된 명세 4개의 `_archive/` 이동과 §10 구현 커밋 기록이 남아 있다.
+M1~M4 자동 검증은 통과했고, M5(에디터) 명세를 확정했다(`docs/specs/m5-editor.md` 승인됨, `LOOPS.md`에 `/goal` 추가). 다음은 `git status`가 깨끗한 상태에서 M5 `/goal` 실행이다. M4 수동 플레이 점검(`DBV/Create Play Scene` → `PlayScene` 재생)과 완료된 명세 4개의 `_archive/` 이동은 아직 남아 있다.
 
 ## Recently done
+- 2026-11-21: M5 에디터 명세 확정(대화 모드). 클리어 증명은 입력 리플레이 사이드카(저장 때 재생 검증, 해시 없음), 비용은 저장 시 총액 차감(재저장은 증가분만, 환불 없음), Core 편집 모델 + 최소 UI, 로컬 파일 저장, 샌드박스 원장. 솔버 `Unknown`도 증명이 있으면 저장 허용. `m5-editor.md`, `LOOPS.md`의 M5 `/goal`, `decisions.md` ADR 1건. 코드와 테스트는 변경 없음.
 - 2026-11-20: P-M4-1 반영(대화 모드). 사용자가 `DBV.Unity.PlayTests.asmdef`의 `includePlatforms`를 `[]`로 수정한 뒤 `test-unity.ps1 -Platform PlayMode`가 `total=6 passed=6`(exit 0)으로 통과해 M4 조건 10 충족. 이제 자동 조건 1~10은 모두 충족이고 11(수동 플레이 점검)만 남음.
 - 2026-11-20: M4 Unity 뷰 `/goal`(반복 1회, Sonnet 5.5, 승격 없음, 시작 때 주간 사용률 17%) 대부분 완료, PlayMode 조건(10)만 asmdef 수정이 필요해 "사람 결정 필요"로 종료. Core: `DungeonSession`/`PlayerMotion`/`SessionTypes`(`Core/Dungeon/Play`), `PuzzleModel`에 읽기 전용 접근자, `AssemblyInfo.cs`(`InternalsVisibleTo("DBV.Core.Tests")`). 콘텐츠 `Assets/Content/Dungeons/first_dungeon.json`(방 3개, 솔버 Solvable). Unity: `ArtManifest`(ID 17개, `ASSET_REQUESTS.md` 항목 추가), `QuarterViewCamera`/`RoomLayout`, `RoomView`/`ViewState`, `IPlayerInput`, `PlayBootstrap`, `ViewObjects`, `Assets/Editor/PlaySceneMenu.cs`(메뉴 `DBV/Create Play Scene`, 아직 실행 안 함). 검증: `test-core.ps1` 374/374(+54), 세션-솔버 일치/모션/콘텐츠 테스트 통과, 순수성 점검과 Unity 쪽 규칙 복제 점검 출력 없음, `test-unity.ps1` EditMode 391/391(exit 0). **미충족**: `-Platform PlayMode`는 `total=0`(PlayTests asmdef가 Editor 전용, PROPOSALS P-M4-1). 시나리오 테스트 6개는 EditMode 실행에서 통과 중. 수동 점검표(조건 11)는 사람 확인 필요. 커밋 `5c8d46f`, `66a0165`.
 - 2026-11-20: M4 명세 확정(대화 모드). 카메라 쿼터뷰, 이동은 실시간 + 칸 규칙 호출(`DungeonSession`/`PlayerMotion`), 검증은 NUnit + PlayMode 굵은 시나리오 5개. `m4-unity-view.md`, `LOOPS.md`의 M4 `/goal`, GDD §4/§9-6, `decisions.md` ADR 1건, asmdef 3개(`DBV.Unity`, `EditTests`, `PlayTests`). 발견: `.claude/settings.json`의 `Edit(scripts/**)`가 `Assets/Scripts/**`까지 막아 `Edit(/scripts/**)`로 수정. 코드와 테스트는 변경 없음.
 - 2026-11-19: 루프 권한 프롬프트 정리(대화 모드). M1~M3 편집 기록 분석 결과 `ask` 규칙 대상 편집이 약 23건(`ECONOMY.md` 10, `.claude/**` 4, `.csproj` 4, `asmdef` 3 등)이었음. `.claude/settings.json`의 `ask` 10개를 `deny`로 이전(`.claude/**` 포함, 루프와 에이전트가 설정을 못 고침), `defaultMode`는 사용자가 `auto`로 변경. `decisions.md` ADR 1건. 테스트 코드는 변경 없음.
 - 2026-11-19: M3 사람 결정 반영(대화 모드). 소비 비율 판정을 최적·방치 봇으로 한정(낭비 봇은 값만 리포트), 방치 봇은 완성 후에도 업그레이드 구매, 마을 레벨 생산/비용을 계산식 대신 L1~L10 표로 전환(채석장 L3 = 97, 오버플로 제거). `ECONOMY.md` §2/§5, `m3-economy.md` §4~§7, `decisions.md` ADR 1건, `PROPOSALS.md` 정리. 측정: 최적 첫 던전 3.9h, 방치 휴면 0%·소비 비율 0.664, 최적 1.04, 낭비 0.078(INFO). `test-core.ps1` 320/320, `test-unity.ps1` 320/320(exit 0). 라이선스 문제(198)로 한 번 못 돌렸다가 Hub 로그인 후 통과.
 - 2026-11-18: M3 경제 `/goal`(반복 1회, Sonnet 5.5, 승격 없음) 구현 완료, 허용 범위 일부 미충족으로 "사람 결정 필요" 종료. `Resources`/`Ledger`, `VillageModel`(벌목장/채석장), `DungeonCosts`/`DungeonOperation`(휴면), `EconomySimulator`+3종 봇+CSV 리포트, `EconomyTable`(모든 수치 한 곳). 테스트 33개 추가: `test-core.ps1` 314/314, `test-unity.ps1` 314/314(exit 0), Village↔Dungeon 상호 참조 점검과 순수성 점검 출력 없음. 측정: 최적 봇 첫 던전 3.9h(통과), 방치 봇 휴면 0%(통과), 소비 비율 최적 1.04 통과 / **방치 0.158, 낭비 0.078 실패**(≥0.3 필요). 수치와 테스트는 고치지 않음. 채석장 L3 골든 97이 명세 식(98)과 어긋나 식을 따름. 커밋 `ce0e5cc`(feat). 시작 때 주간 사용률 8%.
-- 2026-11-18: M2 솔버 `/goal` 완료(반복 1회, Sonnet 5.5, 승격 없음). `DungeonSolver`(BFS, 최단 경로, 상태 수/`IClock` 시간 상한 시 Unknown), `PuzzleModel`(이동 규칙 한 곳), `SolverOptions`/`SolveResult`, `Replay`, 샘플 16개(해결 가능 7, 불가능 7, 판정 불가 2)와 manifest, 테스트 160개 추가. `test-core.ps1` 281/281, `test-unity.ps1` 281/281(exit 0), 순수성 점검 출력 없음. `multi_room_boss` 골든을 7→6으로 정정(손으로 재계산, 사람이 6 확인함). 명세가 닫지 않은 규칙 선택 6건(P-M2-1)은 승인됨. 커밋 `8efd8fe`(feat). 시작 때 주간 사용률 5%.
 
 ## Next up
 - [ ] `git push` (사용자가 직접). `origin/master`는 `f9601b1`이고 이후 커밋은 푸시 전
 - [ ] `docs/specs/m1-dungeon-core.md` §10 구현 커밋(`63f9f51`) 기록과 명세 상태 갱신(구현이 끝나면 `_archive/`)
 - [ ] `docs/specs/m3-economy.md` §10 구현 커밋 기록(`ce0e5cc` 및 이번 커밋)과 `_archive/` 이동
 - [ ] M4 수동 플레이 점검(명세 §6 점검표): 메뉴 `DBV/Create Play Scene` 실행 → `PlayScene` 재생. 조작감, 쿼터뷰 각도, 벽 가림 확인. `ProjectSettings/SceneTemplateSettings.json`이 Unity가 만든 미추적 파일로 남아 있음(커밋 여부 결정)
-- [ ] M5 에디터 명세 작성(GDD §8 M5, 수동 점검 후)
+- [ ] M5 `/goal` 실행(`LOOPS.md`의 "M5 에디터", 기본 Sonnet, 시작 전 `git status` 깨끗). M5 구현이 끝나면 `m5-editor.md` §10 구현 커밋 기록과 `_archive/` 이동
 - [ ] `docs/specs/m4-unity-view.md` §10 구현 커밋(`5c8d46f`, `66a0165`) 기록과 `_archive/` 이동
 - [ ] 던전 확장 싱크 설계(낭비 봇 소비 비율 재적용 조건, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] `docs/specs/m2-solver.md` §10 구현 커밋(`8efd8fe`) 기록과 명세 `_archive/` 이동
@@ -32,9 +32,11 @@ M1~M4 구현과 자동 검증이 모두 통과했다. 사람의 수동 플레이
 - 낭비 봇의 무한 누적(최대 레벨 이후)은 던전 확장 싱크가 들어올 때까지 검증하지 않음(`decisions.md` 2026-11-19).
 - 아직 시험하지 못한 것: 에디터 열림 검사(코드 10), `deny` 규칙(`ask`에서 이전)과 `.meta` 편집 차단, 마감 도달, 5시간 한도 재개. 확인됨: 스킬 호출, 세션 가드, 자동 커밋, Unity 배치 테스트, 반복 사이 가드(2회).
 - M1 루프 중 `RoomGraph.cs` 쓰기가 "permission request aborted"로 1회 취소됨(`acceptEdits` 설정에도 발생. 세션 권한 모드 선택기가 프로젝트 `defaultMode`를 덮어쓰는 것으로 의심). `defaultMode`는 `auto`로 바꿨다. 다음 루프 전에 새 세션 선택기가 "자동"으로 시작하는지 확인하고, 아니면 `/goal` 전에 직접 바꾼다.
+- UI 라벨 언어(영문)와 던전 이름 입력은 UI 전반을 다룰 때 함께 정한다(`m5-editor.md` §7).
 - `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
+- M5 구조(명세 기준): 편집/예산/증명/저장 게이트는 `Core/Dungeon/Edit`, `DungeonSession.History`가 증명의 원본이다. 저장소 키는 `[A-Za-z0-9_-]{1,64}`만 통과하고, Unity는 마을 연결 전까지 샌드박스 원장(Wood/Stone 1000)을 쓴다.
 - M4 구조: 플레이 규칙은 `Core/Dungeon/Play/DungeonSession`(`PuzzleModel` 감쌈), 실시간은 `PlayerMotion`(정수 틱, `TicksPerCell`=10 [임시]). Unity는 `PlayBootstrap`이 `FixedUpdate`로 틱하고 도착 이벤트 때만 화면을 바꾼다(`ViewState`가 화면에 반영한 상태를 따로 보관). 모든 시각 요소는 `ArtManifest` ID. PlayMode 테스트는 `AutoTick=false` + `Tick(held)`. `PuzzleModel`은 `InternalsVisibleTo("DBV.Core.Tests")`로 테스트에 공개돼 있다.
 - PlayMode 테스트 asmdef는 `includePlatforms: []`여야 `-Platform PlayMode`가 테스트를 찾는다(Editor 전용이면 `total=0`인데 종료 코드 0이라 `total`을 확인할 것). 그러면 그 테스트는 EditMode 실행에서 빠진다.
 - `.claude/settings.json` 규칙 때문에 `Edit(/scripts/**)`로 고쳤다(앞의 `/`가 루트 고정). `Edit` 패턴이 `Assets/Scripts`까지 매치되는지 새 `deny` 추가 때 확인.

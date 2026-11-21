@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-21: M5 에디터는 클리어 증명 사이드카, 저장 시 총액 차감, Core 편집 모델 + 최소 UI, 샌드박스 원장
+**Context**: M5(에디터) 명세를 쓰면서 "클리어 후 저장"의 증명 방식, 건설 비용 차감 시점, UI 범위, 저장 위치, 마을 연결을 정해야 했다. 마을은 아직 저장도 화면도 없고 시작 자원(Wood 50)으로는 던전 하나를 저장해 볼 수 없다.
+**Decision**: (1) 제작자 클리어는 입력 리플레이를 `<id>.clear.json`에 따로 저장하고 저장 때마다 `DungeonSession`으로 재생해 검증한다(던전 스키마와 해시 없음). 유효한 증명이 있으면 솔버 `Unknown`도 저장을 허용하고 `Unsolvable`만 거부한다. (2) 건설 비용은 저장(확정) 시 총액을 한 번 차감하고, 재저장은 저장본 대비 증가분만 청구하며 환불은 없다. (3) 편집 규칙, 도구 변환, 예산, 저장 게이트는 Core에 두고 Unity는 포인터/그리기/버튼만 맡는다. (4) 저장은 `IDungeonStorage` 뒤의 로컬 파일(`persistentDataPath`)이고 키는 `[A-Za-z0-9_-]{1,64}`만 허용한다. (5) Unity는 마을과 연결하기 전까지 샌드박스 원장(Wood/Stone 1000)을 쓴다. UI 라벨은 영문, 이름 입력 UI는 없다(UI 정리 때 재논의).
+**Alternatives considered**: 스키마에 `clearProof` 필드(스키마 v2 필요), 솔버 Solvable만으로 저장(기둥 1과 어긋남), 배치 때마다 차감과 환불, 실제 마을 원장 연결(저장과 화면이 없어 의미 없음), Core만 만들고 UI는 별도 마일스톤.
+**Why this**: 재생 검증은 던전을 고쳐 길이 막히면 증명이 자동으로 무효가 되고 M6 공유 때 그대로 재사용된다. 총액 차감은 규칙이 단순하고 보존 법칙 테스트가 쉽다. 게이트가 `ILedger`만 받아 마을 연결은 원장 교체로 끝난다.
+**Trade-offs accepted**: 증명은 로컬 파일이라 조작을 막지 못한다(서버 검증은 M7). 요소를 줄여도 환불이 없다. 샌드박스라 저장해도 실제 마을 자원은 줄지 않는다. 손상된 기존 저장본은 전액 청구한다.
+
 ## 2026-11-20: M4 구현 선택 승인 (P-M4-1 포함) — PlayMode asmdef, InternalsVisibleTo, 도착 이벤트 반영
 **Context**: M4 루프가 명세가 닫지 않은 선택 몇 가지를 구현으로 정했고, 명세 §8 A3의 PlayTests asmdef 형식(Editor 전용)이 틀렸다. `-Platform PlayMode`가 `total=0`으로 끝났다.
 **Decision**: (1) PlayMode 테스트 asmdef는 `includePlatforms: []`로 둔다(사람이 수정, 이후 `total=6 passed=6`). (2) Core에 `InternalsVisibleTo("DBV.Core.Tests")`를 두어 테스트가 `PuzzleModel`(internal)과 `DungeonSession`을 직접 대조한다. (3) `PuzzleModel`에는 읽기 전용 접근자만 공개하고 이동 규칙은 그대로 한 곳에 둔다. (4) 시각 변화는 도착 이벤트 때 반영하고, 뷰가 화면에 반영한 상태(`ViewState`)를 따로 둔다.
