@@ -53,8 +53,28 @@ namespace DBV.Core.Dungeon
     {
         public string Id;
         public GridSize Size;
+
+        /// <summary>에디터 월드 뷰/미니맵용 슬롯 좌표(선택). null이면 DungeonLayout.Resolve가 자동 배치한다. 플레이/솔버/비용에는 영향이 없다.</summary>
+        public LayoutData Layout;
         public List<string> Tiles;
         public List<EntityData> Entities;
+    }
+
+    /// <summary>방 배치 슬롯 좌표 (docs/specs/m5-1-editor-ux.md §4.1). 방 한 개가 칸 한 개를 차지한다.</summary>
+    public sealed class LayoutData
+    {
+        public int X;
+        public int Y;
+
+        public LayoutData()
+        {
+        }
+
+        public LayoutData(int x, int y)
+        {
+            X = x;
+            Y = y;
+        }
     }
 
     /// <summary>엔티티 종류의 닫힌 목록. Unknown(0)은 "모르는 type"을 뜻하며 항상 거부된다.</summary>

@@ -700,8 +700,15 @@ namespace DBV.Core.Tests.Dungeon.Edit
                 int rev = e.Revision;
 
                 EditResult res;
-                switch (r.Next(17))
+                switch (r.Next(20))
                 {
+                    case 17:
+                        // M5.1: 슬롯을 지정한 방 추가(작은 범위로 좁혀 Occupied도 자주 나오게 한다). 범위 밖 값도 섞는다.
+                        res = e.AddRoom(2 + r.Next(16), 2 + r.Next(12), r.Next(8) - 2, r.Next(5) == 0 ? 70 : r.Next(4) - 1);
+                        break;
+                    case 18:
+                        res = e.SetRoomLayout(room, r.Next(8) - 2, r.Next(5) == 0 ? -70 : r.Next(4) - 1);
+                        break;
                     case 0:
                     case 1:
                         res = e.SetTile(room, x0, y0, tileChars[r.Next(tileChars.Length)]);
@@ -768,8 +775,11 @@ namespace DBV.Core.Tests.Dungeon.Edit
                 }
 
                 string reason;
-                Assert.IsTrue(DungeonEditor.CheckInvariants(e.Snapshot(), out reason), "invariant broken at step " + step + ": " + reason);
-                EditUtil.RoundTrip(e.Snapshot());
+                DungeonData after = e.Snapshot();
+                Assert.IsTrue(DungeonEditor.CheckInvariants(after, out reason), "invariant broken at step " + step + ": " + reason);
+                Assert.IsTrue(after.Rooms.All(x => x.Layout != null), "a room lost its slot at step " + step);
+                Assert.AreEqual(0, DungeonValidator.Validate(after).Count(v => v.Code == ValidationCode.LayoutOutOfRange || v.Code == ValidationCode.DuplicateRoomLayout));
+                EditUtil.RoundTrip(after);
             }
 
             return EditUtil.Json(e);

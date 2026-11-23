@@ -13,6 +13,12 @@ namespace DBV.Core.Dungeon
         public const int MaxRoomHeight = 12;
         public const int MaxNameLength = 40;
 
+        /// <summary>[임시] 방 배치 슬롯 좌표 범위: -MaxLayoutCoord ≤ x, y ≤ MaxLayoutCoord (M5.1 §4.1).</summary>
+        public const int MaxLayoutCoord = 64;
+
+        /// <summary>[임시] 자동 배치의 가로 줄바꿈 칸 수(행 우선).</summary>
+        public const int AutoLayoutColumns = 5;
+
         /// <summary>UTF-8 바이트 기준 파일 크기 한도(256 KB).</summary>
         public const int MaxFileBytes = 262144;
 

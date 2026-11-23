@@ -62,6 +62,8 @@ namespace DBV.Core.Dungeon
                     ValidateRoom(errors, dungeon.Rooms[i], "rooms[" + i + "]", roomSizes, entityTypes);
                 }
 
+                CheckLayouts(errors, dungeon.Rooms);
+
                 // switch targets는 모든 엔티티 id가 모인 뒤에 검사한다.
                 for (int i = 0; i < dungeon.Rooms.Count; i++)
                 {
@@ -102,6 +104,42 @@ namespace DBV.Core.Dungeon
             }
 
             return errors;
+        }
+
+        // docs/specs/m5-1-editor-ux.md §4.1: layout은 선택, 있으면 범위 안이고 서로 다른 방과 겹치지 않는다.
+        private static void CheckLayouts(List<ValidationError> errors, List<RoomData> rooms)
+        {
+            var seen = new Dictionary<long, int>();
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                RoomData room = rooms[i];
+                if (room == null || room.Layout == null)
+                {
+                    continue;
+                }
+
+                string path = "rooms[" + i + "].layout";
+                int x = room.Layout.X;
+                int y = room.Layout.Y;
+                int max = DungeonLimits.MaxLayoutCoord;
+                if (x < -max || x > max || y < -max || y > max)
+                {
+                    Add(errors, ValidationCode.LayoutOutOfRange, path,
+                        "layout (" + x + "," + y + ") is outside +-" + max);
+                    continue;
+                }
+
+                long key = (long)(x + max) * 1000 + (y + max);
+                if (seen.ContainsKey(key))
+                {
+                    Add(errors, ValidationCode.DuplicateRoomLayout, path,
+                        "layout (" + x + "," + y + ") is already used by rooms[" + seen[key] + "]");
+                }
+                else
+                {
+                    seen[key] = i;
+                }
+            }
         }
 
         private static void ValidateRoom(List<ValidationError> errors, RoomData room, string path,

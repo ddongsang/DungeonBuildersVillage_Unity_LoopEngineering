@@ -268,10 +268,30 @@ namespace DBV.Core.Dungeon
             var r = new RoomData();
             r.Id = Str(Get(o, "id", path, errors), Join(path, "id"), errors);
             r.Size = ReadSize(Get(o, "size", path, errors), Join(path, "size"), errors);
+            JToken layout = Get(o, "layout", path, errors, false);
+            if (layout != null)
+            {
+                r.Layout = ReadLayout(layout, Join(path, "layout"), errors);
+            }
+
             r.Tiles = List(Get(o, "tiles", path, errors), Join(path, "tiles"), errors, ReadString);
             r.Entities = List(Get(o, "entities", path, errors), Join(path, "entities"), errors, ReadEntity);
-            Unknown(o, path, errors, "id", "size", "tiles", "entities");
+            Unknown(o, path, errors, "id", "size", "layout", "tiles", "entities");
             return r;
+        }
+
+        private static LayoutData ReadLayout(JToken t, string path, List<ReadError> errors)
+        {
+            JObject o = Obj(t, path, errors);
+            if (o == null)
+            {
+                return null;
+            }
+
+            int x = Int(Get(o, "x", path, errors), Join(path, "x"), errors);
+            int y = Int(Get(o, "y", path, errors), Join(path, "y"), errors);
+            Unknown(o, path, errors, "x", "y");
+            return new LayoutData(x, y);
         }
 
         private static GridSize ReadSize(JToken t, string path, List<ReadError> errors)

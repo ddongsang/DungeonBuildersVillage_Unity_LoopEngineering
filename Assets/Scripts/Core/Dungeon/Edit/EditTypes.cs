@@ -23,19 +23,21 @@ namespace DBV.Core.Dungeon.Edit
         NothingToUndo,
         NothingToRedo,
         NothingToErase,
-        InvalidDungeon
+        InvalidDungeon,
+        InvalidLayout
     }
 
-    /// <summary>편집 명령 결과. 실패하면 상태는 바뀌지 않는다. NewId는 AddRoom/PlaceEntity가 만든 id.</summary>
+    /// <summary>편집 명령 결과. 실패하면 상태는 바뀌지 않는다. NewId는 AddRoom/PlaceEntity가 만든 id, AutoLinkedId는 PlaceEntity가 자동으로 짝지은 상대 id(없으면 null).</summary>
     public sealed class EditResult
     {
         public bool Ok { get; private set; }
         public EditError Error { get; private set; }
         public string NewId { get; private set; }
+        public string AutoLinkedId { get; private set; }
 
-        public static EditResult Success(string newId = null)
+        public static EditResult Success(string newId = null, string autoLinkedId = null)
         {
-            return new EditResult { Ok = true, Error = EditError.None, NewId = newId };
+            return new EditResult { Ok = true, Error = EditError.None, NewId = newId, AutoLinkedId = autoLinkedId };
         }
 
         public static EditResult Fail(EditError error)
@@ -133,7 +135,12 @@ namespace DBV.Core.Dungeon.Edit
                 return null;
             }
 
-            var c = new RoomData { Id = r.Id, Size = r.Size };
+            var c = new RoomData
+            {
+                Id = r.Id,
+                Size = r.Size,
+                Layout = r.Layout == null ? null : new LayoutData(r.Layout.X, r.Layout.Y)
+            };
             if (r.Tiles != null)
             {
                 c.Tiles = new List<string>(r.Tiles);

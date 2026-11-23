@@ -169,6 +169,10 @@ namespace DBV.Core.Tests.Dungeon.Edit
             EditUtil.AssertOk(t.Click("r1", 3, 3));
             Assert.AreEqual(sw, t.PendingSwitch);
 
+            // M5.1: 먼저 놓은 도어 d1은 놓을 때 이미 자동 연결돼 있다. 이 도구는 그 연결을 바꾸거나 추가/제거한다.
+            CollectionAssert.AreEqual(new[] { d1 }, e.SwitchTargets(sw));
+            EditUtil.AssertOk(t.Click("r1", 4, 3));
+            CollectionAssert.IsEmpty(e.SwitchTargets(sw));
             EditUtil.AssertOk(t.Click("r1", 4, 3));
             EditUtil.AssertOk(t.Click("r1", 5, 3));
             CollectionAssert.AreEqual(new[] { d1, d2 }, e.SwitchTargets(sw));

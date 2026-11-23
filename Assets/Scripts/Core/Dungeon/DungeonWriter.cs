@@ -69,6 +69,13 @@ namespace DBV.Core.Dungeon
             Field(sb, indent + 1, "size",
                 "{ \"w\": " + r.Size.W.ToString(CultureInfo.InvariantCulture) +
                 ", \"h\": " + r.Size.H.ToString(CultureInfo.InvariantCulture) + " }", true);
+            if (r.Layout != null)
+            {
+                Field(sb, indent + 1, "layout",
+                    "{ \"x\": " + r.Layout.X.ToString(CultureInfo.InvariantCulture) +
+                    ", \"y\": " + r.Layout.Y.ToString(CultureInfo.InvariantCulture) + " }", true);
+            }
+
             Pad(sb, indent + 1);
             sb.Append("\"tiles\": ");
             WriteArray(sb, indent + 1, r.Tiles, (s, i, row) => s.Append(Q(row)));

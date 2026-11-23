@@ -75,6 +75,7 @@ namespace DBV.Core.Dungeon.Edit
                     {
                         Id = "r1",
                         Size = new GridSize(TemplateWidth, TemplateHeight),
+                        Layout = new LayoutData(0, 0),
                         Tiles = tiles,
                         Entities = new List<EntityData>()
                     }
@@ -99,6 +100,7 @@ namespace DBV.Core.Dungeon.Edit
             }
 
             DungeonData copy = DungeonClone.Copy(data);
+            FillLayouts(copy);
             if (!CheckInvariants(copy, out reason))
             {
                 result.Error = EditError.InvalidDungeon;
@@ -133,6 +135,20 @@ namespace DBV.Core.Dungeon.Edit
             }
 
             return ids;
+        }
+
+        /// <summary>방의 배치 슬롯. 편집기 안에서는 모든 방이 슬롯을 가진다. 방이 없으면 false.</summary>
+        public bool TryGetRoomLayout(string roomId, out GridPos slot)
+        {
+            slot = default(GridPos);
+            RoomData room = FindRoom(roomId);
+            if (room == null || room.Layout == null)
+            {
+                return false;
+            }
+
+            slot = new GridPos(room.Layout.X, room.Layout.Y);
+            return true;
         }
 
         /// <summary>칸에 있는 엔티티 id. 없거나 방/좌표가 잘못되면 null.</summary>
@@ -282,13 +298,133 @@ namespace DBV.Core.Dungeon.Edit
             return Done();
         }
 
+        /// <summary>방을 추가한다. 슬롯은 마지막 방 오른쪽, 막히면 마지막 방에서 가장 가까운 빈 슬롯(맨해튼 거리, 같으면 y, x 작은 순).</summary>
         public EditResult AddRoom(int w, int h)
+        {
+            EditResult check = CheckNewRoom(w, h);
+            if (check != null)
+            {
+                return check;
+            }
+
+            GridPos slot;
+            if (!ChooseDefaultSlot(out slot))
+            {
+                return EditResult.Fail(EditError.InvalidLayout);
+            }
+
+            return InsertRoom(w, h, slot.X, slot.Y);
+        }
+
+        /// <summary>지정한 슬롯에 방을 추가한다. 슬롯은 범위 안이고 비어 있어야 한다.</summary>
+        public EditResult AddRoom(int w, int h, int slotX, int slotY)
+        {
+            EditResult check = CheckNewRoom(w, h);
+            if (check != null)
+            {
+                return check;
+            }
+
+            if (!DungeonLayout.InRange(slotX, slotY))
+            {
+                return EditResult.Fail(EditError.InvalidLayout);
+            }
+
+            if (SlotOwner(slotX, slotY, null) != null)
+            {
+                return EditResult.Fail(EditError.Occupied);
+            }
+
+            return InsertRoom(w, h, slotX, slotY);
+        }
+
+        /// <summary>방을 빈 슬롯으로 옮긴다. 같은 슬롯이면 상태 변화 없는 성공.</summary>
+        public EditResult SetRoomLayout(string roomId, int x, int y)
+        {
+            RoomData room = FindRoom(roomId);
+            if (room == null)
+            {
+                return EditResult.Fail(EditError.UnknownRoom);
+            }
+
+            if (!DungeonLayout.InRange(x, y))
+            {
+                return EditResult.Fail(EditError.InvalidLayout);
+            }
+
+            if (room.Layout != null && room.Layout.X == x && room.Layout.Y == y)
+            {
+                return EditResult.Success();
+            }
+
+            if (SlotOwner(x, y, room) != null)
+            {
+                return EditResult.Fail(EditError.Occupied);
+            }
+
+            Commit();
+            room.Layout = new LayoutData(x, y);
+            return Done();
+        }
+
+        private static EditResult CheckNewRoom(int w, int h)
         {
             if (w < MinRoomSize || w > DungeonLimits.MaxRoomWidth || h < MinRoomSize || h > DungeonLimits.MaxRoomHeight)
             {
                 return EditResult.Fail(EditError.OutOfRange);
             }
 
+            return null;
+        }
+
+        private RoomData SlotOwner(int x, int y, RoomData except)
+        {
+            foreach (RoomData r in _data.Rooms)
+            {
+                if (r != except && r.Layout != null && r.Layout.X == x && r.Layout.Y == y)
+                {
+                    return r;
+                }
+            }
+
+            return null;
+        }
+
+        private bool ChooseDefaultSlot(out GridPos slot)
+        {
+            slot = default(GridPos);
+            RoomData last = _data.Rooms[_data.Rooms.Count - 1];
+            int lx = last.Layout == null ? 0 : last.Layout.X;
+            int ly = last.Layout == null ? 0 : last.Layout.Y;
+            if (DungeonLayout.InRange(lx + 1, ly) && SlotOwner(lx + 1, ly, null) == null)
+            {
+                slot = new GridPos(lx + 1, ly);
+                return true;
+            }
+
+            bool found = false;
+            int bestDist = int.MaxValue;
+            int max = DungeonLimits.MaxLayoutCoord;
+            for (int y = -max; y <= max; y++)
+            {
+                for (int x = -max; x <= max; x++)
+                {
+                    int dist = Math.Abs(x - lx) + Math.Abs(y - ly);
+                    // y, x 오름차순으로 훑으므로 거리가 같으면 먼저 나온 칸이 이긴다(엄격한 <).
+                    if (dist < bestDist && SlotOwner(x, y, null) == null)
+                    {
+                        bestDist = dist;
+                        slot = new GridPos(x, y);
+                        found = true;
+                    }
+                }
+            }
+
+            return found;
+        }
+
+        private EditResult InsertRoom(int w, int h, int slotX, int slotY)
+        {
             if (_data.Rooms.Count >= DungeonLimits.MaxRooms)
             {
                 return EditResult.Fail(EditError.TooManyRooms);
@@ -310,7 +446,14 @@ namespace DBV.Core.Dungeon.Edit
             }
 
             Commit();
-            _data.Rooms.Add(new RoomData { Id = id, Size = new GridSize(w, h), Tiles = tiles, Entities = new List<EntityData>() });
+            _data.Rooms.Add(new RoomData
+            {
+                Id = id,
+                Size = new GridSize(w, h),
+                Layout = new LayoutData(slotX, slotY),
+                Tiles = tiles,
+                Entities = new List<EntityData>()
+            });
             return Done(id);
         }
 
@@ -386,7 +529,165 @@ namespace DBV.Core.Dungeon.Edit
 
             Commit();
             room.Entities.Add(entity);
-            return Done(id);
+            string partner = AutoLink(entity);
+            return Done(id, partner);
+        }
+
+        /// <summary>
+        /// 스위치-도어 자동 연결 (m5-1 §4.3). 방금 놓은 스위치/도어를 짝 없는 상대 중 가장 먼저 놓은 것 1개와 1:1로 잇는다.
+        /// 이어진 상대 id를 돌려주고, 짝이 없으면 null. 놓을 때만 부르며 undo는 Commit의 스냅샷이 한 단계로 되돌린다.
+        /// </summary>
+        private string AutoLink(EntityData placed)
+        {
+            if (placed.Type == EntityType.Switch)
+            {
+                EntityData door = EarliestUnpairedDoor();
+                if (door == null)
+                {
+                    return null;
+                }
+
+                placed.Params = new EntityParams { Targets = new List<string> { door.Id } };
+                return door.Id;
+            }
+
+            if (placed.Type == EntityType.DoorSwitch)
+            {
+                EntityData sw = EarliestUnpairedSwitch();
+                if (sw == null)
+                {
+                    return null;
+                }
+
+                if (sw.Params == null)
+                {
+                    sw.Params = new EntityParams();
+                }
+
+                if (sw.Params.Targets == null)
+                {
+                    sw.Params.Targets = new List<string>();
+                }
+
+                sw.Params.Targets.Add(placed.Id);
+                return sw.Id;
+            }
+
+            return null;
+        }
+
+        private EntityData EarliestUnpairedSwitch()
+        {
+            EntityData best = null;
+            foreach (RoomData r in _data.Rooms)
+            {
+                foreach (EntityData e in r.Entities)
+                {
+                    if (e.Type == EntityType.Switch && (e.Params == null || e.Params.Targets == null || e.Params.Targets.Count == 0)
+                        && (best == null || PlacedBefore(e.Id, best.Id)))
+                    {
+                        best = e;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        private EntityData EarliestUnpairedDoor()
+        {
+            var paired = new HashSet<string>(StringComparer.Ordinal);
+            foreach (RoomData r in _data.Rooms)
+            {
+                foreach (EntityData e in r.Entities)
+                {
+                    if (e.Type == EntityType.Switch && e.Params != null && e.Params.Targets != null)
+                    {
+                        foreach (string t in e.Params.Targets)
+                        {
+                            paired.Add(t);
+                        }
+                    }
+                }
+            }
+
+            EntityData best = null;
+            foreach (RoomData r in _data.Rooms)
+            {
+                foreach (EntityData e in r.Entities)
+                {
+                    if (e.Type == EntityType.DoorSwitch && !paired.Contains(e.Id) && (best == null || PlacedBefore(e.Id, best.Id)))
+                    {
+                        best = e;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>"먼저 놓은 것": id의 숫자 꼬리(e12 → 12)가 작은 쪽. 숫자가 없는 id는 그 뒤, 둘 다 없으면 문자열 사전순. [임시]</summary>
+        public static bool PlacedBefore(string a, string b)
+        {
+            int na = TrailingNumber(a);
+            int nb = TrailingNumber(b);
+            if (na >= 0 && nb >= 0 && na != nb)
+            {
+                return na < nb;
+            }
+
+            if (na >= 0 != nb >= 0)
+            {
+                return na >= 0;
+            }
+
+            return string.CompareOrdinal(a, b) < 0;
+        }
+
+        private static int TrailingNumber(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return -1;
+            }
+
+            int i = id.Length;
+            while (i > 0 && id[i - 1] >= '0' && id[i - 1] <= '9')
+            {
+                i--;
+            }
+
+            int digits = id.Length - i;
+            if (digits == 0 || digits > 9)
+            {
+                return -1;
+            }
+
+            int n = 0;
+            for (int k = i; k < id.Length; k++)
+            {
+                n = n * 10 + (id[k] - '0');
+            }
+
+            return n;
+        }
+
+        /// <summary>layout이 없는 방에 DungeonLayout.Resolve가 계산한 슬롯을 채운다(편집기 안에서는 모든 방이 슬롯을 가진다).</summary>
+        private static void FillLayouts(DungeonData d)
+        {
+            if (d == null || d.Rooms == null)
+            {
+                return;
+            }
+
+            List<GridPos> slots = DungeonLayout.Resolve(d);
+            for (int i = 0; i < d.Rooms.Count; i++)
+            {
+                if (d.Rooms[i] != null && d.Rooms[i].Layout == null)
+                {
+                    d.Rooms[i].Layout = new LayoutData(slots[i].X, slots[i].Y);
+                }
+            }
         }
 
         public EditResult MoveEntity(string id, string roomId, int x, int y)
@@ -658,11 +959,20 @@ namespace DBV.Core.Dungeon.Edit
             var rooms = new Dictionary<string, RoomData>(StringComparer.Ordinal);
             var entityIds = new HashSet<string>(StringComparer.Ordinal);
             var entityCells = new HashSet<string>(StringComparer.Ordinal);
+            var slots = new HashSet<string>(StringComparer.Ordinal);
             foreach (RoomData r in d.Rooms)
             {
                 if (r == null || string.IsNullOrEmpty(r.Id) || r.Tiles == null || r.Entities == null || rooms.ContainsKey(r.Id))
                 {
                     reason = "invalid or duplicate room";
+                    return false;
+                }
+
+                // m5-1 §4.2: 슬롯은 있으면 범위 안이고 서로 겹치지 않는다(편집기 안에서는 항상 있다).
+                if (r.Layout != null
+                    && (!DungeonLayout.InRange(r.Layout.X, r.Layout.Y) || !slots.Add(r.Layout.X + "|" + r.Layout.Y)))
+                {
+                    reason = "room layout out of range or shared in " + r.Id;
                     return false;
                 }
 
@@ -791,10 +1101,10 @@ namespace DBV.Core.Dungeon.Edit
             _redo.Clear();
         }
 
-        private EditResult Done(string newId = null)
+        private EditResult Done(string newId = null, string autoLinkedId = null)
         {
             Revision++;
-            return EditResult.Success(newId);
+            return EditResult.Success(newId, autoLinkedId);
         }
 
         private RoomData FindRoom(string id)
