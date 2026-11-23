@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using DBV.Core.Common;
@@ -40,9 +40,6 @@ namespace DBV.Unity
         /// <summary>끄면 uGUI를 만들지 않는다.</summary>
         public bool BuildUi = true;
 
-        /// <summary>[임시] 미니맵 창 이동 버튼 한 번에 움직이는 슬롯 수.</summary>
-        public const int MinimapPanStep = 3;
-
         private EditGridView _view;
         private EditorUi _ui;
         private PlayBootstrap _play;
@@ -62,8 +59,9 @@ namespace DBV.Unity
         private ConnectionLabelSet _labels = new ConnectionLabelSet();
         private int _editorSerial;
         private string _miniKey;
-        private int _miniPanX;
-        private int _miniPanY;
+        private float _miniPanX;
+        private float _miniPanY;
+        private bool _miniEase;
 
         /// <summary>Pan 도구가 선택돼 있는가(편집 도구와 배타). 그러면 한 포인터 드래그가 카메라 이동이다.</summary>
         public bool PanTool { get; private set; }
@@ -141,6 +139,7 @@ namespace DBV.Unity
             }
 
             TickCamera(Time.deltaTime);
+            TickMinimap(Time.deltaTime);
             PollTestPlay();
         }
 
@@ -280,9 +279,16 @@ namespace DBV.Unity
             int y = -1;
             bool hit = !gesture && !PanTool && !Pointer.IsOverUi && TryPick(Pointer.Position, out roomId, out x, out y);
             _view.SetCursor(hit, roomId, x, y);
-            if (hit && Pointer.PressedThisFrame)
+            if (!PanTool && _rig.ClickConfirmed)
             {
-                ClickCell(roomId, x, y);
+                // 클릭은 누른 자리에서 움직이지 않고 뗄 때 확정된다(움직이면 카메라 이동 드래그).
+                string clickRoom;
+                int cx;
+                int cy;
+                if (TryPick(_rig.ClickPosition, out clickRoom, out cx, out cy))
+                {
+                    ClickCell(clickRoom, cx, cy);
+                }
             }
         }
 
@@ -344,13 +350,13 @@ namespace DBV.Unity
             {
                 if (id == roomId)
                 {
-                    if (CurrentRoomId != id)
+                    string previous = CurrentRoomId;
+                    CurrentRoomId = id;
+                    if (previous != id)
                     {
-                        _miniPanX = 0;
-                        _miniPanY = 0;
+                        EaseMinimapToActiveRoom(previous, id);
                     }
 
-                    CurrentRoomId = id;
                     Refresh();
                     return true;
                 }
@@ -444,9 +450,9 @@ namespace DBV.Unity
             if (r.Ok)
             {
                 AddRoomMode = false;
+                string previous = CurrentRoomId;
                 CurrentRoomId = r.NewId;
-                _miniPanX = 0;
-                _miniPanY = 0;
+                EaseMinimapToActiveRoom(previous, r.NewId);
                 FocusRoom(r.NewId, false);
             }
 
@@ -454,14 +460,78 @@ namespace DBV.Unity
             return r;
         }
 
-        /// <summary>큰 던전에서 미니맵 창을 슬롯 단위로 옮긴다(방향 버튼).</summary>
-        public void PanMinimap(int dx, int dy)
+        /// <summary>미니맵 확대/축소: 칸 크기에 factor를 곱한다(범위로 제한). 박스는 고정이라 보이는 슬롯 수가 바뀐다.</summary>
+        public void ZoomMinimap(float factor)
         {
-            _miniPanX += dx * MinimapPanStep;
-            _miniPanY += dy * MinimapPanStep;
+            float cell = Mathf.Clamp(MinimapCell * factor, MinimapLayout.MinCell, MinimapLayout.MaxCell);
+            if (Mathf.Approximately(cell, MinimapCell))
+            {
+                return;
+            }
+
+            MinimapCell = cell;
             Refresh();
         }
 
+        /// <summary>미니맵 칸 크기(픽셀). 확대/축소 상태.</summary>
+        public float MinimapCell { get; private set; } = MinimapLayout.DefaultCell;
+
+        /// <summary>미니맵 시점을 슬롯 단위(소수 가능)로 옮긴다(드래그). 방들의 경계 밖으로는 못 나간다.</summary>
+        public void PanMinimapBy(float dx, float dy)
+        {
+            if (dx == 0f && dy == 0f)
+            {
+                return;
+            }
+
+            _miniEase = false;
+            _miniPanX += dx;
+            _miniPanY += dy;
+            RefreshMinimap();
+        }
+
+        /// <summary>
+        /// 활성 방이 바뀌어도 미니맵 초점은 그 자리에 두고(이동량을 새 방 기준으로 다시 잡고), TickMinimap이 새 방 쪽으로 부드럽게 옮긴다.
+        /// 두 방의 위치를 모르면 즉시 새 방 중심으로 둔다.
+        /// </summary>
+        private void EaseMinimapToActiveRoom(string oldId, string newId)
+        {
+            RoomPlacement from;
+            RoomPlacement to;
+            List<RoomPlacement> placements = EditWorld.Placements(CurrentData());
+            if (EditWorld.TryFind(placements, oldId, out from) && EditWorld.TryFind(placements, newId, out to))
+            {
+                _miniPanX += from.SlotX - to.SlotX;
+                _miniPanY += from.SlotY - to.SlotY;
+                _miniEase = _miniPanX != 0f || _miniPanY != 0f;
+                return;
+            }
+
+            _miniPanX = 0f;
+            _miniPanY = 0f;
+            _miniEase = false;
+        }
+
+        /// <summary>미니맵 초점을 활성 방 쪽으로 부드럽게 옮긴다(카메라와 같은 수렴 속도). 사용자가 끌기 시작하면 멈춘다.</summary>
+        public void TickMinimap(float dt)
+        {
+            if (!_miniEase || Mode != EditorMode.Edit || Editor == null)
+            {
+                return;
+            }
+
+            float k = 1f - Mathf.Exp(-EditorCameraRig.SmoothRate * Mathf.Max(0f, dt));
+            _miniPanX -= _miniPanX * k;
+            _miniPanY -= _miniPanY * k;
+            if (Mathf.Abs(_miniPanX) < 0.01f && Mathf.Abs(_miniPanY) < 0.01f)
+            {
+                _miniPanX = 0f;
+                _miniPanY = 0f;
+                _miniEase = false;
+            }
+
+            RefreshMinimap();
+        }
         public void RemoveCurrentRoom()
         {
             EditResult r = Editor.RemoveRoom(CurrentRoomId);
@@ -833,18 +903,25 @@ namespace DBV.Unity
                 return;
             }
 
-            string key = _editorSerial + "|" + Editor.Revision + "|" + CurrentRoomId + "|" + AddRoomMode + "|" + _miniPanX + "," + _miniPanY;
-            if (key == _miniKey)
+            Minimap = MinimapLayout.Build(CurrentData(), CurrentRoomId, _miniPanX, _miniPanY, AddRoomMode, EditorMinimap.BoxWidth, MinimapCell);
+            // 범위 밖으로 쌓인 이동량은 버려서, 끝에서 반대로 끌었을 때 바로 반응하게 한다.
+            _miniPanX = Minimap.PanX;
+            _miniPanY = Minimap.PanY;
+            if (_ui == null)
             {
                 return;
             }
 
-            _miniKey = key;
-            Minimap = MinimapLayout.Build(CurrentData(), CurrentRoomId, _miniPanX, _miniPanY, AddRoomMode);
-            if (_ui != null)
+            // 슬롯 경계를 넘지 않은 드래그는 소수 오프셋만 바꾼다(다시 만들지 않는다).
+            string key = _editorSerial + "|" + Editor.Revision + "|" + CurrentRoomId + "|" + AddRoomMode + "|" + Minimap.StructureKey(AddRoomMode);
+            if (key == _miniKey)
             {
-                _ui.SetMinimap(Minimap, AddRoomMode);
+                _ui.SetMinimapOffset(Minimap);
+                return;
             }
+
+            _miniKey = key;
+            _ui.SetMinimap(Minimap, AddRoomMode);
         }
 
         private void RefreshPending()

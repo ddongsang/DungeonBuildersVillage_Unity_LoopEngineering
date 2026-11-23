@@ -13,6 +13,9 @@ namespace DBV.Unity
         /// <summary>이번 프레임에 주 버튼(왼쪽)을 눌렀는가.</summary>
         bool PressedThisFrame { get; }
 
+        /// <summary>이번 프레임에 주 버튼(왼쪽, 손가락 하나)을 뗐는가. 칸 클릭은 누른 자리에서 움직이지 않고 뗄 때 확정된다.</summary>
+        bool ReleasedThisFrame { get; }
+
         /// <summary>이번 프레임에 취소(오른쪽 버튼 또는 Esc)를 눌렀는가.</summary>
         bool CancelPressedThisFrame { get; }
 
@@ -59,6 +62,16 @@ namespace DBV.Unity
             {
                 bool mouse = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
                 bool touch = Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame;
+                return mouse || touch;
+            }
+        }
+
+        public bool ReleasedThisFrame
+        {
+            get
+            {
+                bool mouse = Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame;
+                bool touch = Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasReleasedThisFrame;
                 return mouse || touch;
             }
         }

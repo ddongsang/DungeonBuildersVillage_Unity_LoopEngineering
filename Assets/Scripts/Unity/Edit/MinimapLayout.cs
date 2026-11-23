@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using DBV.Core.Dungeon;
 
@@ -7,11 +7,6 @@ namespace DBV.Unity
     public struct MiniRoom
     {
         public string Id;
-
-        /// <summary>미니맵 창 안의 칸(열, 행). 왼쪽 위가 (0, 0).</summary>
-        public int Col;
-
-        public int Row;
         public int SlotX;
         public int SlotY;
         public bool Active;
@@ -26,49 +21,90 @@ namespace DBV.Unity
 
     public struct MiniSlot
     {
-        public int Col;
-        public int Row;
         public int SlotX;
         public int SlotY;
     }
 
-    /// <summary>미니맵이 그릴 것(순수 데이터). 창은 슬롯 격자의 일부이고 (WindowX, WindowY)가 왼쪽 위 슬롯이다.</summary>
+    /// <summary>
+    /// 미니맵이 그릴 것(순수 데이터). 시점은 실수 초점(FocusX, FocusY, 슬롯 단위, 슬롯 중심이 정수)이고 항상 박스 중심에 그린다.
+    /// 그릴 때는 정수 기준점(BaseX, BaseY)에 대한 슬롯 오프셋으로 놓고 소수 부분(FracX, FracY)은 컨테이너 이동으로 반영한다.
+    /// 그래서 드래그 중 소수 부분만 바뀔 때는 다시 만들 필요가 없다.
+    /// </summary>
     public sealed class MinimapModel
     {
-        public int WindowX;
-        public int WindowY;
-        public int Cols;
-        public int Rows;
+        public int BaseX;
+        public int BaseY;
+        public float FocusX;
+        public float FocusY;
+        public float FracX;
+        public float FracY;
 
-        /// <summary>방들의 경계가 창보다 커서 일부만 보이는가(그러면 창 이동 버튼이 필요하다).</summary>
+        /// <summary>한 슬롯 칸의 픽셀 크기(확대/축소 상태).</summary>
+        public float Cell;
+
+        /// <summary>실제로 적용된 초점 이동량(범위로 잘린 뒤). 호출한 쪽이 이 값으로 누적 이동량을 바로잡는다.</summary>
+        public float PanX;
+
+        public float PanY;
+
+        /// <summary>일부 방이 박스 밖이라 안 보이는가.</summary>
         public bool Clipped;
 
         public readonly List<MiniRoom> Rooms = new List<MiniRoom>();
         public readonly List<MiniLink> Links = new List<MiniLink>();
 
-        /// <summary>방 추가 모드에서 고를 수 있는 빈 슬롯(창 안의 모든 빈 슬롯).</summary>
+        /// <summary>방 추가 모드에서 고를 수 있는 빈 슬롯(박스 안 모든 빈 슬롯).</summary>
         public readonly List<MiniSlot> EmptySlots = new List<MiniSlot>();
+
+        /// <summary>다시 만들어야 하는지 판단하는 키: 소수 부분과 초점 이동은 빠져 있다.</summary>
+        public string StructureKey(bool addMode)
+        {
+            return BaseX + "," + BaseY + "|" + Cell + "|" + addMode + "|" + Rooms.Count + "|" + EmptySlots.Count;
+        }
     }
 
     /// <summary>
-    /// 미니맵 계산 (docs/specs/m5-1-editor-ux.md §4.5). 방들의 경계 사각형에 한 칸 여백을 더한 범위를 창으로 삼고,
-    /// 너무 크면 최대 크기 창을 활성 방 중심에 두고 사용자가 슬롯 단위로 옮긴다(panX, panY). 같은 방 안 링크는 선으로 그리지 않는다.
+    /// 미니맵 계산 (docs/specs/m5-1-editor-ux.md §4.5). 미니맵 박스는 고정 크기이고 45도 돌려 그린다.
+    /// 초점은 활성 방에 사용자의 드래그 이동량을 더한 값이고, 방들의 경계 밖으로는 못 나간다.
+    /// 확대/축소는 칸 크기만 바꾸고 초점은 그대로라 중심이 흔들리지 않는다. 같은 방 안 링크는 선으로 그리지 않는다.
     /// </summary>
     public static class MinimapLayout
     {
-        /// <summary>[임시] 미니맵 창의 최대 슬롯 수.</summary>
-        public const int MaxCols = 15;
+        /// <summary>[임시] 칸 크기 기본값과 범위(확대/축소).</summary>
+        public const float DefaultCell = 24f;
 
-        public const int MaxRows = 11;
+        public const float MinCell = 12f;
+        public const float MaxCell = 36f;
+
+        /// <summary>[임시] 확대/축소 버튼 한 번에 곱하는 칸 크기 비율.</summary>
+        public const float ZoomStep = 1.25f;
+
+        /// <summary>[임시] 방 추가 모드에서 기존 방으로부터 이 맨해튼 거리 이내의 빈 슬롯만 + 칸으로 보여 준다.</summary>
+        public const int EmptySlotReach = 3;
+
+        /// <summary>[임시] 박스 가로폭 기본값(테스트용 오버로드).</summary>
+        public const float DefaultBoxWidth = 240f;
+
+        private const float Diag = 0.70710678f;
+
+        /// <summary>돌린 박스가 슬롯 공간에서는 |dx|+|dy| ≤ a 인 마름모다. 이 a를 구한다(박스 가로폭의 절반 / (칸 x 0.707)).</summary>
+        public static float VisibleReach(float boxWidth, float cell)
+        {
+            return boxWidth * 0.5f / (Math.Max(1f, cell) * Diag);
+        }
 
         public static MinimapModel Build(DungeonData d, string activeRoomId, int panX, int panY, bool showEmptySlots)
         {
+            return Build(d, activeRoomId, (float)panX, (float)panY, showEmptySlots, DefaultBoxWidth, DefaultCell);
+        }
+
+        public static MinimapModel Build(DungeonData d, string activeRoomId, float panX, float panY, bool showEmptySlots, float boxWidth, float cell)
+        {
             var model = new MinimapModel();
+            model.Cell = cell;
             List<RoomPlacement> placements = EditWorld.Placements(d);
             if (placements.Count == 0)
             {
-                model.Cols = 1;
-                model.Rows = 1;
                 return model;
             }
 
@@ -84,61 +120,39 @@ namespace DBV.Unity
                 maxY = Math.Max(maxY, p.SlotY);
             }
 
-            // 한 칸 여백.
-            minX--;
-            minY--;
-            maxX++;
-            maxY++;
-            int cols = maxX - minX + 1;
-            int rows = maxY - minY + 1;
-
-            if (cols <= MaxCols && rows <= MaxRows)
+            float ax = (minX + maxX) * 0.5f;
+            float ay = (minY + maxY) * 0.5f;
+            RoomPlacement active;
+            if (EditWorld.TryFind(placements, activeRoomId, out active))
             {
-                model.WindowX = minX;
-                model.WindowY = minY;
-                model.Cols = cols;
-                model.Rows = rows;
-            }
-            else
-            {
-                model.Clipped = true;
-                RoomPlacement active;
-                int cx = (minX + maxX) / 2;
-                int cy = (minY + maxY) / 2;
-                if (EditWorld.TryFind(placements, activeRoomId, out active))
-                {
-                    cx = active.SlotX;
-                    cy = active.SlotY;
-                }
-
-                model.Cols = Math.Min(cols, MaxCols);
-                model.Rows = Math.Min(rows, MaxRows);
-                model.WindowX = Clamp(cx - model.Cols / 2 + panX, minX, maxX - model.Cols + 1);
-                model.WindowY = Clamp(cy - model.Rows / 2 + panY, minY, maxY - model.Rows + 1);
+                ax = active.SlotX;
+                ay = active.SlotY;
             }
 
+            model.FocusX = Clamp(ax + panX, minX, maxX);
+            model.FocusY = Clamp(ay + panY, minY, maxY);
+            model.PanX = model.FocusX - ax;
+            model.PanY = model.FocusY - ay;
+            model.BaseX = (int)Math.Round(model.FocusX, MidpointRounding.AwayFromZero);
+            model.BaseY = (int)Math.Round(model.FocusY, MidpointRounding.AwayFromZero);
+            model.FracX = model.FocusX - model.BaseX;
+            model.FracY = model.FocusY - model.BaseY;
+
+            // 소수 부분(최대 0.5씩)과 걸쳐 보이는 방을 위해 여유를 둔다.
+            float reach = VisibleReach(boxWidth, cell) + 2f;
             var indexOfRoom = new Dictionary<string, int>(StringComparer.Ordinal);
             var occupied = new HashSet<long>();
             foreach (RoomPlacement p in placements)
             {
                 occupied.Add(Key(p.SlotX, p.SlotY));
-                int col = p.SlotX - model.WindowX;
-                int row = p.SlotY - model.WindowY;
-                if (col < 0 || row < 0 || col >= model.Cols || row >= model.Rows)
+                if (Math.Abs(p.SlotX - model.BaseX) + Math.Abs(p.SlotY - model.BaseY) > reach)
                 {
+                    model.Clipped = true;
                     continue;
                 }
 
                 indexOfRoom[p.Id] = model.Rooms.Count;
-                model.Rooms.Add(new MiniRoom
-                {
-                    Id = p.Id,
-                    Col = col,
-                    Row = row,
-                    SlotX = p.SlotX,
-                    SlotY = p.SlotY,
-                    Active = p.Id == activeRoomId
-                });
+                model.Rooms.Add(new MiniRoom { Id = p.Id, SlotX = p.SlotX, SlotY = p.SlotY, Active = p.Id == activeRoomId });
             }
 
             if (d.Links != null)
@@ -160,15 +174,29 @@ namespace DBV.Unity
 
             if (showEmptySlots)
             {
-                for (int row = 0; row < model.Rows; row++)
+                // 기존 방에서 맨해튼 거리 EmptySlotReach 이내의 슬롯만 후보로 삼는다(화면을 초록 격자로 덮지 않도록).
+                var near = new HashSet<long>();
+                foreach (RoomPlacement p in placements)
                 {
-                    for (int col = 0; col < model.Cols; col++)
+                    for (int oy = -EmptySlotReach; oy <= EmptySlotReach; oy++)
                     {
-                        int sx = model.WindowX + col;
-                        int sy = model.WindowY + row;
-                        if (DungeonLayout.InRange(sx, sy) && !occupied.Contains(Key(sx, sy)))
+                        int span = EmptySlotReach - Math.Abs(oy);
+                        for (int ox = -span; ox <= span; ox++)
                         {
-                            model.EmptySlots.Add(new MiniSlot { Col = col, Row = row, SlotX = sx, SlotY = sy });
+                            near.Add(Key(p.SlotX + ox, p.SlotY + oy));
+                        }
+                    }
+                }
+
+                int r = (int)Math.Ceiling(reach);
+                for (int sy = model.BaseY - r; sy <= model.BaseY + r; sy++)
+                {
+                    for (int sx = model.BaseX - r; sx <= model.BaseX + r; sx++)
+                    {
+                        if (Math.Abs(sx - model.BaseX) + Math.Abs(sy - model.BaseY) <= reach
+                            && DungeonLayout.InRange(sx, sy) && !occupied.Contains(Key(sx, sy)) && near.Contains(Key(sx, sy)))
+                        {
+                            model.EmptySlots.Add(new MiniSlot { SlotX = sx, SlotY = sy });
                         }
                     }
                 }
@@ -177,13 +205,8 @@ namespace DBV.Unity
             return model;
         }
 
-        private static int Clamp(int v, int lo, int hi)
+        private static float Clamp(float v, float lo, float hi)
         {
-            if (hi < lo)
-            {
-                return lo;
-            }
-
             return v < lo ? lo : (v > hi ? hi : v);
         }
 

@@ -25,6 +25,7 @@ namespace DBV.Unity.PlayTests
         {
             public Vector2 Position { get; set; }
             public bool PressedThisFrame { get; set; }
+            public bool ReleasedThisFrame { get; set; }
             public bool CancelPressedThisFrame { get; set; }
             public bool IsOverUi { get; set; }
             public bool PrimaryHeld { get; set; }
@@ -122,8 +123,13 @@ namespace DBV.Unity.PlayTests
             Vector3 screen = b.ViewCamera.WorldToScreenPoint(EditWorld.CellToWorld(r2, 2, 2));
             pointer.Position = new Vector2(screen.x, screen.y);
             pointer.PressedThisFrame = true;
+            pointer.PrimaryHeld = true;
             b.UpdateEditor();
             pointer.PressedThisFrame = false;
+            pointer.PrimaryHeld = false;
+            pointer.ReleasedThisFrame = true;
+            b.UpdateEditor();
+            pointer.ReleasedThisFrame = false;
             Assert.AreEqual("r2", b.CurrentRoomId, "clicking another room activates it");
             Assert.AreEqual('#', b.Editor.Snapshot().Rooms[1].Tiles[2][2]);
             Assert.AreEqual('.', b.Editor.Snapshot().Rooms[0].Tiles[2][2]);
@@ -311,14 +317,129 @@ namespace DBV.Unity.PlayTests
             }
 
             Assert.AreEqual(21, b.Editor.Snapshot().Rooms.Count);
-            Assert.AreEqual(21, b.Minimap.Rooms.Count);
-            Assert.AreEqual(21, b.Ui.Minimap.RoomButtonCount);
+            // 미니맵은 고정 크기 박스라 먼 방은 박스 밖일 수 있다: 보이는 범위(마름모) 안 방만 모델과 UI가 일치한다.
+            float reach = MinimapLayout.VisibleReach(EditorMinimap.BoxWidth, b.MinimapCell) + 2f;
+            int inView = 0;
+            foreach (RoomPlacement p in b.Placements)
+            {
+                if (System.Math.Abs(p.SlotX - b.Minimap.BaseX) + System.Math.Abs(p.SlotY - b.Minimap.BaseY) <= reach)
+                {
+                    inView++;
+                }
+            }
+
+            Assert.AreEqual(inView, b.Minimap.Rooms.Count);
+            Assert.AreEqual(b.Minimap.Rooms.Count, b.Ui.Minimap.RoomButtonCount);
+            Assert.Greater(b.Minimap.Rooms.Count, 1);
             b.CameraRig.Snap(Vector3.zero, EditorCameraRig.MaxOrthoSize);
             b.TickCamera(0f);
             DungeonData d = b.Editor.Snapshot();
             Assert.AreEqual(EditGridView.ExpectedObjectCount(d, d.Rooms.Find(r => r.Id == b.CurrentRoomId)), b.View.ObjectCount);
             Assert.Greater(b.View.BuiltRoomCount, 1);
             Assert.AreEqual(0, b.Editor.Validate().Count);
+        }
+
+        [UnityTest]
+        public IEnumerator MinimapDrag_MovesTheContentByTheDragSensitivity_AndBackAgain()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+            Assert.IsTrue(b.AddRoomAtSlot(4, 2).Ok);
+            b.SelectRoom("r1");
+            Vector2 before;
+            Assert.IsTrue(b.Ui.Minimap.TryGetRoomLocalPosition("r2", out before));
+
+            // 안쪽(r2 쪽)으로 끌어서 경계에 막히지 않게 한다: 포인터가 왼쪽으로 20 움직이면 내용은 감도(0.75)만큼, 즉 왼쪽으로 15 움직여야 한다.
+            b.Ui.Minimap.DragBy(new Vector2(-20f, 0f));
+            Vector2 after;
+            Assert.IsTrue(b.Ui.Minimap.TryGetRoomLocalPosition("r2", out after));
+            Assert.AreEqual(-20f * EditorMinimap.DragSensitivity, after.x - before.x, 0.1f, "content follows the pointer horizontally, scaled by the drag sensitivity");
+            Assert.AreEqual(0f, after.y - before.y, 0.1f);
+
+            // 위쪽으로 12 끌기(가로 폭 안쪽이 되도록 반대로 되돌린 뒤).
+            b.Ui.Minimap.DragBy(new Vector2(20f, 0f));
+            Vector2 again;
+            Assert.IsTrue(b.Ui.Minimap.TryGetRoomLocalPosition("r2", out again));
+            Assert.AreEqual(0f, again.x - before.x, 0.1f, "dragging back returns to the start");
+            Assert.AreEqual(0f, again.y - before.y, 0.1f);
+        }
+
+        [UnityTest]
+        public IEnumerator Minimap_SelectingARoom_EasesTheFocusInsteadOfJumping()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+            Assert.IsTrue(b.AddRoomAtSlot(4, 2).Ok);
+            Assert.AreEqual("r2", b.CurrentRoomId);
+            // 방을 만든 직후에도 초점은 아직 이전 방(r1, 0,0) 근처에 있다.
+            Assert.Less(b.Minimap.FocusX, 1f, "the focus does not jump to the new room");
+            float last = b.Minimap.FocusX;
+
+            b.TickMinimap(0.05f);
+            Assert.Greater(b.Minimap.FocusX, last, "it moves toward the new room");
+            Assert.Less(b.Minimap.FocusX, 4f, "but not all at once");
+
+            for (int i = 0; i < 60; i++)
+            {
+                b.TickMinimap(0.05f);
+            }
+
+            Assert.AreEqual(4f, b.Minimap.FocusX, 0.05f);
+            Assert.AreEqual(2f, b.Minimap.FocusY, 0.05f);
+
+            // 미니맵에서 방을 고르는 경로도 같다.
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r1"));
+            Assert.AreEqual("r1", b.CurrentRoomId);
+            Assert.Greater(b.Minimap.FocusX, 3f, "starts from where the view was");
+            for (int i = 0; i < 60; i++)
+            {
+                b.TickMinimap(0.05f);
+            }
+
+            Assert.AreEqual(0f, b.Minimap.FocusX, 0.05f);
+
+            // 끌기 시작하면 이동이 멈추고 사용자 위치를 따른다.
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r2"));
+            b.PanMinimapBy(0.5f, 0f);
+            float held = b.Minimap.FocusX;
+            b.TickMinimap(0.5f);
+            Assert.AreEqual(held, b.Minimap.FocusX, 1e-4f, "a user drag cancels the easing");
+        }
+
+        [UnityTest]
+        public IEnumerator MinimapZoom_StopsAtTheCellRange_AndKeepsTheFocus()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+            Assert.IsTrue(b.AddRoomAtSlot(4, 2).Ok);
+            for (int i = 0; i < 60; i++)
+            {
+                b.TickMinimap(0.05f);
+            }
+
+            float fx = b.Minimap.FocusX;
+            float fy = b.Minimap.FocusY;
+            Assert.AreEqual(MinimapLayout.DefaultCell, b.MinimapCell);
+
+            for (int i = 0; i < 20; i++)
+            {
+                b.ZoomMinimap(MinimapLayout.ZoomStep);
+            }
+
+            Assert.AreEqual(MinimapLayout.MaxCell, b.MinimapCell, "zooming in stops at the maximum cell size");
+            Assert.AreEqual(MinimapLayout.MaxCell, b.Minimap.Cell);
+            Assert.AreEqual(fx, b.Minimap.FocusX, 1e-4f, "zoom never moves the focus");
+            Assert.AreEqual(fy, b.Minimap.FocusY, 1e-4f);
+
+            for (int i = 0; i < 40; i++)
+            {
+                b.ZoomMinimap(1f / MinimapLayout.ZoomStep);
+            }
+
+            Assert.AreEqual(MinimapLayout.MinCell, b.MinimapCell, "zooming out stops at the minimum cell size");
+            Assert.AreEqual(fx, b.Minimap.FocusX, 1e-4f);
+            Assert.AreEqual(fy, b.Minimap.FocusY, 1e-4f);
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r1") && b.CurrentRoomId == "r1", "the minimap still works after zooming");
         }
 
         [UnityTest]

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using DBV.Core.Dungeon;
 using DBV.Core.Dungeon.Edit;
 using UnityEngine;
@@ -97,6 +97,11 @@ namespace DBV.Unity
         public void SetMinimap(MinimapModel model, bool addMode)
         {
             _minimap.Rebuild(model, addMode);
+        }
+
+        public void SetMinimapOffset(MinimapModel model)
+        {
+            _minimap.SetOffset(model);
         }
 
         public string StatusText

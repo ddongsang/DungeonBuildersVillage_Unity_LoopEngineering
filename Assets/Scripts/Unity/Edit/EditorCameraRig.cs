@@ -23,8 +23,14 @@ namespace DBV.Unity
         private Vector3 _targetFocus;
         private float _targetOrtho;
 
+        /// <summary>[임시] 주 버튼을 누른 채 이만큼(픽셀) 움직이면 클릭이 아니라 카메라 이동 드래그로 친다.</summary>
+        public const float DragThresholdPixels = 5f;
+
         private bool _dragging;
         private Vector2 _lastPosition;
+        private bool _armed;
+        private bool _primaryPanning;
+        private Vector2 _pressPosition;
         private bool _pinching;
         private float _lastTouchDistance;
         private Vector2 _lastTouchMid;
@@ -33,6 +39,12 @@ namespace DBV.Unity
         {
             Snap(Vector3.zero, 12f);
         }
+
+        /// <summary>이번 HandleInput에서 클릭이 확정되었는가(누른 자리에서 움직이지 않고 뗐다).</summary>
+        public bool ClickConfirmed { get; private set; }
+
+        /// <summary>확정된 클릭의 화면 좌표(누른 자리).</summary>
+        public Vector2 ClickPosition { get; private set; }
 
         public Vector3 Focus { get; private set; }
 
@@ -147,11 +159,13 @@ namespace DBV.Unity
 
         /// <summary>
         /// 이번 프레임의 포인터 입력으로 카메라를 움직인다. 카메라 제스처가 진행 중이면 true(그 프레임에는 칸 클릭으로 치지 않는다).
-        /// panTool이 켜져 있으면 주 버튼 드래그가 이동이고, 꺼져 있으면 가운데 버튼 드래그만 이동이다. 두 손가락은 항상 핀치와 이동.
+        /// panTool이 켜져 있으면 주 버튼 드래그가 바로 이동이다. 꺼져 있으면 주 버튼을 누르고 임계값 넘게 움직이면 이동이고,
+        /// 움직이지 않고 떼면 ClickConfirmed로 클릭을 알린다. 가운데 버튼 드래그도 이동이다. 두 손가락은 항상 핀치와 이동.
         /// UI 위에서 시작한 드래그는 이동으로 치지 않는다.
         /// </summary>
         public bool HandleInput(IEditorPointer pointer, bool panTool, float viewportW, float viewportH)
         {
+            ClickConfirmed = false;
             if (pointer == null)
             {
                 return false;
@@ -159,6 +173,8 @@ namespace DBV.Unity
 
             if (pointer.TouchCount >= 2)
             {
+                _armed = false;
+                _primaryPanning = false;
                 Vector2 a = pointer.TouchA;
                 Vector2 b = pointer.TouchB;
                 float distance = (a - b).magnitude;
@@ -188,7 +204,41 @@ namespace DBV.Unity
                 ZoomBy(scroll > 0f ? WheelZoomStep : 1f / WheelZoomStep);
             }
 
-            bool wantsDrag = pointer.MiddleHeld || (panTool && pointer.PrimaryHeld);
+            // 편집 도구에서 UI 밖을 누르면 클릭 후보가 된다. 임계값 넘게 움직이면 이동 드래그, 아니면 뗄 때 클릭이 확정된다.
+            if (!panTool && pointer.PressedThisFrame && !pointer.IsOverUi)
+            {
+                _armed = true;
+                _primaryPanning = false;
+                _pressPosition = pointer.Position;
+            }
+
+            if (_armed)
+            {
+                if (pointer.ReleasedThisFrame)
+                {
+                    if (!_primaryPanning)
+                    {
+                        ClickConfirmed = true;
+                        ClickPosition = _pressPosition;
+                    }
+
+                    _armed = false;
+                    _primaryPanning = false;
+                }
+                else if (!pointer.PrimaryHeld)
+                {
+                    _armed = false;
+                    _primaryPanning = false;
+                }
+                else if (!_primaryPanning && (pointer.Position - _pressPosition).magnitude >= DragThresholdPixels)
+                {
+                    _primaryPanning = true;
+                    _dragging = true;
+                    _lastPosition = _pressPosition;
+                }
+            }
+
+            bool wantsDrag = pointer.MiddleHeld || (panTool && pointer.PrimaryHeld) || (_armed && _primaryPanning);
             if (wantsDrag && (_dragging || !pointer.IsOverUi))
             {
                 if (_dragging)

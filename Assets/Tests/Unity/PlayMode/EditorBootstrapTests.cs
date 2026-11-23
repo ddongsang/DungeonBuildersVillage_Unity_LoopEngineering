@@ -25,6 +25,7 @@ namespace DBV.Unity.PlayTests
         {
             public Vector2 Position { get; set; }
             public bool PressedThisFrame { get; set; }
+            public bool ReleasedThisFrame { get; set; }
             public bool CancelPressedThisFrame { get; set; }
             public bool IsOverUi { get; set; }
             public bool PrimaryHeld { get; set; }
@@ -218,7 +219,14 @@ namespace DBV.Unity.PlayTests
             Vector3 screen = b.ViewCamera.WorldToScreenPoint(EditWorld.CellToWorld(b.Placements[0], 4, 3));
             pointer.Position = new Vector2(screen.x, screen.y);
             pointer.PressedThisFrame = true;
+            pointer.PrimaryHeld = true;
             b.UpdateEditor();
+            Assert.AreEqual('.', b.Editor.Snapshot().Rooms[0].Tiles[3][4], "a click is confirmed on release, not on press");
+            pointer.PressedThisFrame = false;
+            pointer.PrimaryHeld = false;
+            pointer.ReleasedThisFrame = true;
+            b.UpdateEditor();
+            pointer.ReleasedThisFrame = false;
             Assert.AreEqual('#', b.Editor.Snapshot().Rooms[0].Tiles[3][4]);
             Assert.IsTrue(b.View.CursorVisible);
 

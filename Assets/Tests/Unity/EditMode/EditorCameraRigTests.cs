@@ -14,6 +14,7 @@ namespace DBV.Unity.EditTests
         {
             public Vector2 Position { get; set; }
             public bool PressedThisFrame { get; set; }
+            public bool ReleasedThisFrame { get; set; }
             public bool CancelPressedThisFrame { get; set; }
             public bool IsOverUi { get; set; }
             public bool PrimaryHeld { get; set; }
@@ -73,15 +74,57 @@ namespace DBV.Unity.EditTests
         }
 
         [Test]
-        public void WithAnEditTool_PrimaryDragIsNotACameraDrag()
+        public void WithAnEditTool_PressAndReleaseInPlace_ConfirmsAClickOnRelease()
         {
             EditorCameraRig rig = NewRig();
             var p = new FakePointer { Position = new Vector2(400f, 400f), PrimaryHeld = true, PressedThisFrame = true };
             Vector3 start = rig.Focus;
             Assert.IsFalse(rig.HandleInput(p, false, ViewW, ViewH));
-            p.Position = new Vector2(600f, 500f);
+            Assert.IsFalse(rig.ClickConfirmed, "a click is not confirmed on press");
+            p.PressedThisFrame = false;
+            p.Position = new Vector2(402f, 401f); // 임계값 안의 떨림
             Assert.IsFalse(rig.HandleInput(p, false, ViewW, ViewH));
+            p.PrimaryHeld = false;
+            p.ReleasedThisFrame = true;
+            Assert.IsFalse(rig.HandleInput(p, false, ViewW, ViewH));
+            Assert.IsTrue(rig.ClickConfirmed);
+            Assert.AreEqual(new Vector2(400f, 400f), rig.ClickPosition, "the click is where the press happened");
             Assert.AreEqual(start, rig.Focus);
+            p.ReleasedThisFrame = false;
+            rig.HandleInput(p, false, ViewW, ViewH);
+            Assert.IsFalse(rig.ClickConfirmed, "the click is reported once");
+        }
+
+        [Test]
+        public void WithAnEditTool_PrimaryDragPastTheThreshold_MovesTheCamera_AndIsNotAClick()
+        {
+            EditorCameraRig rig = NewRig();
+            var p = new FakePointer { Position = new Vector2(400f, 400f), PrimaryHeld = true, PressedThisFrame = true };
+            Vector3 start = rig.Focus;
+            rig.HandleInput(p, false, ViewW, ViewH);
+            p.PressedThisFrame = false;
+            p.Position = new Vector2(600f, 500f);
+            Assert.IsTrue(rig.HandleInput(p, false, ViewW, ViewH), "past the threshold the drag pans");
+            Assert.AreNotEqual(start, rig.Focus);
+            p.Position = new Vector2(401f, 400f); // 제자리로 돌아와 떼도 클릭이 아니다.
+            rig.HandleInput(p, false, ViewW, ViewH);
+            p.PrimaryHeld = false;
+            p.ReleasedThisFrame = true;
+            rig.HandleInput(p, false, ViewW, ViewH);
+            Assert.IsFalse(rig.ClickConfirmed, "a drag never becomes a click");
+        }
+
+        [Test]
+        public void PressOverTheUi_NeverBecomesAClick()
+        {
+            EditorCameraRig rig = NewRig();
+            var p = new FakePointer { Position = new Vector2(400f, 400f), PrimaryHeld = true, PressedThisFrame = true, IsOverUi = true };
+            rig.HandleInput(p, false, ViewW, ViewH);
+            p.PressedThisFrame = false;
+            p.PrimaryHeld = false;
+            p.ReleasedThisFrame = true;
+            rig.HandleInput(p, false, ViewW, ViewH);
+            Assert.IsFalse(rig.ClickConfirmed);
         }
 
         [Test]
