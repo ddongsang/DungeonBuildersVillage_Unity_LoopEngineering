@@ -25,6 +25,7 @@ namespace DBV.Unity
         private readonly RectTransform _panel;
         private readonly GameObject _exitButton;
         private readonly Text _status;
+        private readonly EditorMinimap _minimap;
         private int _buttonCount;
 
         public EditorUi(EditorBootstrap host, Transform parent)
@@ -79,11 +80,23 @@ namespace DBV.Unity
             er.pivot = new Vector2(0f, 1f);
             er.anchoredPosition = new Vector2(8f, -40f);
             _exitButton.SetActive(false);
+
+            _minimap = new EditorMinimap(host, _canvas.transform, _font);
         }
 
         public int ButtonCount
         {
             get { return _buttonCount; }
+        }
+
+        public EditorMinimap Minimap
+        {
+            get { return _minimap; }
+        }
+
+        public void SetMinimap(MinimapModel model, bool addMode)
+        {
+            _minimap.Rebuild(model, addMode);
         }
 
         public string StatusText
@@ -104,10 +117,12 @@ namespace DBV.Unity
         {
             _panel.gameObject.SetActive(!testPlay);
             _exitButton.SetActive(testPlay);
+            _minimap.SetVisible(!testPlay);
         }
 
         private void BuildButtons()
         {
+            AddAction("Pan", _host.SelectPanTool);
             AddTool("Floor", new ToolSelection(ToolKind.Floor));
             AddTool("Wall", new ToolSelection(ToolKind.Wall));
             AddTool("Pit", new ToolSelection(ToolKind.Pit));
@@ -125,7 +140,7 @@ namespace DBV.Unity
 
             AddAction("Room <", _host.PreviousRoom);
             AddAction("Room >", _host.NextRoom);
-            AddAction("Add Room", _host.AddRoom);
+            AddAction("Add Room", _host.ToggleAddRoomMode);
             AddAction("Delete Room", _host.RemoveCurrentRoom);
             AddAction("Undo", _host.Undo);
             AddAction("Redo", _host.Redo);

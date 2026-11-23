@@ -81,6 +81,28 @@ namespace DBV.Unity
             return frame;
         }
 
+        /// <summary>에디터 월드 뷰용 프레임: 지면의 focus 점이 화면 중앙에 오고 직교 크기를 직접 정한다(M5.1 §4.4). 줌이 커져도 지면이 시야 깊이 안에 있도록 거리를 키운다.</summary>
+        public static CameraFrame FrameAt(Vector3 focus, float orthoSize)
+        {
+            var frame = new CameraFrame();
+            frame.Rotation = Quaternion.Euler(PitchDegrees, YawDegrees, 0f);
+            focus.y = 0f;
+            float distance = Mathf.Max(Distance, orthoSize * 3f);
+            frame.Position = focus - (frame.Rotation * Vector3.forward) * distance;
+            frame.OrthoSize = orthoSize;
+            return frame;
+        }
+
+        /// <summary>FrameAt 프레임을 카메라에 적용한다. 깊이 범위는 넉넉하게 잡는다.</summary>
+        public static void Apply(Camera camera, CameraFrame frame)
+        {
+            camera.orthographic = true;
+            camera.transform.SetPositionAndRotation(frame.Position, frame.Rotation);
+            camera.orthographicSize = frame.OrthoSize;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = Mathf.Max(100f, frame.OrthoSize * 12f);
+        }
+
         public static void Apply(Camera camera, int roomW, int roomH)
         {
             camera.orthographic = true;

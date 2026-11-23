@@ -40,15 +40,44 @@ namespace DBV.Unity
         /// <summary>끄면 uGUI를 만들지 않는다.</summary>
         public bool BuildUi = true;
 
+        /// <summary>[임시] 미니맵 창 이동 버튼 한 번에 움직이는 슬롯 수.</summary>
+        public const int MinimapPanStep = 3;
+
         private EditGridView _view;
         private EditorUi _ui;
         private PlayBootstrap _play;
-        private int _builtRevision = -1;
         private int _roomW;
         private int _roomH;
         private DungeonData _baseline;
         private bool _statusDirty = true;
         private readonly StringBuilder _status = new StringBuilder();
+
+        private readonly EditorCameraRig _rig = new EditorCameraRig();
+        private Func<RoomPlacement, bool> _isVisible;
+        private int _lastRigVersion = -1;
+        private DungeonEditor _snapEditor;
+        private int _snapRevision = -1;
+        private DungeonData _snap;
+        private List<RoomPlacement> _placements = new List<RoomPlacement>();
+        private ConnectionLabelSet _labels = new ConnectionLabelSet();
+        private int _editorSerial;
+        private string _miniKey;
+        private int _miniPanX;
+        private int _miniPanY;
+
+        /// <summary>Pan 도구가 선택돼 있는가(편집 도구와 배타). 그러면 한 포인터 드래그가 카메라 이동이다.</summary>
+        public bool PanTool { get; private set; }
+
+        /// <summary>방 추가 모드: 미니맵의 빈 슬롯(+)을 눌러 방을 만든다.</summary>
+        public bool AddRoomMode { get; private set; }
+
+        public MinimapModel Minimap { get; private set; }
+
+        public EditorCameraRig CameraRig { get { return _rig; } }
+
+        public ConnectionLabelSet Labels { get { return _labels; } }
+
+        public IReadOnlyList<RoomPlacement> Placements { get { return _placements; } }
 
         public DungeonEditor Editor { get; private set; }
 
@@ -111,7 +140,23 @@ namespace DBV.Unity
                 UpdateEditor();
             }
 
+            TickCamera(Time.deltaTime);
             PollTestPlay();
+        }
+
+        /// <summary>부드러운 카메라 이동을 진행하고, 바뀌었으면 카메라와 방 뷰(보이는 방)를 맞춘다.</summary>
+        public void TickCamera(float dt)
+        {
+            if (Mode != EditorMode.Edit || Editor == null)
+            {
+                return;
+            }
+
+            _rig.Tick(dt);
+            if (_rig.Version != _lastRigVersion)
+            {
+                ApplyCameraAndSync();
+            }
         }
 
         /// <summary>편집기, 저장소, 포인터, 샌드박스 잔액으로 시작한다. 다시 부르면 처음 상태로 돌아간다.</summary>
@@ -164,17 +209,46 @@ namespace DBV.Unity
 
             EditResult r = Tools.Click(CurrentRoomId, x, y);
             Message = r.Ok ? string.Empty : "Edit failed: " + r.Error;
+            if (r.Ok && r.AutoLinkedId != null)
+            {
+                Message = ConnectionLabels.LinkedMessage(ConnectionLabels.Compute(Editor.Snapshot()), r.NewId, r.AutoLinkedId) ?? string.Empty;
+            }
+
             Refresh();
             return r;
         }
 
+        /// <summary>지정한 방의 칸을 클릭한다. 그 방이 활성 방이 된다(카메라는 움직이지 않는다).</summary>
+        public EditResult ClickCell(string roomId, int x, int y)
+        {
+            if (Mode != EditorMode.Edit || Editor == null)
+            {
+                return EditResult.Fail(EditError.InvalidParam);
+            }
+
+            ActivateRoom(roomId);
+            return ClickCell(x, y);
+        }
+
         public void SelectTool(ToolSelection selection)
         {
+            PanTool = false;
             Tools.Select(selection);
             Refresh();
         }
 
-        /// <summary>포인터가 가리키는 칸을 커서로 보이고, 눌렀으면 클릭한다. 취소 입력은 대기 중인 2단계 도구를 푼다.</summary>
+        /// <summary>Pan 도구를 고른다: 한 포인터 드래그가 카메라 이동이고 칸 클릭은 편집하지 않는다.</summary>
+        public void SelectPanTool()
+        {
+            PanTool = true;
+            Tools.Cancel();
+            Refresh();
+        }
+
+        /// <summary>
+        /// 포인터가 가리키는 칸을 커서로 보이고, 눌렀으면 클릭한다. 카메라 제스처(Pan 도구/가운데 버튼 드래그, 휠, 핀치, 두 손가락)는
+        /// 칸 클릭으로 치지 않는다. 취소 입력은 방 추가 모드, 아니면 대기 중인 2단계 도구를 푼다.
+        /// </summary>
         public void UpdateEditor()
         {
             if (Mode != EditorMode.Edit || Editor == null || Pointer == null || _camera == null)
@@ -184,34 +258,61 @@ namespace DBV.Unity
 
             if (Pointer.CancelPressedThisFrame)
             {
-                Tools.Cancel();
-                Refresh();
+                if (AddRoomMode)
+                {
+                    CancelAddRoomMode();
+                }
+                else
+                {
+                    Tools.Cancel();
+                    Refresh();
+                }
             }
 
+            bool gesture = _rig.HandleInput(Pointer, PanTool, _camera.pixelWidth, _camera.pixelHeight);
+            if (_rig.Version != _lastRigVersion)
+            {
+                ApplyCameraAndSync();
+            }
+
+            string roomId = null;
             int x = -1;
             int y = -1;
-            bool hit = !Pointer.IsOverUi && TryCellAt(Pointer.Position, out x, out y);
-            _view.SetCursor(hit, x, y);
+            bool hit = !gesture && !PanTool && !Pointer.IsOverUi && TryPick(Pointer.Position, out roomId, out x, out y);
+            _view.SetCursor(hit, roomId, x, y);
             if (hit && Pointer.PressedThisFrame)
             {
-                ClickCell(x, y);
+                ClickCell(roomId, x, y);
             }
         }
 
-        /// <summary>화면 점이 가리키는 현재 방의 칸.</summary>
-        public bool TryCellAt(Vector2 screenPoint, out int x, out int y)
+        /// <summary>화면 점이 가리키는 방과 칸(모든 방이 배치 좌표대로 그려져 있다).</summary>
+        public bool TryPick(Vector2 screenPoint, out string roomId, out int x, out int y)
         {
+            roomId = null;
             x = -1;
             y = -1;
-            if (_camera == null || _roomW <= 0)
+            if (_camera == null)
             {
                 return false;
             }
 
             float w = _camera.pixelWidth;
             float h = _camera.pixelHeight;
-            CameraFrame frame = QuarterViewCamera.Frame(_roomW, _roomH, h > 0f ? w / h : 0f);
-            return EditPointer.TryScreenToCell(frame, _roomW, _roomH, screenPoint, w, h, out x, out y);
+            Vector3 ground;
+            if (!EditPointer.TryScreenToGround(_rig.Frame(), screenPoint, w, h, out ground))
+            {
+                return false;
+            }
+
+            int index;
+            if (!EditWorld.TryPick(_placements, ground, out index, out x, out y))
+            {
+                return false;
+            }
+
+            roomId = _placements[index].Id;
+            return true;
         }
 
         public void Undo()
@@ -224,18 +325,71 @@ namespace DBV.Unity
             Report(Editor.Redo(), "Redo");
         }
 
+        /// <summary>방을 활성화하고 카메라가 그 방 중앙으로 부드럽게 이동한다(미니맵 클릭, 방 이전/다음 버튼).</summary>
         public void SelectRoom(string roomId)
+        {
+            if (ActivateRoom(roomId))
+            {
+                FocusRoom(roomId, false);
+                Refresh();
+            }
+        }
+
+        /// <summary>
+        /// 활성 방만 바꾼다(카메라는 그대로). 대기 중인 링크/스위치 대상 지정은 유지한다: 방 사이 링크는 첫 클릭 뒤 방을 바꿔 둘째 클릭을 해야 만들어진다.
+        /// </summary>
+        private bool ActivateRoom(string roomId)
         {
             foreach (string id in Editor.RoomIds())
             {
                 if (id == roomId)
                 {
-                    // 대기 중인 링크/스위치 대상 지정은 유지한다: 방 사이 링크는 첫 클릭 뒤 방을 바꿔 둘째 클릭을 해야 만들어진다.
+                    if (CurrentRoomId != id)
+                    {
+                        _miniPanX = 0;
+                        _miniPanY = 0;
+                    }
+
                     CurrentRoomId = id;
                     Refresh();
-                    return;
+                    return true;
                 }
             }
+
+            return false;
+        }
+
+        /// <summary>카메라를 방 중앙으로, 방 전체가 보이는 크기로 옮긴다. snap이면 즉시, 아니면 부드럽게.</summary>
+        private void FocusRoom(string roomId, bool snap)
+        {
+            CurrentData();
+            RoomPlacement p;
+            if (!EditWorld.TryFind(_placements, roomId, out p))
+            {
+                return;
+            }
+
+            float aspect = Aspect();
+            Vector3 center = EditWorld.SlotCenter(p.SlotX, p.SlotY);
+            float ortho = QuarterViewCamera.Frame(p.W, p.H, aspect).OrthoSize;
+            if (snap)
+            {
+                _rig.Snap(center, ortho);
+            }
+            else
+            {
+                _rig.FlyTo(center, ortho);
+            }
+        }
+
+        private float Aspect()
+        {
+            if (_camera == null || _camera.pixelHeight <= 0)
+            {
+                return 16f / 9f;
+            }
+
+            return (float)_camera.pixelWidth / _camera.pixelHeight;
         }
 
         public void NextRoom()
@@ -248,15 +402,64 @@ namespace DBV.Unity
             StepRoom(-1);
         }
 
+        /// <summary>기본 슬롯(마지막 방 오른쪽, 막히면 가장 가까운 빈 슬롯)에 방을 바로 추가한다.</summary>
         public void AddRoom()
         {
             EditResult r = Editor.AddRoom(DefaultRoomWidth, DefaultRoomHeight);
             if (r.Ok)
             {
                 CurrentRoomId = r.NewId;
+                FocusRoom(r.NewId, false);
             }
 
             Report(r, "Add room");
+        }
+
+        /// <summary>방 추가 모드를 켜고 끈다. 켜면 미니맵에 빈 슬롯(+)이 나타난다.</summary>
+        public void ToggleAddRoomMode()
+        {
+            AddRoomMode = !AddRoomMode;
+            Message = AddRoomMode ? "Pick a + slot on the minimap (Esc cancels)" : string.Empty;
+            _statusDirty = true;
+            Refresh();
+        }
+
+        public void CancelAddRoomMode()
+        {
+            if (!AddRoomMode)
+            {
+                return;
+            }
+
+            AddRoomMode = false;
+            Message = string.Empty;
+            _statusDirty = true;
+            Refresh();
+        }
+
+        /// <summary>미니맵에서 고른 빈 슬롯에 방을 만든다. 성공하면 방 추가 모드가 끝나고 새 방이 활성 방이 된다.</summary>
+        public EditResult AddRoomAtSlot(int slotX, int slotY)
+        {
+            EditResult r = Editor.AddRoom(DefaultRoomWidth, DefaultRoomHeight, slotX, slotY);
+            if (r.Ok)
+            {
+                AddRoomMode = false;
+                CurrentRoomId = r.NewId;
+                _miniPanX = 0;
+                _miniPanY = 0;
+                FocusRoom(r.NewId, false);
+            }
+
+            Report(r, "Add room");
+            return r;
+        }
+
+        /// <summary>큰 던전에서 미니맵 창을 슬롯 단위로 옮긴다(방향 버튼).</summary>
+        public void PanMinimap(int dx, int dy)
+        {
+            _miniPanX += dx * MinimapPanStep;
+            _miniPanY += dy * MinimapPanStep;
+            Refresh();
         }
 
         public void RemoveCurrentRoom()
@@ -411,6 +614,7 @@ namespace DBV.Unity
             _play = play;
             Mode = EditorMode.TestPlay;
             Tools.Cancel();
+            AddRoomMode = false;
             _view.SetActive(false);
             if (_ui != null)
             {
@@ -442,7 +646,7 @@ namespace DBV.Unity
                 _ui.SetTestPlay(false);
             }
 
-            _builtRevision = -1;
+            _miniKey = null;
             _statusDirty = true;
             Refresh();
         }
@@ -466,9 +670,15 @@ namespace DBV.Unity
         {
             ToolSelection previous = Tools != null ? Tools.Selection : new ToolSelection(ToolKind.Floor);
             Editor = editor;
+            _editorSerial++;
             Tools = new EditorToolController(editor);
             Tools.Select(previous);
             Proof = proof;
+            AddRoomMode = false;
+            _miniPanX = 0;
+            _miniPanY = 0;
+            _miniKey = null;
+            _view.Invalidate();
             IReadOnlyList<string> ids = editor.RoomIds();
             CurrentRoomId = editor.Snapshot().Start.Room;
             if (ids.Count > 0 && !ContainsId(ids, CurrentRoomId))
@@ -476,7 +686,7 @@ namespace DBV.Unity
                 CurrentRoomId = ids[0];
             }
 
-            _builtRevision = -1;
+            FocusRoom(CurrentRoomId, true);
             RefreshBaseline();
             _statusDirty = true;
             Refresh();
@@ -553,31 +763,87 @@ namespace DBV.Unity
             if (!ContainsId(ids, CurrentRoomId))
             {
                 CurrentRoomId = ids[0];
+                _miniPanX = 0;
+                _miniPanY = 0;
+                FocusRoom(CurrentRoomId, false);
             }
 
-            if (Mode == EditorMode.Edit && (Editor.Revision != _builtRevision || _view.RoomId != CurrentRoomId))
+            if (Mode == EditorMode.Edit)
             {
-                DungeonData d = Editor.Snapshot();
-                foreach (RoomData room in d.Rooms)
-                {
-                    if (room.Id == CurrentRoomId)
-                    {
-                        _view.Build(d, room);
-                        _roomW = room.Size.W;
-                        _roomH = room.Size.H;
-                        QuarterViewCamera.Apply(_camera, room.Size.W, room.Size.H);
-                        break;
-                    }
-                }
-
-                _builtRevision = Editor.Revision;
-                _statusDirty = true;
+                ApplyCameraAndSync();
             }
 
             RefreshPending();
+            RefreshMinimap();
             if (_statusDirty)
             {
                 RebuildStatus();
+            }
+        }
+
+        /// <summary>편집기의 현재 던전 스냅샷(Revision이 같으면 복사하지 않고 재사용)과 거기서 파생되는 배치/라벨을 맞춘다.</summary>
+        private DungeonData CurrentData()
+        {
+            if (_snap == null || _snapEditor != Editor || _snapRevision != Editor.Revision)
+            {
+                _snap = Editor.Snapshot();
+                _snapEditor = Editor;
+                _snapRevision = Editor.Revision;
+                _placements = EditWorld.Placements(_snap);
+                _labels = ConnectionLabels.Compute(_snap);
+            }
+
+            return _snap;
+        }
+
+        private bool IsPlacementVisible(RoomPlacement p)
+        {
+            return EditWorld.IsSlotVisible(_rig.Focus, _rig.OrthoSize, Aspect(), p.SlotX, p.SlotY);
+        }
+
+        /// <summary>카메라를 장치 상태대로 놓고, 방 뷰를 던전과 보이는 범위에 맞춘다.</summary>
+        private void ApplyCameraAndSync()
+        {
+            DungeonData d = CurrentData();
+            if (_isVisible == null)
+            {
+                _isVisible = IsPlacementVisible;
+            }
+
+            _view.Sync(d, Editor.Revision, CurrentRoomId, _labels, _placements, _isVisible);
+            RoomPlacement current;
+            if (EditWorld.TryFind(_placements, CurrentRoomId, out current))
+            {
+                _roomW = current.W;
+                _roomH = current.H;
+            }
+
+            if (_camera != null)
+            {
+                QuarterViewCamera.Apply(_camera, _rig.Frame());
+            }
+
+            _lastRigVersion = _rig.Version;
+        }
+
+        private void RefreshMinimap()
+        {
+            if (Mode != EditorMode.Edit)
+            {
+                return;
+            }
+
+            string key = _editorSerial + "|" + Editor.Revision + "|" + CurrentRoomId + "|" + AddRoomMode + "|" + _miniPanX + "," + _miniPanY;
+            if (key == _miniKey)
+            {
+                return;
+            }
+
+            _miniKey = key;
+            Minimap = MinimapLayout.Build(CurrentData(), CurrentRoomId, _miniPanX, _miniPanY, AddRoomMode);
+            if (_ui != null)
+            {
+                _ui.SetMinimap(Minimap, AddRoomMode);
             }
         }
 
@@ -588,9 +854,9 @@ namespace DBV.Unity
                 return;
             }
 
-            if (Tools.HasPendingLink && Tools.PendingFrom.RoomId == CurrentRoomId)
+            if (Tools.HasPendingLink)
             {
-                _view.SetPending(true, Tools.PendingFrom.X, Tools.PendingFrom.Y);
+                _view.SetPending(true, Tools.PendingFrom.RoomId, Tools.PendingFrom.X, Tools.PendingFrom.Y);
                 return;
             }
 
@@ -599,14 +865,14 @@ namespace DBV.Unity
                 EntityType type;
                 string room;
                 GridPos pos;
-                if (Editor.TryGetEntity(Tools.PendingSwitch, out type, out room, out pos) && room == CurrentRoomId)
+                if (Editor.TryGetEntity(Tools.PendingSwitch, out type, out room, out pos))
                 {
-                    _view.SetPending(true, pos.X, pos.Y);
+                    _view.SetPending(true, room, pos.X, pos.Y);
                     return;
                 }
             }
 
-            _view.SetPending(false, 0, 0);
+            _view.SetPending(false, null, 0, 0);
         }
 
         private void RebuildStatus()
@@ -621,8 +887,8 @@ namespace DBV.Unity
             _status.Length = 0;
             _status.Append(EditorSandbox.Label).Append("  ").Append(Ledger.Balances).Append('\n');
             _status.Append("Room ").Append(CurrentRoomId).Append(" (").Append(_roomW).Append('x').Append(_roomH)
-                .Append(")  Rev ").Append(Editor.Revision).Append("  Tool: ").Append(Tools.Selection.Kind);
-            if (Tools.Selection.Kind == ToolKind.Entity)
+                .Append(")  Rev ").Append(Editor.Revision).Append("  Tool: ").Append(PanTool ? "Pan" : Tools.Selection.Kind.ToString());
+            if (!PanTool && Tools.Selection.Kind == ToolKind.Entity)
             {
                 _status.Append(' ').Append(Tools.Selection.Entity);
             }

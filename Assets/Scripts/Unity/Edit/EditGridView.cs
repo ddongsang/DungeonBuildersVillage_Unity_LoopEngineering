@@ -1,16 +1,45 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
 using DBV.Core.Dungeon;
 using UnityEngine;
 
 namespace DBV.Unity
 {
     /// <summary>
-    /// 편집 중인 방 하나를 프리미티브로 그린다 (docs/specs/m5-editor.md §4.5). 방 내용(타일, 엔티티, 시작/목표/링크 끝점)은 Build가
-    /// 통째로 다시 만들고(방은 최대 16x12), 커서와 대기 표시는 별도 오버레이 오브젝트 두 개를 옮겨 쓴다.
+    /// 편집 중인 던전의 모든 방을 배치 좌표(슬롯)대로 프리미티브로 그린다 (docs/specs/m5-1-editor-ux.md §4.4, §4.6).
+    /// 방 단위로 뷰를 만들고, 내용이 바뀐 방만 다시 만들며, 카메라 밖의 방은 만들지 않는다(보이게 되면 만든다) [임시].
+    /// 활성 방은 밝게, 다른 방은 어둡게 칠한다. 스위치/도어 번호와 링크 라벨은 방 루트 아래 월드 라벨로 그린다.
+    /// 커서와 대기 표시는 별도 오버레이 오브젝트 두 개를 옮겨 쓴다.
     /// </summary>
     public sealed class EditGridView
     {
+        /// <summary>[임시] 활성이 아닌 방의 밝기 배율(활성 방은 1).</summary>
+        public const float InactiveTint = 0.6f;
+
+        /// <summary>[임시] 짝 없는 연결 라벨의 경고색(주황).</summary>
+        public static readonly Color WarnColor = new Color(1f, 0.55f, 0.1f);
+
+        private const float LabelHeight = 1.4f;
+        private const float LabelCharacterSize = 0.1f;
+        private const int LabelFontSize = 40;
+
+        private sealed class RoomNode
+        {
+            public GameObject Root;
+            public Transform Cells;
+            public Transform Labels;
+            public string Key;
+            public float Tint = 1f;
+        }
+
         private readonly Transform _root;
         private readonly Transform _overlay;
+        private readonly Dictionary<string, RoomNode> _nodes = new Dictionary<string, RoomNode>(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> _keys = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, RoomPlacement> _placements = new Dictionary<string, RoomPlacement>(StringComparer.Ordinal);
+        private int _keyRevision = int.MinValue;
+        private Font _font;
         private GameObject _cursor;
         private GameObject _pending;
 
@@ -24,12 +53,33 @@ namespace DBV.Unity
             _overlay.SetParent(parent, false);
         }
 
+        /// <summary>활성 방 id(마지막으로 Sync에 넘긴 값).</summary>
         public string RoomId { get; private set; }
 
-        /// <summary>방 내용 오브젝트 수(타일 + 엔티티 + 시작/목표/링크 끝점). 오버레이는 세지 않는다.</summary>
+        /// <summary>활성 방의 내용 오브젝트 수(타일 + 엔티티 + 시작/목표/링크 끝점). 라벨과 오버레이는 세지 않는다.</summary>
         public int ObjectCount
         {
-            get { return _root.childCount; }
+            get
+            {
+                RoomNode node;
+                return RoomId != null && _nodes.TryGetValue(RoomId, out node) ? node.Cells.childCount : 0;
+            }
+        }
+
+        /// <summary>지금 만들어져 있는 방 수(카메라 밖의 방은 만들지 않는다).</summary>
+        public int BuiltRoomCount
+        {
+            get { return _nodes.Count; }
+        }
+
+        /// <summary>활성 방의 월드 라벨 수.</summary>
+        public int LabelCount
+        {
+            get
+            {
+                RoomNode node;
+                return RoomId != null && _nodes.TryGetValue(RoomId, out node) ? node.Labels.childCount : 0;
+            }
         }
 
         public bool CursorVisible
@@ -40,6 +90,37 @@ namespace DBV.Unity
         public bool PendingVisible
         {
             get { return _pending != null && _pending.activeSelf; }
+        }
+
+        public bool IsRoomBuilt(string roomId)
+        {
+            return roomId != null && _nodes.ContainsKey(roomId);
+        }
+
+        /// <summary>방의 밝기 배율(만들어져 있지 않으면 0).</summary>
+        public float TintOf(string roomId)
+        {
+            RoomNode node;
+            return roomId != null && _nodes.TryGetValue(roomId, out node) ? node.Tint : 0f;
+        }
+
+        public List<string> LabelTexts(string roomId)
+        {
+            var list = new List<string>();
+            RoomNode node;
+            if (roomId != null && _nodes.TryGetValue(roomId, out node))
+            {
+                for (int i = 0; i < node.Labels.childCount; i++)
+                {
+                    TextMesh tm = node.Labels.GetChild(i).GetComponent<TextMesh>();
+                    if (tm != null)
+                    {
+                        list.Add(tm.text);
+                    }
+                }
+            }
+
+            return list;
         }
 
         public void SetActive(bool active)
@@ -78,10 +159,126 @@ namespace DBV.Unity
             return count;
         }
 
-        public void Build(DungeonData d, RoomData room)
+        /// <summary>
+        /// 던전과 화면 상태에 맞춰 방 뷰를 맞춘다. revision이 바뀐 때만 방별 내용 키를 다시 계산하고, 키가 같은 방은 그대로 둔다.
+        /// 활성 방과 visible이 참인 방은 만들어 두고, 나머지는 없앤다.
+        /// </summary>
+        public void Sync(DungeonData d, int revision, string activeRoomId, ConnectionLabelSet labels,
+            IList<RoomPlacement> placements, Func<RoomPlacement, bool> visible)
         {
-            Clear();
-            RoomId = room.Id;
+            RoomId = activeRoomId;
+            _placements.Clear();
+            foreach (RoomPlacement p in placements)
+            {
+                _placements[p.Id] = p;
+            }
+
+            if (revision != _keyRevision)
+            {
+                _keyRevision = revision;
+                _keys.Clear();
+                foreach (RoomData room in d.Rooms)
+                {
+                    _keys[room.Id] = RoomKey(d, room, _placements[room.Id], labels);
+                }
+            }
+
+            // 사라진 방을 없앤다.
+            var gone = new List<string>();
+            foreach (KeyValuePair<string, RoomNode> kv in _nodes)
+            {
+                if (!_keys.ContainsKey(kv.Key))
+                {
+                    gone.Add(kv.Key);
+                }
+            }
+
+            foreach (string id in gone)
+            {
+                DisposeNode(id);
+            }
+
+            foreach (RoomData room in d.Rooms)
+            {
+                RoomPlacement place = _placements[room.Id];
+                bool want = room.Id == activeRoomId || (visible == null || visible(place));
+                RoomNode node;
+                bool has = _nodes.TryGetValue(room.Id, out node);
+                if (!want)
+                {
+                    if (has)
+                    {
+                        DisposeNode(room.Id);
+                    }
+
+                    continue;
+                }
+
+                if (has && node.Key != _keys[room.Id])
+                {
+                    DisposeNode(room.Id);
+                    has = false;
+                }
+
+                if (!has)
+                {
+                    node = BuildRoom(d, room, place, labels, _keys[room.Id]);
+                    _nodes[room.Id] = node;
+                }
+
+                float tint = room.Id == activeRoomId ? 1f : InactiveTint;
+                if (!Mathf.Approximately(node.Tint, tint))
+                {
+                    ScaleCells(node, tint / node.Tint);
+                    node.Tint = tint;
+                }
+            }
+        }
+
+        /// <summary>다음 Sync에서 모든 방의 내용 키를 다시 계산한다(다른 편집기로 바꿨을 때 Revision이 우연히 같아도 낡은 키를 쓰지 않게).</summary>
+        public void Invalidate()
+        {
+            _keyRevision = int.MinValue;
+        }
+
+        /// <summary>방 안 칸의 월드 위치. 방을 모르면 false.</summary>
+        public bool TryCellWorld(string roomId, int x, int y, out Vector3 world)
+        {
+            world = Vector3.zero;
+            RoomPlacement p;
+            if (roomId == null || !_placements.TryGetValue(roomId, out p))
+            {
+                return false;
+            }
+
+            world = EditWorld.CellToWorld(p, x, y);
+            return true;
+        }
+
+        public void SetCursor(bool visible, string roomId, int x, int y)
+        {
+            Place(ref _cursor, ArtManifest.MarkerCursor, "cursor", visible, roomId, x, y);
+        }
+
+        public void SetPending(bool visible, string roomId, int x, int y)
+        {
+            Place(ref _pending, ArtManifest.MarkerPending, "pending", visible, roomId, x, y);
+        }
+
+        // ---- 내부 ----
+
+        private RoomNode BuildRoom(DungeonData d, RoomData room, RoomPlacement place, ConnectionLabelSet labels, string key)
+        {
+            var node = new RoomNode { Key = key };
+            node.Root = new GameObject("Room " + room.Id);
+            node.Root.transform.SetParent(_root, false);
+            node.Root.transform.localPosition = EditWorld.RoomOrigin(place.SlotX, place.SlotY, place.W, place.H);
+            node.Cells = new GameObject("Cells").transform;
+            node.Cells.SetParent(node.Root.transform, false);
+            node.Labels = new GameObject("Labels").transform;
+            node.Labels.SetParent(node.Root.transform, false);
+
+            Transform cells = node.Cells;
             for (int y = 0; y < room.Size.H; y++)
             {
                 for (int x = 0; x < room.Size.W; x++)
@@ -94,23 +291,28 @@ namespace DBV.Unity
                     }
 
                     float height = c == TileLegend.Wall ? RoomLayout.WallHeight(x, y, room.Size.W, room.Size.H) : -1f;
-                    ArtManifest.Create(id, "tile", _root, RoomLayout.CellToWorld(x, y), height);
+                    ArtManifest.Create(id, "tile", cells, RoomLayout.CellToWorld(x, y), height);
                 }
             }
 
             foreach (EntityData e in room.Entities)
             {
-                ArtManifest.Create(ArtManifest.IdForEntity(e.Type), e.Id, _root, RoomLayout.CellToWorld(e.Pos.X, e.Pos.Y));
+                ArtManifest.Create(ArtManifest.IdForEntity(e.Type), e.Id, cells, RoomLayout.CellToWorld(e.Pos.X, e.Pos.Y));
+                LabelInfo info;
+                if (labels != null && labels.Entities.TryGetValue(e.Id, out info))
+                {
+                    MakeLabel(node.Labels, info.Text, info.Warn, e.Pos.X, e.Pos.Y);
+                }
             }
 
             if (d.Start.Room == room.Id)
             {
-                ArtManifest.Create(ArtManifest.MarkerStart, "start", _root, RoomLayout.CellToWorld(d.Start.Pos.X, d.Start.Pos.Y));
+                ArtManifest.Create(ArtManifest.MarkerStart, "start", cells, RoomLayout.CellToWorld(d.Start.Pos.X, d.Start.Pos.Y));
             }
 
             if (d.Goal.Room == room.Id)
             {
-                ArtManifest.Create(ArtManifest.MarkerGoal, "goal", _root, RoomLayout.CellToWorld(d.Goal.Pos.X, d.Goal.Pos.Y));
+                ArtManifest.Create(ArtManifest.MarkerGoal, "goal", cells, RoomLayout.CellToWorld(d.Goal.Pos.X, d.Goal.Pos.Y));
             }
 
             foreach (LinkData l in d.Links)
@@ -118,29 +320,133 @@ namespace DBV.Unity
                 string id = l.OneWay ? ArtManifest.MarkerLinkOneWay : ArtManifest.MarkerLink;
                 if (l.From.Room == room.Id)
                 {
-                    ArtManifest.Create(id, "link", _root, RoomLayout.CellToWorld(l.From.Pos.X, l.From.Pos.Y));
+                    ArtManifest.Create(id, "link", cells, RoomLayout.CellToWorld(l.From.Pos.X, l.From.Pos.Y));
                 }
 
                 if (l.To.Room == room.Id)
                 {
-                    ArtManifest.Create(id, "link", _root, RoomLayout.CellToWorld(l.To.Pos.X, l.To.Pos.Y));
+                    ArtManifest.Create(id, "link", cells, RoomLayout.CellToWorld(l.To.Pos.X, l.To.Pos.Y));
                 }
+            }
+
+            if (labels != null)
+            {
+                foreach (EndpointLabel el in labels.Links)
+                {
+                    if (el.RoomId == room.Id)
+                    {
+                        MakeLabel(node.Labels, el.Text, false, el.X, el.Y);
+                    }
+                }
+            }
+
+            return node;
+        }
+
+        private void MakeLabel(Transform parent, string text, bool warn, int x, int y)
+        {
+            if (_font == null)
+            {
+                _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            }
+
+            var go = new GameObject("label " + text);
+            go.transform.SetParent(parent, false);
+            Vector3 cell = RoomLayout.CellToWorld(x, y);
+            go.transform.localPosition = cell + new Vector3(0f, LabelHeight, 0f);
+            go.transform.rotation = Quaternion.Euler(QuarterViewCamera.PitchDegrees, QuarterViewCamera.YawDegrees, 0f);
+            TextMesh tm = go.AddComponent<TextMesh>();
+            tm.font = _font;
+            tm.text = text;
+            tm.fontSize = LabelFontSize;
+            tm.characterSize = LabelCharacterSize;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = warn ? WarnColor : Color.white;
+            go.GetComponent<MeshRenderer>().sharedMaterial = _font.material;
+        }
+
+        /// <summary>방 안 칸 오브젝트의 색을 factor배로 곱한다(활성/비활성 구분). 라벨은 그대로 둔다.</summary>
+        private static void ScaleCells(RoomNode node, float factor)
+        {
+            for (int i = 0; i < node.Cells.childCount; i++)
+            {
+                ArtManifest.ScaleColor(node.Cells.GetChild(i).gameObject, factor);
             }
         }
 
-        public void SetCursor(bool visible, int x, int y)
+        private void DisposeNode(string roomId)
         {
-            Place(ref _cursor, ArtManifest.MarkerCursor, "cursor", visible, x, y);
+            RoomNode node;
+            if (_nodes.TryGetValue(roomId, out node))
+            {
+                node.Root.transform.SetParent(null); // Destroy는 프레임 끝에 일어나므로 먼저 떼어 낸다
+                ViewObjects.Dispose(node.Root);
+                _nodes.Remove(roomId);
+            }
         }
 
-        public void SetPending(bool visible, int x, int y)
+        /// <summary>방 뷰를 다시 만들어야 하는지 가르는 키: 배치, 크기, 타일, 엔티티, 이 방의 끝점, 이 방의 라벨.</summary>
+        private static string RoomKey(DungeonData d, RoomData room, RoomPlacement place, ConnectionLabelSet labels)
         {
-            Place(ref _pending, ArtManifest.MarkerPending, "pending", visible, x, y);
+            var sb = new StringBuilder();
+            sb.Append(place.SlotX).Append(',').Append(place.SlotY).Append('|').Append(room.Size.W).Append('x').Append(room.Size.H);
+            foreach (string row in room.Tiles)
+            {
+                sb.Append('|').Append(row);
+            }
+
+            foreach (EntityData e in room.Entities)
+            {
+                sb.Append(";e").Append(e.Id).Append(':').Append((int)e.Type).Append('@').Append(e.Pos.X).Append(',').Append(e.Pos.Y);
+                LabelInfo info;
+                if (labels != null && labels.Entities.TryGetValue(e.Id, out info))
+                {
+                    sb.Append('#').Append(info.Text);
+                }
+            }
+
+            if (d.Start.Room == room.Id)
+            {
+                sb.Append(";s").Append(d.Start.Pos.X).Append(',').Append(d.Start.Pos.Y);
+            }
+
+            if (d.Goal.Room == room.Id)
+            {
+                sb.Append(";g").Append(d.Goal.Pos.X).Append(',').Append(d.Goal.Pos.Y);
+            }
+
+            foreach (LinkData l in d.Links)
+            {
+                if (l.From.Room == room.Id)
+                {
+                    sb.Append(";lf").Append(l.From.Pos.X).Append(',').Append(l.From.Pos.Y).Append(l.OneWay ? 'o' : 't');
+                }
+
+                if (l.To.Room == room.Id)
+                {
+                    sb.Append(";lt").Append(l.To.Pos.X).Append(',').Append(l.To.Pos.Y).Append(l.OneWay ? 'o' : 't');
+                }
+            }
+
+            if (labels != null)
+            {
+                foreach (EndpointLabel el in labels.Links)
+                {
+                    if (el.RoomId == room.Id)
+                    {
+                        sb.Append(";L").Append(el.X).Append(',').Append(el.Y).Append(el.Text);
+                    }
+                }
+            }
+
+            return sb.ToString();
         }
 
-        private void Place(ref GameObject marker, string artId, string objectName, bool visible, int x, int y)
+        private void Place(ref GameObject marker, string artId, string objectName, bool visible, string roomId, int x, int y)
         {
-            if (!visible)
+            Vector3 cell;
+            if (!visible || !TryCellWorld(roomId, x, y, out cell))
             {
                 if (marker != null)
                 {
@@ -156,7 +462,6 @@ namespace DBV.Unity
             }
 
             // ArtManifest.Create가 정한 높이(localPosition.y)는 유지하고 칸 위치만 옮긴다.
-            Vector3 cell = RoomLayout.CellToWorld(x, y);
             Vector3 p = marker.transform.localPosition;
             marker.transform.localPosition = new Vector3(cell.x, p.y, cell.z);
             marker.SetActive(true);
@@ -165,21 +470,14 @@ namespace DBV.Unity
         /// <summary>뷰를 완전히 없앤다(씬 정리용).</summary>
         public void Dispose()
         {
-            Clear();
-            ViewObjects.Dispose(_root.gameObject);
-            ViewObjects.Dispose(_overlay.gameObject);
-        }
-
-        private void Clear()
-        {
-            for (int i = _root.childCount - 1; i >= 0; i--)
+            var ids = new List<string>(_nodes.Keys);
+            foreach (string id in ids)
             {
-                Transform child = _root.GetChild(i);
-                child.SetParent(null); // Destroy는 프레임 끝에 일어나므로 먼저 떼어 내 ObjectCount가 바로 맞게 한다
-                ViewObjects.Dispose(child.gameObject);
+                DisposeNode(id);
             }
 
-            RoomId = null;
+            ViewObjects.Dispose(_root.gameObject);
+            ViewObjects.Dispose(_overlay.gameObject);
         }
     }
 }

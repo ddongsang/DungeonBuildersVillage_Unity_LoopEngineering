@@ -116,6 +116,24 @@ namespace DBV.Unity
             }
         }
 
+        /// <summary>오브젝트의 현재 색(속성 블록)에 밝기 배율을 곱한다. 에디터가 활성/비활성 방을 구분할 때만 쓴다.</summary>
+        public static void ScaleColor(GameObject go, float factor)
+        {
+            Renderer renderer = go.GetComponent<Renderer>();
+            if (renderer == null)
+            {
+                return;
+            }
+
+            var block = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(block);
+            Color c = block.GetColor(BaseColorId);
+            c = new Color(c.r * factor, c.g * factor, c.b * factor, c.a);
+            block.SetColor(BaseColorId, c);
+            block.SetColor(ColorId, c);
+            renderer.SetPropertyBlock(block);
+        }
+
         /// <summary>
         /// ID의 플레이스홀더를 parent 아래 basePos(바닥 기준 위치)에 만든다. 콜라이더는 쓰지 않으므로 제거한다.
         /// heightOverride가 양수이면 높이를 그 값으로 바꾼다(벽 높이 조절용).

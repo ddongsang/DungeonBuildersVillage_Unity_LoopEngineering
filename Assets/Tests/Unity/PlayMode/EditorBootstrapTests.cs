@@ -27,6 +27,12 @@ namespace DBV.Unity.PlayTests
             public bool PressedThisFrame { get; set; }
             public bool CancelPressedThisFrame { get; set; }
             public bool IsOverUi { get; set; }
+            public bool PrimaryHeld { get; set; }
+            public bool MiddleHeld { get; set; }
+            public float ScrollY { get; set; }
+            public int TouchCount { get; set; }
+            public Vector2 TouchA { get; set; }
+            public Vector2 TouchB { get; set; }
         }
 
         [TearDown]
@@ -209,7 +215,7 @@ namespace DBV.Unity.PlayTests
             }
 
             b.SelectTool(new ToolSelection(ToolKind.Wall));
-            Vector3 screen = b.ViewCamera.WorldToScreenPoint(new Vector3(4f, 0f, -3f));
+            Vector3 screen = b.ViewCamera.WorldToScreenPoint(EditWorld.CellToWorld(b.Placements[0], 4, 3));
             pointer.Position = new Vector2(screen.x, screen.y);
             pointer.PressedThisFrame = true;
             b.UpdateEditor();
@@ -217,7 +223,7 @@ namespace DBV.Unity.PlayTests
             Assert.IsTrue(b.View.CursorVisible);
 
             pointer.IsOverUi = true;
-            Vector3 other = b.ViewCamera.WorldToScreenPoint(new Vector3(6f, 0f, -3f));
+            Vector3 other = b.ViewCamera.WorldToScreenPoint(EditWorld.CellToWorld(b.Placements[0], 6, 3));
             pointer.Position = new Vector2(other.x, other.y);
             b.UpdateEditor();
             Assert.AreEqual('.', b.Editor.Snapshot().Rooms[0].Tiles[3][6], "a click over the UI is not a cell click");
