@@ -7,7 +7,7 @@ namespace DBV.Unity
 {
     /// <summary>
     /// 뷰가 "이미 화면에 반영한" 세션 상태. 세션은 이동을 시작할 때 상태를 확정하지만 시각 변화는 도착 때 반영하므로
-    /// (docs/specs/m4-unity-view.md §4.2) 뷰는 자기 쪽 기록을 따로 들고 있다.
+    /// (docs/specs/_archive/m4-unity-view.md §4.2) 뷰는 자기 쪽 기록을 따로 들고 있다.
     /// </summary>
     public sealed class ViewState
     {

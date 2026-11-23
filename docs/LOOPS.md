@@ -63,52 +63,52 @@
 실행 순서: **M1(나머지) → M2, M3 → M4**(M2와 M3는 서로 독립, 어느 쪽이 먼저여도 된다). 각 명세의 §0 점검이 모두 체크된 것을 확인한 뒤 시작한다. 모델: M1과 M3는 기본(Sonnet 5.5), **M2는 Opus 5.5로 시작하는 것을 추천**(CLAUDE.md 승격 기준 a).
 
 ### M1 던전 코어(나머지)
-명세: `docs/specs/m1-dungeon-core.md`
+명세: `docs/specs/_archive/m1-dungeon-core.md`
 ```
 /goal [M1 던전 코어(나머지)]
 목적: 던전 JSON을 엄격하게 읽고 쓰는 계층(Reader, Writer, Loader), 방 그래프(RoomGraph), item_bomb 엔티티, 링크 oneWay 필드를 추가해 GDD M1 완료 조건(왕복 테스트, 알 수 없는 필드/한도 초과 거부)을 만족시킨다.
 범위: Assets/Scripts/Core/Dungeon, Assets/Tests/Core(샘플은 Assets/Tests/Core/Samples/dungeon)만 건드린다. 범위 밖: 솔버, 경제, Unity 쪽 코드, 디스크 입출력, 의미 검증, asmdef/csproj/manifest 수정.
-기준 문서: docs/specs/m1-dungeon-core.md (전체, 이 명세의 §4~§6이 세부 규칙), docs/specs/DUNGEON_SCHEMA.md §1, §2.
-완료 조건: docs/specs/m1-dungeon-core.md §5 의 1~7을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(test-core.ps1 실패 0과 통과 90개 이상, 샘플 테스트, 왕복, prefix 무예외, ItemBomb, Select-String 순수성 점검, test-unity.ps1).
+기준 문서: docs/specs/_archive/m1-dungeon-core.md (전체, 이 명세의 §4~§6이 세부 규칙), docs/specs/DUNGEON_SCHEMA.md §1, §2.
+완료 조건: docs/specs/_archive/m1-dungeon-core.md §5 의 1~7을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(test-core.ps1 실패 0과 통과 90개 이상, 샘플 테스트, 왕복, prefix 무예외, ItemBomb, Select-String 순수성 점검, test-unity.ps1).
 제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 한도와 [임시] 값은 DungeonLimits 상수로 분리, 규칙마다 같은 변경에서 테스트 작성. 기대값을 바꿔 통과시키지 않는다. 명세가 틀렸거나 asmdef/csproj 변경이 필요해 보이면 docs/PROPOSALS.md에 쓰고 멈춘다.
 상한: 반복 최대 12회. 마감은 기본값을 쓴다.
 종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
 ### M2 솔버
-명세: `docs/specs/m2-solver.md` · 선행: M1 완료 · 권장 모델: Opus
+명세: `docs/specs/_archive/m2-solver.md` · 선행: M1 완료 · 권장 모델: Opus
 ```
 /goal [M2 솔버]
 목적: 던전 퍼즐 레이어의 클리어 가능 여부를 판정하는 결정적 솔버를 만든다(해결 가능/불가능/판정 불가).
 범위: Assets/Scripts/Core/Dungeon/Solver, Assets/Tests/Core(샘플은 Assets/Tests/Core/Samples/solver)만 건드린다. 범위 밖: 적 이동/전투, 갈고리와 색깔 문, 경제, Unity 쪽 코드, asmdef/csproj/manifest 수정.
-기준 문서: docs/specs/m2-solver.md (전체, §4가 이동 규칙, §6이 샘플 목록), docs/specs/DUNGEON_SCHEMA.md §3.
-완료 조건: docs/specs/m2-solver.md §5 의 1~8을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(샘플 판정 100% 일치와 해결 가능/불가능 샘플 개수, steps 골든 값, 불가능 사유 매핑, 상한 초과 시 Unknown, 결정성/경로 재생/순서 무관, 순수성 점검, test-unity.ps1).
+기준 문서: docs/specs/_archive/m2-solver.md (전체, §4가 이동 규칙, §6이 샘플 목록), docs/specs/DUNGEON_SCHEMA.md §3.
+완료 조건: docs/specs/_archive/m2-solver.md §5 의 1~8을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(샘플 판정 100% 일치와 해결 가능/불가능 샘플 개수, steps 골든 값, 불가능 사유 매핑, 상한 초과 시 Unknown, 결정성/경로 재생/순서 무관, 순수성 점검, test-unity.ps1).
 제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 시간은 IClock, 난수 금지, [임시] 값은 상수로 분리. 샘플의 기대값을 솔버 출력에 맞춰 바꾸지 않는다. 샘플이 틀렸다고 판단되면 사유를 docs/PROPOSALS.md에 쓰고 멈춘다. 같은 실패가 2번 나오면 systematic-debugging 스킬을 쓴다.
 상한: 반복 최대 20회. 마감은 기본값을 쓴다.
 종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
 ### M3 경제
-명세: `docs/specs/m3-economy.md` · 선행: M1 완료(M2와 독립)
+명세: `docs/specs/_archive/m3-economy.md` · 선행: M1 완료(M2와 독립)
 ```
 /goal [M3 경제]
 목적: Ledger, 최소 마을, 던전 비용/유지비/수입(휴면 포함), 경제 시뮬레이터를 만들어 ECONOMY.md 의 불변식과 허용 범위를 자동 판정한다.
 범위: Assets/Scripts/Core/Economy, Core/Village, Core/Dungeon(비용과 운영만), Core/Simulation, Assets/Tests/Core만 건드린다. 범위 밖: 방문자 보너스, Gold 주간 한도, 성장 시스템, 건물 3종 이상, Unity 쪽 코드, 저장/불러오기, asmdef/csproj/manifest 수정.
-기준 문서: docs/specs/m3-economy.md (전체), docs/design/ECONOMY.md §2~§6.
-완료 조건: docs/specs/m3-economy.md §5 의 1~10을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(불변식 6개 테스트, 골든 값, 결정성, Village와 Dungeon 상호 비참조 점검, 순수성 점검, 허용 범위 판정, test-unity.ps1).
+기준 문서: docs/specs/_archive/m3-economy.md (전체), docs/design/ECONOMY.md §2~§6.
+완료 조건: docs/specs/_archive/m3-economy.md §5 의 1~10을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(불변식 6개 테스트, 골든 값, 결정성, Village와 Dungeon 상호 비참조 점검, 순수성 점검, 허용 범위 판정, test-unity.ps1).
 제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 시간은 IClock, 모든 경제 수치는 EconomyTable 한 곳. docs/design/ECONOMY.md(허용 범위 포함)는 수정하지 않는다. 시뮬레이터가 허용 범위 밖이면 수치와 테스트를 고치지 않고, 측정값과 조정 제안을 docs/PROPOSALS.md에 쓴 뒤 "사람 결정 필요"로 종료한다(명세 §5-9).
 상한: 반복 최대 20회. 마감은 기본값을 쓴다.
 종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
 ### M4 Unity 뷰
-명세: `docs/specs/m4-unity-view.md` · 선행: M1~M3 완료, 명세 §8 사람 선행 작업(asmdef 3개) 완료, 변경 커밋(`git status` 깨끗) · 기본 모델: Sonnet
+명세: `docs/specs/_archive/m4-unity-view.md` · 선행: M1~M3 완료, 명세 §8 사람 선행 작업(asmdef 3개) 완료, 변경 커밋(`git status` 깨끗) · 기본 모델: Sonnet
 ```
 /goal [M4 Unity 뷰]
 목적: 던전 1개를 플레이스홀더(프리미티브)로 실시간 플레이할 수 있는 Unity 뷰를 만든다. 규칙은 Core(DungeonSession, PlayerMotion)에 두고 Unity는 그리기, 입력, 쿼터뷰 카메라만 맡는다.
 범위: Assets/Scripts/Core/Dungeon/Play, Assets/Scripts/Unity, Assets/Editor(PlaySceneMenu만), Assets/Content/Dungeons, Assets/Tests/Core, Assets/Tests/Unity, ASSET_REQUESTS.md만 건드린다. 범위 밖: 적 AI/전투, 마을 화면, 에디터(M5), 저장, 사운드, undo, asmdef/csproj/manifest/ProjectSettings/scripts 수정, 씬/프리팹 YAML 직접 편집.
-기준 문서: docs/specs/m4-unity-view.md (전체, §4가 규칙, §6이 검증 데이터), docs/specs/m2-solver.md §4, docs/specs/DUNGEON_SCHEMA.md.
-완료 조건: docs/specs/m4-unity-view.md §5 의 1~10을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(조건 11은 사람 확인이라 "사람 확인 필요"로 적는다).
+기준 문서: docs/specs/_archive/m4-unity-view.md (전체, §4가 규칙, §6이 검증 데이터), docs/specs/_archive/m2-solver.md §4, docs/specs/DUNGEON_SCHEMA.md.
+완료 조건: docs/specs/_archive/m4-unity-view.md §5 의 1~10을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(조건 11은 사람 확인이라 "사람 확인 필요"로 적는다).
 제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 시간은 틱 정수, [임시] 값은 상수로 분리, 아트는 플레이스홀더와 ArtManifest ID만, 이동 규칙을 Unity에 복제하지 않는다. 기대값을 바꿔 통과시키지 않는다. 명세가 틀렸다고 판단되면 docs/PROPOSALS.md에 쓰고 멈춘다. 같은 실패가 2번 나오면 systematic-debugging 스킬을 쓴다.
 반복 순서: Core(세션, 모션) → 콘텐츠 → Unity 뷰 → Unity 테스트. test-unity.ps1은 Unity 코드를 건드린 반복과 마지막 반복(EditMode와 PlayMode 둘 다)에서만 돌린다.
 상한: 반복 최대 20회. 마감은 기본값을 쓴다.
@@ -116,13 +116,13 @@
 ```
 
 ### M5 에디터
-명세: `docs/specs/m5-editor.md` · 선행: M1~M4 완료, 변경 커밋(`git status` 깨끗) · 기본 모델: Sonnet. 명세 §4.4(저장 게이트와 보존 법칙)는 CLAUDE.md 승격 기준 (a)에 해당하므로 그 부분만 Opus 서브에이전트 승격 후보(예산 단계에 따름, 최대 3회).
+명세: `docs/specs/_archive/m5-editor.md` · 선행: M1~M4 완료, 변경 커밋(`git status` 깨끗) · 기본 모델: Sonnet. 명세 §4.4(저장 게이트와 보존 법칙)는 CLAUDE.md 승격 기준 (a)에 해당하므로 그 부분만 Opus 서브에이전트 승격 후보(예산 단계에 따름, 최대 3회).
 ```
 /goal [M5 에디터]
 목적: 플레이어가 그리드에서 던전을 편집하고, 직접 깬 입력 기록(클리어 증명)으로 검증한 뒤, 건설 비용을 내고 로컬에 저장하는 에디터를 만든다. 규칙은 Core(DungeonEditor, EditorToolController, ClearProof, DungeonBudget, DungeonSaver)에 두고 Unity는 포인터 입력, 그리기, 버튼만 맡는다.
 범위: Assets/Scripts/Core/Dungeon/Edit, Assets/Scripts/Core/Dungeon/Play(DungeonSession.History만), Assets/Scripts/Unity, Assets/Editor(EditorSceneMenu만), Assets/Tests/Core, Assets/Tests/Unity, ASSET_REQUESTS.md만 건드린다. 범위 밖: 방 크기 변경, 이름 입력 UI, 마을 화면과 실제 원장 연결(샌드박스 원장 사용), 유지비 정산 연결, 공유/import/export, 서버, 새 기믹, asmdef/csproj/manifest/ProjectSettings/scripts 수정, 씬/프리팹 YAML 직접 편집.
-기준 문서: docs/specs/m5-editor.md (전체, §4가 규칙, §6이 검증 데이터), docs/specs/m2-solver.md, docs/specs/m4-unity-view.md §4, docs/specs/DUNGEON_SCHEMA.md, docs/design/ECONOMY.md §3.
-완료 조건: docs/specs/m5-editor.md §5 의 1~15를 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(조건 16은 사람 확인이라 "사람 확인 필요"로 적는다). 조건 15는 PlayMode total이 0이 아님을 함께 보고한다.
+기준 문서: docs/specs/_archive/m5-editor.md (전체, §4가 규칙, §6이 검증 데이터), docs/specs/_archive/m2-solver.md, docs/specs/_archive/m4-unity-view.md §4, docs/specs/DUNGEON_SCHEMA.md, docs/design/ECONOMY.md §3.
+완료 조건: docs/specs/_archive/m5-editor.md §5 의 1~15를 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(조건 16은 사람 확인이라 "사람 확인 필요"로 적는다). 조건 15는 PlayMode total이 0이 아님을 함께 보고한다.
 제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 시간은 IClock, 난수는 IRandom, [임시] 값은 상수로 분리, 아트는 플레이스홀더와 ArtManifest ID만, 편집/예산/증명 규칙을 Unity에 복제하지 않는다. 던전 JSON, 증명 JSON, 저장소 키는 신뢰하지 않는 입력으로 다룬다. 기대값을 바꿔 통과시키지 않는다. 명세가 틀렸다고 판단되면 docs/PROPOSALS.md에 쓰고 멈춘다. 같은 실패가 2번 나오면 systematic-debugging 스킬을 쓴다.
 반복 순서: DungeonSession.History → 편집기와 퍼즈 → 도구 컨트롤러 → 증명 → 예산 → 저장 게이트/저장소 → Unity(포인터 변환, 뷰, UI, 저장소, 부트스트랩) → Unity 테스트. test-unity.ps1은 Unity 코드를 건드린 반복과 마지막 반복(EditMode와 PlayMode 둘 다)에서만 돌린다.
 상한: 반복 최대 20회. 마감은 기본값을 쓴다.
@@ -130,13 +130,13 @@
 ```
 
 ### M5.1 에디터 사용성
-명세: `docs/specs/m5-1-editor-ux.md` · 선행: M5 완료, 사람이 명세 GO(2026-11-23) · 기본 모델: Sonnet
+명세: `docs/specs/_archive/m5-1-editor-ux.md` · 선행: M5 완료, 사람이 명세 GO(2026-11-23) · 기본 모델: Sonnet
 ```
 /goal [M5.1 에디터 사용성]
 목적: 방 배치 좌표(layout)를 던전 파일에 저장하고, 에디터가 모든 방을 배치대로 동시에 그리며(카메라 이동/줌, 미니맵, 방 추가 위치 선택), 스위치-도어를 놓는 순서만으로 자동 연결하고 번호/링크 라벨로 보이게 한다.
 범위: Assets/Scripts/Core/Dungeon(layout, DungeonLayout, Edit), Assets/Scripts/Unity(Edit, ArtManifest, QuarterViewCamera), Assets/Tests/Core, Assets/Tests/Unity, docs/specs(DUNGEON_SCHEMA, m5-editor), docs/PROPOSALS.md, ASSET_REQUESTS.md만 건드린다. 범위 밖: 방 프리셋, 방 크기 변경, 방 이동 UI, 플레이 화면 카메라, 새 기믹, asmdef/csproj/manifest/ProjectSettings/scripts 수정, 씬/프리팹 YAML 직접 편집.
-기준 문서: docs/specs/m5-1-editor-ux.md (전체, §4가 규칙), docs/specs/m5-editor.md §4.1, docs/specs/DUNGEON_SCHEMA.md.
-완료 조건: docs/specs/m5-1-editor-ux.md §5 의 1~9를 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(§6 수동 점검표는 사람 확인이라 "사람 확인 필요"로 적는다). 조건 7은 PlayMode total이 0이 아님을 함께 보고한다.
+기준 문서: docs/specs/_archive/m5-1-editor-ux.md (전체, §4가 규칙), docs/specs/_archive/m5-editor.md §4.1, docs/specs/DUNGEON_SCHEMA.md.
+완료 조건: docs/specs/_archive/m5-1-editor-ux.md §5 의 1~9를 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(§6 수동 점검표는 사람 확인이라 "사람 확인 필요"로 적는다). 조건 7은 PlayMode total이 0이 아님을 함께 보고한다.
 제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, [임시] 값은 상수로 분리, 규칙(자동 연결, 슬롯 배치)을 Unity에 복제하지 않는다. 기대값을 바꿔 통과시키지 않는다(M5.1 규칙으로 시작 상태가 바뀐 기존 테스트만 이유를 커밋에 적고 고친다). 명세가 틀렸다고 판단되면 docs/PROPOSALS.md에 쓰고 멈춘다.
 반복 순서: Core(layout 스키마, 편집 명령, 자동 연결) → Unity 순수 계산(월드 좌표, 카메라 장치, 라벨, 미니맵 모델) → 뷰/UI/부트스트랩 → Unity 테스트.
 상한: 반복 최대 20회. 마감은 기본값을 쓴다.

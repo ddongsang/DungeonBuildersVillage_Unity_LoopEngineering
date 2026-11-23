@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 에디터의 최소 uGUI(docs/specs/m5-editor.md §4.5): 코드로 만든 캔버스, 왼쪽 도구/동작 버튼, 오른쪽 위 상태 문구.
+    /// 에디터의 최소 uGUI(docs/specs/_archive/m5-editor.md §4.5): 코드로 만든 캔버스, 왼쪽 도구/동작 버튼, 오른쪽 위 상태 문구.
     /// 버튼은 EditorBootstrap의 공개 메서드만 부른다(규칙은 갖지 않는다). 라벨은 영문 [임시]: 한글 폰트가 생기면 UI 정리 때 함께 정한다.
     /// </summary>
     public sealed class EditorUi

@@ -20,7 +20,7 @@ namespace DBV.Unity
 
     /// <summary>
     /// 마을과 연결하기 전까지 에디터가 쓰는 디버그용 샌드박스 원장의 시작 자원 [임시]. 저장해도 실제 마을 자원은 줄지 않는다
-    /// (docs/specs/m5-editor.md §7). UI에 SANDBOX로 표시한다. 마을 연결 때는 ILedger 구현만 바꾼다.
+    /// (docs/specs/_archive/m5-editor.md §7). UI에 SANDBOX로 표시한다. 마을 연결 때는 ILedger 구현만 바꾼다.
     /// </summary>
     public static class EditorSandbox
     {

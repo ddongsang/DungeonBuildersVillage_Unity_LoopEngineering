@@ -12,7 +12,7 @@ using CoreResources = DBV.Core.Economy.Resources;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/m5-1-editor-ux.md §5 조건 7: 방 추가, 슬롯 선택, 다른 방 편집, 미니맵 클릭으로 방 전환,
+    /// docs/specs/_archive/m5-1-editor-ux.md §5 조건 7: 방 추가, 슬롯 선택, 다른 방 편집, 미니맵 클릭으로 방 전환,
     /// 스위치/도어 자동 연결과 라벨, 크로스룸 링크 유지, 카메라 제스처, 카메라 밖 방 생략.
     /// 전부 가짜 포인터와 메모리 저장소를 쓴다(실제 터치/마우스 입력과 디스크 쓰기 없음).
     /// </summary>

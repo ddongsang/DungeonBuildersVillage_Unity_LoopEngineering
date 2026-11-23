@@ -17,7 +17,7 @@ namespace DBV.Unity
     }
 
     /// <summary>
-    /// 던전 에디터 진입점 (docs/specs/m5-editor.md §4.5). 편집 규칙, 비용, 저장 게이트는 전부 Core가 답하고,
+    /// 던전 에디터 진입점 (docs/specs/_archive/m5-editor.md §4.5). 편집 규칙, 비용, 저장 게이트는 전부 Core가 답하고,
     /// 이 클래스는 포인터 입력을 칸 클릭으로 바꾸고 결과를 화면과 상태 문구에 반영만 한다.
     /// 마을과 연결하기 전까지 샌드박스 원장(EditorSandbox)을 쓴다.
     /// </summary>

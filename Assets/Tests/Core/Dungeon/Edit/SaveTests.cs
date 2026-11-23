@@ -12,7 +12,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Edit
 {
-    /// <summary>docs/specs/m5-editor.md §4.4, §5 조건 8~10: 예산, 저장 게이트, 보존 법칙, 저장소.</summary>
+    /// <summary>docs/specs/_archive/m5-editor.md §4.4, §5 조건 8~10: 예산, 저장 게이트, 보존 법칙, 저장소.</summary>
     public class SaveTests
     {
         private static readonly Resources Rich = new Resources(1000, 1000, 0);

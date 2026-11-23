@@ -3,7 +3,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 에디터 카메라의 상태와 제스처 처리(docs/specs/m5-1-editor-ux.md §4.4). 쿼터뷰 각도는 고정이고 지면의 초점과 직교 크기만 바뀐다.
+    /// 에디터 카메라의 상태와 제스처 처리(docs/specs/_archive/m5-1-editor-ux.md §4.4). 쿼터뷰 각도는 고정이고 지면의 초점과 직교 크기만 바뀐다.
     /// 마우스와 터치는 같은 IEditorPointer로 받는다: Pan 도구(또는 가운데 버튼) 드래그 = 이동, 휠 또는 두 손가락 핀치 = 줌,
     /// 두 손가락 드래그 = 어떤 도구에서든 이동. 방을 고르면 FlyTo로 부드럽게 이동한다. Unity 컴포넌트가 아니라 순수 상태라 EditMode 테스트로 검증한다.
     /// </summary>

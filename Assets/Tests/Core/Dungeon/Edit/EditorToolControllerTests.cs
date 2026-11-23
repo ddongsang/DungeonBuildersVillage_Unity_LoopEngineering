@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Edit
 {
-    /// <summary>docs/specs/m5-editor.md §4.2, §5 조건 4.</summary>
+    /// <summary>docs/specs/_archive/m5-editor.md §4.2, §5 조건 4.</summary>
     public class EditorToolControllerTests
     {
         private static EditorToolController Tools(DungeonEditor e)

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace DBV.Unity
 {
-    /// <summary>에디터 월드 뷰의 방 한 개: 슬롯 좌표와 방 크기 (docs/specs/m5-1-editor-ux.md §4.4).</summary>
+    /// <summary>에디터 월드 뷰의 방 한 개: 슬롯 좌표와 방 크기 (docs/specs/_archive/m5-1-editor-ux.md §4.4).</summary>
     public struct RoomPlacement
     {
         public string Id;

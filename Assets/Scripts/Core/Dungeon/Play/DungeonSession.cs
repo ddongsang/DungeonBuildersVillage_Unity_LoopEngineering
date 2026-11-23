@@ -5,7 +5,7 @@ using DBV.Core.Dungeon.Solver;
 namespace DBV.Core.Dungeon.Play
 {
     /// <summary>
-    /// 플레이 세션 (docs/specs/m4-unity-view.md §4.1). 솔버와 같은 PuzzleModel 규칙을 감싸는 읽기 쉬운 껍데기라
+    /// 플레이 세션 (docs/specs/_archive/m4-unity-view.md §4.1). 솔버와 같은 PuzzleModel 규칙을 감싸는 읽기 쉬운 껍데기라
     /// 이동 규칙을 새로 쓰지 않는다. 결정적이며 시간/난수를 쓰지 않는다.
     /// </summary>
     public sealed class DungeonSession

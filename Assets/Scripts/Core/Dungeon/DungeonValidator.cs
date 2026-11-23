@@ -106,7 +106,7 @@ namespace DBV.Core.Dungeon
             return errors;
         }
 
-        // docs/specs/m5-1-editor-ux.md §4.1: layout은 선택, 있으면 범위 안이고 서로 다른 방과 겹치지 않는다.
+        // docs/specs/_archive/m5-1-editor-ux.md §4.1: layout은 선택, 있으면 범위 안이고 서로 다른 방과 겹치지 않는다.
         private static void CheckLayouts(List<ValidationError> errors, List<RoomData> rooms)
         {
             var seen = new Dictionary<long, int>();

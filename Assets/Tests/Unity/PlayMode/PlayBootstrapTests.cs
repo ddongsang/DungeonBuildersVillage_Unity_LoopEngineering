@@ -16,7 +16,7 @@ using UnityEngine.TestTools;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/m4-unity-view.md §6 PlayMode 굵은 시나리오 5개. 전부 AutoTick=false, 입력은 Tick(held)로 직접 넣는다
+    /// docs/specs/_archive/m4-unity-view.md §6 PlayMode 굵은 시나리오 5개. 전부 AutoTick=false, 입력은 Tick(held)로 직접 넣는다
     /// (프레임 대기와 실제 키 입력 없음, 그래서 타이밍에 흔들리지 않는다).
     /// </summary>
     public class PlayBootstrapTests

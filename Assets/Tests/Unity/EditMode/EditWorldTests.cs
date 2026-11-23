@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m5-1-editor-ux.md §5 조건 6: 월드 -> 방/칸 변환(여러 슬롯, 경계), 슬롯 겹침 없음, 보이는 방 판정.</summary>
+    /// <summary>docs/specs/_archive/m5-1-editor-ux.md §5 조건 6: 월드 -> 방/칸 변환(여러 슬롯, 경계), 슬롯 겹침 없음, 보이는 방 판정.</summary>
     public class EditWorldTests
     {
         private const float ViewW = 1600f;

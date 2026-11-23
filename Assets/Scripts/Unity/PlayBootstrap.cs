@@ -9,7 +9,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 던전 1개를 플레이하는 진입점 (docs/specs/m4-unity-view.md §4.3). 규칙은 전부 DungeonSession/PlayerMotion(Core)이 답하고,
+    /// 던전 1개를 플레이하는 진입점 (docs/specs/_archive/m4-unity-view.md §4.3). 규칙은 전부 DungeonSession/PlayerMotion(Core)이 답하고,
     /// 이 클래스는 입력을 틱으로 바꾸고 결과를 화면에 반영만 한다.
     /// </summary>
     public sealed class PlayBootstrap : MonoBehaviour

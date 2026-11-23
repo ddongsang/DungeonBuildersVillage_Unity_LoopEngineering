@@ -29,7 +29,7 @@ namespace DBV.Core.Dungeon.Edit
         }
     }
 
-    /// <summary>예산 계산 (docs/specs/m5-editor.md §4.4). 비용은 항상 데이터에서 계산한다(DungeonCosts).</summary>
+    /// <summary>예산 계산 (docs/specs/_archive/m5-editor.md §4.4). 비용은 항상 데이터에서 계산한다(DungeonCosts).</summary>
     public static class DungeonBudget
     {
         public static BudgetQuote Quote(DungeonData draft, DungeonData savedOrNull)

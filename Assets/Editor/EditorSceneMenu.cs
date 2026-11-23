@@ -7,7 +7,7 @@ namespace DBV.EditorTools
 {
     /// <summary>
     /// 메뉴 DBV/Create Editor Scene: 빈 씬에 EditorBootstrap만 놓고(자동 시작 켬) Assets/Scenes/EditorScene.unity로 저장한다.
-    /// 씬 YAML을 직접 쓰지 않기 위한 도구다 (docs/specs/m5-editor.md §4.5).
+    /// 씬 YAML을 직접 쓰지 않기 위한 도구다 (docs/specs/_archive/m5-editor.md §4.5).
     /// </summary>
     public static class EditorSceneMenu
     {

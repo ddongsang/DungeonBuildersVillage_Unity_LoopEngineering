@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m5-1-editor-ux.md §4.5, §4.6, §5 조건 6: 미니맵 레이아웃 계산, 번호/라벨 계산(순수 함수).</summary>
+    /// <summary>docs/specs/_archive/m5-1-editor-ux.md §4.5, §4.6, §5 조건 6: 미니맵 레이아웃 계산, 번호/라벨 계산(순수 함수).</summary>
     public class EditorUxPureTests
     {
         private static RoomData Room(string id, int sx, int sy, params EntityData[] entities)

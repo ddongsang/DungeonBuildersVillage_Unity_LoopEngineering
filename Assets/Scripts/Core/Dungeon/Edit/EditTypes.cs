@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace DBV.Core.Dungeon.Edit
 {
-    /// <summary>편집 명령이 거부된 이유. docs/specs/m5-editor.md §4.1.</summary>
+    /// <summary>편집 명령이 거부된 이유. docs/specs/_archive/m5-editor.md §4.1.</summary>
     public enum EditError
     {
         None = 0,

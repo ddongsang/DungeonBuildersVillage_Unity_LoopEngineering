@@ -37,7 +37,7 @@ namespace DBV.Core.Dungeon.Edit
         public ProofState ProofState;
     }
 
-    /// <summary>초안 저장/불러오기(비용 없음, 게이트 없음)와 저장본 열기 (docs/specs/m5-editor.md §4.4).</summary>
+    /// <summary>초안 저장/불러오기(비용 없음, 게이트 없음)와 저장본 열기 (docs/specs/_archive/m5-editor.md §4.4).</summary>
     public static class DungeonDrafts
     {
         public static DraftError Save(DungeonData data, IDungeonStorage storage)

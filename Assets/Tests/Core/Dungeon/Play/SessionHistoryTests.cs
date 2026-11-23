@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Play
 {
-    /// <summary>docs/specs/m5-editor.md §4.3, §5 조건 7: DungeonSession.History는 클리어 증명의 원본이다.</summary>
+    /// <summary>docs/specs/_archive/m5-editor.md §4.3, §5 조건 7: DungeonSession.History는 클리어 증명의 원본이다.</summary>
     public class SessionHistoryTests
     {
         private static DungeonSession NewSession(DungeonData d)

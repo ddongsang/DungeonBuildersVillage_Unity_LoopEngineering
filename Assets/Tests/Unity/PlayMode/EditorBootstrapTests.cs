@@ -13,7 +13,7 @@ using CoreResources = DBV.Core.Economy.Resources;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/m5-editor.md §6 PlayMode 굵은 시나리오 4개(+ 포인터 경로). 전부 가짜 포인터와 Tick(held) 직접 호출이고
+    /// docs/specs/_archive/m5-editor.md §6 PlayMode 굵은 시나리오 4개(+ 포인터 경로). 전부 가짜 포인터와 Tick(held) 직접 호출이고
     /// 저장소는 메모리다(프레임 대기와 실제 키/마우스 입력, 디스크 쓰기 없음).
     /// </summary>
     public class EditorBootstrapTests

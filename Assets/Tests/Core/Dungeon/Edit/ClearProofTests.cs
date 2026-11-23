@@ -10,7 +10,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Edit
 {
-    /// <summary>docs/specs/m5-editor.md §4.3, §5 조건 5~6.</summary>
+    /// <summary>docs/specs/_archive/m5-editor.md §4.3, §5 조건 5~6.</summary>
     public class ClearProofTests
     {
         private static DungeonData Open(string key)

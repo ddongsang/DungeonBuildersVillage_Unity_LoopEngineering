@@ -37,7 +37,7 @@ namespace DBV.Core.Dungeon.Solver
         Left = 3
     }
 
-    /// <summary>솔버 한도. 값은 [임시] (docs/specs/m2-solver.md §7).</summary>
+    /// <summary>솔버 한도. 값은 [임시] (docs/specs/_archive/m2-solver.md §7).</summary>
     public sealed class SolverOptions
     {
         public const int DefaultMaxStates = 1000000;

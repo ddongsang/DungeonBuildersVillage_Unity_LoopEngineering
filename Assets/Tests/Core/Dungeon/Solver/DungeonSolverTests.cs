@@ -11,7 +11,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Solver
 {
-    /// <summary>docs/specs/m2-solver.md §5, §6. 샘플은 Assets/Tests/Core/Samples/solver, 기대 결과는 manifest.json(JSON 배열, Newtonsoft로 읽는다).</summary>
+    /// <summary>docs/specs/_archive/m2-solver.md §5, §6. 샘플은 Assets/Tests/Core/Samples/solver, 기대 결과는 manifest.json(JSON 배열, Newtonsoft로 읽는다).</summary>
     public class DungeonSolverTests
     {
         public sealed class Sample

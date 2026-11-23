@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Edit
 {
-    /// <summary>docs/specs/m5-1-editor-ux.md §4.1, §4.2, §5 조건 2~3.</summary>
+    /// <summary>docs/specs/_archive/m5-1-editor-ux.md §4.1, §4.2, §5 조건 2~3.</summary>
     public class LayoutTests
     {
         private static DungeonData Read(string json, out List<ReadError> errors)

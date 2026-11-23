@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m5-1-editor-ux.md §4.4: Pan 도구, 가운데 버튼 이동, 휠/핀치 줌, 두 손가락 이동, 부드러운 이동. 가짜 포인터(터치 포함)로 검증한다.</summary>
+    /// <summary>docs/specs/_archive/m5-1-editor-ux.md §4.4: Pan 도구, 가운데 버튼 이동, 휠/핀치 줌, 두 손가락 이동, 부드러운 이동. 가짜 포인터(터치 포함)로 검증한다.</summary>
     public class EditorCameraRigTests
     {
         private const float ViewW = 1600f;

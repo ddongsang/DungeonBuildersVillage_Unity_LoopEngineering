@@ -24,7 +24,7 @@ M1~M3로 만든 Core 위에 Unity 뷰를 얹어 **던전 1개를 플레이스홀
 
 ## 3. 기준 문서
 - `design/GDD.md` §4(카메라), §5(전투 [확정]: 실시간. M4는 퍼즐 레이어만), §8 M4
-- `specs/m2-solver.md` §4(이동 규칙의 단일 정의), `specs/DUNGEON_SCHEMA.md` §1, §3
+- `specs/_archive/m2-solver.md` §4(이동 규칙의 단일 정의), `specs/DUNGEON_SCHEMA.md` §1, §3
 - `CLAUDE.md` Architecture rules 1, 2, 5, Unity C# pitfalls
 - `decisions.md` 2026-11-19 M4 항목(승인 후 추가): 쿼터뷰, 실시간 이동 + 칸 규칙, 검증 범위
 

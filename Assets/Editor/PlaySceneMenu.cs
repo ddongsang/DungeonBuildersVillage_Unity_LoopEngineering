@@ -7,7 +7,7 @@ namespace DBV.EditorTools
 {
     /// <summary>
     /// 메뉴 DBV/Create Play Scene: 빈 씬에 PlayBootstrap을 놓고 first_dungeon을 지정해 Assets/Scenes/PlayScene.unity로 저장한다.
-    /// 씬 YAML을 직접 쓰지 않기 위한 도구다 (docs/specs/m4-unity-view.md §8).
+    /// 씬 YAML을 직접 쓰지 않기 위한 도구다 (docs/specs/_archive/m4-unity-view.md §8).
     /// </summary>
     public static class PlaySceneMenu
     {

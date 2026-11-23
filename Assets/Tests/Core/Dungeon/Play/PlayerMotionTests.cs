@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Play
 {
-    /// <summary>docs/specs/m4-unity-view.md §5 조건 5: 실시간 이동은 칸 규칙을 정확히 호출하고 결정적이다.</summary>
+    /// <summary>docs/specs/_archive/m4-unity-view.md §5 조건 5: 실시간 이동은 칸 규칙을 정확히 호출하고 결정적이다.</summary>
     public class PlayerMotionTests
     {
         private static DungeonSession NewSession(DungeonData d)

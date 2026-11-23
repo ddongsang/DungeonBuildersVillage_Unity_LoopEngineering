@@ -20,7 +20,7 @@ namespace DBV.Core.Dungeon.Play
     }
 
     /// <summary>
-    /// 실시간 이동을 칸 규칙 호출로 바꾸는 정수 틱 상태기계 (docs/specs/m4-unity-view.md §4.2).
+    /// 실시간 이동을 칸 규칙 호출로 바꾸는 정수 틱 상태기계 (docs/specs/_archive/m4-unity-view.md §4.2).
     /// 시간 단위는 틱이고 틱 길이는 모른다. 같은 입력열이면 항상 같은 결과.
     /// </summary>
     public sealed class PlayerMotion

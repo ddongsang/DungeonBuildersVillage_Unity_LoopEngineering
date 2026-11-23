@@ -14,7 +14,7 @@ namespace DBV.Core.Dungeon.Edit
     }
 
     /// <summary>
-    /// 던전 편집 모델 (docs/specs/m5-editor.md §4.1). 작업 중인 DungeonData 하나를 소유하고 명령으로만 바꾼다.
+    /// 던전 편집 모델 (docs/specs/_archive/m5-editor.md §4.1). 작업 중인 DungeonData 하나를 소유하고 명령으로만 바꾼다.
     /// 어떤 입력에도 예외를 던지지 않으며, 실패한 명령은 상태와 Revision을 바꾸지 않는다.
     /// 편집 규칙은 여기 한 곳이다. 구조 검증/비용/솔버는 기존 DungeonValidator/DungeonCosts/DungeonSolver를 부른다.
     /// </summary>

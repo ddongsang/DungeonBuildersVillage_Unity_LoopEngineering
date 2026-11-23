@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace DBV.Core.Dungeon
 {
     /// <summary>
-    /// 방 배치 슬롯 계산 (docs/specs/m5-1-editor-ux.md §4.1). 원본 데이터를 바꾸지 않는다.
+    /// 방 배치 슬롯 계산 (docs/specs/_archive/m5-1-editor-ux.md §4.1). 원본 데이터를 바꾸지 않는다.
     /// layout이 있는 방은 그 값을 쓰고, 없는 방은 배열 순서대로 비어 있는 첫 슬롯에 놓는다:
     /// (0,0)에서 시작해 가로 DungeonLimits.AutoLayoutColumns칸 줄바꿈의 행 우선.
     /// </summary>

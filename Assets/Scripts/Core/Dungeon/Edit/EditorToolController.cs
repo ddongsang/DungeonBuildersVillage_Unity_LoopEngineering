@@ -33,7 +33,7 @@ namespace DBV.Core.Dungeon.Edit
     }
 
     /// <summary>
-    /// 도구 선택과 칸 클릭을 편집 명령으로 바꾼다 (docs/specs/m5-editor.md §4.2). 링크와 스위치 대상 지정은 2단계 클릭이다.
+    /// 도구 선택과 칸 클릭을 편집 명령으로 바꾼다 (docs/specs/_archive/m5-editor.md §4.2). 링크와 스위치 대상 지정은 2단계 클릭이다.
     /// Unity는 포인터가 가리키는 칸만 넘긴다. 상태는 순수 데이터다.
     /// </summary>
     public sealed class EditorToolController

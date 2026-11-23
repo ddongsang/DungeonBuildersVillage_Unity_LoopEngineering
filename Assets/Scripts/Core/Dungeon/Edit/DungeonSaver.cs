@@ -31,7 +31,7 @@ namespace DBV.Core.Dungeon.Edit
     }
 
     /// <summary>
-    /// 클리어 후 저장 게이트 (docs/specs/m5-editor.md §4.4). 아래 순서대로 검사하고 첫 실패에서 부수 효과 없이 돌아온다.
+    /// 클리어 후 저장 게이트 (docs/specs/_archive/m5-editor.md §4.4). 아래 순서대로 검사하고 첫 실패에서 부수 효과 없이 돌아온다.
     /// 1 키 형식, 2 구조 검증, 3 솔버(Unsolvable만 거부), 4 증명 재생, 5 잔액 차감, 6 쓰기(실패하면 환불).
     /// 어느 경로에서도 자원이 새거나 복제되지 않는다(원장 거래 합계 = 잔액 변화).
     /// </summary>

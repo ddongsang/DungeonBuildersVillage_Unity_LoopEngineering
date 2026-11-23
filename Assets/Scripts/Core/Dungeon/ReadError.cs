@@ -1,6 +1,6 @@
 namespace DBV.Core.Dungeon
 {
-    /// <summary>던전 JSON을 읽는 중 발생하는 오류 종류. docs/specs/m1-dungeon-core.md §4.</summary>
+    /// <summary>던전 JSON을 읽는 중 발생하는 오류 종류. docs/specs/_archive/m1-dungeon-core.md §4.</summary>
     public enum ReadErrorCode
     {
         FileTooLarge,

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m4-unity-view.md §5 조건 9: ArtManifest는 EntityType 값과 타일 문자를 빠짐없이 덮는다.</summary>
+    /// <summary>docs/specs/_archive/m4-unity-view.md §5 조건 9: ArtManifest는 EntityType 값과 타일 문자를 빠짐없이 덮는다.</summary>
     public class ArtManifestTests
     {
         [Test]

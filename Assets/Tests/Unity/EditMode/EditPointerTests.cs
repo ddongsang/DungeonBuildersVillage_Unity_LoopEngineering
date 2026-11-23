@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m5-editor.md §5 조건 14: 화면 -> 칸 변환은 카메라 프레임의 역변환이다.</summary>
+    /// <summary>docs/specs/_archive/m5-editor.md §5 조건 14: 화면 -> 칸 변환은 카메라 프레임의 역변환이다.</summary>
     public class EditPointerTests
     {
         private const float ViewW = 1600f;

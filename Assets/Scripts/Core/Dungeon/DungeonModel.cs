@@ -60,7 +60,7 @@ namespace DBV.Core.Dungeon
         public List<EntityData> Entities;
     }
 
-    /// <summary>방 배치 슬롯 좌표 (docs/specs/m5-1-editor-ux.md §4.1). 방 한 개가 칸 한 개를 차지한다.</summary>
+    /// <summary>방 배치 슬롯 좌표 (docs/specs/_archive/m5-1-editor-ux.md §4.1). 방 한 개가 칸 한 개를 차지한다.</summary>
     public sealed class LayoutData
     {
         public int X;

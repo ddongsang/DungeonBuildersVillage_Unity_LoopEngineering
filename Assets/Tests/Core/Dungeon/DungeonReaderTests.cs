@@ -10,7 +10,7 @@ using DBV.Core.Dungeon;
 namespace DBV.Core.Tests.Dungeon
 {
     /// <summary>
-    /// DungeonReader / DungeonWriter / DungeonLoader 테스트(docs/specs/m1-dungeon-core.md §5, §6).
+    /// DungeonReader / DungeonWriter / DungeonLoader 테스트(docs/specs/_archive/m1-dungeon-core.md §5, §6).
     /// 샘플 파일 기반이며 순수 NUnit만 사용한다.
     /// </summary>
     public class DungeonReaderTests

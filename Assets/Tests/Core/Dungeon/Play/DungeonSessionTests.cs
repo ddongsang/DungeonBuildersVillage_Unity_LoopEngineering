@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Play
 {
-    /// <summary>docs/specs/m4-unity-view.md §5 조건 2~4: 세션은 솔버와 같은 규칙을 쓰고 이벤트를 정확히 낸다.</summary>
+    /// <summary>docs/specs/_archive/m4-unity-view.md §5 조건 2~4: 세션은 솔버와 같은 규칙을 쓰고 이벤트를 정확히 낸다.</summary>
     public class DungeonSessionTests
     {
         public static IEnumerable<string> ReplayFiles()

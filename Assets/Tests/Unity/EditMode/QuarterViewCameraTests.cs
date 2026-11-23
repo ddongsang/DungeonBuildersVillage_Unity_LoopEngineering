@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m4-unity-view.md §5 조건 9: 카메라 Frame과 벽 높이는 순수 함수라 EditMode에서 검증한다.</summary>
+    /// <summary>docs/specs/_archive/m4-unity-view.md §5 조건 9: 카메라 Frame과 벽 높이는 순수 함수라 EditMode에서 검증한다.</summary>
     public class QuarterViewCameraTests
     {
         private static readonly int[][] RoomSizes =

@@ -9,7 +9,7 @@ using Newtonsoft.Json.Linq;
 namespace DBV.Core.Dungeon
 {
     /// <summary>
-    /// 던전 JSON 문자열 → DungeonData (docs/specs/m1-dungeon-core.md §4). 입력은 신뢰하지 않는다.
+    /// 던전 JSON 문자열 → DungeonData (docs/specs/_archive/m1-dungeon-core.md §4). 입력은 신뢰하지 않는다.
     /// 어떤 문자열이든 예외 없이 오류 목록으로 돌려준다. 자동 형 변환 없음, 키는 대소문자 구분.
     /// Validator는 호출하지 않는다(DungeonLoader가 연결한다). JSON 라이브러리 타입은 이 파일 밖으로 나가지 않는다.
     /// </summary>

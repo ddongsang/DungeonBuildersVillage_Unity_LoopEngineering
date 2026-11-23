@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Edit
 {
-    /// <summary>docs/specs/m5-1-editor-ux.md §4.3, §5 조건 4.</summary>
+    /// <summary>docs/specs/_archive/m5-1-editor-ux.md §4.3, §5 조건 4.</summary>
     public class AutoLinkTests
     {
         private static string Place(DungeonEditor e, EntityType t, int x, int y, string room = "r1")

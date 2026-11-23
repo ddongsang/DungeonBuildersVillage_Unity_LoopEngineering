@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace DBV.Core.Dungeon.Solver
 {
     /// <summary>
-    /// 던전을 솔버용으로 컴파일한 퍼즐 모델과 이동 규칙의 단일 정의 (docs/specs/m2-solver.md §4).
+    /// 던전을 솔버용으로 컴파일한 퍼즐 모델과 이동 규칙의 단일 정의 (docs/specs/_archive/m2-solver.md §4).
     /// 상태는 int[] 한 개: [0]방 [1]x [2]y [3]소형 열쇠 [4]보스 열쇠 [5]폭탄, 이어서 블록 위치들, 마지막에 엔티티 해제 비트.
     /// 입력은 DungeonValidator를 통과한 데이터여야 한다.
     /// </summary>

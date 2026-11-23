@@ -24,7 +24,7 @@
 
 ## 3. 기준 문서
 - `design/GDD.md` §2(기둥 1), §5.1(제작자 직접 클리어), §8 M5, `design/ECONOMY.md` §3(비용 표)
-- `specs/DUNGEON_SCHEMA.md` §1, §2(검증), §3(솔버 상태 모델), `specs/m2-solver.md`(`DungeonSolver`, `Replay`), `specs/m4-unity-view.md` §4(`DungeonSession`, `PlayBootstrap`, `ArtManifest`)
+- `specs/DUNGEON_SCHEMA.md` §1, §2(검증), §3(솔버 상태 모델), `specs/_archive/m2-solver.md`(`DungeonSolver`, `Replay`), `specs/_archive/m4-unity-view.md` §4(`DungeonSession`, `PlayBootstrap`, `ArtManifest`)
 - `CLAUDE.md` Architecture rules 1~5(Core 순수, Village/Dungeon 상호 비참조, 던전 파일은 신뢰하지 않는 입력, ArtManifest ID)
 - `decisions.md`: 승인 후 M5 항목 추가
 

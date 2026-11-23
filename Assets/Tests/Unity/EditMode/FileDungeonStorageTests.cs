@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m5-editor.md §5 조건 14: FileDungeonStorage는 임시 폴더에서 왕복하고 위험한 키를 거부한다.</summary>
+    /// <summary>docs/specs/_archive/m5-editor.md §5 조건 14: FileDungeonStorage는 임시 폴더에서 왕복하고 위험한 키를 거부한다.</summary>
     public class FileDungeonStorageTests
     {
         private string _root;

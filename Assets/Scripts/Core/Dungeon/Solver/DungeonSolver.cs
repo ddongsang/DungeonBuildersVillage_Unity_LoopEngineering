@@ -5,7 +5,7 @@ using DBV.Core.Common;
 namespace DBV.Core.Dungeon.Solver
 {
     /// <summary>
-    /// 퍼즐 레이어 솔버 (docs/specs/m2-solver.md). 너비 우선 탐색이라 Solvable의 경로는 최단이다.
+    /// 퍼즐 레이어 솔버 (docs/specs/_archive/m2-solver.md). 너비 우선 탐색이라 Solvable의 경로는 최단이다.
     /// 같은 입력은 같은 상태 수, 같은 경로를 낸다(이웃 순서 고정, 해시는 값 기반 FNV).
     /// </summary>
     public static class DungeonSolver

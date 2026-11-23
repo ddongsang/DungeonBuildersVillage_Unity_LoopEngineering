@@ -4,7 +4,7 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M1~M5, M5.1 구현과 수동 점검 완료. M5.1 점검 중 나온 UX 피드백(미니맵 쿼터뷰/고정 박스/확대/드래그, 좌클릭 이동, 빈 슬롯 3칸)도 반영했다. 명세 `m5-1-editor-ux.md`도 같은 변경으로 갱신했다. P-M5.1-1도 승인되어 `decisions.md`로 옮겼다(`PROPOSALS.md`는 비었다). 남은 것: 완료된 명세의 `_archive/` 이동, M4 수동 점검.
+M1~M5, M5.1 구현과 수동 점검 완료. M5.1 점검 중 나온 UX 피드백(미니맵 쿼터뷰/고정 박스/확대/드래그, 좌클릭 이동, 빈 슬롯 3칸)도 반영했다. 명세 `m5-1-editor-ux.md`도 같은 변경으로 갱신했다. P-M5.1-1도 승인되어 `decisions.md`로 옮겼다(`PROPOSALS.md`는 비었다). 완료된 명세 M1~M5.1은 `docs/specs/_archive/`로 옮기고 경로 참조 58개 파일을 갱신했다. 남은 것: M4 수동 점검.
 
 ## Recently done
 - 2026-11-23: M5.1 수동 점검과 UX 개선(대화 모드). 편집 도구에서 좌클릭 드래그(5px 이상) = 카메라 이동, 제자리에서 떼면 편집(`IEditorPointer.ReleasedThisFrame`, `EditorCameraRig.ClickConfirmed`). 미니맵: 45도 + 0.6 눌러 쿼터뷰로 그림, 고정 박스(가로 240), `+`/`-` 확대(칸 12~36px), 초점은 활성 방 + 실수 이동량이라 확대에 안 흔들리고 드래그가 부드러움(감도 0.75, `RectMask2D`), 방 선택/추가 때 초점이 카메라와 같은 속도로 수렴(`TickMinimap`), 방 추가용 빈 슬롯은 기존 방에서 맨해튼 3칸 이내만, N/S/W/E 버튼은 없애고 `N` 표시만. 사용자가 `scripts/test-unity.ps1`의 `-Wait`를 `WaitForExit`로 고쳐(컴파일러 서버 `dotnet.exe`가 10분 남아 지연되던 문제) EditMode가 57초로 단축. 검증: `test-core.ps1` 608/608, EditMode 685/685, PlayMode 26/26(exit 0), 사용자가 에디터에서 직접 확인. 변경 상수는 모두 [임시](`DragSensitivity`, `ZoomStep`, `DragThresholdPixels`, `EmptySlotReach` 등).
@@ -17,14 +17,9 @@ M1~M5, M5.1 구현과 수동 점검 완료. M5.1 점검 중 나온 UX 피드백(
 
 ## Next up
 - [ ] `git push` (사용자가 직접). `origin/master`는 `f9601b1`이고 이후 커밋은 푸시 전
-- [ ] `docs/specs/m1-dungeon-core.md` §10 구현 커밋(`63f9f51`) 기록과 명세 상태 갱신(구현이 끝나면 `_archive/`)
-- [ ] `docs/specs/m3-economy.md` §10 구현 커밋 기록(`ce0e5cc` 및 이번 커밋)과 `_archive/` 이동
 - [ ] M4 수동 플레이 점검(명세 §6 점검표): 메뉴 `DBV/Create Play Scene` 실행 → `PlayScene` 재생. 조작감, 쿼터뷰 각도, 벽 가림 확인. `ProjectSettings/SceneTemplateSettings.json`이 Unity가 만든 미추적 파일로 남아 있음(커밋 여부 결정)
-- [ ] M5/M5.1 명세 `_archive/` 이동(`m5-editor.md`, `m5-1-editor-ux.md`). 방 프리셋은 별도 마일스톤
 - [ ] 방 이동 UI(슬롯 바꾸기): Core `SetRoomLayout`은 있으나 UI가 없어 잘못 놓은 방을 옮길 수 없다. 방 프리셋과 함께 검토
-- [ ] `docs/specs/m4-unity-view.md` §10 구현 커밋(`5c8d46f`, `66a0165`) 기록과 `_archive/` 이동
 - [ ] 던전 확장 싱크 설계(낭비 봇 소비 비율 재적용 조건, `ECONOMY.md` §5 낭비 봇 항목)
-- [ ] `docs/specs/m2-solver.md` §10 구현 커밋(`8efd8fe`) 기록과 명세 `_archive/` 이동
 - [ ] 첫 무인 루프에서 남은 프롬프트 확인 후 Bash/PowerShell 허용 목록 보강(`Set-Location ...; powershell -File ...`처럼 이어 붙인 명령이 규칙에 안 맞았을 가능성). `.claude/**`가 deny라 사용자가 직접 편집
 
 ## Blocked / Open questions

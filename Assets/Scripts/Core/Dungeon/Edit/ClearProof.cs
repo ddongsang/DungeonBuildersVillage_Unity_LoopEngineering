@@ -7,7 +7,7 @@ using DBV.Core.Dungeon.Solver;
 namespace DBV.Core.Dungeon.Edit
 {
     /// <summary>
-    /// 제작자가 직접 깬 이동 기록 (docs/specs/m5-editor.md §4.3). 던전 해시를 두지 않는다: 저장 때마다 현재 던전에 재생해
+    /// 제작자가 직접 깬 이동 기록 (docs/specs/_archive/m5-editor.md §4.3). 던전 해시를 두지 않는다: 저장 때마다 현재 던전에 재생해
     /// 판정하므로 던전을 고쳐 길이 막히면 자동으로 무효가 된다. Moves는 U(위) R(오른쪽) D(아래) L(왼쪽).
     /// </summary>
     public sealed class ClearProof
