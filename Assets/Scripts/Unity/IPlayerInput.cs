@@ -30,10 +30,12 @@ namespace DBV.Unity
 
         public InputSystemPlayerInput()
         {
-            _moves[(int)MoveDirection.Up] = Make("<Keyboard>/w", "<Keyboard>/upArrow", "<Gamepad>/dpad/up", "<Gamepad>/leftStick/up");
-            _moves[(int)MoveDirection.Right] = Make("<Keyboard>/d", "<Keyboard>/rightArrow", "<Gamepad>/dpad/right", "<Gamepad>/leftStick/right");
-            _moves[(int)MoveDirection.Down] = Make("<Keyboard>/s", "<Keyboard>/downArrow", "<Gamepad>/dpad/down", "<Gamepad>/leftStick/down");
-            _moves[(int)MoveDirection.Left] = Make("<Keyboard>/a", "<Keyboard>/leftArrow", "<Gamepad>/dpad/left", "<Gamepad>/leftStick/left");
+            // 쿼터뷰(요 45°)에서 격자 북쪽(Up)은 화면 좌상단이다. 키 배치를 시계 방향으로 45° 돌려
+            // W=우상단(동), D=우하단(남), S=좌하단(서), A=좌상단(북)으로 맞춘다. 방향키/패드도 같다 [임시].
+            _moves[(int)MoveDirection.Right] = Make("<Keyboard>/w", "<Keyboard>/upArrow", "<Gamepad>/dpad/up", "<Gamepad>/leftStick/up");
+            _moves[(int)MoveDirection.Down] = Make("<Keyboard>/d", "<Keyboard>/rightArrow", "<Gamepad>/dpad/right", "<Gamepad>/leftStick/right");
+            _moves[(int)MoveDirection.Left] = Make("<Keyboard>/s", "<Keyboard>/downArrow", "<Gamepad>/dpad/down", "<Gamepad>/leftStick/down");
+            _moves[(int)MoveDirection.Up] = Make("<Keyboard>/a", "<Keyboard>/leftArrow", "<Gamepad>/dpad/left", "<Gamepad>/leftStick/left");
             for (int i = 0; i < 4; i++)
             {
                 int index = i;
