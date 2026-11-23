@@ -39,9 +39,10 @@
 | 명령 | 규칙 |
 |---|---|
 | `SetTile(room, x, y, c)` | `c`는 `#` `.` `~`만. 칸에 엔티티가 있거나(시작/목표/링크 끝점이면) 바닥이 아닌 문자로 바꾸면 거부(`Occupied`/`ReservedCell`) |
-| `AddRoom(w, h)` | 3≤w≤16, 3≤h≤12(`DungeonLimits`). 테두리 벽 + 안쪽 바닥. id는 `"r"+(기존 r숫자 최댓값+1)`. 30개 초과면 `TooManyRooms`. `NewId`에 새 id |
+| `AddRoom(w, h)` | 3≤w≤16, 3≤h≤12(`DungeonLimits`). 테두리 벽 + 안쪽 바닥. id는 `"r"+(기존 r숫자 최댓값+1)`. 30개 초과면 `TooManyRooms`. `NewId`에 새 id. **M5.1**: 슬롯은 마지막 방 오른쪽, 막히면 가장 가까운 빈 슬롯. `AddRoom(w, h, slotX, slotY)`는 지정 슬롯(`Occupied`/`InvalidLayout`) |
+| `SetRoomLayout(room, x, y)` | **M5.1**: 방을 빈 슬롯으로 옮김(`Occupied`/`InvalidLayout`/`UnknownRoom`), 같은 슬롯이면 성공 no-op. `RemoveRoom`은 슬롯을 비운다 |
 | `RemoveRoom(room)` | 시작이나 목표가 그 방에 있으면 `RoomHasStartOrGoal`. 아니면 그 방의 엔티티(다른 스위치의 `targets`에서도 제거)와 그 방을 가리키는 링크를 함께 제거 |
-| `PlaceEntity(room, type, x, y)` | `type`은 `EditorPalette.Allowed`(= `EntityType`에서 `Unknown`과 `HookPoint`를 뺀 것)만. 바닥 칸, 빈 칸(칸당 엔티티 1개), 예약 칸 아님. 방당 100개 한도. id는 `"e"+(기존 e숫자 최댓값+1)`. 기본 params: `door_locked`는 `lock=key_small`, `switch`는 `targets=[]`(초안 상태, 저장은 Validator가 막음) |
+| `PlaceEntity(room, type, x, y)` | `type`은 `EditorPalette.Allowed`(= `EntityType`에서 `Unknown`과 `HookPoint`를 뺀 것)만. 바닥 칸, 빈 칸(칸당 엔티티 1개), 예약 칸 아님. 방당 100개 한도. id는 `"e"+(기존 e숫자 최댓값+1)`. 기본 params: `door_locked`는 `lock=key_small`, `switch`는 `targets=[]`(초안 상태, 저장은 Validator가 막음). **M5.1**: 스위치/도어는 놓을 때 짝 없는 상대 중 가장 먼저 놓은 1개와 자동으로 1:1 연결(같은 undo 단계, `EditResult.AutoLinkedId`) |
 | `MoveEntity(id, room, x, y)` | `PlaceEntity`와 같은 칸 조건 |
 | `RemoveEntity(id)` | 다른 스위치 `targets`에서도 그 id를 제거 |
 | `SetDoorLock(id, lock)` | `door_locked`에만, 값은 `key_small`/`key_boss` |
@@ -53,7 +54,7 @@
 | `Undo()`, `Redo()` | 스냅샷 스택(최대 100단계 [임시]). 새 성공 명령은 redo를 비운다. 없으면 `NothingToUndo`/`NothingToRedo` |
 
 **불변(모든 상태에서 성립, 테스트로 보호)**: 시작/목표/링크 끝점 칸은 항상 바닥이고 엔티티가 없으며 서로 겹치지 않는다. 엔티티 id와 방 id는 유일. 칸당 엔티티 1개. 모든 한도 이내. `Start`와 `Goal`은 항상 존재. 허용되지 않은 엔티티 타입은 없다. **어떤 편집 상태도 `DungeonWriter.Write` → `DungeonReader.TryRead`로 왕복된다**(초안 저장의 전제).
-- `EditError`: `None, UnknownRoom, UnknownEntity, OutOfRange, TooManyRooms, TooManyEntities, InvalidTile, Occupied, ReservedCell, NotFloor, UnsupportedType, InvalidParam, RoomHasStartOrGoal, InvalidName, NothingToUndo, NothingToRedo, NothingToErase, InvalidDungeon`.
+- `EditError`: `None, UnknownRoom, UnknownEntity, OutOfRange, TooManyRooms, TooManyEntities, InvalidTile, Occupied, ReservedCell, NotFloor, UnsupportedType, InvalidParam, RoomHasStartOrGoal, InvalidName, NothingToUndo, NothingToRedo, NothingToErase, InvalidDungeon, InvalidLayout`(마지막은 M5.1). 불변에 **M5.1**: 모든 방이 슬롯(`layout`)을 갖고 서로 겹치지 않으며 범위(±64) 안이다.
 - 분석(상태를 바꾸지 않음): `Validate()` → 기존 `DungeonValidator` 결과, `Cost()` → 기존 `DungeonCosts.Calculate`, `Solve(SolverOptions, IClock)` → 기존 `DungeonSolver`(참고용, §4.4 게이트와 별개). **규칙을 새로 쓰지 않는다.**
 
 ### 4.2 Core: `EditorToolController`

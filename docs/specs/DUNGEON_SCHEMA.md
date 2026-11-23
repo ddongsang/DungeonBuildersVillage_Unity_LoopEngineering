@@ -13,6 +13,7 @@
     {
       "id": "r1",
       "size": { "w": 11, "h": 8 },
+      "layout": { "x": 0, "y": 0 },
       "tiles": [
         "###########",
         "#.........#",
@@ -39,6 +40,7 @@
 - 엔티티 `id`는 방 안이 아니라 **던전 전체에서 유일**하다(스위치가 다른 방의 엔티티를 가리킬 수 있도록).
 - `params`는 type별로 허용되는 필드가 정해져 있다(§2.3).
 - `links`: 방과 칸을 직접 가리키는 연결이라 방끼리 인접할 필요가 없다(멀리 떨어진 방, 다른 층으로도 연결 가능). 선택 필드 `oneWay`(불리언, 기본 `false`)가 `true`이면 `from`에서 `to`로만 갈 수 있다(낙하, 일방통행 문). 생략하면 양방향이다.
+- `layout`(방의 선택 필드, M5.1): `{ "x": 정수, "y": 정수 }`, 에디터 월드 뷰와 미니맵의 **슬롯 좌표**다(방 한 개가 슬롯 한 칸, 방 크기와 무관). 플레이, 솔버, 비용, 클리어 증명에는 영향이 없다. 생략하면 유효하며(기존 파일 호환), 없는 방은 `DungeonLayout.Resolve`가 배열 순서대로 `(0,0)`부터 가로 5칸 줄바꿈의 행 우선으로 비어 있는 첫 슬롯에 자동 배치한다(원본 데이터는 바꾸지 않는다). Writer는 `layout`이 있으면 항상 쓴다(`size` 다음). `schemaVersion`은 1 유지 **[임시]**.
 - `cost`/`upkeep`은 **파일에 저장하지 않는다**(항상 계산한다).
 
 ## 2. 검증 규칙 (Validator)
@@ -64,6 +66,7 @@
 - 방 크기가 0 이하 → `InvalidRoomSize`
 - `tiles` 행 수/길이가 `size`와 다름 → `TilesSizeMismatch`, 범례 밖 문자 → `UnknownTile`
 - 모르는 엔티티 `type` → `UnknownEntityType`
+- `layout` **[임시]**: `-64 ≤ x, y ≤ 64`을 벗어나면 `LayoutOutOfRange`, 서로 다른 방이 같은 슬롯이면 `DuplicateRoomLayout`. `layout` 안의 모르는 필드는 읽기 단계의 `UnknownField`, `x`/`y` 누락은 `MissingField`
 - 한도 **[임시]**: 방 ≤ 30 → `TooManyRooms`, 방당 엔티티 ≤ 100 → `TooManyEntities`, 방 크기 ≤ 16×12 → `RoomTooLarge`, 이름 ≤ 40자 → `NameTooLong`
 
 ### 2.3 엔티티 params 규칙
