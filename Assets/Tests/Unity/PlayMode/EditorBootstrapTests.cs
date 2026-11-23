@@ -236,6 +236,26 @@ namespace DBV.Unity.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator LinkTool_CanBeFinishedInAnotherRoom()
+        {
+            EditorBootstrap b = Boot(new MemoryDungeonStorage());
+            yield return null;
+            b.AddRoom();
+            b.PreviousRoom();
+            Assert.AreEqual("r1", b.CurrentRoomId);
+            b.SelectTool(new ToolSelection(ToolKind.Link));
+            Assert.IsTrue(b.ClickCell(5, 5).Ok);
+            b.NextRoom();
+            Assert.AreEqual("r2", b.CurrentRoomId);
+            Assert.IsTrue(b.Tools.HasPendingLink, "changing rooms keeps the pending first click");
+            Assert.IsTrue(b.ClickCell(2, 2).Ok);
+            LinkData link = b.Editor.Snapshot().Links[0];
+            Assert.AreEqual("r1", link.From.Room);
+            Assert.AreEqual("r2", link.To.Room);
+            Assert.IsFalse(b.Tools.HasPendingLink);
+        }
+
+        [UnityTest]
         public IEnumerator RoomsAndUndo_KeepTheViewInSync()
         {
             EditorBootstrap b = Boot(new MemoryDungeonStorage());

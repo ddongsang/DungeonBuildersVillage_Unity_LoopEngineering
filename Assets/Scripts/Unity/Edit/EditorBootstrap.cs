@@ -230,8 +230,8 @@ namespace DBV.Unity
             {
                 if (id == roomId)
                 {
+                    // 대기 중인 링크/스위치 대상 지정은 유지한다: 방 사이 링크는 첫 클릭 뒤 방을 바꿔 둘째 클릭을 해야 만들어진다.
                     CurrentRoomId = id;
-                    Tools.Cancel();
                     Refresh();
                     return;
                 }
@@ -254,7 +254,6 @@ namespace DBV.Unity
             if (r.Ok)
             {
                 CurrentRoomId = r.NewId;
-                Tools.Cancel();
             }
 
             Report(r, "Add room");
