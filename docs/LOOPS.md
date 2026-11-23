@@ -129,6 +129,20 @@
 종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
+### M5.1 에디터 사용성
+명세: `docs/specs/m5-1-editor-ux.md` · 선행: M5 완료, 사람이 명세 GO(2026-11-23) · 기본 모델: Sonnet
+```
+/goal [M5.1 에디터 사용성]
+목적: 방 배치 좌표(layout)를 던전 파일에 저장하고, 에디터가 모든 방을 배치대로 동시에 그리며(카메라 이동/줌, 미니맵, 방 추가 위치 선택), 스위치-도어를 놓는 순서만으로 자동 연결하고 번호/링크 라벨로 보이게 한다.
+범위: Assets/Scripts/Core/Dungeon(layout, DungeonLayout, Edit), Assets/Scripts/Unity(Edit, ArtManifest, QuarterViewCamera), Assets/Tests/Core, Assets/Tests/Unity, docs/specs(DUNGEON_SCHEMA, m5-editor), docs/PROPOSALS.md, ASSET_REQUESTS.md만 건드린다. 범위 밖: 방 프리셋, 방 크기 변경, 방 이동 UI, 플레이 화면 카메라, 새 기믹, asmdef/csproj/manifest/ProjectSettings/scripts 수정, 씬/프리팹 YAML 직접 편집.
+기준 문서: docs/specs/m5-1-editor-ux.md (전체, §4가 규칙), docs/specs/m5-editor.md §4.1, docs/specs/DUNGEON_SCHEMA.md.
+완료 조건: docs/specs/m5-1-editor-ux.md §5 의 1~9를 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(§6 수동 점검표는 사람 확인이라 "사람 확인 필요"로 적는다). 조건 7은 PlayMode total이 0이 아님을 함께 보고한다.
+제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, [임시] 값은 상수로 분리, 규칙(자동 연결, 슬롯 배치)을 Unity에 복제하지 않는다. 기대값을 바꿔 통과시키지 않는다(M5.1 규칙으로 시작 상태가 바뀐 기존 테스트만 이유를 커밋에 적고 고친다). 명세가 틀렸다고 판단되면 docs/PROPOSALS.md에 쓰고 멈춘다.
+반복 순서: Core(layout 스키마, 편집 명령, 자동 연결) → Unity 순수 계산(월드 좌표, 카메라 장치, 라벨, 미니맵 모델) → 뷰/UI/부트스트랩 → Unity 테스트.
+상한: 반복 최대 20회. 마감은 기본값을 쓴다.
+종료: end-of-day 스킬을 루프 모드로 실행한다.
+```
+
 ### 야간 회귀 (M2 이후)
 ```
 /loop 매일 새벽에 test-core.ps1 을 실행하고, 실패하면 원인을 docs/BLOCKED.md 에 요약하되 코드를 수정하지 않는다. 경제 시뮬레이터 리포트를 docs/reports/ 에 날짜별로 저장한다.
