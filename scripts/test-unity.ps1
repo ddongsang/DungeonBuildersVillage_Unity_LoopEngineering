@@ -81,7 +81,11 @@ $unityArgs = @(
     "-logFile", "`"$log`""
 )
 
-$p = Start-Process -FilePath $UnityPath -ArgumentList $unityArgs -Wait -PassThru -NoNewWindow
+# -Wait would also wait for Unity's child processes (the C# compiler server dotnet.exe stays alive ~10 minutes
+# after the run), so wait for the Unity process itself only. Reading Handle first keeps ExitCode available.
+$p = Start-Process -FilePath $UnityPath -ArgumentList $unityArgs -PassThru -NoNewWindow
+$null = $p.Handle
+$p.WaitForExit()
 $code = $p.ExitCode
 Write-Host "Unity exit code: $code  (0=passed, 2=tests failed, 198=license, other=run error)"
 Write-Host "Results: $results"
