@@ -56,7 +56,7 @@ M1~M3로 만든 Core 위에 Unity 뷰를 얹어 **던전 1개를 플레이스홀
 ### 4.3 Unity 뷰 (`Assets/Scripts/Unity/`, asmdef `DBV.Unity`)
 Unity 쪽은 규칙을 갖지 않는다. 막히는지, 줍는지, 열리는지는 전부 `DungeonSession`이 답한다.
 - **`PlayBootstrap`**(MonoBehaviour): `[SerializeField] TextAsset _dungeon`. `Awake`에서 `DungeonLoader`로 읽고 `DungeonSession.Create`. 실패하면 화면 대신 로그 오류. `FixedUpdate`마다 `PlayerMotion.Tick` 1회(입력은 `IPlayerInput`에서 읽음). `bool AutoTick`(기본 true)을 끄고 `Tick()`을 직접 부를 수 있다(테스트용).
-- **`IPlayerInput`**: `MoveDirection? Held`, `bool RestartPressed`. 실제 구현은 Input System 코드 정의 `InputAction`(WASD/방향키/게임패드 스틱, `R` 재시작). 기존 `InputSystem_Actions.inputactions` 에셋은 수정하지 않는다. 테스트는 가짜 구현을 쓴다. 동시에 여러 방향이면 가장 최근에 누른 것.
+- **`IPlayerInput`**: `MoveDirection? Held`, `bool RestartPressed`. 실제 구현은 Input System 코드 정의 `InputAction`(WASD/방향키/게임패드 스틱, `R` 재시작). 쿼터뷰에 맞춰 키를 45° 돌려 배치(2026-11-23): W=동(우상단), D=남(우하단), S=서(좌하단), A=북(좌상단). 기존 `InputSystem_Actions.inputactions` 에셋은 수정하지 않는다. 테스트는 가짜 구현을 쓴다. 동시에 여러 방향이면 가장 최근에 누른 것.
 - **`RoomView`**: 현재 방의 타일(`#`, `.`, `~`)과 엔티티를 프리미티브로 만든다. 방을 바꾸면 이전 방 오브젝트를 파괴하고 새로 만든다(방은 최대 16×12라 풀링 불필요). 엔티티 상태 변화(사라짐, 문 열림, 블록 이동)는 `Arrived` 이벤트 때 반영한다. 바닥 칸은 타일 오브젝트 1개씩(최대 192개).
 - **`QuarterViewCamera`**: 방 단위 고정. 직교, 피치와 요(yaw)는 상수. 방이 바뀌면 컷 전환(즉시)으로 방 전체가 화면에 들어오게 위치/직교 크기를 계산한다. 계산은 순수 함수 `Frame(roomW, roomH)` → (위치, 회전, 직교 크기)로 분리해 EditMode에서 테스트한다.
 - **벽 가림**: 카메라에 **가까운 두 변**의 벽(아래쪽 행 `y == h-1`, 왼쪽 열 `x == 0`)은 낮게(`LowWallHeight`), 나머지 벽은 보통 높이. 순수 함수 `WallHeight(x, y, w, h)`로 분리해 테스트한다. 타일 좌표 `(x, y)` → 월드 `(x, 0, -y)`.

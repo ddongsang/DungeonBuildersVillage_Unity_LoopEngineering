@@ -4,23 +4,23 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M1~M5 구현과 자동 검증이 모두 통과했다. P-M5-1(선택 8건)은 승인되어 `decisions.md`로 옮겼다. 사람 몫이 남아 있다: M5 수동 점검(`DBV/Create Editor Scene` → `EditorScene` 재생, `m5-editor.md` §6 점검표 12항목), M4 수동 점검, 완료된 명세 5개의 `_archive/` 이동.
+M1~M5 구현, 자동 검증, M5 수동 점검까지 완료. M5.1(방 배치 좌표 `layout`, 월드 뷰/카메라 이동/미니맵, 스위치-도어 자동 연결과 번호 표시) 명세 초안이 `docs/specs/m5-1-editor-ux.md`에 있고(열린 질문 없음), 사람이 GO를 주면 `/goal`을 만들어 구현한다. 사람 몫: M4 수동 점검(키 매핑 W/D/S/A=동/남/서/북 플레이 확인 포함), 완료된 명세의 `_archive/` 이동.
 
 ## Recently done
+- 2026-11-23: M5 수동 점검 완료(대화 모드). 폭탄/폭탄벽/적/보스 포함 동작 확인. 점검 중 진행 중인 링크/스위치 작업이 방 전환 때 취소되던 문제를 고침(`EditorBootstrap`, PlayMode 14/14). 쿼터뷰에 맞춰 키 배치를 45° 회전(`IPlayerInput`, 카메라 요 변경은 탑다운 느낌이라 보류). 결정: 방 `layout` 파일 저장, 스위치-도어 자동 연결 1:1(던전 전체, 먼저 놓은 것부터), 모든 방 동시 그리기, Pan 도구 + 핀치/휠 + 두 손가락 이동, 미니맵으로 아무 빈 슬롯에 방 추가, 방 프리셋은 별도 마일스톤. `m5-1-editor-ux.md` 초안 작성.
 - 2026-11-21: M5 에디터 `/goal`(반복 1회, Sonnet 5.5, 승격 없음, 시작 때 주간 사용률 30%, 끝 32%) 완료. Core(`Core/Dungeon/Edit`): `DungeonEditor`(명령 기반 편집, undo 100단계, 솔버 지원 요소만, 편집 불변식), `EditorToolController`(2단계 클릭), `ClearProof`+JSON+`ClearProofVerifier`(재생 검증), `DungeonBudget`, `DungeonSaver`(검사 순서 고정, 실패 환불), `IDungeonStorage`/`MemoryDungeonStorage`/`StorageKey`, `DungeonDrafts`, `DungeonSession.History`. Unity(`Scripts/Unity/Edit`): `EditorBootstrap`, `EditorUi`(uGUI, 코드로 생성), `EditGridView`, `EditPointer`(화면→칸), `FileDungeonStorage`, `UnityClock`, `EditorSandbox`, `PlayBootstrap.ClearedProof`, `ArtManifest` ID 4개, `Assets/Editor/EditorSceneMenu.cs`(메뉴 `DBV/Create Editor Scene`, 아직 실행 안 함). 검증: `test-core.ps1` 570/570(+196, 커밋 뒤 no-op 테스트 1개 추가), 순수성/Village-Dungeon 비참조/Unity 규칙 복제/CreatePrimitive 점검 출력 없음, `test-unity.ps1` EditMode 609/609(exit 0, no-op 테스트 추가 뒤 재실행), PlayMode `total=13 passed=13 skipped=0`(exit 0, 에디터 시나리오 7개 포함, 포인터 경로 테스트도 실행됨). 조건 16(수동 점검)은 사람 확인 필요. 커밋 `cac4013`(Core), `b43e275`(Unity).
 - 2026-11-21: M5 에디터 명세 확정(대화 모드). 클리어 증명은 입력 리플레이 사이드카(저장 때 재생 검증, 해시 없음), 비용은 저장 시 총액 차감(재저장은 증가분만, 환불 없음), Core 편집 모델 + 최소 UI, 로컬 파일 저장, 샌드박스 원장. 솔버 `Unknown`도 증명이 있으면 저장 허용. `m5-editor.md`, `LOOPS.md`의 M5 `/goal`, `decisions.md` ADR 1건. 코드와 테스트는 변경 없음.
 - 2026-11-20: P-M4-1 반영(대화 모드). 사용자가 `DBV.Unity.PlayTests.asmdef`의 `includePlatforms`를 `[]`로 수정한 뒤 `test-unity.ps1 -Platform PlayMode`가 `total=6 passed=6`(exit 0)으로 통과해 M4 조건 10 충족. 이제 자동 조건 1~10은 모두 충족이고 11(수동 플레이 점검)만 남음.
 - 2026-11-20: M4 Unity 뷰 `/goal`(반복 1회, Sonnet 5.5, 승격 없음, 시작 때 주간 사용률 17%) 대부분 완료, PlayMode 조건(10)만 asmdef 수정이 필요해 "사람 결정 필요"로 종료. Core: `DungeonSession`/`PlayerMotion`/`SessionTypes`(`Core/Dungeon/Play`), `PuzzleModel`에 읽기 전용 접근자, `AssemblyInfo.cs`(`InternalsVisibleTo("DBV.Core.Tests")`). 콘텐츠 `Assets/Content/Dungeons/first_dungeon.json`(방 3개, 솔버 Solvable). Unity: `ArtManifest`(ID 17개, `ASSET_REQUESTS.md` 항목 추가), `QuarterViewCamera`/`RoomLayout`, `RoomView`/`ViewState`, `IPlayerInput`, `PlayBootstrap`, `ViewObjects`, `Assets/Editor/PlaySceneMenu.cs`(메뉴 `DBV/Create Play Scene`, 아직 실행 안 함). 검증: `test-core.ps1` 374/374(+54), 세션-솔버 일치/모션/콘텐츠 테스트 통과, 순수성 점검과 Unity 쪽 규칙 복제 점검 출력 없음, `test-unity.ps1` EditMode 391/391(exit 0). **미충족**: `-Platform PlayMode`는 `total=0`(PlayTests asmdef가 Editor 전용, PROPOSALS P-M4-1). 시나리오 테스트 6개는 EditMode 실행에서 통과 중. 수동 점검표(조건 11)는 사람 확인 필요. 커밋 `5c8d46f`, `66a0165`.
 - 2026-11-20: M4 명세 확정(대화 모드). 카메라 쿼터뷰, 이동은 실시간 + 칸 규칙 호출(`DungeonSession`/`PlayerMotion`), 검증은 NUnit + PlayMode 굵은 시나리오 5개. `m4-unity-view.md`, `LOOPS.md`의 M4 `/goal`, GDD §4/§9-6, `decisions.md` ADR 1건, asmdef 3개(`DBV.Unity`, `EditTests`, `PlayTests`). 발견: `.claude/settings.json`의 `Edit(scripts/**)`가 `Assets/Scripts/**`까지 막아 `Edit(/scripts/**)`로 수정. 코드와 테스트는 변경 없음.
 - 2026-11-19: 루프 권한 프롬프트 정리(대화 모드). M1~M3 편집 기록 분석 결과 `ask` 규칙 대상 편집이 약 23건(`ECONOMY.md` 10, `.claude/**` 4, `.csproj` 4, `asmdef` 3 등)이었음. `.claude/settings.json`의 `ask` 10개를 `deny`로 이전(`.claude/**` 포함, 루프와 에이전트가 설정을 못 고침), `defaultMode`는 사용자가 `auto`로 변경. `decisions.md` ADR 1건. 테스트 코드는 변경 없음.
-- 2026-11-19: M3 사람 결정 반영(대화 모드). 소비 비율 판정을 최적·방치 봇으로 한정(낭비 봇은 값만 리포트), 방치 봇은 완성 후에도 업그레이드 구매, 마을 레벨 생산/비용을 계산식 대신 L1~L10 표로 전환(채석장 L3 = 97, 오버플로 제거). `ECONOMY.md` §2/§5, `m3-economy.md` §4~§7, `decisions.md` ADR 1건, `PROPOSALS.md` 정리. 측정: 최적 첫 던전 3.9h, 방치 휴면 0%·소비 비율 0.664, 최적 1.04, 낭비 0.078(INFO). `test-core.ps1` 320/320, `test-unity.ps1` 320/320(exit 0). 라이선스 문제(198)로 한 번 못 돌렸다가 Hub 로그인 후 통과.
 
 ## Next up
 - [ ] `git push` (사용자가 직접). `origin/master`는 `f9601b1`이고 이후 커밋은 푸시 전
 - [ ] `docs/specs/m1-dungeon-core.md` §10 구현 커밋(`63f9f51`) 기록과 명세 상태 갱신(구현이 끝나면 `_archive/`)
 - [ ] `docs/specs/m3-economy.md` §10 구현 커밋 기록(`ce0e5cc` 및 이번 커밋)과 `_archive/` 이동
 - [ ] M4 수동 플레이 점검(명세 §6 점검표): 메뉴 `DBV/Create Play Scene` 실행 → `PlayScene` 재생. 조작감, 쿼터뷰 각도, 벽 가림 확인. `ProjectSettings/SceneTemplateSettings.json`이 Unity가 만든 미추적 파일로 남아 있음(커밋 여부 결정)
-- [ ] M5 수동 점검(`m5-editor.md` §6 점검표): 메뉴 `DBV/Create Editor Scene` 실행 → `EditorScene` 재생. 클릭한 칸 정확도, 링크/스위치 2단계 클릭, 테스트 플레이 → 클리어 → 저장 흐름, UI 가독성. 그 뒤 `m5-editor.md`(§10 구현 커밋은 기록함) `_archive/` 이동
+- [ ] `docs/specs/m5-1-editor-ux.md` 확인 후 GO → `LOOPS.md`에 M5.1 `/goal` 작성과 구현. `m5-editor.md` `_archive/` 이동은 M5.1 뒤로 보류
 - [ ] `docs/specs/m4-unity-view.md` §10 구현 커밋(`5c8d46f`, `66a0165`) 기록과 `_archive/` 이동
 - [ ] 던전 확장 싱크 설계(낭비 봇 소비 비율 재적용 조건, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] `docs/specs/m2-solver.md` §10 구현 커밋(`8efd8fe`) 기록과 명세 `_archive/` 이동
@@ -32,10 +32,12 @@ M1~M5 구현과 자동 검증이 모두 통과했다. P-M5-1(선택 8건)은 승
 - 낭비 봇의 무한 누적(최대 레벨 이후)은 던전 확장 싱크가 들어올 때까지 검증하지 않음(`decisions.md` 2026-11-19).
 - 아직 시험하지 못한 것: 에디터 열림 검사(코드 10), `deny` 규칙(`ask`에서 이전)과 `.meta` 편집 차단, 마감 도달, 5시간 한도 재개. 확인됨: 스킬 호출, 세션 가드, 자동 커밋, Unity 배치 테스트, 반복 사이 가드(2회).
 - M1 루프 중 `RoomGraph.cs` 쓰기가 "permission request aborted"로 1회 취소됨(`acceptEdits` 설정에도 발생. 세션 권한 모드 선택기가 프로젝트 `defaultMode`를 덮어쓰는 것으로 의심). `defaultMode`는 `auto`로 바꿨다. 다음 루프 전에 새 세션 선택기가 "자동"으로 시작하는지 확인하고, 아니면 `/goal` 전에 직접 바꾼다.
+- `ProjectSettings/URPProjectSettings.asset`(Unity가 URP 업그레이드 창 뒤 바꾼 것으로 보임)와 미추적 `Assets/Scenes/EditorScene.unity`의 커밋 여부 결정 필요.
 - UI 라벨 언어(영문)와 던전 이름 입력은 UI 전반을 다룰 때 함께 정한다(`m5-editor.md` §7).
 - `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
+- 방 프리셋은 M5.1 뒤 별도 마일스톤. `layout`은 에디터/미니맵 전용이고 플레이, 솔버, 비용, 증명에는 영향이 없다(`m5-1-editor-ux.md` §4.1). 키 배치는 `IPlayerInput`(W=동, D=남, S=서, A=북, 방향키/패드 동일).
 - M5 구조: 편집/예산/증명/저장 게이트는 `Core/Dungeon/Edit`. 증명은 던전 해시 없이 저장 때마다 재생으로 판정한다. Unity 테스트 플레이는 `PlayBootstrap.ClearedProof`(클리어 이동까지의 기록, 같은 틱에 시작된 다음 이동은 뺌)를 쓰고, `DungeonSession.History` 전체를 `ClearProof.FromSession`으로 만들면 키를 계속 누를 때 `TrailingMoves`로 거부될 수 있다. 저장소 키는 `[A-Za-z0-9_-]{1,64}`만 통과, Unity는 마을 연결 전까지 샌드박스 원장(Wood/Stone 1000)을 쓴다. Unity 파일에 `Resources`를 쓰려면 `UnityEngine.Resources`와 겹치므로 `using CoreResources = DBV.Core.Economy.Resources;`를 쓴다. Unity 코드를 새로 쓸 때 `DungeonSolver|PuzzleModel|DungeonValidator|DungeonCosts|TryDebit|.Credit(` 문자열은 주석에도 쓰지 않는다(조건 13 점검 패턴).
 - M4 구조: 플레이 규칙은 `Core/Dungeon/Play/DungeonSession`(`PuzzleModel` 감쌈), 실시간은 `PlayerMotion`(정수 틱, `TicksPerCell`=10 [임시]). Unity는 `PlayBootstrap`이 `FixedUpdate`로 틱하고 도착 이벤트 때만 화면을 바꾼다(`ViewState`가 화면에 반영한 상태를 따로 보관). 모든 시각 요소는 `ArtManifest` ID. PlayMode 테스트는 `AutoTick=false` + `Tick(held)`. `PuzzleModel`은 `InternalsVisibleTo("DBV.Core.Tests")`로 테스트에 공개돼 있다.
 - PlayMode 테스트 asmdef는 `includePlatforms: []`여야 `-Platform PlayMode`가 테스트를 찾는다(Editor 전용이면 `total=0`인데 종료 코드 0이라 `total`을 확인할 것). 그러면 그 테스트는 EditMode 실행에서 빠진다.
