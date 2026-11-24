@@ -72,9 +72,16 @@ namespace DBV.Core.Dungeon.Play
 
         public bool IsCleared { get { return _model.IsGoal(_state); } }
 
+        /// <summary>실제로 일어난 행동(이동과 상호작용) 수. History.Count와 같다.</summary>
         public int MoveCount { get; private set; }
 
-        /// <summary>Moved가 true였던 이동만 순서대로(클리어 증명의 원본, m5-editor.md §4.3). Restart가 비운다. Count == MoveCount.</summary>
+        /// <summary>
+        /// 접촉 판정: 지금 block_reset 기둥과 맞닿아(상하좌우 인접) F를 누를 수 있는가. 화면의 F 안내가 이 값을 쓴다.
+        /// 눌러도 바뀔 것이 없으면(블록이 모두 초기 위치) 안내만 보이고 TryInteract는 아무 일도 하지 않는다.
+        /// </summary>
+        public bool CanInteract { get { return _model.CanInteract(_state); } }
+
+        /// <summary>일어난 행동만 순서대로(이동 4방향과 Interact, 클리어 증명의 원본, m5-editor.md §4.3, m4-1-play-ux.md §4.2). Restart가 비운다. Count == MoveCount.</summary>
         public IReadOnlyList<MoveDirection> History { get { return _history; } }
 
         /// <summary>엔티티가 사라졌는가(주운 아이템, 연 문, 부서진 벽, 처치한 적, 누른 스위치). 모르는 id는 ArgumentException.</summary>
@@ -108,9 +115,70 @@ namespace DBV.Core.Dungeon.Play
             return ToCell(_model.BlockCell(_state, b));
         }
 
+        /// <summary>행동 하나를 적용한다(이동이면 TryMove, 상호작용이면 TryInteract). 일어났으면 true. 증명 재생과 테스트가 쓴다.</summary>
+        public bool TryAct(MoveDirection action)
+        {
+            return action == MoveDirection.Interact ? TryInteract().Performed : TryMove(action).Moved;
+        }
+
+        /// <summary>
+        /// 상호작용(F): 접촉 중인 block_reset을 발동한다(규칙은 PuzzleModel.TryInteract 한 곳). 일어나지 않으면 Performed=false이고 기록도 남지 않는다.
+        /// 일어나면 BlocksReset 이벤트, 돌아간 블록마다 BlockPushed 이벤트, 플레이어가 옮겨졌으면 PlayerDisplaced 이벤트를 낸다.
+        /// </summary>
+        public InteractResult TryInteract()
+        {
+            var result = new InteractResult();
+            int[] prev = _state;
+            int[] next = _model.TryStep(prev, MoveDirection.Interact);
+            if (next == null)
+            {
+                return result;
+            }
+
+            result.Performed = true;
+            string roomId = _dungeon.Rooms[_model.RoomIndexOf(prev)].Id;
+            result.Events.Add(new SessionEvent { Type = SessionEventType.BlocksReset, RoomId = roomId });
+            for (int b = 0; b < _model.BlockCount; b++)
+            {
+                int before = _model.BlockCell(prev, b);
+                int after = _model.BlockCell(next, b);
+                if (before != after)
+                {
+                    result.Events.Add(new SessionEvent
+                    {
+                        Type = SessionEventType.BlockPushed,
+                        EntityId = _model.EntityAt(_model.BlockEntityIndex(b)).Id,
+                        From = ToCell(before),
+                        To = ToCell(after)
+                    });
+                }
+            }
+
+            if (_model.XOfState(prev) != _model.XOfState(next) || _model.YOfState(prev) != _model.YOfState(next))
+            {
+                result.PlayerDisplaced = true;
+                result.Events.Add(new SessionEvent
+                {
+                    Type = SessionEventType.PlayerDisplaced,
+                    From = new CellRef(roomId, _model.XOfState(prev), _model.YOfState(prev)),
+                    To = new CellRef(roomId, _model.XOfState(next), _model.YOfState(next))
+                });
+            }
+
+            _state = next;
+            MoveCount++;
+            _history.Add(MoveDirection.Interact);
+            return result;
+        }
+
         public MoveResult TryMove(MoveDirection dir)
         {
             var result = new MoveResult();
+            if (!dir.IsMove())
+            {
+                return result; // 상호작용은 TryInteract로 한다.
+            }
+
             int[] prev = _state;
             int[] next = _model.TryStep(prev, dir);
             if (next == null)

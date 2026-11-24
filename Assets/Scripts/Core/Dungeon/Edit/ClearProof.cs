@@ -8,7 +8,7 @@ namespace DBV.Core.Dungeon.Edit
 {
     /// <summary>
     /// 제작자가 직접 깬 이동 기록 (docs/specs/_archive/m5-editor.md §4.3). 던전 해시를 두지 않는다: 저장 때마다 현재 던전에 재생해
-    /// 판정하므로 던전을 고쳐 길이 막히면 자동으로 무효가 된다. Moves는 U(위) R(오른쪽) D(아래) L(왼쪽).
+    /// 판정하므로 던전을 고쳐 길이 막히면 자동으로 무효가 된다. Moves는 U(위) R(오른쪽) D(아래) L(왼쪽) F(상호작용, M4.1: block_reset 발동).
     /// </summary>
     public sealed class ClearProof
     {
@@ -50,7 +50,7 @@ namespace DBV.Core.Dungeon.Edit
             return FromMoves(new List<MoveDirection>(session.History));
         }
 
-        /// <summary>Moves를 방향 목록으로. 비었거나 길이 상한 초과, URDL 밖 문자가 있으면 false.</summary>
+        /// <summary>Moves를 행동 목록으로. 비었거나 길이 상한 초과, URDLF 밖 문자가 있으면 false.</summary>
         public bool TryDecode(out List<MoveDirection> moves)
         {
             moves = null;
@@ -82,6 +82,7 @@ namespace DBV.Core.Dungeon.Edit
                 case MoveDirection.Up: return 'U';
                 case MoveDirection.Right: return 'R';
                 case MoveDirection.Down: return 'D';
+                case MoveDirection.Interact: return 'F';
                 default: return 'L';
             }
         }
@@ -94,6 +95,7 @@ namespace DBV.Core.Dungeon.Edit
                 case 'R': d = MoveDirection.Right; return true;
                 case 'D': d = MoveDirection.Down; return true;
                 case 'L': d = MoveDirection.Left; return true;
+                case 'F': d = MoveDirection.Interact; return true;
                 default: d = MoveDirection.Up; return false;
             }
         }
@@ -116,7 +118,7 @@ namespace DBV.Core.Dungeon.Edit
     /// <summary>
     /// 증명 JSON 읽기/쓰기. 입력은 신뢰하지 않는다(M6에서 외부 파일이 들어온다): 표준 JSON만, 필드는 schemaVersion/moves만,
     /// 중복 키, 주석, 후행 쉼표, 최상위 뒤 추가 텍스트를 거부하고 어떤 입력에도 예외를 던지지 않는다.
-    /// 모양이 고정이라 Newtonsoft 없이 직접 읽는다(moves는 URDL뿐이라 이스케이프가 필요 없고 쓰지 못하게 한다).
+    /// 모양이 고정이라 Newtonsoft 없이 직접 읽는다(moves는 URDLF뿐이라 이스케이프가 필요 없고 쓰지 못하게 한다).
     /// </summary>
     public static class ClearProofJson
     {
@@ -393,11 +395,11 @@ namespace DBV.Core.Dungeon.Edit
     public enum ProofFailure
     {
         None = 0,
-        /// <summary>증명이 null이거나 Moves가 비었거나 URDL 밖 문자/길이 초과.</summary>
+        /// <summary>증명이 null이거나 Moves가 비었거나 URDLF 밖 문자/길이 초과.</summary>
         InvalidProof,
         /// <summary>던전으로 세션을 만들 수 없다(구조 오류, 미지원 엔티티).</summary>
         InvalidDungeon,
-        /// <summary>Index번째 이동이 막혔다.</summary>
+        /// <summary>Index번째 행동(이동 또는 상호작용)이 막혔다.</summary>
         MoveBlocked,
         /// <summary>끝까지 재생해도 클리어가 아니다.</summary>
         NotCleared,
@@ -432,7 +434,7 @@ namespace DBV.Core.Dungeon.Edit
             DungeonSession session = created.Session;
             for (int i = 0; i < moves.Count; i++)
             {
-                if (!session.TryMove(moves[i]).Moved)
+                if (!session.TryAct(moves[i]))
                 {
                     return Fail(ProofFailure.MoveBlocked, i);
                 }

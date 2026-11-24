@@ -30,7 +30,7 @@ namespace DBV.Core.Tests.Dungeon.Solver
   ""goal"": { ""room"": ""r1"", ""pos"": [1, 1], ""type"": ""exit"" }
 }";
 
-        private static DungeonData Corridor(bool withReset)
+        internal static DungeonData Corridor(bool withReset)
         {
             string json = CorridorTemplate.Replace("__RESET__",
                 withReset ? ",\n      { \"id\": \"p1\", \"type\": \"block_reset\", \"pos\": [6, 0] }" : string.Empty);
