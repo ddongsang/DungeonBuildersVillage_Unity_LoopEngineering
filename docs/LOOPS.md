@@ -143,6 +143,19 @@
 종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
+### M4.1 플레이 뷰 사용성과 밀기 블록 리셋
+명세: `docs/specs/m4-1-play-ux.md` · 선행: M4, M5.1 완료, 사람이 명세 GO(2026-11-24) · 기본 모델: Sonnet (솔버 규칙 변경은 승격 기준 (a)에 해당, 에이전트가 서브에이전트로 승격할 수 있다)
+```
+/goal [M4.1 플레이 뷰 사용성과 밀기 블록 리셋]
+목적: 밀기 블록 리셋 오브젝트(block_reset, 상호작용 키 F)를 스키마, 검증, 솔버, 세션, 클리어 증명, 에디터, 플레이 뷰에 넣고, 플레이 뷰에서 벽 컷어웨이, 문/블록 구분, 방 이동 포털과 라벨로 가림과 식별 문제를 줄인다.
+범위: Assets/Scripts/Core(Dungeon, Economy의 비용 표), Assets/Scripts/Unity(Play, Edit, ArtManifest, QuarterViewCamera, IPlayerInput 등 플레이 뷰), Assets/Tests/Core(샘플 포함), Assets/Tests/Unity, docs/specs/m4-1-play-ux.md(상태와 §10만), docs/specs/DUNGEON_SCHEMA.md(§1, §3의 block_reset 반영만, 사람이 승인함), docs/PROPOSALS.md, ASSET_REQUESTS.md만 건드린다. 범위 밖: 한 수 되돌리기, 카메라 피치/요 변경, 새 아트 제작(플레이스홀더만), 새 기믹, 보스 문 구분, 터치용 F 버튼, 방 이동 UI, asmdef/csproj/manifest/ProjectSettings/scripts 수정, 씬/프리팹 YAML 직접 편집. docs/design/ECONOMY.md는 편집이 막혀 있으므로 block_reset 비용 행(0, 0)은 코드의 비용 표에만 넣고 docs/PROPOSALS.md에 "ECONOMY.md §3에 행 추가 필요"로 적는다.
+기준 문서: docs/specs/m4-1-play-ux.md (전체, §4가 규칙, §6이 검증 데이터), docs/specs/_archive/m2-solver.md, docs/specs/_archive/m4-unity-view.md, docs/specs/_archive/m5-editor.md §4.3~4.4, docs/specs/DUNGEON_SCHEMA.md.
+완료 조건: docs/specs/m4-1-play-ux.md §5 의 1~9를 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(조건 9의 ECONOMY.md 반영은 편집이 막혀 있어 PROPOSALS.md 항목으로 대신하고 "사람 확인 필요"로 적는다. §6 수동 점검표는 "사람 확인 필요"로 적는다). 조건 8은 PlayMode total이 0이 아님을 함께 보고한다.
+제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, [임시] 값은 상수로 분리(명세 §7), 규칙(리셋, 충돌 처리, 접촉 판정)을 Unity에 복제하지 않고 Core의 PuzzleModel/DungeonSession 하나를 쓴다. 기대값을 바꿔 통과시키지 않는다. 솔버 규칙은 PuzzleModel 한 곳이고 결정적이어야 하며, 이 부분(상호작용 전이, 충돌 시 옮길 칸)은 승격 기준 (a)에 해당한다. 명세가 틀렸다고 판단되면 docs/PROPOSALS.md에 쓰고 멈춘다.
+반복 순서: Core 스키마와 검증(block_reset 타입, Reader/Writer/Validator, 방당 1개) → 솔버/PuzzleModel(상호작용 전이, 접촉 판정, 충돌 시 가까운 빈 칸) → DungeonSession(CanInteract/TryInteract, History, BlocksReset 이벤트)과 ClearProof(URDLF)와 검증기 → 에디터(PlaceEntity 제한, 비용 0, 퍼징) → Unity 순수 계산(WallHeight 컷어웨이, 라벨, ArtManifest) → 입력(F)과 PlayBootstrap과 뷰(리셋 기둥, 안내, 포털, 문/블록 구분, 벽 높이 보간) → 에디터 팔레트 → Unity 테스트와 PlayMode 시나리오 → DUNGEON_SCHEMA.md 반영.
+상한: 반복 최대 20회. 마감은 기본값을 쓴다.
+종료: end-of-day 스킬을 루프 모드로 실행한다.
+```
 ### 야간 회귀 (M2 이후)
 ```
 /loop 매일 새벽에 test-core.ps1 을 실행하고, 실패하면 원인을 docs/BLOCKED.md 에 요약하되 코드를 수정하지 않는다. 경제 시뮬레이터 리포트를 docs/reports/ 에 날짜별로 저장한다.
