@@ -1,4 +1,17 @@
 {
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/require-end-of-day.ps1"
+          }
+        ]
+      }
+    ]
+  }
   "permissions": {
     "defaultMode": "auto",
     "allow": [
