@@ -12,6 +12,9 @@ namespace DBV.Unity
         /// <summary>재시작 입력이 있었는지 알려 주고 플래그를 지운다.</summary>
         bool ConsumeRestart();
 
+        /// <summary>상호작용(F) 입력이 있었는지 알려 주고 플래그를 지운다(docs/specs/m4-1-play-ux.md §4.2).</summary>
+        bool ConsumeInteract();
+
         void Enable();
 
         void Disable();
@@ -25,8 +28,10 @@ namespace DBV.Unity
         private readonly InputAction[] _moves = new InputAction[4];
         private readonly int[] _pressOrder = new int[4];
         private readonly InputAction _restart;
+        private readonly InputAction _interact;
         private int _counter;
         private bool _restartRequested;
+        private bool _interactRequested;
 
         public InputSystemPlayerInput()
         {
@@ -46,6 +51,12 @@ namespace DBV.Unity
             _restart.AddBinding("<Keyboard>/r");
             _restart.AddBinding("<Gamepad>/start");
             _restart.performed += ctx => _restartRequested = true;
+
+            // 상호작용은 F 키, 게임패드 West(X/□) [임시]. 한 번 누를 때 한 번만 발동한다.
+            _interact = new InputAction("Interact", InputActionType.Button);
+            _interact.AddBinding("<Keyboard>/f");
+            _interact.AddBinding("<Gamepad>/buttonWest");
+            _interact.performed += ctx => _interactRequested = true;
         }
 
         private static InputAction Make(params string[] bindings)
@@ -85,6 +96,13 @@ namespace DBV.Unity
             return r;
         }
 
+        public bool ConsumeInteract()
+        {
+            bool r = _interactRequested;
+            _interactRequested = false;
+            return r;
+        }
+
         public void Enable()
         {
             for (int i = 0; i < 4; i++)
@@ -93,6 +111,7 @@ namespace DBV.Unity
             }
 
             _restart.Enable();
+            _interact.Enable();
         }
 
         public void Disable()
@@ -103,6 +122,7 @@ namespace DBV.Unity
             }
 
             _restart.Disable();
+            _interact.Disable();
         }
     }
 }

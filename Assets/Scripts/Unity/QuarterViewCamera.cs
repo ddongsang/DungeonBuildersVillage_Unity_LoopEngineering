@@ -16,8 +16,17 @@ namespace DBV.Unity
         /// <summary>카메라에 가까운 변의 벽 높이 [임시].</summary>
         public const float LowWallHeight = 0.25f;
 
-        /// <summary>보통 벽 높이 [임시].</summary>
-        public const float NormalWallHeight = 1f;
+        /// <summary>보통 벽 높이 [임시]. 이전 1.0이었으나 M4 점검에서 쿼터뷰 가림이 많다고 해 0.5로 낮췄다(docs/specs/m4-1-play-ux.md §4.1).</summary>
+        public const float NormalWallHeight = 0.5f;
+
+        /// <summary>플레이어 앞(카메라 쪽) 컷어웨이 안의 벽 높이 [임시].</summary>
+        public const float CutawayWallHeight = 0.2f;
+
+        /// <summary>컷어웨이 범위(칸) [임시]: 플레이어 칸 기준 카메라 쪽 사분면 -Reach..0, 0..Reach.</summary>
+        public const int CutawayReach = 2;
+
+        /// <summary>벽 높이가 목표로 변하는 속도(월드 단위/초) [임시]. 0.3 차이를 0.1초에 바꾼다.</summary>
+        public const float WallHeightSpeed = 3f;
 
         public static Vector3 CellToWorld(int x, int y)
         {
@@ -30,6 +39,29 @@ namespace DBV.Unity
         public static float WallHeight(int x, int y, int roomW, int roomH)
         {
             return (x == 0 || y == roomH - 1) ? LowWallHeight : NormalWallHeight;
+        }
+
+        /// <summary>
+        /// 플레이어 칸 (playerX, playerY) 기준 카메라 쪽 사분면(-x, +y 방향)에서 -Reach ≤ dx ≤ 0, 0 ≤ dy ≤ Reach 인 벽은 더 낮춘다(컷어웨이).
+        /// 보이는 방식일 뿐 이동, 충돌, 솔버에 영향이 없다(docs/specs/m4-1-play-ux.md §4.1).
+        /// </summary>
+        public static bool InCutaway(int x, int y, int playerX, int playerY)
+        {
+            int dx = x - playerX;
+            int dy = y - playerY;
+            return dx >= -CutawayReach && dx <= 0 && dy >= 0 && dy <= CutawayReach;
+        }
+
+        public static float WallHeight(int x, int y, int roomW, int roomH, int playerX, int playerY)
+        {
+            float h = WallHeight(x, y, roomW, roomH);
+            return InCutaway(x, y, playerX, playerY) ? System.Math.Min(h, CutawayWallHeight) : h;
+        }
+
+        /// <summary>현재 높이를 목표 높이로 dt초만큼 옮긴다(넘치지 않는다).</summary>
+        public static float StepWallHeight(float current, float target, float dt)
+        {
+            return Mathf.MoveTowards(current, target, WallHeightSpeed * Mathf.Max(0f, dt));
         }
     }
 

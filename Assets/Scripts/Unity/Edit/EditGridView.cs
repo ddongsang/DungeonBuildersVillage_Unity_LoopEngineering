@@ -18,11 +18,7 @@ namespace DBV.Unity
         public const float InactiveTint = 0.6f;
 
         /// <summary>[임시] 짝 없는 연결 라벨의 경고색(주황).</summary>
-        public static readonly Color WarnColor = new Color(1f, 0.55f, 0.1f);
-
-        private const float LabelHeight = 1.4f;
-        private const float LabelCharacterSize = 0.1f;
-        private const int LabelFontSize = 40;
+        public static readonly Color WarnColor = WorldLabels.WarnColor;
 
         private sealed class RoomNode
         {
@@ -39,7 +35,6 @@ namespace DBV.Unity
         private readonly Dictionary<string, string> _keys = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, RoomPlacement> _placements = new Dictionary<string, RoomPlacement>(StringComparer.Ordinal);
         private int _keyRevision = int.MinValue;
-        private Font _font;
         private GameObject _cursor;
         private GameObject _pending;
 
@@ -343,27 +338,9 @@ namespace DBV.Unity
             return node;
         }
 
-        private void MakeLabel(Transform parent, string text, bool warn, int x, int y)
+        private static void MakeLabel(Transform parent, string text, bool warn, int x, int y)
         {
-            if (_font == null)
-            {
-                _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-
-            var go = new GameObject("label " + text);
-            go.transform.SetParent(parent, false);
-            Vector3 cell = RoomLayout.CellToWorld(x, y);
-            go.transform.localPosition = cell + new Vector3(0f, LabelHeight, 0f);
-            go.transform.rotation = Quaternion.Euler(QuarterViewCamera.PitchDegrees, QuarterViewCamera.YawDegrees, 0f);
-            TextMesh tm = go.AddComponent<TextMesh>();
-            tm.font = _font;
-            tm.text = text;
-            tm.fontSize = LabelFontSize;
-            tm.characterSize = LabelCharacterSize;
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.alignment = TextAlignment.Center;
-            tm.color = warn ? WarnColor : Color.white;
-            go.GetComponent<MeshRenderer>().sharedMaterial = _font.material;
+            WorldLabels.Make(parent, text, warn, RoomLayout.CellToWorld(x, y));
         }
 
         /// <summary>방 안 칸 오브젝트의 색을 factor배로 곱한다(활성/비활성 구분). 라벨은 그대로 둔다.</summary>

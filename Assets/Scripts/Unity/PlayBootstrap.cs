@@ -139,7 +139,76 @@ namespace DBV.Unity
 
         private void LateUpdate()
         {
+            Pump(Time.deltaTime);
+        }
+
+        /// <summary>
+        /// 프레임마다 하는 화면 갱신: 플레이어 위치, 벽 컷어웨이 목표(칸이 바뀔 때만), 벽 높이 보간. 테스트는 dt를 직접 주고 부른다.
+        /// </summary>
+        public void Pump(float dt)
+        {
             UpdatePlayerTransform();
+            if (Session == null || _roomView == null)
+            {
+                return;
+            }
+
+            CellRef cutawayCell = CutawayCell();
+            if (cutawayCell.RoomId == _roomView.RoomId)
+            {
+                _roomView.SetPlayerCell(cutawayCell.X, cutawayCell.Y, false);
+            }
+
+            _roomView.AnimateWalls(dt);
+        }
+
+        /// <summary>컷어웨이 기준 칸: 이동 중이면 절반을 넘기 전에는 출발 칸, 넘으면 목표 칸(벽이 한 박자 먼저 낮아진다).</summary>
+        private CellRef CutawayCell()
+        {
+            if (Motion.IsMoving && Motion.Progress * 2 >= PlayerMotion.TicksPerCell)
+            {
+                return Motion.TargetCell;
+            }
+
+            return Motion.VisualCell;
+        }
+
+        /// <summary>F 안내를 보일 때인가: 멈춰 서서 block_reset과 접촉 중이고 아직 클리어 전이다.</summary>
+        public bool InteractPromptVisible
+        {
+            get { return Session != null && !Motion.IsMoving && !ClearedShown && Session.CanInteract; }
+        }
+
+        /// <summary>
+        /// 상호작용(F)을 한다. 이동 중이거나 규칙이 거부하면(접촉 중이 아님, 바뀔 것이 없음, 옮길 빈 칸이 없음) 아무 일도 없다.
+        /// 규칙은 Core가 답하고 이 메서드는 이벤트를 화면에 반영만 한다: 돌아간 블록을 옮기고 플레이어가 옮겨졌으면 벽 컷어웨이를 다시 맞춘다.
+        /// </summary>
+        public bool Interact()
+        {
+            if (Session == null || Motion.IsMoving)
+            {
+                return false;
+            }
+
+            InteractResult result = Session.TryInteract();
+            if (!result.Performed)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < result.Events.Count; i++)
+            {
+                SessionEvent e = result.Events[i];
+                if (e.Type == SessionEventType.BlockPushed)
+                {
+                    _viewState.Blocks[e.EntityId] = e.To;
+                    _roomView.MoveBlock(e.EntityId, e.To);
+                }
+            }
+
+            UpdatePlayerTransform();
+            RefreshHud();
+            return true;
         }
 
         /// <summary>입력 장치에서 읽어 한 틱 진행한다.</summary>
@@ -154,6 +223,11 @@ namespace DBV.Unity
             {
                 Restart();
                 return;
+            }
+
+            if (_input.ConsumeInteract())
+            {
+                Interact();
             }
 
             Tick(_input.Held);
@@ -276,6 +350,8 @@ namespace DBV.Unity
                 if (room.Id == roomId)
                 {
                     _roomView.Build(d, room, _viewState);
+                    CellRef here = Motion.VisualCell;
+                    _roomView.SetPlayerCell(here.RoomId == room.Id ? here.X : -100, here.RoomId == room.Id ? here.Y : -100, true);
                     QuarterViewCamera.Apply(_camera, room.Size.W, room.Size.H);
                     return;
                 }
@@ -328,17 +404,25 @@ namespace DBV.Unity
             }
             else
             {
-                _hudBuilder.Append("\nWASD / Arrows: move   R: restart");
+                _hudBuilder.Append("\nWASD / Arrows: move   F: interact   R: restart");
             }
 
             _hud = _hudBuilder.ToString();
         }
+
+        /// <summary>[임시] 블록 리셋 접촉 안내 문구(영문, UI 정리 때 함께 다룸).</summary>
+        public const string InteractPromptText = "F: Reset blocks";
 
         private void OnGUI()
         {
             if (_hud.Length > 0)
             {
                 GUI.Label(new Rect(12f, 10f, 600f, 60f), _hud);
+            }
+
+            if (InteractPromptVisible)
+            {
+                GUI.Label(new Rect(Screen.width * 0.5f - 80f, Screen.height - 60f, 160f, 30f), InteractPromptText);
             }
         }
     }

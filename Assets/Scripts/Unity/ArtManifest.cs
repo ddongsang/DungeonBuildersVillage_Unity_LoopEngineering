@@ -35,6 +35,8 @@ namespace DBV.Unity
         public const string MarkerStart = "marker.start";
         public const string MarkerLink = "marker.link";
         public const string MarkerLinkOneWay = "marker.link_oneway";
+        public const string MarkerLinkBeam = "marker.link_beam";
+        public const string MarkerLinkBeamOneWay = "marker.link_beam_oneway";
         public const string MarkerCursor = "marker.cursor";
         public const string MarkerPending = "marker.pending";
         public const string Player = "player";
@@ -54,18 +56,22 @@ namespace DBV.Unity
                 { TilePit, new PlaceholderSpec(cube, new Color(0.08f, 0.08f, 0.1f), new Vector3(1f, 0.1f, 1f), -0.35f) },
                 { MarkerGoal, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.85f, 0.2f), new Vector3(0.8f, 0.02f, 0.8f), 0.02f) },
                 { MarkerStart, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.3f, 0.7f, 1f), new Vector3(0.7f, 0.02f, 0.7f), 0.02f) },
-                { MarkerLink, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.7f, 0.4f, 1f), new Vector3(0.7f, 0.02f, 0.7f), 0.03f) },
-                { MarkerLinkOneWay, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.5f, 0.1f), new Vector3(0.7f, 0.02f, 0.7f), 0.03f) },
+                { MarkerLink, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.7f, 0.4f, 1f), new Vector3(0.95f, 0.02f, 0.95f), 0.03f) },
+                { MarkerLinkOneWay, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.5f, 0.1f), new Vector3(0.95f, 0.02f, 0.95f), 0.03f) },
+                // 방 이동 포털의 기둥(M4.1 §4.4): 벽보다 높이 솟아 멀리서도 보인다.
+                { MarkerLinkBeam, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.7f, 0.4f, 1f), new Vector3(0.14f, 0.9f, 0.14f), 0.9f) },
+                { MarkerLinkBeamOneWay, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.5f, 0.1f), new Vector3(0.14f, 0.9f, 0.14f), 0.9f) },
                 { MarkerCursor, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 1f, 1f), new Vector3(0.95f, 0.02f, 0.95f), 0.06f) },
                 { MarkerPending, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.2f, 0.9f), new Vector3(0.5f, 0.03f, 0.5f), 0.09f) },
                 { Player, new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.2f, 0.6f, 1f), new Vector3(0.6f, 0.5f, 0.6f), 0.5f) },
                 { "entity.key_small", new PlaceholderSpec(PrimitiveType.Sphere, new Color(1f, 0.9f, 0.2f), new Vector3(0.4f, 0.4f, 0.4f), 0.4f) },
                 { "entity.key_boss", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.9f, 0.2f, 0.2f), new Vector3(0.5f, 0.5f, 0.5f), 0.4f) },
-                { "entity.door_locked", new PlaceholderSpec(cube, new Color(0.55f, 0.35f, 0.15f), new Vector3(0.9f, 0.9f, 0.9f), 0.45f) },
+                // 구분(M4.1 §4.3): 잠긴 문은 짙은 빨강의 얇고 높은 모양, 스위치 문은 청록, 밀기 블록은 밝은 돌 회색, 폭탄 벽은 갈색 기운의 낮은 벽.
+                { "entity.door_locked", new PlaceholderSpec(cube, new Color(0.65f, 0.1f, 0.1f), new Vector3(0.9f, 1.3f, 0.5f), 0.65f) },
                 { "entity.switch", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.2f, 0.9f, 0.4f), new Vector3(0.6f, 0.05f, 0.6f), 0.05f) },
-                { "entity.door_switch", new PlaceholderSpec(cube, new Color(0.2f, 0.6f, 0.4f), new Vector3(0.9f, 0.9f, 0.9f), 0.45f) },
-                { "entity.push_block", new PlaceholderSpec(cube, new Color(0.7f, 0.5f, 0.3f), new Vector3(0.9f, 0.9f, 0.9f), 0.45f) },
-                { "entity.bomb_wall", new PlaceholderSpec(cube, new Color(0.45f, 0.4f, 0.4f), new Vector3(0.95f, 0.95f, 0.95f), 0.475f) },
+                { "entity.door_switch", new PlaceholderSpec(cube, new Color(0.1f, 0.7f, 0.7f), new Vector3(0.9f, 1.3f, 0.5f), 0.65f) },
+                { "entity.push_block", new PlaceholderSpec(cube, new Color(0.82f, 0.82f, 0.85f), new Vector3(0.9f, 0.9f, 0.9f), 0.45f) },
+                { "entity.bomb_wall", new PlaceholderSpec(cube, new Color(0.65f, 0.5f, 0.3f), new Vector3(0.95f, 0.8f, 0.95f), 0.4f) },
                 { "entity.item_bomb", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.1f, 0.1f, 0.1f), new Vector3(0.45f, 0.45f, 0.45f), 0.3f) },
                 { "entity.hook_point", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.7f, 0.7f, 0.7f), new Vector3(0.3f, 0.5f, 0.3f), 0.5f) },
                 // 밀기 블록 리셋 기둥(docs/specs/m4-1-play-ux.md §4.2): 눈에 띄는 밝은 주황 기둥.
@@ -117,6 +123,15 @@ namespace DBV.Unity
                 case EntityType.BlockReset: return "entity.block_reset";
                 default: return null;
             }
+        }
+
+        /// <summary>Create가 만든 벽 오브젝트의 높이를 바꾼다(바닥 기준 유지: 중심 y = 높이/2).</summary>
+        public static void SetHeight(GameObject go, float height)
+        {
+            Vector3 s = go.transform.localScale;
+            go.transform.localScale = new Vector3(s.x, height, s.z);
+            Vector3 p = go.transform.localPosition;
+            go.transform.localPosition = new Vector3(p.x, height * 0.5f, p.z);
         }
 
         /// <summary>오브젝트의 현재 색(속성 블록)에 밝기 배율을 곱한다. 에디터가 활성/비활성 방을 구분할 때만 쓴다.</summary>

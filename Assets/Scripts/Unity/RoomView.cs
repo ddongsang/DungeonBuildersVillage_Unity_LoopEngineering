@@ -39,15 +39,52 @@ namespace DBV.Unity
     /// <summary>현재 방 하나를 프리미티브로 만들고 갱신한다. 방이 바뀌면 이전 오브젝트를 없애고 새로 만든다(방은 최대 16x12).</summary>
     public sealed class RoomView
     {
+        /// <summary>컷어웨이로 높이가 바뀌는 벽 한 칸.</summary>
+        private sealed class WallCell
+        {
+            public GameObject Go;
+            public int X;
+            public int Y;
+            public float Current;
+            public float Target;
+        }
+
         private readonly Transform _root;
+        private readonly Transform _decor; // 라벨, 포털 링/기둥. ObjectCount에 세지 않는다.
         private readonly Dictionary<string, GameObject> _entities = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, EntityType> _types = new Dictionary<string, EntityType>();
+        private readonly Dictionary<string, GameObject> _entityLabels = new Dictionary<string, GameObject>();
+        private readonly List<WallCell> _walls = new List<WallCell>();
+        private int _roomW;
+        private int _roomH;
+        private int _playerX = int.MinValue;
+        private int _playerY = int.MinValue;
 
         public RoomView(Transform parent)
         {
             var go = new GameObject("RoomView");
             _root = go.transform;
             _root.SetParent(parent, false);
+            _decor = new GameObject("Decor").transform;
+            _decor.SetParent(_root, false);
+        }
+
+        /// <summary>꾸밈 오브젝트(라벨, 포털 링/기둥) 수(테스트용). 사라진 문의 라벨처럼 비활성인 것은 세지 않는다.</summary>
+        public int DecorCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < _decor.childCount; i++)
+                {
+                    if (_decor.GetChild(i).gameObject.activeSelf)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
         }
 
         public string RoomId { get; private set; }
@@ -60,7 +97,8 @@ namespace DBV.Unity
                 int count = 0;
                 for (int i = 0; i < _root.childCount; i++)
                 {
-                    if (_root.GetChild(i).gameObject.activeSelf)
+                    Transform child = _root.GetChild(i);
+                    if (child != _decor && child.gameObject.activeSelf)
                     {
                         count++;
                     }
@@ -119,6 +157,8 @@ namespace DBV.Unity
         {
             Clear();
             RoomId = room.Id;
+            _roomW = room.Size.W;
+            _roomH = room.Size.H;
             for (int y = 0; y < room.Size.H; y++)
             {
                 for (int x = 0; x < room.Size.W; x++)
@@ -131,10 +171,15 @@ namespace DBV.Unity
                     }
 
                     float height = c == TileLegend.Wall ? RoomLayout.WallHeight(x, y, room.Size.W, room.Size.H) : -1f;
-                    ArtManifest.Create(id, "tile", _root, RoomLayout.CellToWorld(x, y), height);
+                    GameObject tile = ArtManifest.Create(id, "tile", _root, RoomLayout.CellToWorld(x, y), height);
+                    if (c == TileLegend.Wall)
+                    {
+                        _walls.Add(new WallCell { Go = tile, X = x, Y = y, Current = height, Target = height });
+                    }
                 }
             }
 
+            ConnectionLabelSet labels = ConnectionLabels.Compute(d);
             foreach (EntityData e in room.Entities)
             {
                 if (e.Type == EntityType.PushBlock)
@@ -155,6 +200,13 @@ namespace DBV.Unity
                 if (gone)
                 {
                     Flatten(go);
+                }
+
+                // 스위치/스위치 문 번호(S1, D1): 사라진 문은 라벨도 없다. 스위치는 눌려도 라벨이 남는다.
+                LabelInfo info;
+                if (labels.Entities.TryGetValue(e.Id, out info) && !(gone && e.Type != EntityType.Switch))
+                {
+                    _entityLabels[e.Id] = WorldLabels.Make(_decor, info.Text, info.Warn, RoomLayout.CellToWorld(e.Pos.X, e.Pos.Y));
                 }
             }
 
@@ -181,6 +233,121 @@ namespace DBV.Unity
             {
                 ArtManifest.Create(ArtManifest.MarkerGoal, "goal", _root, RoomLayout.CellToWorld(d.Goal.Pos.X, d.Goal.Pos.Y));
             }
+
+            BuildPortals(d, room, labels);
+        }
+
+        /// <summary>
+        /// 방 이동 지점(링크 끝점)을 눈에 띄게 그린다(docs/specs/m4-1-play-ux.md §4.4): 큰 링 + 벽보다 높은 기둥 + 도착 방 라벨.
+        /// 라벨 문구는 에디터와 같은 ConnectionLabels 결과(다른 방 "→R2", 같은 방 "→(x,y)")다.
+        /// </summary>
+        private void BuildPortals(DungeonData d, RoomData room, ConnectionLabelSet labels)
+        {
+            foreach (LinkData l in d.Links)
+            {
+                string ring = l.OneWay ? ArtManifest.MarkerLinkOneWay : ArtManifest.MarkerLink;
+                string beam = l.OneWay ? ArtManifest.MarkerLinkBeamOneWay : ArtManifest.MarkerLinkBeam;
+                if (l.From.Room == room.Id)
+                {
+                    AddPortal(ring, beam, l.From.Pos.X, l.From.Pos.Y);
+                }
+
+                if (l.To.Room == room.Id)
+                {
+                    AddPortal(ring, beam, l.To.Pos.X, l.To.Pos.Y);
+                }
+            }
+
+            foreach (EndpointLabel el in labels.Links)
+            {
+                if (el.RoomId == room.Id)
+                {
+                    WorldLabels.Make(_decor, el.Text, false, RoomLayout.CellToWorld(el.X, el.Y), PortalLabelHeight);
+                }
+            }
+        }
+
+        /// <summary>[임시] 포털 라벨 높이(기둥 위).</summary>
+        public const float PortalLabelHeight = 2.2f;
+
+        private void AddPortal(string ringId, string beamId, int x, int y)
+        {
+            Vector3 cell = RoomLayout.CellToWorld(x, y);
+            ArtManifest.Create(ringId, "portal ring", _decor, cell);
+            ArtManifest.Create(beamId, "portal beam", _decor, cell);
+        }
+
+        // --- 벽 컷어웨이 (docs/specs/m4-1-play-ux.md §4.1) ---
+
+        /// <summary>
+        /// 플레이어 칸이 바뀌면 벽의 목표 높이를 다시 계산한다(칸이 같으면 아무것도 하지 않는다). snap이면 보간 없이 바로 맞춘다(방을 새로 만들었을 때).
+        /// </summary>
+        public void SetPlayerCell(int x, int y, bool snap)
+        {
+            if (!snap && x == _playerX && y == _playerY)
+            {
+                return;
+            }
+
+            _playerX = x;
+            _playerY = y;
+            foreach (WallCell w in _walls)
+            {
+                w.Target = RoomLayout.WallHeight(w.X, w.Y, _roomW, _roomH, x, y);
+                if (snap && w.Current != w.Target)
+                {
+                    w.Current = w.Target;
+                    ArtManifest.SetHeight(w.Go, w.Current);
+                }
+            }
+        }
+
+        /// <summary>목표 높이를 향해 벽 높이를 dt초만큼 옮긴다. 바뀐 벽만 만진다.</summary>
+        public void AnimateWalls(float dt)
+        {
+            foreach (WallCell w in _walls)
+            {
+                if (w.Current != w.Target)
+                {
+                    w.Current = RoomLayout.StepWallHeight(w.Current, w.Target, dt);
+                    ArtManifest.SetHeight(w.Go, w.Current);
+                }
+            }
+        }
+
+        /// <summary>엔티티 id의 오브젝트(테스트용). 이 방에 없으면 null.</summary>
+        public GameObject EntityObject(string id)
+        {
+            GameObject go;
+            return _entities.TryGetValue(id, out go) ? go : null;
+        }
+
+        /// <summary>벽 (x, y)의 지금 높이. 벽이 아니면 -1(테스트용).</summary>
+        public float WallHeightNow(int x, int y)
+        {
+            foreach (WallCell w in _walls)
+            {
+                if (w.X == x && w.Y == y)
+                {
+                    return w.Current;
+                }
+            }
+
+            return -1f;
+        }
+
+        /// <summary>벽 (x, y)의 목표 높이. 벽이 아니면 -1(테스트용).</summary>
+        public float WallHeightTarget(int x, int y)
+        {
+            foreach (WallCell w in _walls)
+            {
+                if (w.X == x && w.Y == y)
+                {
+                    return w.Target;
+                }
+            }
+
+            return -1f;
         }
 
         /// <summary>엔티티가 사라졌다(줍기, 문 열림, 벽 부서짐, 처치). 스위치는 눌린 모양으로 납작해진다.</summary>
@@ -199,6 +366,11 @@ namespace DBV.Unity
             else
             {
                 go.SetActive(false);
+                GameObject label;
+                if (_entityLabels.TryGetValue(id, out label))
+                {
+                    label.SetActive(false);
+                }
             }
         }
 
@@ -226,12 +398,28 @@ namespace DBV.Unity
             for (int i = _root.childCount - 1; i >= 0; i--)
             {
                 Transform child = _root.GetChild(i);
+                if (child == _decor)
+                {
+                    continue;
+                }
+
                 child.SetParent(null); // Destroy는 프레임 끝에 일어나므로 먼저 떼어 내 ObjectCount가 바로 맞게 한다
+                ViewObjects.Dispose(child.gameObject);
+            }
+
+            for (int i = _decor.childCount - 1; i >= 0; i--)
+            {
+                Transform child = _decor.GetChild(i);
+                child.SetParent(null);
                 ViewObjects.Dispose(child.gameObject);
             }
 
             _entities.Clear();
             _types.Clear();
+            _entityLabels.Clear();
+            _walls.Clear();
+            _playerX = int.MinValue;
+            _playerY = int.MinValue;
             RoomId = null;
         }
     }
