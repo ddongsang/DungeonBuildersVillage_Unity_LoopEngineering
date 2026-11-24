@@ -16,7 +16,6 @@ M1~M5, M5.1, M4.1 구현과 수동 점검 완료. M4.1은 사람이 구현 선�
 - 2026-11-21: M5 에디터 `/goal`(반복 1회, Sonnet 5.5, 승격 없음, 시작 때 주간 사용률 30%, 끝 32%) 완료. Core(`Core/Dungeon/Edit`): `DungeonEditor`(명령 기반 편집, undo 100단계, 솔버 지원 요소만, 편집 불변식), `EditorToolController`(2단계 클릭), `ClearProof`+JSON+`ClearProofVerifier`(재생 검증), `DungeonBudget`, `DungeonSaver`(검사 순서 고정, 실패 환불), `IDungeonStorage`/`MemoryDungeonStorage`/`StorageKey`, `DungeonDrafts`, `DungeonSession.History`. Unity(`Scripts/Unity/Edit`): `EditorBootstrap`, `EditorUi`(uGUI, 코드로 생성), `EditGridView`, `EditPointer`(화면→칸), `FileDungeonStorage`, `UnityClock`, `EditorSandbox`, `PlayBootstrap.ClearedProof`, `ArtManifest` ID 4개, `Assets/Editor/EditorSceneMenu.cs`(메뉴 `DBV/Create Editor Scene`, 아직 실행 안 함). 검증: `test-core.ps1` 570/570(+196, 커밋 뒤 no-op 테스트 1개 추가), 순수성/Village-Dungeon 비참조/Unity 규칙 복제/CreatePrimitive 점검 출력 없음, `test-unity.ps1` EditMode 609/609(exit 0, no-op 테스트 추가 뒤 재실행), PlayMode `total=13 passed=13 skipped=0`(exit 0, 에디터 시나리오 7개 포함, 포인터 경로 테스트도 실행됨). 조건 16(수동 점검)은 사람 확인 필요. 커밋 `cac4013`(Core), `b43e275`(Unity).
 
 ## Next up
-- [ ] (선택) 훅 허점: 이전 세션에서 수정해 두고 커밋하지 않은 변경은 세션 시작 시각 기준이라 통과함. 보완하려면 사용자가 `.claude/hooks/require-end-of-day.ps1`을 직접 수정(`.claude/**`는 deny)
 - [ ] 방 이동 UI(슬롯 바꾸기): Core `SetRoomLayout`은 있으나 UI가 없어 잘못 놓은 방을 옮길 수 없다. 방 프리셋과 함께 검토
 - [ ] 던전 확장 싱크 설계(낭비 봇 소비 비율 재적용 조건, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] 첫 무인 루프에서 남은 프롬프트 확인 후 Bash/PowerShell 허용 목록 보강(`Set-Location ...; powershell -File ...`처럼 이어 붙인 명령이 규칙에 안 맞았을 가능성). `.claude/**`가 deny라 사용자가 직접 편집
