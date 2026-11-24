@@ -11,7 +11,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Play
 {
-    /// <summary>docs/specs/m4-1-play-ux.md §4.2(세션 상호작용, 이벤트, 기록, 클리어 증명 URDLF), §5 조건 3.</summary>
+    /// <summary>docs/specs/_archive/m4-1-play-ux.md §4.2(세션 상호작용, 이벤트, 기록, 클리어 증명 URDLF), §5 조건 3.</summary>
     public class BlockResetSessionTests
     {
         private static DungeonSession NewSession(bool withReset = true)

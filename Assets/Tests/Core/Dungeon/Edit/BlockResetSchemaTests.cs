@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Edit
 {
-    /// <summary>docs/specs/m4-1-play-ux.md §4.2(스키마, 검증, 편집, 비용), §5 조건 1과 4.</summary>
+    /// <summary>docs/specs/_archive/m4-1-play-ux.md §4.2(스키마, 검증, 편집, 비용), §5 조건 1과 4.</summary>
     public class BlockResetSchemaTests
     {
         private static DungeonEditor WithReset(out string id)

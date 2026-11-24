@@ -74,7 +74,7 @@ namespace DBV.Unity
                 { "entity.bomb_wall", new PlaceholderSpec(cube, new Color(0.65f, 0.5f, 0.3f), new Vector3(0.95f, 0.8f, 0.95f), 0.4f) },
                 { "entity.item_bomb", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.1f, 0.1f, 0.1f), new Vector3(0.45f, 0.45f, 0.45f), 0.3f) },
                 { "entity.hook_point", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.7f, 0.7f, 0.7f), new Vector3(0.3f, 0.5f, 0.3f), 0.5f) },
-                // 밀기 블록 리셋 기둥(docs/specs/m4-1-play-ux.md §4.2): 눈에 띄는 밝은 주황 기둥.
+                // 밀기 블록 리셋 기둥(docs/specs/_archive/m4-1-play-ux.md §4.2): 눈에 띄는 밝은 주황 기둥.
                 { "entity.block_reset", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.55f, 0.1f), new Vector3(0.55f, 0.6f, 0.55f), 0.6f) },
                 { "entity.enemy_basic", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.85f, 0.25f, 0.25f), new Vector3(0.5f, 0.4f, 0.5f), 0.4f) },
                 { "entity.boss", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.6f, 0.1f, 0.5f), new Vector3(0.9f, 0.7f, 0.9f), 0.7f) },

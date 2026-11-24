@@ -81,7 +81,7 @@ namespace DBV.Core.Dungeon.Play
         /// </summary>
         public bool CanInteract { get { return _model.CanInteract(_state); } }
 
-        /// <summary>일어난 행동만 순서대로(이동 4방향과 Interact, 클리어 증명의 원본, m5-editor.md §4.3, m4-1-play-ux.md §4.2). Restart가 비운다. Count == MoveCount.</summary>
+        /// <summary>일어난 행동만 순서대로(이동 4방향과 Interact, 클리어 증명의 원본, m5-editor.md §4.3, docs/specs/_archive/m4-1-play-ux.md §4.2). Restart가 비운다. Count == MoveCount.</summary>
         public IReadOnlyList<PlayAction> History { get { return _history; } }
 
         /// <summary>엔티티가 사라졌는가(주운 아이템, 연 문, 부서진 벽, 처치한 적, 누른 스위치). 모르는 id는 ArgumentException.</summary>

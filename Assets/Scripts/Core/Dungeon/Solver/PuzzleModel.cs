@@ -357,7 +357,7 @@ namespace DBV.Core.Dungeon.Solver
         /// <summary>지금 방의 block_reset 칸 키. 없으면 -1.</summary>
         public int ResetCellOf(int[] s) { return _resetCell[s[HRoom]]; }
 
-        // --- 상호작용: block_reset (docs/specs/m4-1-play-ux.md §4.2) ---
+        // --- 상호작용: block_reset (docs/specs/_archive/m4-1-play-ux.md §4.2) ---
 
         /// <summary>
         /// 접촉 판정: 플레이어가 같은 방의 block_reset 기둥과 상하좌우로 인접해 있는가(대각선은 아니다).
@@ -379,7 +379,7 @@ namespace DBV.Core.Dungeon.Solver
         /// 효과: 그 방의 모든 밀기 블록이 초기 칸으로 무조건 돌아간다(동시에). 플레이어는 움직이지 않는다.
         /// 검증을 통과한 던전에서는 기둥이 블록의 초기 칸과 인접할 수 없고 F는 기둥과 인접할 때만 되므로 플레이어가
         /// 돌아올 블록의 초기 칸에 서 있는 일이 없다. 검증을 거치지 않은 데이터에서 그런 경우가 오면 리셋하지 않는다(방어).
-        /// 블록 말고 움직이는 오브젝트는 퍼즐 레이어에 없다(명세 m4-1-play-ux.md §4.2).
+        /// 블록 말고 움직이는 오브젝트는 퍼즐 레이어에 없다(명세 docs/specs/_archive/m4-1-play-ux.md §4.2).
         /// </summary>
         public int[] TryInteract(int[] s)
         {

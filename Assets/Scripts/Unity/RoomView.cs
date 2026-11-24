@@ -238,7 +238,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 방 이동 지점(링크 끝점)을 눈에 띄게 그린다(docs/specs/m4-1-play-ux.md §4.4): 큰 링 + 벽보다 높은 기둥 + 도착 방 라벨.
+        /// 방 이동 지점(링크 끝점)을 눈에 띄게 그린다(docs/specs/_archive/m4-1-play-ux.md §4.4): 큰 링 + 벽보다 높은 기둥 + 도착 방 라벨.
         /// 라벨 문구는 에디터와 같은 ConnectionLabels 결과(다른 방 "→R2", 같은 방 "→(x,y)")다.
         /// </summary>
         private void BuildPortals(DungeonData d, RoomData room, ConnectionLabelSet labels)
@@ -277,7 +277,7 @@ namespace DBV.Unity
             ArtManifest.Create(beamId, "portal beam", _decor, cell);
         }
 
-        // --- 벽 컷어웨이 (docs/specs/m4-1-play-ux.md §4.1) ---
+        // --- 벽 컷어웨이 (docs/specs/_archive/m4-1-play-ux.md §4.1) ---
 
         /// <summary>
         /// 플레이어 칸이 바뀌면 벽의 목표 높이를 다시 계산한다(칸이 같으면 아무것도 하지 않는다). snap이면 보간 없이 바로 맞춘다(방을 새로 만들었을 때).

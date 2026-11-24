@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Solver
 {
-    /// <summary>docs/specs/m4-1-play-ux.md §4.2(솔버 상호작용 전이), §5 조건 2, §6 솔버 샘플.</summary>
+    /// <summary>docs/specs/_archive/m4-1-play-ux.md §4.2(솔버 상호작용 전이), §5 조건 2, §6 솔버 샘플.</summary>
     public class BlockResetSolverTests
     {
         // 한 줄 복도. 열쇠는 위쪽 주머니(5,0)에 있고 문(2,1)과 목표(1,1)는 서쪽에 있다.

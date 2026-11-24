@@ -143,7 +143,7 @@ namespace DBV.Core.Dungeon
             }
         }
 
-        // docs/specs/m4-1-play-ux.md §4.2: block_reset은 방당 1개, 바닥 칸 위, 다른 엔티티/시작/목표/링크 끝점과 겹치지 않는다.
+        // docs/specs/_archive/m4-1-play-ux.md §4.2: block_reset은 방당 1개, 바닥 칸 위, 다른 엔티티/시작/목표/링크 끝점과 겹치지 않는다.
         // (밀기 블록의 초기 칸과 겹치지 않는다는 조건은 "다른 엔티티와 겹치지 않음"에 포함된다: 블록의 초기 칸은 그 블록 엔티티의 칸이다.)
         private static void CheckBlockResets(List<ValidationError> errors, DungeonData dungeon)
         {
@@ -190,7 +190,7 @@ namespace DBV.Core.Dungeon
                     }
 
                     // 기둥은 밀기 블록의 초기 칸(그 블록 엔티티의 칸)과 상하좌우로 인접할 수 없다: 플레이어는 기둥과 인접한 칸에서만 F를
-                    // 누를 수 있으므로, 이 규칙이 있으면 플레이어가 블록이 돌아올 칸에 서 있는 일이 없다(docs/specs/m4-1-play-ux.md §4.2).
+                    // 누를 수 있으므로, 이 규칙이 있으면 플레이어가 블록이 돌아올 칸에 서 있는 일이 없다(docs/specs/_archive/m4-1-play-ux.md §4.2).
                     for (int k = 0; k < room.Entities.Count; k++)
                     {
                         EntityData other = room.Entities[k];

@@ -12,7 +12,7 @@ namespace DBV.Unity
         /// <summary>재시작 입력이 있었는지 알려 주고 플래그를 지운다.</summary>
         bool ConsumeRestart();
 
-        /// <summary>상호작용(F) 입력이 있었는지 알려 주고 플래그를 지운다(docs/specs/m4-1-play-ux.md §4.2).</summary>
+        /// <summary>상호작용(F) 입력이 있었는지 알려 주고 플래그를 지운다(docs/specs/_archive/m4-1-play-ux.md §4.2).</summary>
         bool ConsumeInteract();
 
         void Enable();

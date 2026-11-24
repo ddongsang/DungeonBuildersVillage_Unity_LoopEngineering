@@ -16,7 +16,7 @@ namespace DBV.Unity
         /// <summary>카메라에 가까운 변의 벽 높이 [임시].</summary>
         public const float LowWallHeight = 0.25f;
 
-        /// <summary>보통 벽 높이 [임시]. 이전 1.0이었으나 M4 점검에서 쿼터뷰 가림이 많다고 해 0.5로 낮췄다(docs/specs/m4-1-play-ux.md §4.1).</summary>
+        /// <summary>보통 벽 높이 [임시]. 이전 1.0이었으나 M4 점검에서 쿼터뷰 가림이 많다고 해 0.5로 낮췄다(docs/specs/_archive/m4-1-play-ux.md §4.1).</summary>
         public const float NormalWallHeight = 0.5f;
 
         /// <summary>플레이어 앞(카메라 쪽) 컷어웨이 안의 벽 높이 [임시].</summary>
@@ -43,7 +43,7 @@ namespace DBV.Unity
 
         /// <summary>
         /// 플레이어 칸 (playerX, playerY) 기준 카메라 쪽 사분면(-x, +y 방향)에서 -Reach ≤ dx ≤ 0, 0 ≤ dy ≤ Reach 인 벽은 더 낮춘다(컷어웨이).
-        /// 보이는 방식일 뿐 이동, 충돌, 솔버에 영향이 없다(docs/specs/m4-1-play-ux.md §4.1).
+        /// 보이는 방식일 뿐 이동, 충돌, 솔버에 영향이 없다(docs/specs/_archive/m4-1-play-ux.md §4.1).
         /// </summary>
         public static bool InCutaway(int x, int y, int playerX, int playerY)
         {

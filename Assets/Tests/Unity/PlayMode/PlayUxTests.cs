@@ -15,7 +15,7 @@ using UnityEngine.TestTools;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/m4-1-play-ux.md §5 조건 8: 밀기 블록 리셋(F), 벽 컷어웨이, 포털과 라벨. AutoTick=false, 입력은 Tick/Interact/Pump로 직접 넣는다.
+    /// docs/specs/_archive/m4-1-play-ux.md §5 조건 8: 밀기 블록 리셋(F), 벽 컷어웨이, 포털과 라벨. AutoTick=false, 입력은 Tick/Interact/Pump로 직접 넣는다.
     /// </summary>
     public class PlayUxTests
     {

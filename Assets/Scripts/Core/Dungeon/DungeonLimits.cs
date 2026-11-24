@@ -13,7 +13,7 @@ namespace DBV.Core.Dungeon
         public const int MaxRoomHeight = 12;
         public const int MaxNameLength = 40;
 
-        /// <summary>한 방에 둘 수 있는 block_reset 수 (docs/specs/m4-1-play-ux.md §4.2, 사람이 확정).</summary>
+        /// <summary>한 방에 둘 수 있는 block_reset 수 (docs/specs/_archive/m4-1-play-ux.md §4.2, 사람이 확정).</summary>
         public const int MaxBlockResetsPerRoom = 1;
 
         /// <summary>[임시] 방 배치 슬롯 좌표 범위: -MaxLayoutCoord ≤ x, y ≤ MaxLayoutCoord (M5.1 §4.1).</summary>

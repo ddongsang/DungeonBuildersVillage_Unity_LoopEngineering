@@ -69,7 +69,7 @@ namespace DBV.Core.Economy
             { "bomb_wall", new ElementEconomy(new Resources(0, 5, 0), Resources.Zero) },
             { "item_bomb", new ElementEconomy(new Resources(20, 0, 0), Resources.Zero) },
             { "hook_point", new ElementEconomy(new Resources(0, 5, 0), Resources.Zero) },
-            // block_reset: 플레이어의 실수를 풀어 주는 안전장치라 배치 비용도 유지비도 0 (사람이 확정, docs/specs/m4-1-play-ux.md §4.2).
+            // block_reset: 플레이어의 실수를 풀어 주는 안전장치라 배치 비용도 유지비도 0 (사람이 확정, docs/specs/_archive/m4-1-play-ux.md §4.2).
             { "block_reset", new ElementEconomy(Resources.Zero, Resources.Zero) }
         };
 

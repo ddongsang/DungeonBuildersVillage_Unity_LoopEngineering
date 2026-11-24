@@ -327,7 +327,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
             Assert.AreEqual(0, e.Validate().Count);
             Assert.IsFalse(EditorPalette.IsAllowed(EntityType.HookPoint));
             Assert.IsFalse(EditorPalette.IsAllowed(EntityType.Unknown));
-            Assert.AreEqual(11, EditorPalette.Allowed.Count); // M4.1: block_reset 추가(docs/specs/m4-1-play-ux.md §4.2)
+            Assert.AreEqual(11, EditorPalette.Allowed.Count); // M4.1: block_reset 추가(docs/specs/_archive/m4-1-play-ux.md §4.2)
             SolveResult r = e.Solve(new SolverOptions(), EditUtil.Clock());
             Assert.AreNotEqual(UnknownReason.UnsupportedEntity, r.UnknownReason);
             Assert.AreNotEqual(UnknownReason.InvalidInput, r.UnknownReason);

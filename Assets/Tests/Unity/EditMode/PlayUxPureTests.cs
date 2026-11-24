@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m4-1-play-ux.md §4.1(벽 컷어웨이 계산), §4.3(구분), §4.4(포털), §5 조건 6, 7.</summary>
+    /// <summary>docs/specs/_archive/m4-1-play-ux.md §4.1(벽 컷어웨이 계산), §4.3(구분), §4.4(포털), §5 조건 6, 7.</summary>
     public class PlayUxPureTests
     {
         // ---- 벽 컷어웨이 ----
