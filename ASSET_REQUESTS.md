@@ -21,11 +21,13 @@
 | player | 플레이어 캐릭터 | 3D 모델 1칸 크기, 4방향 | 로우폴리 | P2 | requested (M4 플레이스홀더: 파란 캡슐) |
 | entity.key_small | 소형 열쇠 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 노란 구) |
 | entity.key_boss | 보스 열쇠 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 빨간 구) |
-| entity.door_locked | 잠긴 문 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4 플레이스홀더: 갈색 큐브) |
+| entity.door_locked | 잠긴 문(다른 문/블록과 한눈에 구분되어야 함) | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4.1 플레이스홀더: 짙은 빨강의 얇고 높은 직육면체) |
 | entity.switch | 스위치(눌림 상태 변형 필요) | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 초록 원판) |
-| entity.door_switch | 스위치로 열리는 문 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4 플레이스홀더: 청록 큐브) |
-| entity.push_block | 미는 블록 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4 플레이스홀더: 주황 큐브) |
-| entity.bomb_wall | 폭탄으로 부서지는 벽 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4 플레이스홀더: 회갈색 큐브) |
+| entity.door_switch | 스위치로 열리는 문 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4.1 플레이스홀더: 청록의 얇고 높은 직육면체, 번호 라벨 D1) |
+| entity.push_block | 미는 블록 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4.1 플레이스홀더: 밝은 돌 회색 큐브) |
+| entity.bomb_wall | 폭탄으로 부서지는 벽(균열 표현) | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4.1 플레이스홀더: 갈색 기운의 낮은 큐브) |
+| entity.block_reset | 밀기 블록 리셋 기둥(접촉하면 F 안내가 뜸) | 3D 모델 1칸, 높이 약 1.2 | 로우폴리 | P2 | requested (M4.1 플레이스홀더: 밝은 주황 원기둥) |
+| marker.link / marker.link_oneway (+ beam) | 방 이동 포털(링 + 기둥, 양방향/편도 색 구분) | 바닥 링 데칼 + 빛 기둥 이펙트 | 단순 | P2 | requested (M4.1 플레이스홀더: 큰 원판 + 얇은 원기둥, 보라/주황) |
 | entity.item_bomb | 폭탄 아이템 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 검은 구) |
 | entity.hook_point | 갈고리 지점(후속 기믹) | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 회색 원기둥) |
 | entity.enemy_basic | 기본 적 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 붉은 캡슐) |
