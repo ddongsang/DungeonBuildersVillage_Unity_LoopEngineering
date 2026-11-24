@@ -52,10 +52,10 @@ namespace DBV.Core.Dungeon.Solver
                     return Unknown(result, UnknownReason.TimeLimitExceeded);
                 }
 
-                // 이웃 순서: 위, 오른쪽, 아래, 왼쪽, 상호작용(MoveDirection의 값 순서).
-                for (int d = 0; d <= (int)MoveDirection.Interact; d++)
+                // 이웃 순서: 위, 오른쪽, 아래, 왼쪽, 상호작용(PlayAction의 값 순서).
+                for (int d = 0; d <= (int)PlayAction.Interact; d++)
                 {
-                    int[] next = model.TryStep(states[i], (MoveDirection)d);
+                    int[] next = model.Apply(states[i], (PlayAction)d);
                     if (next == null || visited.Contains(next))
                     {
                         continue;
@@ -77,7 +77,7 @@ namespace DBV.Core.Dungeon.Solver
                         result.Status = SolveStatus.Solvable;
                         for (int k = states.Count - 1; parent[k] >= 0; k = parent[k])
                         {
-                            result.Path.Add((MoveDirection)action[k]);
+                            result.Path.Add((PlayAction)action[k]);
                         }
 
                         result.Path.Reverse();
@@ -94,7 +94,7 @@ namespace DBV.Core.Dungeon.Solver
         }
 
         /// <summary>경로를 처음부터 재생한다. 모든 행동이 유효하고 끝 상태가 목표이면 true.</summary>
-        public static bool Replay(DungeonData dungeon, IList<MoveDirection> path)
+        public static bool Replay(DungeonData dungeon, IList<PlayAction> path)
         {
             if (DungeonValidator.Validate(dungeon).Count > 0)
             {
@@ -108,9 +108,9 @@ namespace DBV.Core.Dungeon.Solver
             }
 
             int[] s = model.Initial();
-            foreach (MoveDirection m in path)
+            foreach (PlayAction m in path)
             {
-                s = model.TryStep(s, m);
+                s = model.Apply(s, m);
                 if (s == null)
                 {
                     return false;

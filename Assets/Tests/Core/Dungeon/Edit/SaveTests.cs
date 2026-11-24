@@ -224,9 +224,9 @@ namespace DBV.Core.Tests.Dungeon.Edit
             visited.Add(s.X + "," + s.Y);
             foreach (char c in proof.Moves)
             {
-                MoveDirection dir;
-                Assert.IsTrue(ClearProof.TryDirection(c, out dir));
-                Assert.IsTrue(s.TryMove(dir).Moved);
+                PlayAction action;
+                Assert.IsTrue(ClearProof.TryAction(c, out action));
+                Assert.IsTrue(s.TryAct(action));
                 visited.Add(s.X + "," + s.Y);
             }
 

@@ -28,13 +28,20 @@ namespace DBV.Core.Dungeon.Solver
         InvalidInput
     }
 
-    /// <summary>
-    /// 행동 5종. 값 순서가 탐색의 이웃 순서다: 위, 오른쪽, 아래, 왼쪽, 상호작용.
-    /// Interact(F 키)는 이동이 아니다(위치를 옮기지 않고 block_reset을 발동한다, docs/specs/m4-1-play-ux.md §4.2).
-    /// 솔버 경로, 세션 기록, 클리어 증명이 이동과 상호작용을 한 순서 목록으로 담도록 같은 enum에 둔다.
-    /// 방향 배열(Dx/Dy)이나 PlayerMotion 같은 "방향" 입력에는 넣지 말 것(IsMove로 거른다).
-    /// </summary>
+    /// <summary>이동 방향 4종. 값 순서가 탐색의 이웃 순서다: 위, 오른쪽, 아래, 왼쪽.</summary>
     public enum MoveDirection
+    {
+        Up = 0,
+        Right = 1,
+        Down = 2,
+        Left = 3
+    }
+
+    /// <summary>
+    /// 플레이어가 하는 행동 5종: 이동 4방향과 상호작용(F). 솔버 경로, 세션 기록, 클리어 증명이 같은 순서 목록으로 담는다.
+    /// 값 순서가 탐색의 이웃 순서다: 위, 오른쪽, 아래, 왼쪽, 상호작용. 앞 4개는 MoveDirection과 같은 값이다.
+    /// </summary>
+    public enum PlayAction
     {
         Up = 0,
         Right = 1,
@@ -43,12 +50,27 @@ namespace DBV.Core.Dungeon.Solver
         Interact = 4
     }
 
-    public static class MoveDirectionExtensions
+    public static class PlayActions
     {
-        /// <summary>상하좌우 이동이면 true, 상호작용(또는 정의되지 않은 값)이면 false.</summary>
-        public static bool IsMove(this MoveDirection d)
+        public static bool IsMove(this PlayAction a)
         {
-            return (int)d >= 0 && (int)d <= 3;
+            return (int)a >= 0 && (int)a <= 3;
+        }
+
+        public static PlayAction From(MoveDirection d)
+        {
+            return (PlayAction)(int)d;
+        }
+
+        /// <summary>이동이면 방향. 상호작용이면 InvalidOperationException(호출 전에 IsMove로 거른다).</summary>
+        public static MoveDirection ToDirection(this PlayAction a)
+        {
+            if (!a.IsMove())
+            {
+                throw new InvalidOperationException("not a move: " + a);
+            }
+
+            return (MoveDirection)(int)a;
         }
     }
 
@@ -68,7 +90,7 @@ namespace DBV.Core.Dungeon.Solver
     public sealed class SolveResult
     {
         public SolveStatus Status;
-        public List<MoveDirection> Path = new List<MoveDirection>();
+        public List<PlayAction> Path = new List<PlayAction>();
         public UnsolvableReason UnsolvableReason;
         public UnknownReason UnknownReason;
         public int StatesExplored;

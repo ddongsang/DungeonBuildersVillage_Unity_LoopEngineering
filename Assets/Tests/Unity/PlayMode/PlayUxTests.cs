@@ -19,17 +19,17 @@ namespace DBV.Unity.PlayTests
     /// </summary>
     public class PlayUxTests
     {
-        // 한 줄 복도: 블록을 서쪽으로 두 번 밀어 열쇠 주머니 (5,0)에 오르면 블록이 문(2,1) 앞에 끼는 구성. 기둥 (6,0)이 있어 F로 푼다.
+        // 한 줄 복도: 블록을 서쪽으로 두 번 밀어 열쇠 주머니 (5,0)에 오르면 블록이 문(2,1) 앞에 끼는 구성. 기둥 (4,0)이 있어 F로 푼다(기둥은 블록의 초기 칸 (6,1)과 인접하지 않는다).
         private const string Corridor = @"{
   ""schemaVersion"": 1, ""id"": ""d-reset"", ""name"": ""reset corridor"", ""author"": { ""id"": ""u1"", ""name"": ""a"" },
   ""rooms"": [ {
     ""id"": ""r1"", ""size"": { ""w"": 10, ""h"": 3 },
-    ""tiles"": [ ""#####..###"", ""#........#"", ""##########"" ],
+    ""tiles"": [ ""####..####"", ""#........#"", ""##########"" ],
     ""entities"": [
       { ""id"": ""d1"", ""type"": ""door_locked"", ""pos"": [2, 1], ""params"": { ""lock"": ""key_small"" } },
       { ""id"": ""k1"", ""type"": ""key_small"", ""pos"": [5, 0] },
       { ""id"": ""b1"", ""type"": ""push_block"", ""pos"": [6, 1] },
-      { ""id"": ""p1"", ""type"": ""block_reset"", ""pos"": [6, 0] }
+      { ""id"": ""p1"", ""type"": ""block_reset"", ""pos"": [4, 0] }
     ]
   } ],
   ""links"": [],
@@ -81,9 +81,9 @@ namespace DBV.Unity.PlayTests
         }
 
         /// <summary>한 행동을 끝까지 한다: 이동이면 칸 하나(11틱, 마지막 틱은 입력 없음), 상호작용이면 즉시.</summary>
-        private static void Act(PlayBootstrap b, MoveDirection action)
+        private static void Act(PlayBootstrap b, PlayAction action)
         {
-            if (action == MoveDirection.Interact)
+            if (action == PlayAction.Interact)
             {
                 Assert.IsTrue(b.Interact(), "the reset was refused");
                 return;
@@ -91,14 +91,14 @@ namespace DBV.Unity.PlayTests
 
             for (int t = 0; t < PlayerMotion.TicksPerCell; t++)
             {
-                b.Tick(action);
+                b.Tick(action.ToDirection());
             }
 
             b.Tick(null);
             Assert.IsFalse(b.Motion.IsMoving);
         }
 
-        private static List<MoveDirection> SolverPath(PlayBootstrap b)
+        private static List<PlayAction> SolverPath(PlayBootstrap b)
         {
             SolveResult r = DungeonSolver.Solve(b.Session.Dungeon, new SolverOptions(), new ManualClock(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
             Assert.AreEqual(SolveStatus.Solvable, r.Status);
@@ -112,9 +112,9 @@ namespace DBV.Unity.PlayTests
         {
             PlayBootstrap b = Boot(Corridor);
             yield return null;
-            List<MoveDirection> path = SolverPath(b);
-            Assert.AreEqual(1, path.Count(m => m == MoveDirection.Interact));
-            int fIndex = path.IndexOf(MoveDirection.Interact);
+            List<PlayAction> path = SolverPath(b);
+            Assert.AreEqual(1, path.Count(m => m == PlayAction.Interact));
+            int fIndex = path.IndexOf(PlayAction.Interact);
 
             // F 직전까지(최단 해답이 어떤 경로든): 블록은 초기 칸에서 밀려 나 있고 플레이어는 기둥과 접촉 중이다.
             for (int i = 0; i < fIndex; i++)
@@ -131,7 +131,7 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(stuck.z, block.transform.localPosition.z, 1e-4f);
             Assert.IsTrue(b.InteractPromptVisible, "touching the pillar shows the F prompt");
 
-            Act(b, MoveDirection.Interact);
+            Act(b, PlayAction.Interact);
             Vector3 home = RoomLayout.CellToWorld(6, 1);
             Assert.AreEqual(home.x, block.transform.localPosition.x, 1e-4f, "the block is back on screen");
             Assert.AreEqual(home.z, block.transform.localPosition.z, 1e-4f);
@@ -166,23 +166,6 @@ namespace DBV.Unity.PlayTests
             StringAssert.Contains("F: interact", b.HudText);
         }
 
-        [UnityTest]
-        public IEnumerator Interact_WhenStandingOnTheBlocksCell_MovesThePlayerAndKeepsTheViewConsistent()
-        {
-            PlayBootstrap b = Boot(Corridor);
-            yield return null;
-            Act(b, MoveDirection.Left);
-            Act(b, MoveDirection.Left); // 블록을 (5,1)로 밀고 플레이어는 (6,1), 블록의 초기 칸이다
-            Assert.AreEqual(6, b.Session.X);
-            Act(b, MoveDirection.Interact);
-            b.Pump(0.016f);
-            Assert.AreEqual(5, b.Session.X, "displaced to the nearest free cell");
-            Assert.AreEqual(1, b.Session.Y);
-            Vector3 expected = RoomLayout.CellToWorld(5, 1);
-            Assert.AreEqual(expected.x, b.PlayerObject.transform.localPosition.x, 1e-4f, "the player object follows");
-            Assert.AreEqual(expected.z, b.PlayerObject.transform.localPosition.z, 1e-4f);
-        }
-
         // ---- 벽 컷어웨이 ----
 
         [UnityTest]
@@ -195,8 +178,8 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(RoomLayout.NormalWallHeight, b.Room.WallHeightNow(4, 2), 1e-4f);
 
             // 위로 두 칸: 플레이어 (3,1). (2,4)는 dy=3으로 범위 밖이 되어 목표가 보통 높이로 돌아온다.
-            Act(b, MoveDirection.Up);
-            Act(b, MoveDirection.Up);
+            Act(b, PlayAction.Up);
+            Act(b, PlayAction.Up);
             b.Pump(0f);
             Assert.AreEqual(RoomLayout.NormalWallHeight, b.Room.WallHeightTarget(2, 4), 1e-4f, "the target is recalculated when the cell changes");
             float before = b.Room.WallHeightNow(2, 4);
@@ -236,7 +219,7 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(RoomView.ExpectedObjectCount(d, r1, b.View), b.Room.ObjectCount, "decor does not change the room object count");
 
             // 스위치 (1,1)를 눌러 문을 연다: 문 라벨은 사라진다.
-            Act(b, MoveDirection.Up);
+            Act(b, PlayAction.Up);
             Assert.IsTrue(b.Session.IsEntityGone("ds1"));
             Assert.AreEqual(4, b.Room.DecorCount, "the opened door's label is gone");
         }
@@ -247,8 +230,8 @@ namespace DBV.Unity.PlayTests
             PlayBootstrap b = Boot(TwoRooms);
             yield return null;
             // (1,2) -> 오른쪽 두 칸: (3,2)는 링크 끝점이라 r2 (1,1)로 넘어간다.
-            Act(b, MoveDirection.Right);
-            Act(b, MoveDirection.Right);
+            Act(b, PlayAction.Right);
+            Act(b, PlayAction.Right);
             Assert.AreEqual("r2", b.Room.RoomId);
             Assert.AreEqual(3, b.Room.DecorCount, "r2 has the other end of the link: ring, beam and its label");
         }

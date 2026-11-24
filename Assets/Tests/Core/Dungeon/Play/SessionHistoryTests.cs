@@ -27,17 +27,17 @@ namespace DBV.Core.Tests.Dungeon.Play
         public void History_RecordsOnlyMovedStepsInOrder()
         {
             DungeonSession s = NewSession(PlayFiles.LoadSolverSample("basic_key.json"));
-            var expected = new List<MoveDirection>();
+            var expected = new List<PlayAction>();
             foreach (MoveDirection d in PlayFiles.RandomMoves(7, 200))
             {
                 if (s.TryMove(d).Moved)
                 {
-                    expected.Add(d);
+                    expected.Add(PlayActions.From(d));
                 }
             }
 
             Assert.Greater(expected.Count, 0);
-            CollectionAssert.AreEqual(expected, new List<MoveDirection>(s.History));
+            CollectionAssert.AreEqual(expected, new List<PlayAction>(s.History));
             Assert.AreEqual(s.MoveCount, s.History.Count);
         }
 
@@ -69,13 +69,13 @@ namespace DBV.Core.Tests.Dungeon.Play
             DungeonData d = parts[0] == "solver" ? PlayFiles.LoadSolverSample(parts[1]) : PlayFiles.LoadContent(parts[1]);
             SolveResult solved = PlayFiles.Solve(d);
             DungeonSession s = NewSession(d);
-            foreach (MoveDirection m in solved.Path)
+            foreach (PlayAction m in solved.Path)
             {
-                Assert.IsTrue(s.TryMove(m).Moved);
+                Assert.IsTrue(s.TryAct(m));
                 Assert.AreEqual(s.MoveCount, s.History.Count);
             }
 
-            CollectionAssert.AreEqual(solved.Path, new List<MoveDirection>(s.History));
+            CollectionAssert.AreEqual(solved.Path, new List<PlayAction>(s.History));
         }
     }
 }

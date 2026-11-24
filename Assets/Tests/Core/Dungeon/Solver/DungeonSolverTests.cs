@@ -231,7 +231,7 @@ namespace DBV.Core.Tests.Dungeon.Solver
         public void Replay_InvalidMoveFails()
         {
             // 벽 방향으로 이동하는 경로는 무효다.
-            Assert.IsFalse(DungeonSolver.Replay(Load("basic_key.json"), new List<MoveDirection> { MoveDirection.Up }));
+            Assert.IsFalse(DungeonSolver.Replay(Load("basic_key.json"), new List<PlayAction> { PlayAction.Up }));
         }
 
         [TestCaseSource(nameof(Samples))]

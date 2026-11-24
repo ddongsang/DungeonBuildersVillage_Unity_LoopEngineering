@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using DBV.Core.Dungeon;
 using DBV.Core.Dungeon.Edit;
@@ -19,7 +20,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
             return parts[0] == "solver" ? PlayFiles.LoadSolverSample(parts[1]) : PlayFiles.LoadContent(parts[1]);
         }
 
-        private static ClearProof SolverProof(DungeonData d, out List<MoveDirection> path)
+        private static ClearProof SolverProof(DungeonData d, out List<PlayAction> path)
         {
             SolveResult solved = PlayFiles.Solve(d);
             Assert.AreEqual(SolveStatus.Solvable, solved.Status);
@@ -33,7 +34,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
         public void SolverPath_AsProof_IsValid(string key)
         {
             DungeonData d = Open(key);
-            List<MoveDirection> path;
+            List<PlayAction> path;
             ClearProof proof = SolverProof(d, out path);
             ProofResult r = ClearProofVerifier.Verify(d, proof);
             Assert.IsTrue(r.Valid, r.Reason + " @" + r.Index);
@@ -45,7 +46,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
         public void ValidProof_ImpliesSolverIsNotUnsolvable(string key)
         {
             DungeonData d = Open(key);
-            List<MoveDirection> path;
+            List<PlayAction> path;
             ClearProof proof = SolverProof(d, out path);
             Assert.IsTrue(ClearProofVerifier.Verify(d, proof).Valid);
             Assert.AreNotEqual(SolveStatus.Unsolvable, PlayFiles.Solve(d).Status);
@@ -55,7 +56,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
         public void Truncated_IsNotCleared(string key)
         {
             DungeonData d = Open(key);
-            List<MoveDirection> path;
+            List<PlayAction> path;
             SolverProof(d, out path);
             if (path.Count < 2)
             {
@@ -71,9 +72,9 @@ namespace DBV.Core.Tests.Dungeon.Edit
         public void ExtraMoveAfterClear_IsTrailingMoves(string key)
         {
             DungeonData d = Open(key);
-            List<MoveDirection> path;
+            List<PlayAction> path;
             SolverProof(d, out path);
-            var longer = new List<MoveDirection>(path) { MoveDirection.Up };
+            var longer = new List<PlayAction>(path) { PlayAction.Up };
             ProofResult r = ClearProofVerifier.Verify(d, ClearProof.FromMoves(longer));
             Assert.IsFalse(r.Valid);
             Assert.AreEqual(ProofFailure.TrailingMoves, r.Reason);
@@ -92,7 +93,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
                     continue;
                 }
 
-                ProofResult r = ClearProofVerifier.Verify(d, ClearProof.FromMoves(new[] { dir }));
+                ProofResult r = ClearProofVerifier.Verify(d, ClearProof.FromMoves(new[] { PlayActions.From(dir) }));
                 Assert.IsFalse(r.Valid);
                 Assert.AreEqual(ProofFailure.MoveBlocked, r.Reason);
                 Assert.AreEqual(0, r.Index);
@@ -130,7 +131,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
             DungeonData d = PlayFiles.LoadSolverSample(file);
             for (int seed = 1; seed <= 400; seed++)
             {
-                var moves = new List<MoveDirection>(PlayFiles.RandomMoves(seed, 1 + seed % 60));
+                var moves = new List<PlayAction>(PlayFiles.RandomMoves(seed, 1 + seed % 60).Select(PlayActions.From));
                 Assert.IsFalse(ClearProofVerifier.Verify(d, ClearProof.FromMoves(moves)).Valid, file + " seed " + seed);
             }
         }
@@ -149,9 +150,9 @@ namespace DBV.Core.Tests.Dungeon.Edit
             DungeonSession s = DungeonSession.Create(d).Session;
             Assert.IsNull(ClearProof.FromSession(s));
             Assert.IsNull(ClearProof.FromSession(null));
-            foreach (MoveDirection m in PlayFiles.Solve(d).Path)
+            foreach (PlayAction m in PlayFiles.Solve(d).Path)
             {
-                Assert.IsTrue(s.TryMove(m).Moved);
+                Assert.IsTrue(s.TryAct(m));
             }
 
             ClearProof p = ClearProof.FromSession(s);
@@ -180,7 +181,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
         [Test]
         public void Json_RoundTrips()
         {
-            ClearProof p = ClearProof.FromMoves(new[] { MoveDirection.Right, MoveDirection.Down, MoveDirection.Left, MoveDirection.Up });
+            ClearProof p = ClearProof.FromMoves(new[] { PlayAction.Right, PlayAction.Down, PlayAction.Left, PlayAction.Up });
             string json = ClearProofJson.Write(p);
             Assert.AreEqual(json, ClearProofJson.Write(p));
             ClearProof back;

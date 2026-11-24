@@ -25,7 +25,9 @@ namespace DBV.Core.Dungeon.Edit
         NothingToErase,
         InvalidDungeon,
         InvalidLayout,
-        LimitReached
+        LimitReached,
+        /// <summary>block_reset은 밀기 블록의 초기 칸과 상하좌우로 인접할 수 없다(반대로 블록을 기둥 옆에 놓는 것도).</summary>
+        AdjacentBlockAndReset
     }
 
     /// <summary>편집 명령 결과. 실패하면 상태는 바뀌지 않는다. NewId는 AddRoom/PlaceEntity가 만든 id, AutoLinkedId는 PlaceEntity가 자동으로 짝지은 상대 id(없으면 null).</summary>

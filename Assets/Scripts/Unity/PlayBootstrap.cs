@@ -333,7 +333,7 @@ namespace DBV.Unity
                 return;
             }
 
-            var moves = new List<MoveDirection>(count);
+            var moves = new List<PlayAction>(count);
             for (int i = 0; i < count; i++)
             {
                 moves.Add(Session.History[i]);

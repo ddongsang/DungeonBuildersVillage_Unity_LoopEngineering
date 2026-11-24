@@ -34,7 +34,7 @@ namespace DBV.Core.Tests.Dungeon.Play
             foreach (EntityType t in new[]
             {
                 EntityType.KeySmall, EntityType.DoorLocked, EntityType.Switch, EntityType.DoorSwitch,
-                EntityType.PushBlock, EntityType.ItemBomb, EntityType.BombWall, EntityType.EnemyBasic, EntityType.Boss
+                EntityType.PushBlock, EntityType.ItemBomb, EntityType.BombWall, EntityType.EnemyBasic, EntityType.Boss, EntityType.BlockReset
             })
             {
                 Assert.That(types.Contains(t), "missing entity type " + t);

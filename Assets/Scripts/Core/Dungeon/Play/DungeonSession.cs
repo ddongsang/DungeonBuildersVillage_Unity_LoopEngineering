@@ -14,7 +14,7 @@ namespace DBV.Core.Dungeon.Play
         private readonly PuzzleModel _model;
         private readonly Dictionary<string, int> _entityIndex = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _blockIndex = new Dictionary<string, int>();
-        private readonly List<MoveDirection> _history = new List<MoveDirection>();
+        private readonly List<PlayAction> _history = new List<PlayAction>();
         private int[] _state;
 
         private DungeonSession(DungeonData dungeon, PuzzleModel model)
@@ -82,7 +82,7 @@ namespace DBV.Core.Dungeon.Play
         public bool CanInteract { get { return _model.CanInteract(_state); } }
 
         /// <summary>일어난 행동만 순서대로(이동 4방향과 Interact, 클리어 증명의 원본, m5-editor.md §4.3, m4-1-play-ux.md §4.2). Restart가 비운다. Count == MoveCount.</summary>
-        public IReadOnlyList<MoveDirection> History { get { return _history; } }
+        public IReadOnlyList<PlayAction> History { get { return _history; } }
 
         /// <summary>엔티티가 사라졌는가(주운 아이템, 연 문, 부서진 벽, 처치한 적, 누른 스위치). 모르는 id는 ArgumentException.</summary>
         public bool IsEntityGone(string entityId)
@@ -116,20 +116,25 @@ namespace DBV.Core.Dungeon.Play
         }
 
         /// <summary>행동 하나를 적용한다(이동이면 TryMove, 상호작용이면 TryInteract). 일어났으면 true. 증명 재생과 테스트가 쓴다.</summary>
-        public bool TryAct(MoveDirection action)
+        public bool TryAct(PlayAction action)
         {
-            return action == MoveDirection.Interact ? TryInteract().Performed : TryMove(action).Moved;
+            if (action == PlayAction.Interact)
+            {
+                return TryInteract().Performed;
+            }
+
+            return action.IsMove() && TryMove(action.ToDirection()).Moved;
         }
 
         /// <summary>
         /// 상호작용(F): 접촉 중인 block_reset을 발동한다(규칙은 PuzzleModel.TryInteract 한 곳). 일어나지 않으면 Performed=false이고 기록도 남지 않는다.
-        /// 일어나면 BlocksReset 이벤트, 돌아간 블록마다 BlockPushed 이벤트, 플레이어가 옮겨졌으면 PlayerDisplaced 이벤트를 낸다.
+        /// 일어나면 BlocksReset 이벤트와 돌아간 블록마다 BlockPushed 이벤트를 낸다(플레이어는 움직이지 않는다).
         /// </summary>
         public InteractResult TryInteract()
         {
             var result = new InteractResult();
             int[] prev = _state;
-            int[] next = _model.TryStep(prev, MoveDirection.Interact);
+            int[] next = _model.Apply(prev, PlayAction.Interact);
             if (next == null)
             {
                 return result;
@@ -154,31 +159,15 @@ namespace DBV.Core.Dungeon.Play
                 }
             }
 
-            if (_model.XOfState(prev) != _model.XOfState(next) || _model.YOfState(prev) != _model.YOfState(next))
-            {
-                result.PlayerDisplaced = true;
-                result.Events.Add(new SessionEvent
-                {
-                    Type = SessionEventType.PlayerDisplaced,
-                    From = new CellRef(roomId, _model.XOfState(prev), _model.YOfState(prev)),
-                    To = new CellRef(roomId, _model.XOfState(next), _model.YOfState(next))
-                });
-            }
-
             _state = next;
             MoveCount++;
-            _history.Add(MoveDirection.Interact);
+            _history.Add(PlayAction.Interact);
             return result;
         }
 
         public MoveResult TryMove(MoveDirection dir)
         {
             var result = new MoveResult();
-            if (!dir.IsMove())
-            {
-                return result; // 상호작용은 TryInteract로 한다.
-            }
-
             int[] prev = _state;
             int[] next = _model.TryStep(prev, dir);
             if (next == null)
@@ -250,7 +239,7 @@ namespace DBV.Core.Dungeon.Play
 
             _state = next;
             MoveCount++;
-            _history.Add(dir);
+            _history.Add(PlayActions.From(dir));
             return result;
         }
 

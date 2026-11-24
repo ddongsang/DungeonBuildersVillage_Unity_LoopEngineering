@@ -66,9 +66,7 @@ namespace DBV.Core.Dungeon.Play
         Teleported,
         Cleared,
         /// <summary>block_reset 발동: RoomId 방의 밀기 블록이 모두 초기 위치로 돌아갔다(블록마다 BlockPushed 이벤트도 함께 온다).</summary>
-        BlocksReset,
-        /// <summary>리셋으로 돌아온 블록이 플레이어가 서 있던 칸을 차지해 플레이어가 가까운 빈 칸으로 옮겨졌다(From, To).</summary>
-        PlayerDisplaced
+        BlocksReset
     }
 
     public sealed class SessionEvent
@@ -78,9 +76,9 @@ namespace DBV.Core.Dungeon.Play
         public string EntityId;
         /// <summary>BlocksReset의 방 id.</summary>
         public string RoomId;
-        /// <summary>BlockPushed의 이전 칸, Teleported의 들어간 칸, PlayerDisplaced의 원래 칸.</summary>
+        /// <summary>BlockPushed의 이전 칸, Teleported의 들어간 칸.</summary>
         public CellRef From;
-        /// <summary>BlockPushed의 이후 칸, Teleported의 도착 칸, PlayerDisplaced의 새 칸.</summary>
+        /// <summary>BlockPushed의 이후 칸, Teleported의 도착 칸.</summary>
         public CellRef To;
     }
 
@@ -88,8 +86,6 @@ namespace DBV.Core.Dungeon.Play
     public sealed class InteractResult
     {
         public bool Performed;
-        /// <summary>플레이어가 돌아온 블록 때문에 옮겨졌는가(새 위치는 PlayerDisplaced 이벤트의 To).</summary>
-        public bool PlayerDisplaced;
         public List<SessionEvent> Events = new List<SessionEvent>();
     }
 

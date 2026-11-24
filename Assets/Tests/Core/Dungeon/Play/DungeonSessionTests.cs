@@ -45,12 +45,12 @@ namespace DBV.Core.Tests.Dungeon.Play
             return r.Session;
         }
 
-        private static List<MoveResult> Replay(DungeonSession s, List<MoveDirection> path)
+        private static List<MoveResult> Replay(DungeonSession s, List<PlayAction> path)
         {
             var all = new List<MoveResult>();
-            foreach (MoveDirection d in path)
+            foreach (PlayAction d in path)
             {
-                MoveResult m = s.TryMove(d);
+                MoveResult m = s.TryMove(d.ToDirection());
                 Assert.IsTrue(m.Moved, "solver path step must be accepted");
                 all.Add(m);
             }

@@ -198,5 +198,61 @@ namespace DBV.Core.Tests.Dungeon.Edit
             Assert.AreEqual(a.Total, b.Total);
             Assert.AreEqual(a.UpkeepPerHour, b.UpkeepPerHour);
         }
+
+        // ---- 기둥은 블록의 초기 칸과 인접할 수 없다 (플레이어가 돌아올 블록 위에 서는 일을 없앤다) ----
+
+        [Test]
+        public void Editor_RejectsAPillarBesideABlock_InEveryDirection_AndAllowsDiagonalsAndDistanceTwo()
+        {
+            DungeonEditor e = EditUtil.New();
+            EditUtil.AssertOk(e.PlaceEntity("r1", EntityType.PushBlock, 4, 3));
+            EditUtil.AssertFailsAtomically(e, () => e.PlaceEntity("r1", EntityType.BlockReset, 5, 3), EditError.AdjacentBlockAndReset);
+            EditUtil.AssertFailsAtomically(e, () => e.PlaceEntity("r1", EntityType.BlockReset, 3, 3), EditError.AdjacentBlockAndReset);
+            EditUtil.AssertFailsAtomically(e, () => e.PlaceEntity("r1", EntityType.BlockReset, 4, 2), EditError.AdjacentBlockAndReset);
+            EditUtil.AssertFailsAtomically(e, () => e.PlaceEntity("r1", EntityType.BlockReset, 4, 4), EditError.AdjacentBlockAndReset);
+            EditUtil.AssertOk(e.PlaceEntity("r1", EntityType.BlockReset, 5, 4)); // 대각선은 인접이 아니다
+            Assert.AreEqual(0, e.Validate().Count);
+            EditUtil.AssertInvariants(e);
+        }
+
+        [Test]
+        public void Editor_RejectsABlockBesideThePillar_Too()
+        {
+            DungeonEditor e = EditUtil.New();
+            EditUtil.AssertOk(e.PlaceEntity("r1", EntityType.BlockReset, 5, 3));
+            EditUtil.AssertFailsAtomically(e, () => e.PlaceEntity("r1", EntityType.PushBlock, 6, 3), EditError.AdjacentBlockAndReset);
+            EditUtil.AssertOk(e.PlaceEntity("r1", EntityType.PushBlock, 7, 3)); // 두 칸 떨어짐
+            EditUtil.AssertOk(e.PlaceEntity("r1", EntityType.PushBlock, 6, 4)); // 대각선
+        }
+
+        [Test]
+        public void Editor_MoveEntity_FollowsTheSameRule()
+        {
+            DungeonEditor e = EditUtil.New();
+            EditResult block = e.PlaceEntity("r1", EntityType.PushBlock, 4, 3);
+            EditUtil.AssertOk(block);
+            EditUtil.AssertOk(e.PlaceEntity("r1", EntityType.BlockReset, 7, 5));
+            EditUtil.AssertFailsAtomically(e, () => e.MoveEntity(block.NewId, "r1", 7, 4), EditError.AdjacentBlockAndReset);
+            EditUtil.AssertOk(e.MoveEntity(block.NewId, "r1", 6, 4)); // 대각선이라 허용
+            EditUtil.AssertOk(e.MoveEntity(block.NewId, "r1", 4, 3)); // 되돌린다
+            EditUtil.AssertInvariants(e);
+        }
+
+        [Test]
+        public void Validator_RejectsAPillarBesideABlocksInitialCell_ButNotInAnotherRoom()
+        {
+            DungeonEditor e = EditUtil.New();
+            EditUtil.AssertOk(e.PlaceEntity("r1", EntityType.PushBlock, 4, 3));
+            DungeonData d = e.Snapshot();
+            d.Rooms[0].Entities.Add(new EntityData { Id = "e90", Type = EntityType.BlockReset, Pos = new GridPos(5, 3) });
+            Assert.IsTrue(DungeonValidator.Validate(d).Any(x => x.Code == ValidationCode.InvalidBlockResetPlacement), "beside the block");
+
+            // 다른 방의 블록은 상관없다(리셋은 같은 방 블록만 되돌린다).
+            DungeonEditor two = EditUtil.New();
+            EditUtil.AssertOk(two.AddRoom(7, 6));
+            EditUtil.AssertOk(two.PlaceEntity("r2", EntityType.PushBlock, 3, 3));
+            EditUtil.AssertOk(two.PlaceEntity("r1", EntityType.BlockReset, 3, 3));
+            Assert.AreEqual(0, two.Validate().Count);
+        }
     }
 }

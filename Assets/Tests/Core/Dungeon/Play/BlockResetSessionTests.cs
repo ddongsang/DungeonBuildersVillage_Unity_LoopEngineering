@@ -21,18 +21,18 @@ namespace DBV.Core.Tests.Dungeon.Play
             return r.Session;
         }
 
-        private static void Do(DungeonSession s, params MoveDirection[] actions)
+        private static void Do(DungeonSession s, params PlayAction[] actions)
         {
-            foreach (MoveDirection a in actions)
+            foreach (PlayAction a in actions)
             {
                 Assert.IsTrue(s.TryAct(a), "action " + a + " was rejected");
             }
         }
 
         // 블록을 서쪽으로 두 번 밀고(블록 (4,1), 플레이어 (5,1)) 위 주머니 (5,0)로 올라가 열쇠를 줍는다.
-        private static readonly MoveDirection[] ToTheKey =
+        private static readonly PlayAction[] ToTheKey =
         {
-            MoveDirection.Left, MoveDirection.Left, MoveDirection.Left, MoveDirection.Up
+            PlayAction.Left, PlayAction.Left, PlayAction.Left, PlayAction.Up
         };
 
         [Test]
@@ -40,12 +40,14 @@ namespace DBV.Core.Tests.Dungeon.Play
         {
             DungeonSession s = NewSession();
             Assert.IsFalse(s.CanInteract, "start is far from the pillar");
-            Do(s, MoveDirection.Left);
-            Assert.IsFalse(s.CanInteract, "diagonal is not contact");
-            Do(s, ToTheKey.Skip(1).ToArray());
+            Do(s, PlayAction.Left, PlayAction.Left, PlayAction.Left);
+            Assert.AreEqual(5, s.X);
+            Assert.AreEqual(1, s.Y);
+            Assert.IsFalse(s.CanInteract, "(5,1) is diagonal to the pillar (4,0): not contact");
+            Do(s, PlayAction.Up);
             Assert.AreEqual(5, s.X);
             Assert.AreEqual(0, s.Y);
-            Assert.IsTrue(s.CanInteract, "left of the pillar");
+            Assert.IsTrue(s.CanInteract, "right beside the pillar");
         }
 
         [Test]
@@ -58,7 +60,8 @@ namespace DBV.Core.Tests.Dungeon.Play
 
             InteractResult r = s.TryInteract();
             Assert.IsTrue(r.Performed);
-            Assert.IsFalse(r.PlayerDisplaced);
+            Assert.AreEqual(5, s.X, "the player does not move");
+            Assert.AreEqual(0, s.Y);
             Assert.AreEqual(new CellRef("r1", 6, 1), s.BlockPosition("b1"), "back to the file's initial cell");
             Assert.IsTrue(r.Events.Any(e => e.Type == SessionEventType.BlocksReset && e.RoomId == "r1"));
             SessionEvent pushed = r.Events.Single(e => e.Type == SessionEventType.BlockPushed);
@@ -66,7 +69,7 @@ namespace DBV.Core.Tests.Dungeon.Play
             Assert.AreEqual(new CellRef("r1", 4, 1), pushed.From);
             Assert.AreEqual(new CellRef("r1", 6, 1), pushed.To);
             Assert.AreEqual(moves + 1, s.MoveCount);
-            Assert.AreEqual(MoveDirection.Interact, s.History.Last());
+            Assert.AreEqual(PlayAction.Interact, s.History.Last());
             Assert.AreEqual(s.History.Count, s.MoveCount);
         }
 
@@ -89,39 +92,11 @@ namespace DBV.Core.Tests.Dungeon.Play
         }
 
         [Test]
-        public void TryInteract_DisplacesThePlayer_WhenStandingOnTheBlocksInitialCell()
-        {
-            DungeonSession s = NewSession();
-            Do(s, MoveDirection.Left, MoveDirection.Left); // 블록을 (5,1)로 밀고 플레이어는 (6,1), 블록의 초기 칸이다
-            Assert.AreEqual(6, s.X);
-            Assert.IsTrue(s.CanInteract);
-            InteractResult r = s.TryInteract();
-            Assert.IsTrue(r.Performed);
-            Assert.IsTrue(r.PlayerDisplaced);
-            SessionEvent moved = r.Events.Single(e => e.Type == SessionEventType.PlayerDisplaced);
-            Assert.AreEqual(new CellRef("r1", 6, 1), moved.From);
-            Assert.AreEqual(new CellRef("r1", 5, 1), moved.To);
-            Assert.AreEqual(5, s.X);
-            Assert.AreEqual(1, s.Y);
-            Assert.AreEqual(new CellRef("r1", 6, 1), s.BlockPosition("b1"));
-        }
-
-        [Test]
-        public void TryMove_RejectsInteract_AndDoesNotRecordIt()
-        {
-            DungeonSession s = NewSession();
-            Do(s, ToTheKey);
-            int count = s.History.Count;
-            Assert.IsFalse(s.TryMove(MoveDirection.Interact).Moved);
-            Assert.AreEqual(count, s.History.Count);
-        }
-
-        [Test]
         public void Restart_ClearsTheInteractionRecord_AndTheBlocksGoBack()
         {
             DungeonSession s = NewSession();
             Do(s, ToTheKey);
-            Do(s, MoveDirection.Interact);
+            Do(s, PlayAction.Interact);
             s.Restart();
             Assert.AreEqual(0, s.History.Count);
             Assert.AreEqual(0, s.MoveCount);
@@ -137,14 +112,14 @@ namespace DBV.Core.Tests.Dungeon.Play
             SolveResult solved = DungeonSolver.Solve(d, new SolverOptions(), new ManualClock(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
             Assert.AreEqual(SolveStatus.Solvable, solved.Status);
             DungeonSession s = DungeonSession.Create(d).Session;
-            foreach (MoveDirection a in solved.Path)
+            foreach (PlayAction a in solved.Path)
             {
                 Assert.IsTrue(s.TryAct(a), "the session rejected " + a + " that the solver allowed");
             }
 
             Assert.IsTrue(s.IsCleared);
             Assert.AreEqual(solved.Path.Count, s.MoveCount);
-            CollectionAssert.AreEqual(solved.Path, new List<MoveDirection>(s.History));
+            CollectionAssert.AreEqual(solved.Path, new List<PlayAction>(s.History));
         }
 
         // ---- 클리어 증명 URDLF ----
@@ -166,9 +141,9 @@ namespace DBV.Core.Tests.Dungeon.Play
             ProofReadError error;
             Assert.IsTrue(ClearProofJson.TryRead(ClearProofJson.Write(proof), out back, out error), error.ToString());
             Assert.AreEqual(proof.Moves, back.Moves);
-            List<MoveDirection> decoded;
+            List<PlayAction> decoded;
             Assert.IsTrue(back.TryDecode(out decoded));
-            Assert.AreEqual(MoveDirection.Interact, decoded.Single(m => m == MoveDirection.Interact));
+            Assert.AreEqual(PlayAction.Interact, decoded.Single(m => m == PlayAction.Interact));
         }
 
         [Test]
@@ -218,7 +193,7 @@ namespace DBV.Core.Tests.Dungeon.Play
         [Test]
         public void ClearProof_StillRejectsCharactersOutsideURDLF()
         {
-            List<MoveDirection> moves;
+            List<PlayAction> moves;
             Assert.IsFalse(new ClearProof { Moves = "URX" }.TryDecode(out moves));
             Assert.IsFalse(new ClearProof { Moves = "urdlf" }.TryDecode(out moves), "lower case is not accepted");
             Assert.IsTrue(new ClearProof { Moves = "URDLF" }.TryDecode(out moves));
@@ -236,12 +211,13 @@ namespace DBV.Core.Tests.Dungeon.Play
             Assert.IsTrue(ClearProofVerifier.Verify(d, proof).Valid);
         }
 
-        // 두 방: r1에는 블록 b1과 기둥, r2에는 블록 b2만 있다. 링크 r1(1,3) <-> r2(1,1).
+        // 두 방: r1에는 블록 b1(2,2)과 기둥(4,2), r2에는 블록 b2만 있다. 링크 r1(1,3) <-> r2(1,1).
+        // 기둥 (4,2)는 b1의 초기 칸 (2,2)과 두 칸 떨어져 있다.
         private const string TwoRooms = @"{
   ""schemaVersion"": 1, ""id"": ""d-2r"", ""name"": ""two rooms"", ""author"": { ""id"": ""u1"", ""name"": ""a"" },
   ""rooms"": [
-    { ""id"": ""r1"", ""size"": { ""w"": 5, ""h"": 5 }, ""tiles"": [ ""#####"", ""#...#"", ""#...#"", ""#...#"", ""#####"" ],
-      ""entities"": [ { ""id"": ""b1"", ""type"": ""push_block"", ""pos"": [2, 2] }, { ""id"": ""p1"", ""type"": ""block_reset"", ""pos"": [3, 2] } ] },
+    { ""id"": ""r1"", ""size"": { ""w"": 7, ""h"": 5 }, ""tiles"": [ ""#######"", ""#.....#"", ""#.....#"", ""#.....#"", ""#######"" ],
+      ""entities"": [ { ""id"": ""b1"", ""type"": ""push_block"", ""pos"": [2, 2] }, { ""id"": ""p1"", ""type"": ""block_reset"", ""pos"": [4, 2] } ] },
     { ""id"": ""r2"", ""size"": { ""w"": 5, ""h"": 5 }, ""tiles"": [ ""#####"", ""#...#"", ""#...#"", ""#...#"", ""#####"" ],
       ""entities"": [ { ""id"": ""b2"", ""type"": ""push_block"", ""pos"": [2, 2] } ] } ],
   ""links"": [ { ""from"": { ""room"": ""r1"", ""pos"": [1, 3] }, ""to"": { ""room"": ""r2"", ""pos"": [1, 1] } } ],
@@ -256,17 +232,20 @@ namespace DBV.Core.Tests.Dungeon.Play
             Assert.IsTrue(lr.Success, string.Join("; ", lr.ValidationErrors.Select(e => e.ToString())));
             DungeonSession s = DungeonSession.Create(lr.Data).Session;
             // r1 (1,1) -> 아래 두 번: (1,3)은 링크라 r2 (1,1)로 넘어간다.
-            Do(s, MoveDirection.Down, MoveDirection.Down);
+            Do(s, PlayAction.Down, PlayAction.Down);
             Assert.AreEqual("r2", s.RoomId);
             // r2에서 블록 b2를 아래로 민다: (2,1)에서 아래로.
-            Do(s, MoveDirection.Right, MoveDirection.Down);
+            Do(s, PlayAction.Right, PlayAction.Down);
             Assert.AreEqual(new CellRef("r2", 2, 3), s.BlockPosition("b2"));
             // 다시 링크 칸 (1,1)로 돌아가 r1 (1,3)으로 넘어간다.
-            Do(s, MoveDirection.Up, MoveDirection.Left);
+            Do(s, PlayAction.Up, PlayAction.Left);
             Assert.AreEqual("r1", s.RoomId);
-            // r1에서 블록 b1을 아래로 밀어 기둥 (3,2) 옆 (2,2)에 선다.
-            Do(s, MoveDirection.Up, MoveDirection.Up, MoveDirection.Right, MoveDirection.Down);
-            Assert.AreEqual(new CellRef("r1", 2, 3), s.BlockPosition("b1"));
+            // r1에서 (1,2) -> 오른쪽으로 블록 b1을 (3,2)로 밀고, 위로 돌아 기둥 (4,2) 위쪽 칸 (4,1)에 선다.
+            Do(s, PlayAction.Up, PlayAction.Right);
+            Assert.AreEqual(new CellRef("r1", 3, 2), s.BlockPosition("b1"));
+            Do(s, PlayAction.Up, PlayAction.Right, PlayAction.Right);
+            Assert.AreEqual(4, s.X);
+            Assert.AreEqual(1, s.Y);
             Assert.IsTrue(s.CanInteract);
 
             InteractResult r = s.TryInteract();
@@ -275,6 +254,5 @@ namespace DBV.Core.Tests.Dungeon.Play
             Assert.AreEqual(new CellRef("r2", 2, 3), s.BlockPosition("b2"), "the other room's block is untouched");
             Assert.AreEqual("r1", r.Events.Single(e => e.Type == SessionEventType.BlocksReset).RoomId);
             Assert.AreEqual(1, r.Events.Count(e => e.Type == SessionEventType.BlockPushed), "only the block of this room moved");
-        }
-    }
+        }    }
 }

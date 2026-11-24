@@ -502,6 +502,11 @@ namespace DBV.Core.Dungeon.Edit
                 return EditResult.Fail(cell);
             }
 
+            if (CheckResetAdjacency(room, type, x, y, null) != EditError.None)
+            {
+                return EditResult.Fail(EditError.AdjacentBlockAndReset);
+            }
+
             if (room.Entities.Count >= DungeonLimits.MaxEntitiesPerRoom)
             {
                 return EditResult.Fail(EditError.TooManyEntities);
@@ -715,6 +720,11 @@ namespace DBV.Core.Dungeon.Edit
             if (cell != EditError.None)
             {
                 return EditResult.Fail(cell);
+            }
+
+            if (CheckResetAdjacency(to, entity.Type, x, y, entity) != EditError.None)
+            {
+                return EditResult.Fail(EditError.AdjacentBlockAndReset);
             }
 
             if (from == to && entity.Pos.X == x && entity.Pos.Y == y)
@@ -1192,6 +1202,28 @@ namespace DBV.Core.Dungeon.Edit
             }
 
             return LinkIndexAt(roomId, x, y) >= 0 ? 3 : 0;
+        }
+
+        /// <summary>
+        /// block_reset과 밀기 블록의 초기 칸이 상하좌우로 인접하게 되는 배치인가(검증기와 같은 규칙). moving은 옮기는 중인 엔티티(자기 자신은 비교하지 않는다).
+        /// </summary>
+        private static EditError CheckResetAdjacency(RoomData room, EntityType type, int x, int y, EntityData moving)
+        {
+            if (type != EntityType.BlockReset && type != EntityType.PushBlock)
+            {
+                return EditError.None;
+            }
+
+            EntityType other = type == EntityType.BlockReset ? EntityType.PushBlock : EntityType.BlockReset;
+            foreach (EntityData e in room.Entities)
+            {
+                if (e != moving && e.Type == other && System.Math.Abs(e.Pos.X - x) + System.Math.Abs(e.Pos.Y - y) == 1)
+                {
+                    return EditError.AdjacentBlockAndReset;
+                }
+            }
+
+            return EditError.None;
         }
 
         private static int CountOf(RoomData room, EntityType type)

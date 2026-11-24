@@ -13,12 +13,13 @@ namespace DBV.Core.Tests.Dungeon.Solver
     {
         // 한 줄 복도. 열쇠는 위쪽 주머니(5,0)에 있고 문(2,1)과 목표(1,1)는 서쪽에 있다.
         // 블록(6,1)을 서쪽으로 두 번 밀어야 (5,1)에 설 수 있는데, 그러면 블록이 (4,1)에서 문 앞에 끼어 목표로 못 간다.
-        // 기둥(6,0)이 있으면 열쇠를 줍고 F로 블록을 (6,1)로 되돌려 길을 연다.
+        // 기둥(4,0)이 있으면 열쇠 주머니 (5,0)에서 F로 블록을 (6,1)로 되돌려 길을 연다.
+        // 기둥은 블록의 초기 칸(6,1)과 인접하지 않는다(인접하면 검증이 거부한다).
         private const string CorridorTemplate = @"{
   ""schemaVersion"": 1, ""id"": ""d-reset"", ""name"": ""reset corridor"", ""author"": { ""id"": ""u1"", ""name"": ""a"" },
   ""rooms"": [ {
     ""id"": ""r1"", ""size"": { ""w"": 10, ""h"": 3 },
-    ""tiles"": [ ""#####..###"", ""#........#"", ""##########"" ],
+    ""tiles"": [ ""####..####"", ""#........#"", ""##########"" ],
     ""entities"": [
       { ""id"": ""d1"", ""type"": ""door_locked"", ""pos"": [2, 1], ""params"": { ""lock"": ""key_small"" } },
       { ""id"": ""k1"", ""type"": ""key_small"", ""pos"": [5, 0] },
@@ -30,11 +31,15 @@ namespace DBV.Core.Tests.Dungeon.Solver
   ""goal"": { ""room"": ""r1"", ""pos"": [1, 1], ""type"": ""exit"" }
 }";
 
+        internal static string CorridorJson(bool withReset, int resetX = 4, int resetY = 0)
+        {
+            return CorridorTemplate.Replace("__RESET__",
+                withReset ? ",\n      { \"id\": \"p1\", \"type\": \"block_reset\", \"pos\": [" + resetX + ", " + resetY + "] }" : string.Empty);
+        }
+
         internal static DungeonData Corridor(bool withReset)
         {
-            string json = CorridorTemplate.Replace("__RESET__",
-                withReset ? ",\n      { \"id\": \"p1\", \"type\": \"block_reset\", \"pos\": [6, 0] }" : string.Empty);
-            DungeonLoadResult r = DungeonLoader.Load(json);
+            DungeonLoadResult r = DungeonLoader.Load(CorridorJson(withReset));
             Assert.IsTrue(r.Success, string.Join("; ", r.ReadErrors.Select(e => e.ToString())) + string.Join("; ", r.ValidationErrors.Select(e => e.ToString())));
             return r.Data;
         }
@@ -55,18 +60,18 @@ namespace DBV.Core.Tests.Dungeon.Solver
         }
 
         [Test]
-        public void WithTheReset_TheCorridorIsSolvable_AndThePathUsesInteract()
+        public void WithTheReset_TheCorridorIsSolvable_AndThePathPressesFOnceBesideThePillar()
         {
             DungeonData d = Corridor(true);
             SolveResult r = Solve(d);
             Assert.AreEqual(SolveStatus.Solvable, r.Status);
-            Assert.AreEqual(1, r.Path.Count(m => m == MoveDirection.Interact), "exactly one reset is needed");
+            Assert.AreEqual(1, r.Path.Count(m => m == PlayAction.Interact), "exactly one reset is needed");
             Assert.IsTrue(DungeonSolver.Replay(d, r.Path));
-            // 경로에서 마지막으로 Interact 한 칸은 기둥과 인접해야 한다(재생이 이미 검증하지만 이유를 분명히 한다).
-            Assert.IsFalse(DungeonSolver.Replay(d, r.Path.Where(m => m != MoveDirection.Interact).ToList()),
+            Assert.IsFalse(DungeonSolver.Replay(d, r.Path.Where(m => m != PlayAction.Interact).ToList()),
                 "without pressing F the same moves do not clear it");
+            // 어떤 최단 해답이든 블록을 두 번 이상 밀고 기둥 옆(열쇠 주머니 (5,0) 또는 기둥 아래 (4,1))에서 F를 누른다. 길이는 10이다.
+            Assert.AreEqual(10, r.Path.Count, "actual: " + string.Join(",", r.Path));
         }
-
         [Test]
         public void Solver_IsDeterministic_WithTheReset()
         {
@@ -81,7 +86,7 @@ namespace DBV.Core.Tests.Dungeon.Solver
         public void ReplayRejectsInteractWhenNotTouchingThePillar()
         {
             DungeonData d = Corridor(true);
-            Assert.IsFalse(DungeonSolver.Replay(d, new List<MoveDirection> { MoveDirection.Interact }), "start (8,1) is far from the pillar (6,0)");
+            Assert.IsFalse(DungeonSolver.Replay(d, new List<PlayAction> { PlayAction.Interact }), "start (8,1) is far from the pillar (4,0)");
         }
 
         // ---- PuzzleModel 직접 ----
@@ -102,154 +107,123 @@ namespace DBV.Core.Tests.Dungeon.Solver
             return s;
         }
 
+        private static readonly MoveDirection[] ToTheKey =
+        {
+            MoveDirection.Left, MoveDirection.Left, MoveDirection.Left, MoveDirection.Up
+        };
+
         [Test]
         public void CanInteract_IsContactOnly_FourNeighboursNotDiagonals()
         {
             PuzzleModel m = Model(true);
             int[] s = m.Initial();
             Assert.IsFalse(m.CanInteract(s), "far away");
-            // (7,1)은 기둥(6,0)과 대각선이다.
-            s = Walk(m, s, MoveDirection.Left);
-            Assert.AreEqual(7, m.XOfState(s));
-            Assert.IsFalse(m.CanInteract(s), "diagonal is not contact");
-            // 블록을 밀어 (6,1)에 서면 기둥 바로 아래다.
-            s = Walk(m, s, MoveDirection.Left);
-            Assert.AreEqual(6, m.XOfState(s));
+            // (5,1)은 기둥 (4,0)과 대각선이다.
+            s = Walk(m, s, MoveDirection.Left, MoveDirection.Left, MoveDirection.Left);
+            Assert.AreEqual(5, m.XOfState(s));
             Assert.AreEqual(1, m.YOfState(s));
-            Assert.IsTrue(m.CanInteract(s), "directly below the pillar");
+            Assert.IsFalse(m.CanInteract(s), "diagonal is not contact");
+            // 위로 올라가 (5,0)에 서면 기둥 바로 오른쪽이다.
+            s = Walk(m, s, MoveDirection.Up);
+            Assert.AreEqual(0, m.YOfState(s));
+            Assert.IsTrue(m.CanInteract(s), "directly beside the pillar");
         }
 
         [Test]
         public void Interact_WithoutAPillar_OrWhenNothingChanged_IsRejected()
         {
             PuzzleModel noReset = Model(false);
-            Assert.IsNull(noReset.TryStep(noReset.Initial(), MoveDirection.Interact));
+            Assert.IsNull(noReset.Apply(noReset.Initial(), PlayAction.Interact));
 
             PuzzleModel m = Model(true);
-            // 블록을 서쪽으로 밀어 둔 뒤 (5,0)에 올라서면 기둥(6,0) 왼쪽에서 접촉한다.
-            int[] s = Walk(m, m.Initial(), MoveDirection.Left, MoveDirection.Left, MoveDirection.Left, MoveDirection.Up);
+            // 블록을 서쪽으로 밀어 둔 뒤 (5,0)에 올라서면 기둥 (4,0) 옆에서 접촉한다.
+            int[] s = Walk(m, m.Initial(), ToTheKey);
             Assert.IsTrue(m.CanInteract(s));
-            int[] reset = m.TryStep(s, MoveDirection.Interact);
+            int[] reset = m.Apply(s, PlayAction.Interact);
             Assert.IsNotNull(reset, "the block was pushed away, so it returns");
             Assert.AreEqual(m.BlockInitialCell(0), m.BlockCell(reset, 0));
-            Assert.IsNull(m.TryStep(reset, MoveDirection.Interact), "already at the initial cell: no change, no action");
+            Assert.IsNull(m.Apply(reset, PlayAction.Interact), "already at the initial cell: no change, no action");
         }
 
         [Test]
-        public void Interact_ReturnsTheBlock_AndLeavesThePlayerAndOtherStateAlone_WhenTheCellIsFree()
+        public void Interact_ReturnsTheBlock_AndLeavesThePlayerAndOtherStateAlone()
         {
             PuzzleModel m = Model(true);
-            int[] s = Walk(m, m.Initial(), MoveDirection.Left, MoveDirection.Left, MoveDirection.Left, MoveDirection.Up);
+            int[] s = Walk(m, m.Initial(), ToTheKey);
             int xBefore = m.XOfState(s), yBefore = m.YOfState(s);
             int smallBefore = m.SmallKeysOf(s);
-            int[] r = m.TryStep(s, MoveDirection.Interact);
-            Assert.AreEqual(xBefore, m.XOfState(r));
+            int[] r = m.Apply(s, PlayAction.Interact);
+            Assert.AreEqual(xBefore, m.XOfState(r), "the player never moves");
             Assert.AreEqual(yBefore, m.YOfState(r));
             Assert.AreEqual(smallBefore, m.SmallKeysOf(r), "the key stays picked up");
         }
 
         [Test]
-        public void Interact_MovesThePlayerToTheNearestFreeCell_WhenTheBlocksInitialCellIsOccupied()
+        public void ThePlayerCannotWalkIntoThePillar()
         {
             PuzzleModel m = Model(true);
-            // 블록을 한 번 밀면 플레이어가 블록의 초기 칸 (6,1)에 서게 된다. 그 자리는 기둥 바로 아래다.
+            int[] s = Walk(m, m.Initial(), ToTheKey); // (5,0), 기둥 (4,0)은 왼쪽
+            Assert.IsNull(m.TryStep(s, MoveDirection.Left), "the pillar is not passable");
+        }
+
+        // ---- 플레이어는 옮겨지지 않는다 ----
+
+        [Test]
+        public void TheValidator_RejectsAPillarNextToABlocksInitialCell()
+        {
+            // 기둥 (6,0)은 블록의 초기 칸 (6,1) 바로 위다.
+            DungeonLoadResult r = DungeonLoader.Load(CorridorJson(true, 6, 0));
+            Assert.IsFalse(r.Success);
+            Assert.IsTrue(r.ValidationErrors.Any(e => e.Code == ValidationCode.InvalidBlockResetPlacement), "adjacent to the block's initial cell");
+        }
+
+        [Test]
+        public void AValidatedDungeon_HasThePillarAwayFromEveryBlocksInitialCell()
+        {
+            // F를 누를 수 있는 칸은 기둥의 4방향 이웃이다. 기둥이 블록의 초기 칸과 인접하지 않으면 그 칸들은 블록의 초기 칸이 아니라서,
+            // 플레이어가 돌아올 블록 위에 서 있는 일이 없다.
+            var m = new PuzzleModel(Corridor(true));
+            int[] s = m.Initial();
+            int pillar = m.ResetCellOf(s);
+            for (int b = 0; b < m.BlockCount; b++)
+            {
+                int block = m.BlockInitialCell(b);
+                int distance = Math.Abs(PuzzleModel.CellX(pillar) - PuzzleModel.CellX(block)) + Math.Abs(PuzzleModel.CellY(pillar) - PuzzleModel.CellY(block));
+                Assert.AreNotEqual(1, distance, "block " + b);
+            }
+        }
+
+        [Test]
+        public void Defense_WhenUnvalidatedDataHasThePlayerOnAReturningBlocksCell_TheResetIsNotPerformed()
+        {
+            // 검증 없이 읽은 데이터(기둥 (6,0)이 블록 초기 칸 (6,1) 위): 블록을 한 번 밀면 플레이어가 (6,1)에 선다.
+            DungeonData d;
+            List<ReadError> errors;
+            Assert.IsTrue(DungeonReader.TryRead(CorridorJson(true, 6, 0), out d, out errors));
+            var m = new PuzzleModel(d);
             int[] s = Walk(m, m.Initial(), MoveDirection.Left, MoveDirection.Left);
             Assert.AreEqual(6, m.XOfState(s));
-            int[] r = m.TryStep(s, MoveDirection.Interact);
-            Assert.IsNotNull(r);
-            Assert.AreEqual(m.BlockInitialCell(0), m.BlockCell(r, 0), "the block returns unconditionally");
-            // 거리 1 후보: 위 (6,0)=기둥(빈 칸 아님), 같은 행은 왼쪽 (5,1) 먼저. 블록은 (6,1)에 돌아왔다.
-            Assert.AreEqual(5, m.XOfState(r));
-            Assert.AreEqual(1, m.YOfState(r));
-        }
-
-        // 5x5 열린 방. 블록 (2,2), 기둥 (3,2), 시작 (1,1). 위에서 블록을 아래로 밀면 플레이어가 (2,2)에 서고 기둥과 맞닿는다.
-        private const string OpenRoom = @"{
-  ""schemaVersion"": 1, ""id"": ""d-open"", ""name"": ""open"", ""author"": { ""id"": ""u1"", ""name"": ""a"" },
-  ""rooms"": [ { ""id"": ""r1"", ""size"": { ""w"": 5, ""h"": 5 },
-    ""tiles"": [ ""#####"", ""#...#"", ""#...#"", ""#...#"", ""#####"" ],
-    ""entities"": [ { ""id"": ""b1"", ""type"": ""push_block"", ""pos"": [2, 2] }, { ""id"": ""p1"", ""type"": ""block_reset"", ""pos"": [3, 2] } ] } ],
-  ""links"": [],
-  ""start"": { ""room"": ""r1"", ""pos"": [1, 1] },
-  ""goal"": { ""room"": ""r1"", ""pos"": [3, 3], ""type"": ""exit"" }
-}";
-
-        private static PuzzleModel OpenModel()
-        {
-            DungeonLoadResult r = DungeonLoader.Load(OpenRoom);
-            Assert.IsTrue(r.Success, string.Join("; ", r.ValidationErrors.Select(e => e.ToString())));
-            return new PuzzleModel(r.Data);
-        }
-
-        [Test]
-        public void Displacement_PrefersUpOverLeft_WhenBothAreFreeAtTheSameDistance()
-        {
-            PuzzleModel m = OpenModel();
-            // 오른쪽으로 (2,1), 아래로 밀면 블록 (2,2)->(2,3), 플레이어는 (2,2)에 선다.
-            int[] s = Walk(m, m.Initial(), MoveDirection.Right, MoveDirection.Down);
-            Assert.AreEqual(2, m.XOfState(s));
-            Assert.AreEqual(2, m.YOfState(s));
+            Assert.AreEqual(1, m.YOfState(s));
             Assert.IsTrue(m.CanInteract(s));
-            int[] r = m.TryStep(s, MoveDirection.Interact);
-            Assert.IsNotNull(r);
-            Assert.AreEqual(m.BlockInitialCell(0), m.BlockCell(r, 0));
-            // 거리 1: 위 (2,1), 왼쪽 (1,2), 아래 (2,3)은 이제 비어 있다. 기둥 (3,2)는 제외. 규칙: y가 작은 쪽 먼저.
-            Assert.AreEqual(2, m.XOfState(r), "the player is moved to the cell above, not the one on the left");
-            Assert.AreEqual(1, m.YOfState(r));
+            Assert.IsNull(m.Apply(s, PlayAction.Interact), "the reset is refused; the player is never moved");
         }
 
         [Test]
-        public void Interact_IsRejected_WhenNoFreeCellExists_ForExample_AllNeighboursAreBlocksStartOrPillar()
+        public void PlayAction_SeparatesMovesFromInteract_AndNeverThrowsOnUndefinedValues()
         {
-            // 한 줄 방 "#...#": (1,1)=시작(특수 칸), (2,1)=블록1 초기, (3,1)=블록2 초기, 기둥 (2,0).
-            // 손으로 만든 상태: 플레이어 (2,1), 블록1 (3,1), 블록2 (1,1). 리셋하면 블록들이 (2,1), (3,1)로 돌아가는데
-            // 플레이어가 (2,1)에 있고 남는 칸 (1,1)은 시작 칸이라 빈 칸이 없다 -> 리셋은 일어나지 않는다.
-            const string json = @"{
-  ""schemaVersion"": 1, ""id"": ""d-tight"", ""name"": ""tight"", ""author"": { ""id"": ""u1"", ""name"": ""a"" },
-  ""rooms"": [ { ""id"": ""r1"", ""size"": { ""w"": 5, ""h"": 3 }, ""tiles"": [ ""##.##"", ""#...#"", ""#####"" ],
-    ""entities"": [ { ""id"": ""b1"", ""type"": ""push_block"", ""pos"": [2, 1] }, { ""id"": ""b2"", ""type"": ""push_block"", ""pos"": [3, 1] },
-                    { ""id"": ""p1"", ""type"": ""block_reset"", ""pos"": [2, 0] } ] } ],
-  ""links"": [],
-  ""start"": { ""room"": ""r1"", ""pos"": [1, 1] },
-  ""goal"": { ""room"": ""r1"", ""pos"": [3, 1], ""type"": ""exit"" }
-}";
-            DungeonLoadResult lr = DungeonLoader.Load(json);
-            Assert.IsTrue(lr.Success, string.Join("; ", lr.ReadErrors.Select(e => e.ToString())) + string.Join("; ", lr.ValidationErrors.Select(e => e.ToString())));
-            var m = new PuzzleModel(lr.Data);
-            int[] s = (int[])m.Initial().Clone();
-            const int HX = 1, HY = 2; // 상태 머리 칸 배치(PuzzleModel): [0]방 [1]x [2]y
-            int b1 = Array.FindIndex(s, 6, v => v == m.BlockCell(s, 0));
-            int b2 = Array.FindIndex(s, 6, v => v == m.BlockCell(s, 1));
-            s[HX] = 2;
-            s[HY] = 1;
-            s[b1] = PuzzleModel.Key(0, 3, 1);
-            s[b2] = PuzzleModel.Key(0, 1, 1);
-            Assert.IsTrue(m.CanInteract(s));
-            // 이 테스트는 두 검사를 함께 보호한다: (1,1)은 시작 칸이라 후보가 아니고, (3,1)은 리셋 뒤 블록2가 돌아와 점유한다.
-            // 둘 중 하나라도 빠지면 플레이어가 (1,1) 또는 (3,1)로 옮겨져 이 단언이 실패한다.
-            Assert.IsNull(m.TryStep(s, MoveDirection.Interact), "no free cell for the player: the reset is not performed");
-        }
-        [Test]
-        public void TheBlockCannotBePushedOntoThePillar_AndThePlayerCannotWalkThroughIt()
-        {
+            Assert.IsTrue(PlayAction.Up.IsMove());
+            Assert.IsTrue(PlayAction.Left.IsMove());
+            Assert.IsFalse(PlayAction.Interact.IsMove());
+            Assert.IsFalse(((PlayAction)9).IsMove());
+            Assert.AreEqual(MoveDirection.Right, PlayAction.Right.ToDirection());
+            Assert.AreEqual(PlayAction.Down, PlayActions.From(MoveDirection.Down));
+            Assert.Throws<InvalidOperationException>(() => PlayAction.Interact.ToDirection());
             PuzzleModel m = Model(true);
-            // (6,1)에서 위로 가면 기둥(6,0): 막힌다.
-            int[] s = Walk(m, m.Initial(), MoveDirection.Left, MoveDirection.Left);
-            Assert.IsNull(m.TryStep(s, MoveDirection.Up), "the pillar is not passable");
-        }
-
-        [Test]
-        public void IsMove_DistinguishesDirectionsFromInteract()
-        {
-            Assert.IsTrue(MoveDirection.Up.IsMove());
-            Assert.IsTrue(MoveDirection.Left.IsMove());
-            Assert.IsFalse(MoveDirection.Interact.IsMove());
-            Assert.IsFalse(((MoveDirection)9).IsMove());
-            PuzzleModel m = Model(true);
-            Assert.IsNull(m.TryStep(m.Initial(), (MoveDirection)9), "an undefined action never throws");
+            Assert.IsNull(m.Apply(m.Initial(), (PlayAction)9), "an undefined action never throws");
         }
 
         // 한 줄 방: 기둥 (1,0) 바로 아래 (1,1)이 시작 칸이고 블록 둘이 (2,1), (3,1)에 있다.
+        // 기둥 (1,0)은 블록 (2,1)과 대각선이라 인접하지 않는다.
         private const string TwoBlocks = @"{
   ""schemaVersion"": 1, ""id"": ""d-two"", ""name"": ""two blocks"", ""author"": { ""id"": ""u1"", ""name"": ""a"" },
   ""rooms"": [ { ""id"": ""r1"", ""size"": { ""w"": 5, ""h"": 3 }, ""tiles"": [ ""#.###"", ""#...#"", ""#####"" ],
@@ -273,11 +247,11 @@ namespace DBV.Core.Tests.Dungeon.Solver
             s[i1] = c2; // 블록 둘이 서로의 초기 칸에 있다.
             s[i2] = c1;
             Assert.IsTrue(m.CanInteract(s), "the player stands under the pillar");
-            int[] r = m.TryStep(s, MoveDirection.Interact);
+            int[] r = m.Apply(s, PlayAction.Interact);
             Assert.IsNotNull(r, "simultaneous return does not collide");
             Assert.AreEqual(m.BlockInitialCell(0), m.BlockCell(r, 0));
             Assert.AreEqual(m.BlockInitialCell(1), m.BlockCell(r, 1));
-            Assert.AreEqual(m.XOfState(s), m.XOfState(r), "the player is not on an initial cell, so stays");
+            Assert.AreEqual(m.XOfState(s), m.XOfState(r), "the player stays where she stands");
             Assert.AreEqual(m.YOfState(s), m.YOfState(r));
         }
     }

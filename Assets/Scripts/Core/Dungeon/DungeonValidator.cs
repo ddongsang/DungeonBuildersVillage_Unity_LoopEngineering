@@ -189,6 +189,20 @@ namespace DBV.Core.Dungeon
                         }
                     }
 
+                    // 기둥은 밀기 블록의 초기 칸(그 블록 엔티티의 칸)과 상하좌우로 인접할 수 없다: 플레이어는 기둥과 인접한 칸에서만 F를
+                    // 누를 수 있으므로, 이 규칙이 있으면 플레이어가 블록이 돌아올 칸에 서 있는 일이 없다(docs/specs/m4-1-play-ux.md §4.2).
+                    for (int k = 0; k < room.Entities.Count; k++)
+                    {
+                        EntityData other = room.Entities[k];
+                        if (other != null && other.Type == EntityType.PushBlock
+                            && System.Math.Abs(other.Pos.X - e.Pos.X) + System.Math.Abs(other.Pos.Y - e.Pos.Y) == 1)
+                        {
+                            Add(errors, ValidationCode.InvalidBlockResetPlacement, path + ".pos",
+                                "block_reset may not be next to the initial cell of push block '" + other.Id + "'");
+                            break;
+                        }
+                    }
+
                     if (IsEndpointCell(dungeon, room.Id, e.Pos))
                     {
                         Add(errors, ValidationCode.InvalidBlockResetPlacement, path + ".pos",

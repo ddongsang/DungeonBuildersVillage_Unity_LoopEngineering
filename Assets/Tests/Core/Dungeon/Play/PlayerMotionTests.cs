@@ -175,14 +175,14 @@ namespace DBV.Core.Tests.Dungeon.Play
         {
             string[] parts = key.Split(':');
             DungeonData d = parts[0] == "solver" ? PlayFiles.LoadSolverSample(parts[1]) : PlayFiles.LoadContent(parts[1]);
-            List<MoveDirection> path = PlayFiles.Solve(d).Path;
+            List<PlayAction> path = PlayFiles.Solve(d).Path;
             DungeonSession s = NewSession(d);
             var m = new PlayerMotion(s);
             int total = path.Count * PlayerMotion.TicksPerCell + 1;
             for (int t = 1; t <= total; t++)
             {
                 int step = (t - 1) / PlayerMotion.TicksPerCell;
-                MoveDirection? held = step < path.Count ? (MoveDirection?)path[step] : null;
+                MoveDirection? held = step < path.Count ? (MoveDirection?)path[step].ToDirection() : null;
                 m.Tick(held);
             }
 

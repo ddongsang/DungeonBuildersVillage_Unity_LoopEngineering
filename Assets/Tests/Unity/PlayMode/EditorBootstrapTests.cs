@@ -61,7 +61,7 @@ namespace DBV.Unity.PlayTests
             return new ManualClock(new System.DateTime(2026, 1, 1, 0, 0, 0, System.DateTimeKind.Utc));
         }
 
-        private static List<MoveDirection> SolverPath(EditorBootstrap b)
+        private static List<PlayAction> SolverPath(EditorBootstrap b)
         {
             SolveResult r = DungeonSolver.Solve(b.Editor.Snapshot(), new SolverOptions(), Clock());
             Assert.AreEqual(SolveStatus.Solvable, r.Status);
@@ -69,13 +69,13 @@ namespace DBV.Unity.PlayTests
         }
 
         /// <summary>경로를 "계속 누름"으로 바꿔 넣는다(마지막에 한 틱 더 넣어 도착을 처리한다).</summary>
-        private static void PlayPath(PlayBootstrap play, List<MoveDirection> path)
+        private static void PlayPath(PlayBootstrap play, List<PlayAction> path)
         {
             int total = path.Count * DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell + 1;
             for (int t = 1; t <= total; t++)
             {
                 int step = (t - 1) / DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell;
-                play.Tick(step < path.Count ? (MoveDirection?)path[step] : null);
+                play.Tick(step < path.Count ? (MoveDirection?)path[step].ToDirection() : null);
             }
         }
 
@@ -184,10 +184,10 @@ namespace DBV.Unity.PlayTests
 
             // 증명의 첫 걸음이 닿는 칸에 열쇠 없는 잠긴 문을 놓아 증명을 막는다.
             DungeonData d = b.Editor.Snapshot();
-            MoveDirection first;
-            Assert.IsTrue(ClearProof.TryDirection(b.Proof.Moves[0], out first));
-            int x = d.Start.Pos.X + (first == MoveDirection.Right ? 1 : first == MoveDirection.Left ? -1 : 0);
-            int y = d.Start.Pos.Y + (first == MoveDirection.Down ? 1 : first == MoveDirection.Up ? -1 : 0);
+            PlayAction first;
+            Assert.IsTrue(ClearProof.TryAction(b.Proof.Moves[0], out first));
+            int x = d.Start.Pos.X + (first == PlayAction.Right ? 1 : first == PlayAction.Left ? -1 : 0);
+            int y = d.Start.Pos.Y + (first == PlayAction.Down ? 1 : first == PlayAction.Up ? -1 : 0);
             Click(b, new ToolSelection(ToolKind.Entity, EntityType.DoorLocked), x, y);
             Assert.IsFalse(b.ProofIsValid);
             StringAssert.Contains("Proof: invalid", b.StatusText);

@@ -53,7 +53,7 @@ namespace DBV.Unity.PlayTests
             return b;
         }
 
-        private static List<MoveDirection> SolverPath(PlayBootstrap b)
+        private static List<PlayAction> SolverPath(PlayBootstrap b)
         {
             SolveResult r = DungeonSolver.Solve(b.Session.Dungeon, new SolverOptions(), new ManualClock(new System.DateTime(2026, 1, 1, 0, 0, 0, System.DateTimeKind.Utc)));
             Assert.AreEqual(SolveStatus.Solvable, r.Status);
@@ -61,14 +61,14 @@ namespace DBV.Unity.PlayTests
         }
 
         /// <summary>경로를 "계속 누름"으로 바꿔 넣는다. 반환값은 지나간 방 id의 순서(중복 제거).</summary>
-        private static List<string> Play(PlayBootstrap b, List<MoveDirection> path, int steps)
+        private static List<string> Play(PlayBootstrap b, List<PlayAction> path, int steps)
         {
             var rooms = new List<string> { b.Room.RoomId };
             int total = steps * PlayerMotion.TicksPerCell + 1;
             for (int t = 1; t <= total; t++)
             {
                 int step = (t - 1) / PlayerMotion.TicksPerCell;
-                b.Tick(step < steps ? (MoveDirection?)path[step] : null);
+                b.Tick(step < steps ? (MoveDirection?)path[step].ToDirection() : null);
                 if (rooms[rooms.Count - 1] != b.Room.RoomId)
                 {
                     rooms.Add(b.Room.RoomId);
@@ -112,7 +112,7 @@ namespace DBV.Unity.PlayTests
         {
             PlayBootstrap b = Boot();
             yield return null;
-            List<MoveDirection> path = SolverPath(b);
+            List<PlayAction> path = SolverPath(b);
             Play(b, path, path.Count);
             Assert.IsTrue(b.Session.IsCleared);
             Assert.IsTrue(b.ClearedShown);
@@ -143,7 +143,7 @@ namespace DBV.Unity.PlayTests
         {
             PlayBootstrap b = Boot();
             yield return null;
-            List<MoveDirection> path = SolverPath(b);
+            List<PlayAction> path = SolverPath(b);
             List<string> rooms = Play(b, path, path.Count);
             CollectionAssert.AreEqual(new[] { "r1", "r2", "r3" }, rooms);
 
@@ -163,7 +163,7 @@ namespace DBV.Unity.PlayTests
             yield return null;
             int initialCount = b.Room.ObjectCount;
             string startRoom = b.Room.RoomId;
-            List<MoveDirection> path = SolverPath(b);
+            List<PlayAction> path = SolverPath(b);
             Play(b, path, path.Count);
             Assert.IsTrue(b.ClearedShown);
 

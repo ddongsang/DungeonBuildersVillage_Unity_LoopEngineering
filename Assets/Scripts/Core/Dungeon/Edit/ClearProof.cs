@@ -23,7 +23,7 @@ namespace DBV.Core.Dungeon.Edit
         public int SchemaVersion = CurrentSchemaVersion;
         public string Moves;
 
-        public static ClearProof FromMoves(IList<MoveDirection> moves)
+        public static ClearProof FromMoves(IList<PlayAction> moves)
         {
             if (moves == null)
             {
@@ -31,7 +31,7 @@ namespace DBV.Core.Dungeon.Edit
             }
 
             var sb = new StringBuilder(moves.Count);
-            foreach (MoveDirection m in moves)
+            foreach (PlayAction m in moves)
             {
                 sb.Append(CharOf(m));
             }
@@ -47,11 +47,11 @@ namespace DBV.Core.Dungeon.Edit
                 return null;
             }
 
-            return FromMoves(new List<MoveDirection>(session.History));
+            return FromMoves(new List<PlayAction>(session.History));
         }
 
         /// <summary>Moves를 행동 목록으로. 비었거나 길이 상한 초과, URDLF 밖 문자가 있으면 false.</summary>
-        public bool TryDecode(out List<MoveDirection> moves)
+        public bool TryDecode(out List<PlayAction> moves)
         {
             moves = null;
             if (Moves == null || Moves.Length < 1 || Moves.Length > MaxMoves)
@@ -59,11 +59,11 @@ namespace DBV.Core.Dungeon.Edit
                 return false;
             }
 
-            var list = new List<MoveDirection>(Moves.Length);
+            var list = new List<PlayAction>(Moves.Length);
             foreach (char c in Moves)
             {
-                MoveDirection d;
-                if (!TryDirection(c, out d))
+                PlayAction d;
+                if (!TryAction(c, out d))
                 {
                     return false;
                 }
@@ -75,33 +75,32 @@ namespace DBV.Core.Dungeon.Edit
             return true;
         }
 
-        public static char CharOf(MoveDirection d)
+        public static char CharOf(PlayAction d)
         {
             switch (d)
             {
-                case MoveDirection.Up: return 'U';
-                case MoveDirection.Right: return 'R';
-                case MoveDirection.Down: return 'D';
-                case MoveDirection.Left: return 'L';
-                case MoveDirection.Interact: return 'F';
+                case PlayAction.Up: return 'U';
+                case PlayAction.Right: return 'R';
+                case PlayAction.Down: return 'D';
+                case PlayAction.Left: return 'L';
+                case PlayAction.Interact: return 'F';
                 default: throw new ArgumentOutOfRangeException("d", d, "undefined action");
             }
         }
 
-        public static bool TryDirection(char c, out MoveDirection d)
+        public static bool TryAction(char c, out PlayAction d)
         {
             switch (c)
             {
-                case 'U': d = MoveDirection.Up; return true;
-                case 'R': d = MoveDirection.Right; return true;
-                case 'D': d = MoveDirection.Down; return true;
-                case 'L': d = MoveDirection.Left; return true;
-                case 'F': d = MoveDirection.Interact; return true;
-                default: d = MoveDirection.Up; return false;
+                case 'U': d = PlayAction.Up; return true;
+                case 'R': d = PlayAction.Right; return true;
+                case 'D': d = PlayAction.Down; return true;
+                case 'L': d = PlayAction.Left; return true;
+                case 'F': d = PlayAction.Interact; return true;
+                default: d = PlayAction.Up; return false;
             }
         }
     }
-
     public enum ProofReadError
     {
         None = 0,
@@ -278,7 +277,7 @@ namespace DBV.Core.Dungeon.Edit
             }
 
             var candidate = new ClearProof { SchemaVersion = ClearProof.CurrentSchemaVersion, Moves = moves };
-            List<MoveDirection> decoded;
+            List<PlayAction> decoded;
             if (!candidate.TryDecode(out decoded))
             {
                 error = ProofReadError.InvalidMoves;
@@ -420,7 +419,7 @@ namespace DBV.Core.Dungeon.Edit
     {
         public static ProofResult Verify(DungeonData dungeon, ClearProof proof)
         {
-            List<MoveDirection> moves;
+            List<PlayAction> moves;
             if (proof == null || !proof.TryDecode(out moves))
             {
                 return Fail(ProofFailure.InvalidProof, 0);
