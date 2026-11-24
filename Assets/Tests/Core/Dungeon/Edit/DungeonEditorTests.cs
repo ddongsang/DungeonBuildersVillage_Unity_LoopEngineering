@@ -722,7 +722,8 @@ namespace DBV.Core.Tests.Dungeon.Edit
                     case 4:
                     case 5:
                     case 6:
-                        res = e.PlaceEntity(room, (EntityType)r.Next(13), x0, y0);
+                        // 0..12는 정의된 종류(0 Unknown, 12 BlockReset 포함), 13은 정의되지 않은 값이라 거부되어야 한다.
+                        res = e.PlaceEntity(room, (EntityType)r.Next(14), x0, y0);
                         break;
                     case 7:
                         res = e.MoveEntity(Pick(r, entityIds), room, x0, y0);
