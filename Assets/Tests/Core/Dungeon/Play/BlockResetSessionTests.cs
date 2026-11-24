@@ -235,5 +235,46 @@ namespace DBV.Core.Tests.Dungeon.Play
             Assert.IsFalse(proof.Moves.Contains("F"));
             Assert.IsTrue(ClearProofVerifier.Verify(d, proof).Valid);
         }
+
+        // 두 방: r1에는 블록 b1과 기둥, r2에는 블록 b2만 있다. 링크 r1(1,3) <-> r2(1,1).
+        private const string TwoRooms = @"{
+  ""schemaVersion"": 1, ""id"": ""d-2r"", ""name"": ""two rooms"", ""author"": { ""id"": ""u1"", ""name"": ""a"" },
+  ""rooms"": [
+    { ""id"": ""r1"", ""size"": { ""w"": 5, ""h"": 5 }, ""tiles"": [ ""#####"", ""#...#"", ""#...#"", ""#...#"", ""#####"" ],
+      ""entities"": [ { ""id"": ""b1"", ""type"": ""push_block"", ""pos"": [2, 2] }, { ""id"": ""p1"", ""type"": ""block_reset"", ""pos"": [3, 2] } ] },
+    { ""id"": ""r2"", ""size"": { ""w"": 5, ""h"": 5 }, ""tiles"": [ ""#####"", ""#...#"", ""#...#"", ""#...#"", ""#####"" ],
+      ""entities"": [ { ""id"": ""b2"", ""type"": ""push_block"", ""pos"": [2, 2] } ] } ],
+  ""links"": [ { ""from"": { ""room"": ""r1"", ""pos"": [1, 3] }, ""to"": { ""room"": ""r2"", ""pos"": [1, 1] } } ],
+  ""start"": { ""room"": ""r1"", ""pos"": [1, 1] },
+  ""goal"": { ""room"": ""r2"", ""pos"": [3, 3], ""type"": ""exit"" }
+}";
+
+        [Test]
+        public void Reset_OnlyAffectsTheRoomItStandsIn()
+        {
+            DungeonLoadResult lr = DungeonLoader.Load(TwoRooms);
+            Assert.IsTrue(lr.Success, string.Join("; ", lr.ValidationErrors.Select(e => e.ToString())));
+            DungeonSession s = DungeonSession.Create(lr.Data).Session;
+            // r1 (1,1) -> 아래 두 번: (1,3)은 링크라 r2 (1,1)로 넘어간다.
+            Do(s, MoveDirection.Down, MoveDirection.Down);
+            Assert.AreEqual("r2", s.RoomId);
+            // r2에서 블록 b2를 아래로 민다: (2,1)에서 아래로.
+            Do(s, MoveDirection.Right, MoveDirection.Down);
+            Assert.AreEqual(new CellRef("r2", 2, 3), s.BlockPosition("b2"));
+            // 다시 링크 칸 (1,1)로 돌아가 r1 (1,3)으로 넘어간다.
+            Do(s, MoveDirection.Up, MoveDirection.Left);
+            Assert.AreEqual("r1", s.RoomId);
+            // r1에서 블록 b1을 아래로 밀어 기둥 (3,2) 옆 (2,2)에 선다.
+            Do(s, MoveDirection.Up, MoveDirection.Up, MoveDirection.Right, MoveDirection.Down);
+            Assert.AreEqual(new CellRef("r1", 2, 3), s.BlockPosition("b1"));
+            Assert.IsTrue(s.CanInteract);
+
+            InteractResult r = s.TryInteract();
+            Assert.IsTrue(r.Performed);
+            Assert.AreEqual(new CellRef("r1", 2, 2), s.BlockPosition("b1"), "this room's block returned");
+            Assert.AreEqual(new CellRef("r2", 2, 3), s.BlockPosition("b2"), "the other room's block is untouched");
+            Assert.AreEqual("r1", r.Events.Single(e => e.Type == SessionEventType.BlocksReset).RoomId);
+            Assert.AreEqual(1, r.Events.Count(e => e.Type == SessionEventType.BlockPushed), "only the block of this room moved");
+        }
     }
 }

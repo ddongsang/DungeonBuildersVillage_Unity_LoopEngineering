@@ -72,7 +72,8 @@ namespace DBV.Core.Dungeon.Play
                 Progress = 0;
             }
 
-            if (held.HasValue)
+            // Interact(F)는 방향이 아니라 상호작용이라 걷기를 시작하지 않는다. 상호작용은 세션의 TryInteract로 따로 한다.
+            if (held.HasValue && held.Value.IsMove())
             {
                 TryStart(held.Value);
             }

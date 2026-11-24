@@ -82,8 +82,9 @@ namespace DBV.Core.Dungeon.Edit
                 case MoveDirection.Up: return 'U';
                 case MoveDirection.Right: return 'R';
                 case MoveDirection.Down: return 'D';
+                case MoveDirection.Left: return 'L';
                 case MoveDirection.Interact: return 'F';
-                default: return 'L';
+                default: throw new ArgumentOutOfRangeException("d", d, "undefined action");
             }
         }
 

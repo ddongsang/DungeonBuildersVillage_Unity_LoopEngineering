@@ -34,8 +34,6 @@ namespace DBV.Core.Tests.Dungeon.Solver
         {
             string json = CorridorTemplate.Replace("__RESET__",
                 withReset ? ",\n      { \"id\": \"p1\", \"type\": \"block_reset\", \"pos\": [6, 0] }" : string.Empty);
-            // 첫 줄 tiles 는 10칸이어야 한다(위 템플릿의 첫 행은 아래에서 맞춘다).
-            json = json.Replace("\"#####..###\"", "\"#####..###\"");
             DungeonLoadResult r = DungeonLoader.Load(json);
             Assert.IsTrue(r.Success, string.Join("; ", r.ReadErrors.Select(e => e.ToString())) + string.Join("; ", r.ValidationErrors.Select(e => e.ToString())));
             return r.Data;
@@ -128,7 +126,7 @@ namespace DBV.Core.Tests.Dungeon.Solver
             Assert.IsNull(noReset.TryStep(noReset.Initial(), MoveDirection.Interact));
 
             PuzzleModel m = Model(true);
-            // (5,0)은 기둥(6,0) 왼쪽이지만 블록이 아직 초기 위치라 바뀌는 것이 없다.
+            // 블록을 서쪽으로 밀어 둔 뒤 (5,0)에 올라서면 기둥(6,0) 왼쪽에서 접촉한다.
             int[] s = Walk(m, m.Initial(), MoveDirection.Left, MoveDirection.Left, MoveDirection.Left, MoveDirection.Up);
             Assert.IsTrue(m.CanInteract(s));
             int[] reset = m.TryStep(s, MoveDirection.Interact);
@@ -249,6 +247,38 @@ namespace DBV.Core.Tests.Dungeon.Solver
             Assert.IsFalse(((MoveDirection)9).IsMove());
             PuzzleModel m = Model(true);
             Assert.IsNull(m.TryStep(m.Initial(), (MoveDirection)9), "an undefined action never throws");
+        }
+
+        // 한 줄 방: 기둥 (1,0) 바로 아래 (1,1)이 시작 칸이고 블록 둘이 (2,1), (3,1)에 있다.
+        private const string TwoBlocks = @"{
+  ""schemaVersion"": 1, ""id"": ""d-two"", ""name"": ""two blocks"", ""author"": { ""id"": ""u1"", ""name"": ""a"" },
+  ""rooms"": [ { ""id"": ""r1"", ""size"": { ""w"": 5, ""h"": 3 }, ""tiles"": [ ""#.###"", ""#...#"", ""#####"" ],
+    ""entities"": [ { ""id"": ""b1"", ""type"": ""push_block"", ""pos"": [2, 1] }, { ""id"": ""b2"", ""type"": ""push_block"", ""pos"": [3, 1] },
+                    { ""id"": ""p1"", ""type"": ""block_reset"", ""pos"": [1, 0] } ] } ],
+  ""links"": [],
+  ""start"": { ""room"": ""r1"", ""pos"": [1, 1] },
+  ""goal"": { ""room"": ""r1"", ""pos"": [3, 1], ""type"": ""exit"" }
+}";
+
+        [Test]
+        public void Reset_WhenTwoBlocksHaveSwappedCells_ReturnsBothSimultaneously()
+        {
+            DungeonLoadResult lr = DungeonLoader.Load(TwoBlocks);
+            Assert.IsTrue(lr.Success, string.Join("; ", lr.ValidationErrors.Select(e => e.ToString())));
+            var m = new PuzzleModel(lr.Data);
+            int[] s = (int[])m.Initial().Clone();
+            int i1 = Array.FindIndex(s, 6, v => v == m.BlockCell(s, 0));
+            int i2 = Array.FindIndex(s, 6, v => v == m.BlockCell(s, 1));
+            int c1 = s[i1], c2 = s[i2];
+            s[i1] = c2; // 블록 둘이 서로의 초기 칸에 있다.
+            s[i2] = c1;
+            Assert.IsTrue(m.CanInteract(s), "the player stands under the pillar");
+            int[] r = m.TryStep(s, MoveDirection.Interact);
+            Assert.IsNotNull(r, "simultaneous return does not collide");
+            Assert.AreEqual(m.BlockInitialCell(0), m.BlockCell(r, 0));
+            Assert.AreEqual(m.BlockInitialCell(1), m.BlockCell(r, 1));
+            Assert.AreEqual(m.XOfState(s), m.XOfState(r), "the player is not on an initial cell, so stays");
+            Assert.AreEqual(m.YOfState(s), m.YOfState(r));
         }
     }
 }

@@ -93,13 +93,10 @@ namespace DBV.Core.Tests.Dungeon.Edit
         {
             DungeonEditor e = EditUtil.New();
             EditUtil.AssertOk(e.PlaceEntity("r1", EntityType.PushBlock, 4, 3));
-            string id;
-            DungeonEditor withReset = WithReset(out id);
             DungeonData d = e.Snapshot();
             d.Rooms[0].Entities.Add(new EntityData { Id = "e90", Type = EntityType.BlockReset, Pos = new GridPos(4, 3) });
             Assert.IsTrue(DungeonValidator.Validate(d).Any(x => x.Code == ValidationCode.InvalidBlockResetPlacement),
                 "the reset pillar may not stand on a push block's initial cell");
-            Assert.IsNotNull(withReset);
         }
 
         [Test]
