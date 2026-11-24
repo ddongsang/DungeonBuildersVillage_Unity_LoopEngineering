@@ -6,11 +6,12 @@
   "rooms": [
     {
       "id": "r1",
-      "size": { "w": 6, "h": 4 },
+      "size": { "w": 6, "h": 5 },
       "tiles": [
         "######",
         "#....#",
         "#..~.#",
+        "#....#",
         "######"
       ],
       "entities": [
@@ -24,7 +25,8 @@
         { "id": "e8", "type": "bomb_wall", "pos": [5, 1] },
         { "id": "e9", "type": "item_bomb", "pos": [1, 1] },
         { "id": "e10", "type": "hook_point", "pos": [3, 2] },
-        { "id": "e11", "type": "enemy_basic", "pos": [4, 1] }
+        { "id": "e11", "type": "enemy_basic", "pos": [4, 1] },
+        { "id": "e14", "type": "block_reset", "pos": [1, 3] }
       ]
     },
     {

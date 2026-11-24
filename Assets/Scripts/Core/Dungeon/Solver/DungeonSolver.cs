@@ -52,7 +52,8 @@ namespace DBV.Core.Dungeon.Solver
                     return Unknown(result, UnknownReason.TimeLimitExceeded);
                 }
 
-                for (int d = 0; d < 4; d++)
+                // 이웃 순서: 위, 오른쪽, 아래, 왼쪽, 상호작용(MoveDirection의 값 순서).
+                for (int d = 0; d <= (int)MoveDirection.Interact; d++)
                 {
                     int[] next = model.TryStep(states[i], (MoveDirection)d);
                     if (next == null || visited.Contains(next))

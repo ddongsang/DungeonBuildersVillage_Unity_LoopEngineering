@@ -507,6 +507,11 @@ namespace DBV.Core.Dungeon.Edit
                 return EditResult.Fail(EditError.TooManyEntities);
             }
 
+            if (type == EntityType.BlockReset && CountOf(room, EntityType.BlockReset) >= DungeonLimits.MaxBlockResetsPerRoom)
+            {
+                return EditResult.Fail(EditError.LimitReached);
+            }
+
             var ids = new List<string>();
             foreach (RoomData r in _data.Rooms)
             {
@@ -1187,6 +1192,20 @@ namespace DBV.Core.Dungeon.Edit
             }
 
             return LinkIndexAt(roomId, x, y) >= 0 ? 3 : 0;
+        }
+
+        private static int CountOf(RoomData room, EntityType type)
+        {
+            int n = 0;
+            foreach (EntityData e in room.Entities)
+            {
+                if (e.Type == type)
+                {
+                    n++;
+                }
+            }
+
+            return n;
         }
 
         /// <summary>엔티티를 놓을 수 있는 칸인가. moving은 옮기는 중인 엔티티(자기 칸은 비어 있는 것으로 본다).</summary>

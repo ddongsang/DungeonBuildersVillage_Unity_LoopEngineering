@@ -91,7 +91,10 @@ namespace DBV.Core.Dungeon
         HookPoint,
         EnemyBasic,
         Boss,
-        ItemBomb
+        ItemBomb,
+
+        /// <summary>밀기 블록 리셋 기둥 (docs/specs/m4-1-play-ux.md §4.2). 방당 1개, 접촉 상태에서 상호작용 키로 그 방의 밀기 블록을 초기 위치로 되돌린다.</summary>
+        BlockReset
     }
 
     public sealed class EntityData

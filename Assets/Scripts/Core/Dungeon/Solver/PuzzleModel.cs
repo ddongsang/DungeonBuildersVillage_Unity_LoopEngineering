@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace DBV.Core.Dungeon.Solver
@@ -21,6 +22,10 @@ namespace DBV.Core.Dungeon.Solver
         private readonly int[] _blockEntity; // 블록 번호 -> 엔티티 인덱스
         private readonly Dictionary<int, int[]> _cellEntities = new Dictionary<int, int[]>();
         private readonly HashSet<int> _special = new HashSet<int>(); // 블록이 못 들어가는 칸(링크 끝점, 시작, 목표)
+        private readonly HashSet<int> _pillars = new HashSet<int>(); // block_reset 기둥 칸(지나갈 수 없다)
+        private readonly int[] _resetCell; // 방 번호 -> 그 방의 block_reset 칸 키(없으면 -1)
+        private readonly int[] _blockInitial; // 블록 번호 -> 파일에 적힌 초기 칸 키
+        private readonly int[] _blockRoom; // 블록 번호 -> 방 번호
         private readonly Dictionary<int, int> _linkDest = new Dictionary<int, int>();
         private readonly int[] _bosses;
         private readonly int _blockStart;
@@ -51,6 +56,12 @@ namespace DBV.Core.Dungeon.Solver
             _tiles = new char[roomCount][][];
             _roomW = new int[roomCount];
             _roomH = new int[roomCount];
+            _resetCell = new int[roomCount];
+            for (int r = 0; r < roomCount; r++)
+            {
+                _resetCell[r] = -1;
+            }
+
             for (int r = 0; r < roomCount; r++)
             {
                 RoomData room = d.Rooms[r];
@@ -94,6 +105,12 @@ namespace DBV.Core.Dungeon.Solver
                 }
 
                 int key = Key(_allRoom[i], e.Pos.X, e.Pos.Y);
+                if (e.Type == EntityType.BlockReset)
+                {
+                    _pillars.Add(key);
+                    _resetCell[_allRoom[i]] = key;
+                }
+
                 List<int> list;
                 if (!perCell.TryGetValue(key, out list))
                 {
@@ -133,6 +150,14 @@ namespace DBV.Core.Dungeon.Solver
 
             _blockEntity = blocks.ToArray();
             _bosses = bosses.ToArray();
+            _blockInitial = new int[_blockEntity.Length];
+            _blockRoom = new int[_blockEntity.Length];
+            for (int b = 0; b < _blockEntity.Length; b++)
+            {
+                EntityData be = _all[_blockEntity[b]];
+                _blockRoom[b] = _allRoom[_blockEntity[b]];
+                _blockInitial[b] = Key(_blockRoom[b], be.Pos.X, be.Pos.Y);
+            }
 
             // 링크: 한 칸이 여러 링크의 끝점이면 links 순서의 첫 링크가 발동한다.
             foreach (LinkData l in d.Links)
@@ -171,8 +196,7 @@ namespace DBV.Core.Dungeon.Solver
             s[HX] = XOf(_startKey);
             for (int b = 0; b < _blockEntity.Length; b++)
             {
-                EntityData e = _all[_blockEntity[b]];
-                s[_blockStart + b] = Key(_allRoom[_blockEntity[b]], e.Pos.X, e.Pos.Y);
+                s[_blockStart + b] = _blockInitial[b];
             }
 
             Enter(s, _startKey, 0, 0, Mode.Start);
@@ -200,9 +224,19 @@ namespace DBV.Core.Dungeon.Solver
             return true;
         }
 
-        /// <summary>한 번의 이동. 불가능하면 null.</summary>
+        /// <summary>한 번의 행동(이동 4방향 또는 상호작용). 불가능하거나 상태가 바뀌지 않으면 null.</summary>
         public int[] TryStep(int[] s, MoveDirection dir)
         {
+            if (dir == MoveDirection.Interact)
+            {
+                return TryInteract(s);
+            }
+
+            if (!dir.IsMove())
+            {
+                return null;
+            }
+
             int room = s[HRoom];
             int nx = s[HX] + Dx[(int)dir];
             int ny = s[HY] + Dy[(int)dir];
@@ -260,6 +294,11 @@ namespace DBV.Core.Dungeon.Solver
                     }
 
                     int nc = Key(room, nx, ny);
+                    if (_pillars.Contains(nc))
+                    {
+                        continue; // block_reset 기둥은 완화 문제에서도 지나갈 수 없다.
+                    }
+
                     int dest;
                     if (_linkDest.TryGetValue(nc, out dest))
                     {
@@ -309,6 +348,134 @@ namespace DBV.Core.Dungeon.Solver
         public bool IsEntityGone(int[] s, int entity) { return IsGone(s, entity); }
 
         public int BlockCell(int[] s, int block) { return s[_blockStart + block]; }
+
+        public int BlockInitialCell(int block) { return _blockInitial[block]; }
+
+        public int BlockRoomIndex(int block) { return _blockRoom[block]; }
+
+        /// <summary>지금 방의 block_reset 칸 키. 없으면 -1.</summary>
+        public int ResetCellOf(int[] s) { return _resetCell[s[HRoom]]; }
+
+        // --- 상호작용: block_reset (docs/specs/m4-1-play-ux.md §4.2) ---
+
+        /// <summary>
+        /// 접촉 판정: 플레이어가 같은 방의 block_reset 기둥과 상하좌우로 인접해 있는가(대각선은 아니다).
+        /// 세션, 솔버, 화면 안내가 모두 이 함수 하나를 쓴다.
+        /// </summary>
+        public bool CanInteract(int[] s)
+        {
+            int rc = _resetCell[s[HRoom]];
+            if (rc < 0)
+            {
+                return false;
+            }
+
+            return Math.Abs(XOf(rc) - s[HX]) + Math.Abs(YOf(rc) - s[HY]) == 1;
+        }
+
+        /// <summary>
+        /// 상호작용(F). 접촉 중이 아니거나 바뀌는 것이 없으면(블록이 모두 초기 위치) null.
+        /// 효과: 그 방의 모든 밀기 블록이 초기 위치로 무조건 돌아간다. 돌아갈 칸에 플레이어가 서 있으면 플레이어를
+        /// 가까운 빈 칸으로 옮긴다(맨해튼 거리 최소, 같으면 위쪽 y, 그다음 왼쪽 x). 빈 칸이 없으면 리셋은 일어나지 않는다(null).
+        /// </summary>
+        public int[] TryInteract(int[] s)
+        {
+            if (!CanInteract(s))
+            {
+                return null;
+            }
+
+            int room = s[HRoom];
+            var next = (int[])s.Clone();
+            bool changed = false;
+            for (int b = 0; b < _blockEntity.Length; b++)
+            {
+                if (_blockRoom[b] == room && next[_blockStart + b] != _blockInitial[b])
+                {
+                    next[_blockStart + b] = _blockInitial[b];
+                    changed = true;
+                }
+            }
+
+            if (!changed)
+            {
+                return null;
+            }
+
+            int playerCell = Key(room, s[HX], s[HY]);
+            for (int b = 0; b < _blockEntity.Length; b++)
+            {
+                if (_blockRoom[b] == room && _blockInitial[b] == playerCell)
+                {
+                    int free = NearestFreeCell(next, room, s[HX], s[HY]);
+                    if (free < 0)
+                    {
+                        return null;
+                    }
+
+                    next[HX] = XOf(free);
+                    next[HY] = YOf(free);
+                    break;
+                }
+            }
+
+            return next;
+        }
+
+        /// <summary>(px, py)에서 맨해튼 거리가 가장 가까운 빈 칸 키. 같은 거리에서는 y가 작은 쪽, 그다음 x가 작은 쪽. 없으면 -1.</summary>
+        private int NearestFreeCell(int[] s, int room, int px, int py)
+        {
+            int maxDist = _roomW[room] + _roomH[room];
+            for (int dist = 1; dist <= maxDist; dist++)
+            {
+                for (int y = py - dist; y <= py + dist; y++)
+                {
+                    int rem = dist - Math.Abs(y - py);
+                    int x1 = px - rem;
+                    int x2 = px + rem;
+                    if (IsFreeCell(s, room, x1, y))
+                    {
+                        return Key(room, x1, y);
+                    }
+
+                    if (x2 != x1 && IsFreeCell(s, room, x2, y))
+                    {
+                        return Key(room, x2, y);
+                    }
+                }
+            }
+
+            return -1;
+        }
+
+        /// <summary>플레이어를 옮겨 놓을 수 있는 빈 칸: 바닥이고, 시작/목표/링크 끝점이 아니며, 블록과 남아 있는 엔티티(문, 벽, 기둥, 적, 아이템 등)가 없다.</summary>
+        private bool IsFreeCell(int[] s, int room, int x, int y)
+        {
+            if (!IsFloor(room, x, y))
+            {
+                return false;
+            }
+
+            int cell = Key(room, x, y);
+            if (_special.Contains(cell) || BlockAt(s, cell) >= 0)
+            {
+                return false;
+            }
+
+            int[] list;
+            if (_cellEntities.TryGetValue(cell, out list))
+            {
+                foreach (int e in list)
+                {
+                    if (!IsGone(s, e))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
 
         public static int CellRoom(int cell) { return RoomOf(cell); }
 
@@ -423,6 +590,8 @@ namespace DBV.Core.Dungeon.Solver
                             }
 
                             break;
+                        case EntityType.BlockReset:
+                            return false; // 기둥은 지나갈 수 없고 블록도 들어갈 수 없다.
                         default:
                             return false; // 미지원 엔티티
                     }

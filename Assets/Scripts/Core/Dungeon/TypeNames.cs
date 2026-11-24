@@ -16,7 +16,8 @@ namespace DBV.Core.Dungeon
             "hook_point",
             "enemy_basic",
             "boss",
-            "item_bomb"
+            "item_bomb",
+            "block_reset"
         };
 
         // EntityType 순서와 Names 순서가 같아야 한다(테스트가 모든 값을 검사한다).

@@ -171,6 +171,7 @@ namespace DBV.Unity
                 case EntityType.ItemBomb: return "Bomb";
                 case EntityType.EnemyBasic: return "Enemy";
                 case EntityType.Boss: return "Boss";
+                case EntityType.BlockReset: return "Block Reset";
                 default: return type.ToString();
             }
         }

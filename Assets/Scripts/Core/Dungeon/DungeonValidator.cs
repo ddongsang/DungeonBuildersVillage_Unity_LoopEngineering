@@ -63,6 +63,7 @@ namespace DBV.Core.Dungeon
                 }
 
                 CheckLayouts(errors, dungeon.Rooms);
+                CheckBlockResets(errors, dungeon);
 
                 // switch targets는 모든 엔티티 id가 모인 뒤에 검사한다.
                 for (int i = 0; i < dungeon.Rooms.Count; i++)
@@ -140,6 +141,109 @@ namespace DBV.Core.Dungeon
                     seen[key] = i;
                 }
             }
+        }
+
+        // docs/specs/m4-1-play-ux.md §4.2: block_reset은 방당 1개, 바닥 칸 위, 다른 엔티티/시작/목표/링크 끝점과 겹치지 않는다.
+        // (밀기 블록의 초기 칸과 겹치지 않는다는 조건은 "다른 엔티티와 겹치지 않음"에 포함된다: 블록의 초기 칸은 그 블록 엔티티의 칸이다.)
+        private static void CheckBlockResets(List<ValidationError> errors, DungeonData dungeon)
+        {
+            for (int i = 0; i < dungeon.Rooms.Count; i++)
+            {
+                RoomData room = dungeon.Rooms[i];
+                if (room == null || room.Entities == null)
+                {
+                    continue;
+                }
+
+                int count = 0;
+                for (int j = 0; j < room.Entities.Count; j++)
+                {
+                    EntityData e = room.Entities[j];
+                    if (e == null || e.Type != EntityType.BlockReset)
+                    {
+                        continue;
+                    }
+
+                    count++;
+                    string path = "rooms[" + i + "].entities[" + j + "]";
+                    if (count > DungeonLimits.MaxBlockResetsPerRoom)
+                    {
+                        Add(errors, ValidationCode.TooManyBlockResets, path,
+                            "at most " + DungeonLimits.MaxBlockResetsPerRoom + " block_reset per room");
+                    }
+
+                    // 범위 밖이거나 타일이 비정상이면 PositionOutOfRange/TilesSizeMismatch가 따로 보고하므로 여기서는 타일이 있는데 바닥이 아닌 칸만 다룬다.
+                    if (HasTile(room, e.Pos) && !IsFloorCell(room, e.Pos))
+                    {
+                        Add(errors, ValidationCode.InvalidBlockResetPlacement, path + ".pos", "block_reset must stand on a floor tile");
+                    }
+
+                    for (int k = 0; k < room.Entities.Count; k++)
+                    {
+                        EntityData other = room.Entities[k];
+                        if (k != j && other != null && other.Pos.X == e.Pos.X && other.Pos.Y == e.Pos.Y)
+                        {
+                            Add(errors, ValidationCode.InvalidBlockResetPlacement, path + ".pos",
+                                "block_reset overlaps entity '" + other.Id + "'");
+                            break;
+                        }
+                    }
+
+                    if (IsEndpointCell(dungeon, room.Id, e.Pos))
+                    {
+                        Add(errors, ValidationCode.InvalidBlockResetPlacement, path + ".pos",
+                            "block_reset overlaps start, goal or a link endpoint");
+                    }
+                }
+            }
+        }
+
+        private static bool HasTile(RoomData room, GridPos pos)
+        {
+            return room.Tiles != null && pos.Y >= 0 && pos.Y < room.Tiles.Count && room.Tiles[pos.Y] != null
+                && pos.X >= 0 && pos.X < room.Tiles[pos.Y].Length;
+        }
+
+        private static bool IsFloorCell(RoomData room, GridPos pos)
+        {
+            return HasTile(room, pos) && room.Tiles[pos.Y][pos.X] == TileLegend.Floor;
+        }
+
+        private static bool IsEndpointCell(DungeonData d, string roomId, GridPos pos)
+        {
+            if (roomId == null)
+            {
+                return false;
+            }
+
+            if (d.Start != null && d.Start.Room == roomId && d.Start.Pos.X == pos.X && d.Start.Pos.Y == pos.Y)
+            {
+                return true;
+            }
+
+            if (d.Goal != null && d.Goal.Room == roomId && d.Goal.Pos.X == pos.X && d.Goal.Pos.Y == pos.Y)
+            {
+                return true;
+            }
+
+            if (d.Links != null)
+            {
+                foreach (LinkData l in d.Links)
+                {
+                    if (l == null)
+                    {
+                        continue;
+                    }
+
+                    if ((l.From != null && l.From.Room == roomId && l.From.Pos.X == pos.X && l.From.Pos.Y == pos.Y)
+                        || (l.To != null && l.To.Room == roomId && l.To.Pos.X == pos.X && l.To.Pos.Y == pos.Y))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         private static void ValidateRoom(List<ValidationError> errors, RoomData room, string path,

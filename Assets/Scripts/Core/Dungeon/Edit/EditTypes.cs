@@ -24,7 +24,8 @@ namespace DBV.Core.Dungeon.Edit
         NothingToRedo,
         NothingToErase,
         InvalidDungeon,
-        InvalidLayout
+        InvalidLayout,
+        LimitReached
     }
 
     /// <summary>편집 명령 결과. 실패하면 상태는 바뀌지 않는다. NewId는 AddRoom/PlaceEntity가 만든 id, AutoLinkedId는 PlaceEntity가 자동으로 짝지은 상대 id(없으면 null).</summary>
@@ -65,7 +66,8 @@ namespace DBV.Core.Dungeon.Edit
             EntityType.BombWall,
             EntityType.ItemBomb,
             EntityType.EnemyBasic,
-            EntityType.Boss
+            EntityType.Boss,
+            EntityType.BlockReset
         }.AsReadOnly();
 
         public static bool IsAllowed(EntityType type)
