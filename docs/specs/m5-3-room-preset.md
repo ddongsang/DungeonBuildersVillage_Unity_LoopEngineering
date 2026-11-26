@@ -30,7 +30,7 @@
 **프리셋에 넣지 않는 것**: 시작점, 출구, 링크(방 사이 연결), 다른 방 엔티티를 가리키는 스위치 대상. 방 사이 관계는 던전마다 달라서 프리셋이 정할 수 없다.
 
 ### 4.2 타입 (`Core/Dungeon/Edit`)
-- `RoomPreset { Id, W, H, Tiles, Entities(LocalId, Type, X, Y, Lock, TargetLocalIds), IsBuiltIn }`
+- `RoomPreset { Id, IsBuiltIn, Room }` (구현 확정: `Room`은 던전의 방과 같은 `RoomData`이고, 엔티티 `Id`와 스위치 대상이 지역 id다. `Layout`은 null이어야 한다)
 - 내장: `RoomPresets.BuiltIn`(코드 상수, 순서 고정, 내용은 사람 소유). 사용자: `IPresetStorage`(§4.5)에서 읽는다.
 - 프리셋 검증기 `RoomPresetValidator`: 한 방이 편집기 불변식을 만족하는지를 방 하나만으로 판정한다(§4.3 목록). 내장, 사용자 저장본, 파일에서 읽은 것 모두 같은 검증기를 통과해야 쓸 수 있다.
 - Core 순수 코드(`UnityEngine` 없음, 시간/난수 없음, 결정적).
@@ -56,7 +56,7 @@
 ### 4.5 사용자 프리셋 저장소
 - Core: `IPresetStorage { TryWrite(key, json), TryRead(key, out json), List(), Delete(key) }`와 메모리 구현(테스트용). 키는 기존 `StorageKey.IsValid`를 쓴다(경로 이탈 방어). 구현은 예외 대신 `false`.
 - Unity: `FilePresetStorage` → `{persistentDataPath}/dungeons/presets/dbv_{key}.json`(`FileDungeonStorage`와 같은 방식: 임시 파일에 쓴 뒤 교체, 접두사 `dbv_`).
-- 파일 형식(JSON): `{ "schemaVersion": 1, "id": "...", "size": {w,h}, "tiles": [...], "entities": [{id,type,pos,params}] }`. 방 형식(`DUNGEON_SCHEMA.md` §1)과 같은 필드/규칙을 쓰고 **읽기 규칙은 던전과 같다**(표준 JSON만, 모르는 필드 거부, 형 불일치 거부, 중복 키 거부, 깊이/크기 한도). 읽기 로직은 기존 방 읽기 코드를 재사용하고 복제하지 않는다. 읽은 뒤 `RoomPresetValidator`로 검증하고, 하나라도 실패한 파일은 **목록에서 건너뛴다**(오류는 로그만).
+- 파일 형식(JSON, 구현 확정: 방 읽기/쓰기 코드를 그대로 재사용하려고 방 객체를 `room`에 담는다): `{ "schemaVersion": 1, "room": { "id": "...", "size": {w,h}, "tiles": [...], "entities": [{id,type,pos,params}] } }`. 방 형식(`DUNGEON_SCHEMA.md` §1)과 같은 필드/규칙을 쓰고 **읽기 규칙은 던전과 같다**(표준 JSON만, 모르는 필드 거부, 형 불일치 거부, 중복 키 거부, 깊이/크기 한도). 읽기 로직은 기존 방 읽기 코드를 재사용하고 복제하지 않는다. 읽은 뒤 `RoomPresetValidator`로 검증하고, 하나라도 실패한 파일은 **목록에서 건너뛴다**(오류는 로그만).
 - 한도 [임시]: 파일 ≤ 64 KB, 사용자 프리셋 ≤ 30개. 한도에 닿으면 저장을 거절하고 메시지로 알린다.
 - **프리셋에는 이름이 없다.** 이름 입력 UI를 만들지 않고, 화면에서도 이름을 보이지 않는다. 프리셋은 **썸네일(§4.7)로 알아본다**. 사용자 프리셋의 id는 자동으로 `u1`, `u2`…이고 내부 식별용이다. 파일에도 `name` 필드가 없다.
 - 삭제: 사용자 프리셋만 삭제할 수 있다(내장은 삭제 불가). 삭제 전에 확인 대화창을 띄운다(§4.7).
