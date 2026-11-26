@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DBV.Core.Dungeon;
+using DBV.Core.Dungeon.Edit;
 using UnityEngine;
 
 namespace DBV.Unity
@@ -123,6 +124,55 @@ namespace DBV.Unity
                 case EntityType.BlockReset: return "entity.block_reset";
                 default: return null;
             }
+        }
+
+        // ---- 프리셋 썸네일 색 (docs/specs/m5-3-room-preset.md §4.7). 모두 [임시]. 3D 오브젝트가 아니라 칸 색이라 Specs와 따로 둔다.
+
+        private static readonly Dictionary<ThumbCell, string> ThumbIds = new Dictionary<ThumbCell, string>
+        {
+            { ThumbCell.Floor, "thumb.floor" },
+            { ThumbCell.Wall, "thumb.wall" },
+            { ThumbCell.Pit, "thumb.pit" },
+            { ThumbCell.Key, "thumb.key" },
+            { ThumbCell.Door, "thumb.door" },
+            { ThumbCell.Switch, "thumb.switch" },
+            { ThumbCell.Block, "thumb.block" },
+            { ThumbCell.Reset, "thumb.reset" },
+            { ThumbCell.Enemy, "thumb.enemy" },
+            { ThumbCell.Boss, "thumb.boss" },
+            { ThumbCell.Other, "thumb.other" }
+        };
+
+        // 같은 종류의 3D 플레이스홀더 색과 맞춘다(바닥/벽/구덩이/열쇠/문/스위치/블록/리셋/적/보스).
+        private static readonly Dictionary<string, Color> ThumbColors = new Dictionary<string, Color>
+        {
+            { "thumb.floor", new Color(0.62f, 0.58f, 0.5f) },
+            { "thumb.wall", new Color(0.25f, 0.24f, 0.3f) },
+            { "thumb.pit", new Color(0.05f, 0.05f, 0.07f) },
+            { "thumb.key", new Color(1f, 0.9f, 0.2f) },
+            { "thumb.door", new Color(0.65f, 0.1f, 0.1f) },
+            { "thumb.switch", new Color(0.2f, 0.9f, 0.4f) },
+            { "thumb.block", new Color(0.9f, 0.9f, 0.95f) },
+            { "thumb.reset", new Color(1f, 0.55f, 0.1f) },
+            { "thumb.enemy", new Color(0.85f, 0.25f, 0.25f) },
+            { "thumb.boss", new Color(0.6f, 0.1f, 0.5f) },
+            { "thumb.other", new Color(0.65f, 0.5f, 0.3f) }
+        };
+
+        public static IReadOnlyCollection<string> ThumbIdList
+        {
+            get { return ThumbColors.Keys; }
+        }
+
+        public static string ThumbId(ThumbCell cell)
+        {
+            string id;
+            return ThumbIds.TryGetValue(cell, out id) ? id : "thumb.other";
+        }
+
+        public static bool TryThumbColor(string id, out Color color)
+        {
+            return ThumbColors.TryGetValue(id ?? string.Empty, out color);
         }
 
         /// <summary>Create가 만든 벽 오브젝트의 높이를 바꾼다(바닥 기준 유지: 중심 y = 높이/2).</summary>

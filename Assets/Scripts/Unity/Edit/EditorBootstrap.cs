@@ -72,6 +72,20 @@ namespace DBV.Unity
         /// <summary>방 이동 모드(M5.2): 미니맵의 빈 슬롯(+)이면 활성 방이 이동하고, 다른 방이면 두 방이 자리를 바꾼다.</summary>
         public bool MoveRoomMode { get; private set; }
 
+        /// <summary>사용자 프리셋 모음(저장소 위). 내장 프리셋은 RoomPresets.</summary>
+        public PresetLibrary Presets { get; private set; }
+
+        /// <summary>선택된 프리셋 id(기본 empty). Add Room, + 슬롯, Apply Preset이 이것을 쓴다. 던전 파일에는 저장하지 않는다.</summary>
+        public string SelectedPresetId { get; private set; } = RoomPresets.EmptyId;
+
+        /// <summary>프리셋 팝업 탭(PresetPopup.TabBuiltIn / TabCustom).</summary>
+        public int PresetTab { get; private set; }
+
+        public bool PresetPopupOpen { get; private set; }
+
+        private readonly PresetThumbnailCache _thumbs = new PresetThumbnailCache();
+        private List<RoomPreset> _userPresets = new List<RoomPreset>();
+
         public MinimapModel Minimap { get; private set; }
 
         public EditorCameraRig CameraRig { get { return _rig; } }
@@ -125,8 +139,13 @@ namespace DBV.Unity
             {
                 var rng = new SplitMixRandom((ulong)DateTime.UtcNow.Ticks);
                 Initialize(DungeonEditor.NewDungeon(rng, "local", "Player"), FileDungeonStorage.CreateDefault(),
-                    new InputSystemEditorPointer(), EditorSandbox.StartingBalance);
+                    new InputSystemEditorPointer(), EditorSandbox.StartingBalance, FilePresetStorage.CreateDefault());
             }
+        }
+
+        private void OnDestroy()
+        {
+            _thumbs.Clear();
         }
 
         private void Update()
@@ -162,7 +181,8 @@ namespace DBV.Unity
         }
 
         /// <summary>편집기, 저장소, 포인터, 샌드박스 잔액으로 시작한다. 다시 부르면 처음 상태로 돌아간다.</summary>
-        public void Initialize(DungeonEditor editor, IDungeonStorage storage, IEditorPointer pointer, DBV.Core.Economy.Resources startingBalance)
+        public void Initialize(DungeonEditor editor, IDungeonStorage storage, IEditorPointer pointer, DBV.Core.Economy.Resources startingBalance,
+            IPresetStorage presetStorage = null)
         {
             if (editor == null)
             {
@@ -183,6 +203,13 @@ namespace DBV.Unity
             Ledger = new Ledger(Clock, startingBalance);
             Storage = storage;
             Pointer = pointer;
+            // 프리셋 저장소를 주지 않으면(테스트) 메모리 저장소라 디스크에 쓰지 않는다.
+            if (Presets == null || presetStorage != null)
+            {
+                Presets = new PresetLibrary(presetStorage ?? new MemoryPresetStorage());
+            }
+
+            _userPresets = Presets.Load();
             EnsureCameraAndLight();
             if (_view == null)
             {
@@ -260,7 +287,15 @@ namespace DBV.Unity
 
             if (Pointer.CancelPressedThisFrame)
             {
-                if (AddRoomMode)
+                if (DialogOpen)
+                {
+                    _ui.Dialog.Cancel();
+                }
+                else if (PresetPopupOpen)
+                {
+                    ClosePresetPopup();
+                }
+                else if (AddRoomMode)
                 {
                     CancelAddRoomMode();
                 }
@@ -273,6 +308,13 @@ namespace DBV.Unity
                     Tools.Cancel();
                     Refresh();
                 }
+            }
+
+            if (DialogOpen)
+            {
+                // 확인 대화창이 떠 있는 동안 뒤쪽 편집과 카메라 입력은 막는다.
+                _view.SetCursor(false, null, -1, -1);
+                return;
             }
 
             bool gesture = _rig.HandleInput(Pointer, PanTool, _camera.pixelWidth, _camera.pixelHeight);
@@ -415,10 +457,10 @@ namespace DBV.Unity
             StepRoom(-1);
         }
 
-        /// <summary>기본 슬롯(마지막 방 오른쪽, 막히면 가장 가까운 빈 슬롯)에 방을 바로 추가한다.</summary>
+        /// <summary>기본 슬롯(마지막 방 오른쪽, 막히면 가장 가까운 빈 슬롯)에 선택한 프리셋으로 방을 바로 추가한다.</summary>
         public void AddRoom()
         {
-            EditResult r = Editor.AddRoom(DefaultRoomWidth, DefaultRoomHeight);
+            EditResult r = Editor.AddRoomFromPreset(SelectedPreset);
             if (r.Ok)
             {
                 CurrentRoomId = r.NewId;
@@ -537,7 +579,7 @@ namespace DBV.Unity
         /// <summary>미니맵에서 고른 빈 슬롯에 방을 만든다. 성공하면 방 추가 모드가 끝나고 새 방이 활성 방이 된다.</summary>
         public EditResult AddRoomAtSlot(int slotX, int slotY)
         {
-            EditResult r = Editor.AddRoom(DefaultRoomWidth, DefaultRoomHeight, slotX, slotY);
+            EditResult r = Editor.AddRoomFromPreset(SelectedPreset, slotX, slotY);
             if (r.Ok)
             {
                 AddRoomMode = false;
@@ -740,6 +782,267 @@ namespace DBV.Unity
             return r;
         }
 
+        // ---- 방 프리셋 (docs/specs/m5-3-room-preset.md) ----
+
+        /// <summary>확인 대화창이 떠 있는가. 떠 있는 동안 뒤쪽 편집/카메라 입력은 막힌다.</summary>
+        public bool DialogOpen
+        {
+            get { return _ui != null && _ui.Dialog.IsOpen; }
+        }
+
+        /// <summary>선택된 프리셋. 선택한 사용자 프리셋이 사라졌으면 첫 내장 프리셋(빈 방).</summary>
+        public RoomPreset SelectedPreset
+        {
+            get
+            {
+                RoomPreset preset;
+                if (RoomPresets.TryGet(SelectedPresetId, out preset))
+                {
+                    return preset;
+                }
+
+                foreach (RoomPreset user in _userPresets)
+                {
+                    if (user.Id == SelectedPresetId)
+                    {
+                        return user;
+                    }
+                }
+
+                return RoomPresets.BuiltIn[0];
+            }
+        }
+
+        public IReadOnlyList<RoomPreset> UserPresets
+        {
+            get { return _userPresets; }
+        }
+
+        /// <summary>현재 탭이 보여 주는 프리셋 목록.</summary>
+        public IReadOnlyList<RoomPreset> VisiblePresets
+        {
+            get { return PresetTab == PresetPopup.TabCustom ? (IReadOnlyList<RoomPreset>)_userPresets : RoomPresets.BuiltIn; }
+        }
+
+        public void TogglePresetPopup()
+        {
+            if (Mode != EditorMode.Edit || Editor == null || DialogOpen)
+            {
+                return;
+            }
+
+            PresetPopupOpen = !PresetPopupOpen;
+            RefreshPresetUi();
+        }
+
+        public void ClosePresetPopup()
+        {
+            if (!PresetPopupOpen)
+            {
+                return;
+            }
+
+            PresetPopupOpen = false;
+            RefreshPresetUi();
+        }
+
+        public void SetPresetTab(int tab)
+        {
+            if (tab < 0 || tab >= PresetPopup.TabCount || tab == PresetTab)
+            {
+                return;
+            }
+
+            PresetTab = tab;
+            RefreshPresetUi();
+        }
+
+        /// <summary>프리셋을 고른다. 팝업은 닫힌다. 모르는 id면 false.</summary>
+        public bool SelectPreset(string id)
+        {
+            if (id == null || DialogOpen)
+            {
+                return false;
+            }
+
+            RoomPreset found = null;
+            if (!RoomPresets.TryGet(id, out found))
+            {
+                foreach (RoomPreset user in _userPresets)
+                {
+                    if (user.Id == id)
+                    {
+                        found = user;
+                    }
+                }
+            }
+
+            if (found == null)
+            {
+                return false;
+            }
+
+            SelectedPresetId = id;
+            PresetPopupOpen = false;
+            RefreshPresetUi();
+            return true;
+        }
+
+        /// <summary>
+        /// Apply Preset 버튼: 방 밖과 이어진 방이면 대화창 없이 이유를 알리고, 아니면 확인 대화창을 띄운다.
+        /// 대화창의 실행 버튼을 눌러야 덮어쓴다(UI가 없는 호스트는 바로 덮어쓴다).
+        /// </summary>
+        public void RequestApplyPreset()
+        {
+            if (Mode != EditorMode.Edit || Editor == null || DialogOpen)
+            {
+                return;
+            }
+
+            PresetPopupOpen = false;
+            EditError blocked = Editor.CanOverwriteRoom(CurrentRoomId);
+            if (blocked != EditError.None)
+            {
+                Message = OverwriteBlockedMessage(blocked);
+                _statusDirty = true;
+                RefreshPresetUi();
+                Refresh();
+                return;
+            }
+
+            if (_ui == null)
+            {
+                ApplyPreset();
+                return;
+            }
+
+            RefreshPresetUi();
+            _ui.Dialog.Show("Overwrite this room with the selected preset?", _thumbs.Get(SelectedPreset), "Overwrite", () => ApplyPreset());
+            _statusDirty = true;
+        }
+
+        /// <summary>선택한 프리셋으로 활성 방을 덮어쓴다(확인 뒤). 실행 취소 한 단계.</summary>
+        public EditResult ApplyPreset()
+        {
+            Tools.Cancel();
+            EditResult r = Editor.ApplyPresetToRoom(CurrentRoomId, SelectedPreset);
+            if (r.Ok)
+            {
+                FocusRoom(CurrentRoomId, false);
+            }
+
+            Message = r.Ok ? string.Empty : OverwriteBlockedMessage(r.Error);
+            _statusDirty = true;
+            Refresh();
+            return r;
+        }
+
+        /// <summary>Save as Preset 버튼: 활성 방을 사용자 프리셋으로 저장하고 그것을 선택한다.</summary>
+        public void SaveRoomAsPreset()
+        {
+            if (Mode != EditorMode.Edit || Editor == null || DialogOpen)
+            {
+                return;
+            }
+
+            string id = Presets.NextUserId();
+            RoomPreset preset = Editor.CapturePreset(CurrentRoomId, id);
+            if (preset == null)
+            {
+                Message = "Cannot save this room as a preset";
+            }
+            else
+            {
+                PresetStoreResult result = Presets.Save(preset);
+                if (result == PresetStoreResult.Ok)
+                {
+                    _thumbs.RemoveUser(id);
+                    _userPresets = Presets.Load();
+                    SelectedPresetId = id;
+                    Message = "Preset saved";
+                }
+                else
+                {
+                    Message = result == PresetStoreResult.TooMany
+                        ? "Too many presets (max " + DungeonLimits.MaxUserPresets + ")"
+                        : "Preset save failed: " + result;
+                }
+            }
+
+            _statusDirty = true;
+            RefreshPresetUi();
+            Refresh();
+        }
+
+        /// <summary>팝업의 x 버튼: 사용자 프리셋 삭제를 확인 대화창으로 묻는다. 내장이거나 모르는 id면 아무것도 안 한다.</summary>
+        public void RequestDeletePreset(string id)
+        {
+            if (id == null || _ui == null || DialogOpen)
+            {
+                return;
+            }
+
+            RoomPreset target = null;
+            foreach (RoomPreset user in _userPresets)
+            {
+                if (user.Id == id)
+                {
+                    target = user;
+                }
+            }
+
+            if (target == null)
+            {
+                return;
+            }
+
+            PresetPopupOpen = false;
+            RefreshPresetUi();
+            _ui.Dialog.Show("Delete this preset?\nThis cannot be undone.", _thumbs.Get(target), "Delete", () => DeletePreset(id));
+        }
+
+        /// <summary>사용자 프리셋을 지운다(확인 뒤). 선택돼 있었으면 빈 방으로 돌아간다.</summary>
+        public PresetStoreResult DeletePreset(string id)
+        {
+            PresetStoreResult result = Presets.Delete(id);
+            _thumbs.RemoveUser(id);
+            _userPresets = Presets.Load();
+            if (SelectedPresetId == id)
+            {
+                SelectedPresetId = RoomPresets.EmptyId;
+            }
+
+            Message = result == PresetStoreResult.Ok ? "Preset deleted" : "Preset delete failed: " + result;
+            _statusDirty = true;
+            RefreshPresetUi();
+            Refresh();
+            return result;
+        }
+
+        private static string OverwriteBlockedMessage(EditError error)
+        {
+            switch (error)
+            {
+                case EditError.RoomHasStartOrGoal: return "Cannot overwrite: the room has the start or goal";
+                case EditError.RoomHasLinks: return "Cannot overwrite: the room has links";
+                case EditError.RoomHasExternalTargets: return "Cannot overwrite: a switch points outside the room";
+                default: return "Apply preset failed: " + error;
+            }
+        }
+
+        /// <summary>팝업, 선택 썸네일, 팝업 표시를 상태에 맞춘다.</summary>
+        private void RefreshPresetUi()
+        {
+            if (_ui == null)
+            {
+                return;
+            }
+
+            _ui.Presets.Rebuild(PresetTab, VisiblePresets, SelectedPresetId, _thumbs);
+            _ui.Presets.SetVisible(PresetPopupOpen && Mode == EditorMode.Edit);
+            _ui.SetPresetThumbnail(_thumbs.Get(SelectedPreset));
+        }
+
         // ---- 테스트 플레이 ----
 
         /// <summary>현재 던전을 직접 플레이한다. 구조 오류가 있으면 시작하지 않는다. 클리어하면 증명을 보관하고 편집으로 돌아온다.</summary>
@@ -777,6 +1080,7 @@ namespace DBV.Unity
             Tools.Cancel();
             AddRoomMode = false;
             MoveRoomMode = false;
+            PresetPopupOpen = false;
             _view.SetActive(false);
             if (_ui != null)
             {
@@ -838,6 +1142,13 @@ namespace DBV.Unity
             Proof = proof;
             AddRoomMode = false;
             MoveRoomMode = false;
+            SelectedPresetId = RoomPresets.EmptyId;
+            PresetPopupOpen = false;
+            if (_ui != null)
+            {
+                _ui.Dialog.Cancel();
+            }
+
             _miniPanX = 0;
             _miniPanY = 0;
             _miniKey = null;
@@ -851,6 +1162,7 @@ namespace DBV.Unity
 
             FocusRoom(CurrentRoomId, true);
             RefreshBaseline();
+            RefreshPresetUi();
             _statusDirty = true;
             Refresh();
         }

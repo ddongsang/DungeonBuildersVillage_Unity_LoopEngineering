@@ -17,7 +17,7 @@ namespace DBV.Core.Dungeon.Edit
 
         private static readonly IReadOnlyList<RoomPreset> Items = new List<RoomPreset>
         {
-            Make(EmptyId, 11, 8),
+            Make(EmptyId, 9, 7),
             Make(KeyDoorId, 9, 7,
                 Entity("e1", EntityType.KeySmall, 2, 3),
                 new EntityData { Id = "e2", Type = EntityType.DoorLocked, Pos = new GridPos(6, 3), Params = new EntityParams { Lock = LockNames.KeySmall } }),

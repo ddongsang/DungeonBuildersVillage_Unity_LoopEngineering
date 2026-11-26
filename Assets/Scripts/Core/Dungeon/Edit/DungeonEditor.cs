@@ -540,22 +540,10 @@ namespace DBV.Core.Dungeon.Edit
                 return check;
             }
 
-            if (_data.Start.Room == room.Id || _data.Goal.Room == room.Id)
+            EditError blocked = CanOverwriteRoom(roomId);
+            if (blocked != EditError.None)
             {
-                return EditResult.Fail(EditError.RoomHasStartOrGoal);
-            }
-
-            foreach (LinkData l in _data.Links)
-            {
-                if (l.From.Room == room.Id || l.To.Room == room.Id)
-                {
-                    return EditResult.Fail(EditError.RoomHasLinks);
-                }
-            }
-
-            if (HasExternalTargets(room))
-            {
-                return EditResult.Fail(EditError.RoomHasExternalTargets);
+                return EditResult.Fail(blocked);
             }
 
             Commit();
@@ -564,6 +552,34 @@ namespace DBV.Core.Dungeon.Edit
             room.Tiles = new List<string>(preset.Room.Tiles);
             room.Entities = entities;
             return Done(room.Id);
+        }
+
+        /// <summary>
+        /// 방을 프리셋으로 덮어쓸 수 있는가(읽기 전용). 방 밖과 이어진 방이면 이유를 돌려주고 아니면 None.
+        /// UI가 확인 대화창을 띄우기 전에 부른다. 방이 없으면 UnknownRoom.
+        /// </summary>
+        public EditError CanOverwriteRoom(string roomId)
+        {
+            RoomData room = FindRoom(roomId);
+            if (room == null)
+            {
+                return EditError.UnknownRoom;
+            }
+
+            if (_data.Start.Room == room.Id || _data.Goal.Room == room.Id)
+            {
+                return EditError.RoomHasStartOrGoal;
+            }
+
+            foreach (LinkData l in _data.Links)
+            {
+                if (l.From.Room == room.Id || l.To.Room == room.Id)
+                {
+                    return EditError.RoomHasLinks;
+                }
+            }
+
+            return HasExternalTargets(room) ? EditError.RoomHasExternalTargets : EditError.None;
         }
 
         /// <summary>

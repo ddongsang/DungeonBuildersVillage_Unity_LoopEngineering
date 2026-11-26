@@ -187,7 +187,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
             DungeonEditor a = EditUtil.New();
             DungeonEditor b = EditUtil.New();
             EditResult ra = a.AddRoomFromPreset(Builtin(RoomPresets.EmptyId));
-            EditResult rb = b.AddRoom(11, 8);
+            EditResult rb = b.AddRoom(9, 7);
             EditUtil.AssertOk(ra);
             Assert.AreEqual(rb.NewId, ra.NewId);
             Assert.AreEqual(EditUtil.Json(b), EditUtil.Json(a));
@@ -354,6 +354,32 @@ namespace DBV.Core.Tests.Dungeon.Edit
             Assert.IsNotNull(f.PlaceEntity("r2", EntityType.DoorSwitch, 2, 2).AutoLinkedId);
             EditUtil.AssertOk(f.ApplyPresetToRoom("r2", p));
             Assert.IsNull(f.SwitchTargets(s2));
+        }
+
+        [Test]
+        public void CanOverwriteRoom_ReportsTheSameReasonsWithoutChangingAnything()
+        {
+            DungeonEditor e = TwoRooms();
+            EditUtil.AssertOk(e.AddRoom(5, 5));
+            string before = EditUtil.Json(e);
+            int rev = e.Revision;
+            Assert.AreEqual(EditError.RoomHasStartOrGoal, e.CanOverwriteRoom("r1"));
+            Assert.AreEqual(EditError.UnknownRoom, e.CanOverwriteRoom("zz"));
+            Assert.AreEqual(EditError.UnknownRoom, e.CanOverwriteRoom(null));
+            Assert.AreEqual(EditError.None, e.CanOverwriteRoom("r2"));
+            EditUtil.AssertOk(e.AddLink("r2", 1, 1, "r3", 1, 1, false));
+            Assert.AreEqual(EditError.RoomHasLinks, e.CanOverwriteRoom("r3"));
+            EditUtil.AssertOk(e.RemoveLink(0));
+            string sw = e.PlaceEntity("r2", EntityType.Switch, 2, 2).NewId;
+            Assert.IsNotNull(e.PlaceEntity("r3", EntityType.DoorSwitch, 2, 2).AutoLinkedId);
+            Assert.AreEqual(EditError.RoomHasExternalTargets, e.CanOverwriteRoom("r2"));
+            Assert.AreEqual(EditError.RoomHasExternalTargets, e.CanOverwriteRoom("r3"));
+            Assert.IsNotNull(sw);
+            Assert.AreNotEqual(before, EditUtil.Json(e));
+            int rev2 = e.Revision;
+            e.CanOverwriteRoom("r2");
+            Assert.AreEqual(rev2, e.Revision, "the check must not touch the editor");
+            Assert.Greater(rev2, rev);
         }
 
         [Test]
