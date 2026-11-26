@@ -26,7 +26,10 @@ namespace DBV.Unity
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            return go.AddComponent<RectTransform>();
+            RectTransform rect = go.AddComponent<RectTransform>();
+            // 새 RectTransform의 기본 크기는 (100,100)이라 늘이기 앵커와 함께 쓰면 부모보다 100 커진다. 0으로 시작한다.
+            rect.sizeDelta = Vector2.zero;
+            return rect;
         }
 
         public static Text Label(string name, Transform parent, Font font, int size, TextAnchor anchor)
@@ -308,8 +311,9 @@ namespace DBV.Unity
             _content = UiKit.Rect("Content", viewport);
             _content.anchorMin = new Vector2(0f, 1f);
             _content.anchorMax = new Vector2(1f, 1f);
-            _content.pivot = new Vector2(0.5f, 1f);
+            _content.pivot = new Vector2(0f, 1f);
             _content.anchoredPosition = Vector2.zero;
+            _content.sizeDelta = Vector2.zero;
             GridLayoutGroup grid = _content.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(CellW, CellH);
             grid.spacing = new Vector2(Gap, Gap);
@@ -383,7 +387,7 @@ namespace DBV.Unity
             {
                 string id = preset.Id;
                 Button cell = UiKit.Button("Preset_" + id, _content, _font, string.Empty, new Vector2(CellW, CellH),
-                    id == selectedId ? SelectedColor : CellColor, () => _host.SelectPreset(id));
+                    id == selectedId ? SelectedColor : CellColor, () => _host.PickPreset(id));
                 _spawned.Add(cell.gameObject);
                 _items[id] = cell;
 

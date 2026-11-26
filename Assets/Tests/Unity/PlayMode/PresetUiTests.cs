@@ -13,7 +13,7 @@ namespace DBV.Unity.PlayTests
 {
     /// <summary>
     /// docs/specs/m5-3-room-preset.md §6 PlayMode: 프리셋 팝업/탭/선택, Add Room과 + 슬롯이 선택 프리셋을 씀,
-    /// Apply Preset의 제약 메시지와 확인 대화창, Save as Preset, 삭제 대화창, 실행 취소, 편집기 교체 때 복귀.
+    /// 프리셋 모드(미니맵의 기존 방 덮어쓰기)의 제약 메시지와 확인 대화창, Save as Preset, 삭제 대화창, 실행 취소, 편집기 교체 때 복귀.
     /// 가짜 포인터와 메모리 저장소를 쓴다(디스크에 쓰지 않는다).
     /// </summary>
     public class PresetUiTests
@@ -74,7 +74,7 @@ namespace DBV.Unity.PlayTests
         {
             EditorBootstrap b = Boot();
             yield return null;
-            Assert.AreEqual(RoomPresets.EmptyId, b.SelectedPresetId);
+            Assert.IsNull(b.SelectedPresetId, "no preset is picked outside the preset mode");
             Assert.IsFalse(b.Ui.Presets.IsVisible);
 
             b.TogglePresetPopup();
@@ -96,7 +96,7 @@ namespace DBV.Unity.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator SelectingAPreset_ClosesThePopup_AndAddRoomUsesIt()
+        public IEnumerator PickingAPreset_ClosesThePopup_AndTheAddRoomButtonStillAddsAnEmptyRoom()
         {
             EditorBootstrap b = Boot();
             yield return null;
@@ -106,67 +106,107 @@ namespace DBV.Unity.PlayTests
             Assert.IsFalse(b.PresetPopupOpen);
             Assert.IsFalse(b.Ui.Presets.IsVisible);
 
+            // Add Room 버튼 경로는 프리셋과 무관하게 빈 방이다.
             b.AddRoom();
             Assert.AreEqual("r2", b.CurrentRoomId);
-            Assert.AreEqual(2, Room(b, "r2").Entities.Count);
-            Assert.IsTrue(Room(b, "r2").Entities.Any(e => e.Type == EntityType.DoorLocked));
-
+            Assert.AreEqual(0, Room(b, "r2").Entities.Count);
             Assert.IsTrue(b.Editor.Undo().Ok);
-            Assert.AreEqual(1, b.Editor.Snapshot().Rooms.Count, "adding a preset room is one undo step");
-            Assert.IsFalse(b.SelectPreset("nope"));
-            Assert.AreEqual(RoomPresets.KeyDoorId, b.SelectedPresetId);
+            Assert.AreEqual(1, b.Editor.Snapshot().Rooms.Count, "adding a room is one undo step");
+
+            Assert.IsFalse(b.PickPreset("nope"));
+            Assert.AreEqual(RoomPresets.KeyDoorId, b.SelectedPresetId, "an unknown id changes nothing");
         }
 
         [UnityTest]
-        public IEnumerator PlusSlotUsesTheSelectedPreset()
+        public IEnumerator PlainAddRoomMode_PlusSlotAddsAnEmptyRoom_EvenAfterAPresetWasUsed()
         {
             EditorBootstrap b = Boot();
             yield return null;
-            Assert.IsTrue(b.SelectPreset(RoomPresets.GuardId));
-            b.ToggleAddRoomMode();
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.GuardId));
             Assert.IsTrue(b.Ui.Minimap.InvokeSlotButton(0, 1));
-            Assert.AreEqual("r2", b.CurrentRoomId);
             Assert.AreEqual(2, Room(b, "r2").Entities.Count(e => e.Type == EntityType.EnemyBasic));
+
+            // 한 번 쓰고 나면 선택은 남지 않는다: 일반 방 추가 모드는 빈 방을 만든다.
+            Assert.IsNull(b.SelectedPresetId);
+            b.ToggleAddRoomMode();
+            Assert.IsTrue(b.Ui.Minimap.InvokeSlotButton(1, 1));
+            Assert.AreEqual("r3", b.CurrentRoomId);
+            Assert.AreEqual(0, Room(b, "r3").Entities.Count);
             GridPos slot;
-            Assert.IsTrue(b.Editor.TryGetRoomLayout("r2", out slot));
-            Assert.AreEqual(0, slot.X);
+            Assert.IsTrue(b.Editor.TryGetRoomLayout("r3", out slot));
+            Assert.AreEqual(1, slot.X);
             Assert.AreEqual(1, slot.Y);
         }
 
         [UnityTest]
-        public IEnumerator ApplyPreset_ExplainsConstraints_WithoutADialog()
+        public IEnumerator PickedPreset_EndsWithTheMode_WhateverEndsIt()
         {
             EditorBootstrap b = Boot();
             yield return null;
-            Assert.IsTrue(b.SelectPreset(RoomPresets.GuardId));
+
+            // Esc 같은 취소.
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.GuardId));
+            Assert.IsNotNull(b.SelectedPreset);
+            b.CancelAddRoomMode();
+            Assert.IsNull(b.SelectedPresetId);
+            Assert.IsNull(b.SelectedPreset);
+            Assert.IsFalse(b.OverwritePresetMode);
+
+            // Add Room 모드 버튼으로 끄기.
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.GuardId));
+            b.ToggleAddRoomMode();
+            Assert.IsNull(b.SelectedPresetId);
+
+            // 이동 모드로 가기.
+            b.AddRoom();
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.GuardId));
+            b.ToggleMoveRoomMode();
+            Assert.IsNull(b.SelectedPresetId);
+            Assert.IsFalse(b.OverwritePresetMode);
+        }
+
+        [UnityTest]
+        public IEnumerator Overwrite_ExplainsConstraints_WithoutADialog()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
 
             // r1에는 시작점과 출구가 있다.
             string before = DungeonWriter.Write(b.Editor.Snapshot());
-            b.RequestApplyPreset();
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.GuardId));
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r1"));
             Assert.IsFalse(b.DialogOpen);
             StringAssert.Contains("start or goal", b.Message);
             Assert.AreEqual(before, DungeonWriter.Write(b.Editor.Snapshot()));
 
             // 링크가 있는 방.
+            b.CancelAddRoomMode();
             b.AddRoom();
             Assert.IsTrue(b.Editor.AddLink("r2", 1, 1, "r1", 2, 2, false).Ok);
-            b.RequestApplyPreset();
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.GuardId));
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r2"));
             Assert.IsFalse(b.DialogOpen);
             StringAssert.Contains("links", b.Message);
         }
 
         [UnityTest]
-        public IEnumerator ApplyPreset_ConfirmDialog_CancelKeeps_ConfirmOverwrites_UndoRestores()
+        public IEnumerator Overwrite_ConfirmDialog_CancelKeeps_ConfirmOverwrites_UndoRestores()
         {
             EditorBootstrap b = Boot();
             yield return null;
-            Assert.IsTrue(b.SelectPreset(RoomPresets.EmptyId));
             b.AddRoom();
             Place(b, EntityType.EnemyBasic, 3, 3);
-            Assert.IsTrue(b.SelectPreset(RoomPresets.KeyDoorId));
             string before = DungeonWriter.Write(b.Editor.Snapshot());
 
-            b.RequestApplyPreset();
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.KeyDoorId));
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r2"));
             Assert.IsTrue(b.DialogOpen);
             StringAssert.Contains("Overwrite", b.Ui.Dialog.Message);
             Assert.AreEqual("Overwrite", b.Ui.Dialog.ConfirmLabel);
@@ -174,7 +214,7 @@ namespace DBV.Unity.PlayTests
             Assert.IsFalse(b.DialogOpen);
             Assert.AreEqual(before, DungeonWriter.Write(b.Editor.Snapshot()), "cancel changes nothing");
 
-            b.RequestApplyPreset();
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r2"));
             Assert.IsTrue(b.Ui.Dialog.InvokeConfirm());
             Assert.IsFalse(b.DialogOpen);
             Assert.AreEqual(2, Room(b, "r2").Entities.Count);
@@ -191,9 +231,10 @@ namespace DBV.Unity.PlayTests
             EditorBootstrap b = Boot(pointer);
             yield return null;
             b.AddRoom();
-            b.ToggleAddRoomMode();
             b.TogglePresetPopup();
-            b.RequestApplyPreset();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.GuardId));
+            Assert.IsTrue(b.AddRoomMode);
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r2"));
             Assert.IsTrue(b.DialogOpen);
 
             pointer.CancelPressedThisFrame = true;
@@ -220,7 +261,7 @@ namespace DBV.Unity.PlayTests
             Place(b, EntityType.EnemyBasic, 5, 3);
 
             b.SaveRoomAsPreset();
-            Assert.AreEqual("u1", b.SelectedPresetId);
+            Assert.IsNull(b.SelectedPresetId, "saving does not pick the preset");
             StringAssert.Contains("saved", b.Message);
             Assert.AreEqual(1, b.UserPresets.Count);
             CollectionAssert.AreEqual(new[] { "u1" }, _presetStorage.List().ToArray());
@@ -245,7 +286,7 @@ namespace DBV.Unity.PlayTests
             Assert.IsTrue(b.Ui.Dialog.InvokeConfirm());
             Assert.AreEqual(0, _presetStorage.List().Count);
             Assert.AreEqual(0, b.UserPresets.Count);
-            Assert.AreEqual(RoomPresets.EmptyId, b.SelectedPresetId, "deleting the selected preset falls back to the empty room");
+            Assert.IsNull(b.SelectedPresetId);
             Assert.IsFalse(b.Ui.Presets.InvokeDelete("u1"));
         }
 
@@ -256,12 +297,34 @@ namespace DBV.Unity.PlayTests
             yield return null;
             Place(b, EntityType.KeySmall, 3, 3);
             b.SaveRoomAsPreset();
-            Assert.AreEqual("u1", b.SelectedPresetId);
 
-            b.AddRoom();
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeTab(PresetPopup.TabCustom));
+            Assert.IsTrue(b.Ui.Presets.InvokeItem("u1"));
+            Assert.IsTrue(b.Ui.Minimap.InvokeSlotButton(0, 1));
             Assert.AreEqual("r2", b.CurrentRoomId);
-            Assert.AreEqual(1, Room(b, "r2").Entities.Count, "Add Room uses the selected custom preset");
+            Assert.AreEqual(1, Room(b, "r2").Entities.Count, "a + slot in the preset mode uses the picked custom preset");
             Assert.AreEqual(EntityType.KeySmall, Room(b, "r2").Entities[0].Type);
+        }
+
+        [UnityTest]
+        public IEnumerator DeletingThePickedPreset_EndsThePresetMode()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+            Place(b, EntityType.KeySmall, 3, 3);
+            b.SaveRoomAsPreset();
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeTab(PresetPopup.TabCustom));
+            Assert.IsTrue(b.Ui.Presets.InvokeItem("u1"));
+            Assert.IsTrue(b.OverwritePresetMode);
+
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeDelete("u1"));
+            Assert.IsTrue(b.Ui.Dialog.InvokeConfirm());
+            Assert.IsNull(b.SelectedPresetId);
+            Assert.IsFalse(b.AddRoomMode, "the mode ends because its preset is gone");
+            Assert.AreEqual(0, b.UserPresets.Count);
         }
 
         [UnityTest]
@@ -275,17 +338,127 @@ namespace DBV.Unity.PlayTests
             EditorBootstrap b = Boot(null, storage);
             yield return null;
             Assert.AreEqual(1, b.UserPresets.Count);
-            Assert.IsTrue(b.SelectPreset("u1"));
-            b.TogglePresetPopup();
             b.AddRoom();
-            b.RequestApplyPreset();
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeTab(PresetPopup.TabCustom));
+            Assert.IsTrue(b.Ui.Presets.InvokeItem("u1"));
+            Assert.AreEqual("u1", b.SelectedPresetId);
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r2"));
             Assert.IsTrue(b.DialogOpen);
 
             b.Initialize(DungeonEditor.NewDungeon(new SplitMixRandom(9), "t", "Tester"), new MemoryDungeonStorage(), new FakePointer(), Start);
-            Assert.AreEqual(RoomPresets.EmptyId, b.SelectedPresetId);
+            Assert.IsNull(b.SelectedPresetId);
+            Assert.IsFalse(b.OverwritePresetMode);
             Assert.IsFalse(b.PresetPopupOpen);
             Assert.IsFalse(b.DialogOpen);
             Assert.AreEqual(1, b.UserPresets.Count, "the saved presets stay");
+        }
+
+        [UnityTest]
+        public IEnumerator PopupItems_AreFullyInsideThePopup()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+            b.TogglePresetPopup();
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var popup = (RectTransform)b.transform.Find("EditorCanvas/PresetPopup");
+            var area = new Vector3[4];
+            popup.GetWorldCorners(area);
+            var cell = new Vector3[4];
+            foreach (RoomPreset p in RoomPresets.BuiltIn)
+            {
+                Transform item = popup.Find("Viewport/Content/Preset_" + p.Id);
+                Assert.IsNotNull(item, p.Id);
+                ((RectTransform)item).GetWorldCorners(cell);
+                for (int i = 0; i < 4; i++)
+                {
+                    Assert.GreaterOrEqual(cell[i].x, area[0].x - 0.01f, p.Id + " left edge is inside the popup");
+                    Assert.LessOrEqual(cell[i].x, area[2].x + 0.01f, p.Id + " right edge is inside the popup");
+                    Assert.GreaterOrEqual(cell[i].y, area[0].y - 0.01f, p.Id + " bottom edge is inside the popup");
+                    Assert.LessOrEqual(cell[i].y, area[2].y + 0.01f, p.Id + " top edge is inside the popup");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PickingAPreset_TurnsOnPlusSlots_AndASlotClickAddsARoomWithIt()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.GuardId));
+            Assert.AreEqual(RoomPresets.GuardId, b.SelectedPresetId);
+            Assert.IsFalse(b.PresetPopupOpen);
+            Assert.IsTrue(b.AddRoomMode);
+            Assert.IsTrue(b.OverwritePresetMode);
+            Assert.Greater(b.Ui.Minimap.SlotButtonCount, 0, "the + slots appear right after picking a preset");
+
+            Assert.IsTrue(b.Ui.Minimap.InvokeSlotButton(0, 1));
+            Assert.AreEqual("r2", b.CurrentRoomId);
+            Assert.AreEqual(2, Room(b, "r2").Entities.Count(e => e.Type == EntityType.EnemyBasic));
+            Assert.IsFalse(b.AddRoomMode, "the mode ends after adding");
+        }
+
+        [UnityTest]
+        public IEnumerator PickingAPreset_ThenClickingARoom_AsksBeforeOverwriting()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+            b.AddRoom();
+            Place(b, EntityType.EnemyBasic, 3, 3);
+            b.SelectRoom("r1");
+            Assert.AreEqual("r1", b.CurrentRoomId);
+            string before = DungeonWriter.Write(b.Editor.Snapshot());
+
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.KeyDoorId));
+
+            // 시작점/출구가 있는 r1은 대화창 없이 이유를 알리고 모드는 유지한다.
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r1"));
+            Assert.IsFalse(b.DialogOpen);
+            StringAssert.Contains("start or goal", b.Message);
+            Assert.IsTrue(b.OverwritePresetMode);
+
+            // r2는 확인 대화창을 거친다. 취소하면 그대로이고 모드는 유지된다.
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r2"));
+            Assert.IsTrue(b.DialogOpen);
+            StringAssert.Contains("r2", b.Ui.Dialog.Message);
+            Assert.IsTrue(b.Ui.Dialog.InvokeCancel());
+            Assert.AreEqual(before, DungeonWriter.Write(b.Editor.Snapshot()));
+            Assert.AreEqual("r1", b.CurrentRoomId, "cancelling does not change the active room");
+            Assert.IsTrue(b.OverwritePresetMode);
+
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r2"));
+            Assert.IsTrue(b.Ui.Dialog.InvokeConfirm());
+            Assert.AreEqual(2, Room(b, "r2").Entities.Count);
+            Assert.IsTrue(Room(b, "r2").Entities.Any(e => e.Type == EntityType.DoorLocked));
+            Assert.AreEqual("r2", b.CurrentRoomId, "the overwritten room becomes active");
+            Assert.IsFalse(b.AddRoomMode, "the mode ends after overwriting");
+
+            Assert.IsTrue(b.Editor.Undo().Ok);
+            Assert.AreEqual(before, DungeonWriter.Write(b.Editor.Snapshot()), "one undo restores the room");
+        }
+
+        [UnityTest]
+        public IEnumerator PlainAddRoomMode_RoomClickStillSelectsTheRoom_AndMoveModeIsExclusive()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+            b.AddRoom();
+            Assert.AreEqual("r2", b.CurrentRoomId);
+            b.ToggleAddRoomMode();
+            Assert.IsFalse(b.OverwritePresetMode, "the plain Add Room button is not the preset mode");
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r1"));
+            Assert.AreEqual("r1", b.CurrentRoomId);
+            Assert.IsFalse(b.DialogOpen);
+
+            b.TogglePresetPopup();
+            Assert.IsTrue(b.Ui.Presets.InvokeItem(RoomPresets.GuardId));
+            Assert.IsTrue(b.OverwritePresetMode);
+            b.ToggleMoveRoomMode();
+            Assert.IsFalse(b.OverwritePresetMode);
+            Assert.IsTrue(b.MoveRoomMode);
         }
 
         [UnityTest]

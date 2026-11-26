@@ -28,7 +28,6 @@ namespace DBV.Unity
         private readonly EditorMinimap _minimap;
         private PresetPopup _popup;
         private ConfirmDialog _dialog;
-        private RawImage _presetThumb;
         private int _buttonCount;
 
         public EditorUi(EditorBootstrap host, Transform parent)
@@ -101,23 +100,6 @@ namespace DBV.Unity
             get { return _dialog; }
         }
 
-        /// <summary>프리셋 버튼에 보이는 현재 선택의 썸네일을 바꾼다(캐시가 소유한 텍스처, 여기서 파괴하지 않는다).</summary>
-        public void SetPresetThumbnail(Texture2D texture)
-        {
-            if (_presetThumb == null)
-            {
-                return;
-            }
-
-            _presetThumb.texture = texture;
-            _presetThumb.enabled = texture != null;
-            if (texture != null)
-            {
-                float scale = 22f / Mathf.Max(texture.width, texture.height) * 1f;
-                _presetThumb.rectTransform.sizeDelta = new Vector2(texture.width * scale, texture.height * scale);
-            }
-        }
-
         public int ButtonCount
         {
             get { return _buttonCount; }
@@ -186,8 +168,7 @@ namespace DBV.Unity
             AddAction("Room >", _host.NextRoom);
             AddAction("Add Room", _host.ToggleAddRoomMode);
             AddAction("Move Room", _host.ToggleMoveRoomMode);
-            AddPresetButton();
-            AddAction("Apply Preset", _host.RequestApplyPreset);
+            AddAction("Load Preset", _host.TogglePresetPopup);
             AddAction("Save as Preset", _host.SaveRoomAsPreset);
             AddAction("Delete Room", _host.RemoveCurrentRoom);
             AddAction("Undo", _host.Undo);
@@ -217,24 +198,6 @@ namespace DBV.Unity
                 case EntityType.BlockReset: return "Block Reset";
                 default: return type.ToString();
             }
-        }
-
-        /// <summary>프리셋 선택 버튼: 라벨과 현재 선택한 프리셋의 썸네일. 누르면 팝업이 열린다.</summary>
-        private void AddPresetButton()
-        {
-            GameObject go = MakeButton("Preset", _panel, new Vector2(CellW, CellH), _host.TogglePresetPopup);
-            _buttonCount++;
-            var thumb = new GameObject("Thumb");
-            thumb.transform.SetParent(go.transform, false);
-            _presetThumb = thumb.AddComponent<RawImage>();
-            _presetThumb.raycastTarget = false;
-            RectTransform tr = _presetThumb.rectTransform;
-            tr.anchorMin = new Vector2(1f, 0.5f);
-            tr.anchorMax = new Vector2(1f, 0.5f);
-            tr.pivot = new Vector2(1f, 0.5f);
-            tr.anchoredPosition = new Vector2(-4f, 0f);
-            tr.sizeDelta = new Vector2(22f, 22f);
-            _presetThumb.enabled = false;
         }
 
         private void AddTool(string label, ToolSelection selection)
