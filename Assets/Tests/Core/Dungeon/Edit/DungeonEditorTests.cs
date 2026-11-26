@@ -700,8 +700,20 @@ namespace DBV.Core.Tests.Dungeon.Edit
                 int rev = e.Revision;
 
                 EditResult res;
-                switch (r.Next(20))
+                switch (r.Next(22))
                 {
+                    case 20:
+                        // M5.3: 프리셋으로 방 추가(슬롯 지정/기본, 가끔 없는 프리셋)
+                        {
+                            RoomPreset p = r.Next(10) == 0 ? null : RoomPresets.BuiltIn[r.Next(RoomPresets.BuiltIn.Count)];
+                            res = r.Next(2) == 0 ? e.AddRoomFromPreset(p) : e.AddRoomFromPreset(p, r.Next(8) - 2, r.Next(4) - 1);
+                            break;
+                        }
+
+                    case 21:
+                        // M5.3: 기존 방에 프리셋 덮어쓰기(제약에 걸리면 거절, 알 수 없는 방도 섞는다)
+                        res = e.ApplyPresetToRoom(room, RoomPresets.BuiltIn[r.Next(RoomPresets.BuiltIn.Count)]);
+                        break;
                     case 17:
                         // M5.1: 슬롯을 지정한 방 추가(작은 범위로 좁혀 Occupied도 자주 나오게 한다). 범위 밖 값도 섞는다.
                         res = e.AddRoom(2 + r.Next(16), 2 + r.Next(12), r.Next(8) - 2, r.Next(5) == 0 ? 70 : r.Next(4) - 1);

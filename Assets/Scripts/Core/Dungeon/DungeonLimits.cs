@@ -25,6 +25,12 @@ namespace DBV.Core.Dungeon
         /// <summary>UTF-8 바이트 기준 파일 크기 한도(256 KB).</summary>
         public const int MaxFileBytes = 262144;
 
+        /// <summary>[임시] 프리셋 파일 크기 한도(64 KB). docs/specs/m5-3-room-preset.md §4.5.</summary>
+        public const int MaxPresetFileBytes = 65536;
+
+        /// <summary>[임시] 사용자 프리셋 최대 개수.</summary>
+        public const int MaxUserPresets = 30;
+
         /// <summary>JSON 중첩 깊이 한도. 최상위 객체가 1단계. 정상 파일은 약 8단계.</summary>
         public const int MaxJsonDepth = 16;
     }

@@ -18,6 +18,56 @@ namespace DBV.Core.Dungeon
         public static bool TryRead(string json, out DungeonData data, out List<ReadError> errors)
         {
             data = null;
+            JObject obj;
+            if (!ParseObject(json, DungeonLimits.MaxFileBytes, out obj, out errors))
+            {
+                return false;
+            }
+
+            DungeonData result = ReadDungeon(obj, errors);
+            if (errors.Count > 0)
+            {
+                return false;
+            }
+
+            data = result;
+            return true;
+        }
+
+        /// <summary>
+        /// 프리셋 파일 { "schemaVersion": 1, "room": { 방 형식 } }을 읽는다(docs/specs/m5-3-room-preset.md §4.5).
+        /// 던전과 같은 엄격한 읽기 규칙을 쓰고 크기 한도만 프리셋용이다. 의미 검증(RoomPresetValidator)은 호출하지 않는다.
+        /// </summary>
+        public static bool TryReadPreset(string json, out RoomData room, out List<ReadError> errors)
+        {
+            room = null;
+            JObject obj;
+            if (!ParseObject(json, DungeonLimits.MaxPresetFileBytes, out obj, out errors))
+            {
+                return false;
+            }
+
+            int version = Int(Get(obj, "schemaVersion", "", errors), "schemaVersion", errors);
+            RoomData result = ReadRoom(Get(obj, "room", "", errors), "room", errors);
+            Unknown(obj, "", errors, "schemaVersion", "room");
+            if (errors.Count > 0)
+            {
+                return false;
+            }
+
+            if (version != DungeonLimits.SupportedSchemaVersion)
+            {
+                Add(errors, ReadErrorCode.WrongFieldType, "schemaVersion", "unsupported preset schemaVersion");
+                return false;
+            }
+
+            room = result;
+            return true;
+        }
+
+        private static bool ParseObject(string json, int maxBytes, out JObject obj, out List<ReadError> errors)
+        {
+            obj = null;
             errors = new List<ReadError>();
 
             if (json == null)
@@ -26,10 +76,9 @@ namespace DBV.Core.Dungeon
                 return false;
             }
 
-            if (Encoding.UTF8.GetByteCount(json) > DungeonLimits.MaxFileBytes)
+            if (Encoding.UTF8.GetByteCount(json) > maxBytes)
             {
-                Add(errors, ReadErrorCode.FileTooLarge, "$",
-                    "file exceeds " + DungeonLimits.MaxFileBytes + " bytes");
+                Add(errors, ReadErrorCode.FileTooLarge, "$", "file exceeds " + maxBytes + " bytes");
                 return false;
             }
 
@@ -55,20 +104,13 @@ namespace DBV.Core.Dungeon
                 return false;
             }
 
-            var obj = root as JObject;
+            obj = root as JObject;
             if (obj == null)
             {
                 Add(errors, ReadErrorCode.NotAnObject, "$", "top-level value must be an object");
                 return false;
             }
 
-            DungeonData result = ReadDungeon(obj, errors);
-            if (errors.Count > 0)
-            {
-                return false;
-            }
-
-            data = result;
             return true;
         }
 

@@ -27,7 +27,19 @@ namespace DBV.Core.Dungeon.Edit
         InvalidLayout,
         LimitReached,
         /// <summary>block_reset은 밀기 블록의 초기 칸과 상하좌우로 인접할 수 없다(반대로 블록을 기둥 옆에 놓는 것도).</summary>
-        AdjacentBlockAndReset
+        AdjacentBlockAndReset,
+
+        /// <summary>프리셋 id가 없다(null 포함). docs/specs/m5-3-room-preset.md §4.8.</summary>
+        UnknownPreset,
+
+        /// <summary>프리셋이 RoomPresetValidator를 통과하지 못했다.</summary>
+        InvalidPreset,
+
+        /// <summary>덮어쓸 방의 칸이 링크 끝점으로 쓰인다.</summary>
+        RoomHasLinks,
+
+        /// <summary>덮어쓸 방의 스위치가 다른 방 엔티티를 가리키거나, 다른 방의 스위치가 이 방 엔티티를 가리킨다.</summary>
+        RoomHasExternalTargets
     }
 
     /// <summary>편집 명령 결과. 실패하면 상태는 바뀌지 않는다. NewId는 AddRoom/PlaceEntity가 만든 id, AutoLinkedId는 PlaceEntity가 자동으로 짝지은 상대 id(없으면 null).</summary>
@@ -132,7 +144,7 @@ namespace DBV.Core.Dungeon.Edit
             return e == null ? null : new EndpointData { Room = e.Room, Pos = e.Pos };
         }
 
-        private static RoomData CopyRoom(RoomData r)
+        internal static RoomData CopyRoom(RoomData r)
         {
             if (r == null)
             {

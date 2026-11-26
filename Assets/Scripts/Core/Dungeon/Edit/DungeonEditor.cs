@@ -479,6 +479,235 @@ namespace DBV.Core.Dungeon.Edit
             return Done(id);
         }
 
+        // ---- 방 프리셋 (docs/specs/m5-3-room-preset.md §4.4) ------------------------
+
+        /// <summary>프리셋으로 새 방을 추가한다. 슬롯은 AddRoom(w, h)와 같은 규칙으로 고른다.</summary>
+        public EditResult AddRoomFromPreset(RoomPreset preset)
+        {
+            EditResult check = CheckPreset(preset);
+            if (check != null)
+            {
+                return check;
+            }
+
+            GridPos slot;
+            if (!ChooseDefaultSlot(out slot))
+            {
+                return EditResult.Fail(EditError.InvalidLayout);
+            }
+
+            return InsertPresetRoom(preset, slot.X, slot.Y);
+        }
+
+        /// <summary>프리셋으로 지정한 슬롯에 새 방을 추가한다. 슬롯은 범위 안이고 비어 있어야 한다.</summary>
+        public EditResult AddRoomFromPreset(RoomPreset preset, int slotX, int slotY)
+        {
+            EditResult check = CheckPreset(preset);
+            if (check != null)
+            {
+                return check;
+            }
+
+            if (!DungeonLayout.InRange(slotX, slotY))
+            {
+                return EditResult.Fail(EditError.InvalidLayout);
+            }
+
+            if (SlotOwner(slotX, slotY, null) != null)
+            {
+                return EditResult.Fail(EditError.Occupied);
+            }
+
+            return InsertPresetRoom(preset, slotX, slotY);
+        }
+
+        /// <summary>
+        /// 기존 방의 크기, 타일, 엔티티를 프리셋 내용으로 통째로 바꾼다. 방 id와 슬롯은 유지한다.
+        /// 방 밖과 이어진 방(시작/출구, 링크 끝점, 방 밖과 이어진 스위치 대상)은 거절한다(§4.4 덮어쓰기 제약).
+        /// 스위치-도어 자동 연결은 쓰지 않는다.
+        /// </summary>
+        public EditResult ApplyPresetToRoom(string roomId, RoomPreset preset)
+        {
+            RoomData room = FindRoom(roomId);
+            if (room == null)
+            {
+                return EditResult.Fail(EditError.UnknownRoom);
+            }
+
+            EditResult check = CheckPreset(preset);
+            if (check != null)
+            {
+                return check;
+            }
+
+            if (_data.Start.Room == room.Id || _data.Goal.Room == room.Id)
+            {
+                return EditResult.Fail(EditError.RoomHasStartOrGoal);
+            }
+
+            foreach (LinkData l in _data.Links)
+            {
+                if (l.From.Room == room.Id || l.To.Room == room.Id)
+                {
+                    return EditResult.Fail(EditError.RoomHasLinks);
+                }
+            }
+
+            if (HasExternalTargets(room))
+            {
+                return EditResult.Fail(EditError.RoomHasExternalTargets);
+            }
+
+            Commit();
+            List<EntityData> entities = BuildPresetEntities(preset);
+            room.Size = preset.Room.Size;
+            room.Tiles = new List<string>(preset.Room.Tiles);
+            room.Entities = entities;
+            return Done(room.Id);
+        }
+
+        /// <summary>
+        /// 방을 프리셋 값으로 만든다(읽기 전용, 편집기 상태는 바뀌지 않는다). 시작/출구/링크/슬롯은 담지 않고
+        /// 방 밖을 가리키는 스위치 대상은 뺀다. 방이 없거나 id가 키로 쓸 수 없거나 결과가 검증을 통과하지 못하면 null.
+        /// </summary>
+        public RoomPreset CapturePreset(string roomId, string presetId)
+        {
+            RoomData room = FindRoom(roomId);
+            if (room == null || !StorageKey.IsValid(presetId))
+            {
+                return null;
+            }
+
+            RoomData copy = DungeonClone.CopyRoom(room);
+            copy.Id = presetId;
+            copy.Layout = null;
+            var inRoom = new HashSet<string>(StringComparer.Ordinal);
+            foreach (EntityData e in copy.Entities)
+            {
+                inRoom.Add(e.Id);
+            }
+
+            foreach (EntityData e in copy.Entities)
+            {
+                if (e.Params != null && e.Params.Targets != null)
+                {
+                    e.Params.Targets.RemoveAll(t => !inRoom.Contains(t));
+                }
+            }
+
+            var preset = new RoomPreset { Id = presetId, IsBuiltIn = false, Room = copy };
+            return RoomPresetValidator.IsValid(preset) ? preset : null;
+        }
+
+        private static EditResult CheckPreset(RoomPreset preset)
+        {
+            if (preset == null)
+            {
+                return EditResult.Fail(EditError.UnknownPreset);
+            }
+
+            return RoomPresetValidator.IsValid(preset) ? null : EditResult.Fail(EditError.InvalidPreset);
+        }
+
+        private EditResult InsertPresetRoom(RoomPreset preset, int slotX, int slotY)
+        {
+            if (_data.Rooms.Count >= DungeonLimits.MaxRooms)
+            {
+                return EditResult.Fail(EditError.TooManyRooms);
+            }
+
+            var ids = new List<string>();
+            foreach (RoomData r in _data.Rooms)
+            {
+                ids.Add(r.Id);
+            }
+
+            string id = "r" + NextNumber(ids, 'r');
+            Commit();
+            _data.Rooms.Add(new RoomData
+            {
+                Id = id,
+                Size = preset.Room.Size,
+                Layout = new LayoutData(slotX, slotY),
+                Tiles = new List<string>(preset.Room.Tiles),
+                Entities = BuildPresetEntities(preset)
+            });
+            return Done(id);
+        }
+
+        /// <summary>프리셋 엔티티를 던전 전체에서 유일한 새 id(e + 번호)로 복사한다. 스위치 대상도 새 id로 바꾼다. 순서는 프리셋에 적힌 순서(결정적).</summary>
+        private List<EntityData> BuildPresetEntities(RoomPreset preset)
+        {
+            var existing = new List<string>();
+            foreach (RoomData r in _data.Rooms)
+            {
+                foreach (EntityData e in r.Entities)
+                {
+                    existing.Add(e.Id);
+                }
+            }
+
+            int next = NextNumber(existing, 'e');
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (EntityData e in preset.Room.Entities)
+            {
+                map[e.Id] = "e" + next++;
+            }
+
+            var result = new List<EntityData>();
+            foreach (EntityData e in preset.Room.Entities)
+            {
+                EntityParams p = null;
+                if (e.Params != null)
+                {
+                    p = new EntityParams { Lock = e.Params.Lock };
+                    if (e.Params.Targets != null)
+                    {
+                        p.Targets = new List<string>();
+                        foreach (string t in e.Params.Targets)
+                        {
+                            p.Targets.Add(map[t]);
+                        }
+                    }
+                }
+
+                result.Add(new EntityData { Id = map[e.Id], Type = e.Type, Pos = e.Pos, Params = p });
+            }
+
+            return result;
+        }
+
+        /// <summary>이 방 스위치가 방 밖 엔티티를 가리키거나, 다른 방 스위치가 이 방 엔티티를 가리키는가.</summary>
+        private bool HasExternalTargets(RoomData room)
+        {
+            var inRoom = new HashSet<string>(StringComparer.Ordinal);
+            foreach (EntityData e in room.Entities)
+            {
+                inRoom.Add(e.Id);
+            }
+
+            foreach (RoomData r in _data.Rooms)
+            {
+                foreach (EntityData e in r.Entities)
+                {
+                    if (e.Params == null || e.Params.Targets == null)
+                    {
+                        continue;
+                    }
+
+                    foreach (string t in e.Params.Targets)
+                    {
+                        if (r == room ? !inRoom.Contains(t) : inRoom.Contains(t))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
         public EditResult RemoveRoom(string roomId)
         {
             RoomData room = FindRoom(roomId);

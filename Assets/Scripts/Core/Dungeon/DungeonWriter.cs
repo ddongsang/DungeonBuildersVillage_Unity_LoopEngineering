@@ -56,6 +56,24 @@ namespace DBV.Core.Dungeon
             return sb.ToString();
         }
 
+        /// <summary>프리셋 파일 { "schemaVersion": 1, "room": { ... } } (docs/specs/m5-3-room-preset.md §4.5). 방 형식은 던전과 같다.</summary>
+        public static string WritePreset(RoomData room)
+        {
+            if (room == null)
+            {
+                throw new ArgumentNullException("room");
+            }
+
+            var sb = new StringBuilder();
+            sb.Append("{\n");
+            Field(sb, 1, "schemaVersion", DungeonLimits.SupportedSchemaVersion.ToString(CultureInfo.InvariantCulture), true);
+            Pad(sb, 1);
+            sb.Append("\"room\": ");
+            WriteRoom(sb, 1, room);
+            sb.Append("\n}");
+            return sb.ToString();
+        }
+
         private static void WriteRoom(StringBuilder sb, int indent, RoomData r)
         {
             if (r == null)
