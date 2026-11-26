@@ -706,6 +706,10 @@ namespace DBV.Core.Tests.Dungeon.Edit
                         // M5.1: 슬롯을 지정한 방 추가(작은 범위로 좁혀 Occupied도 자주 나오게 한다). 범위 밖 값도 섞는다.
                         res = e.AddRoom(2 + r.Next(16), 2 + r.Next(12), r.Next(8) - 2, r.Next(5) == 0 ? 70 : r.Next(4) - 1);
                         break;
+                    case 19:
+                        // M5.2: 방 교환(알 수 없는 방 id도 가끔 섞는다)
+                        res = e.SwapRoomLayouts(room, r.Next(6) == 0 ? "zz" : Pick(r, roomIds));
+                        break;
                     case 18:
                         res = e.SetRoomLayout(room, r.Next(8) - 2, r.Next(5) == 0 ? -70 : r.Next(4) - 1);
                         break;

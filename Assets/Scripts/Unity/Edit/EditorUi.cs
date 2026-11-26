@@ -94,9 +94,9 @@ namespace DBV.Unity
             get { return _minimap; }
         }
 
-        public void SetMinimap(MinimapModel model, bool addMode)
+        public void SetMinimap(MinimapModel model, bool addMode, bool moveMode = false)
         {
-            _minimap.Rebuild(model, addMode);
+            _minimap.Rebuild(model, addMode, moveMode);
         }
 
         public void SetMinimapOffset(MinimapModel model)
@@ -146,6 +146,7 @@ namespace DBV.Unity
             AddAction("Room <", _host.PreviousRoom);
             AddAction("Room >", _host.NextRoom);
             AddAction("Add Room", _host.ToggleAddRoomMode);
+            AddAction("Move Room", _host.ToggleMoveRoomMode);
             AddAction("Delete Room", _host.RemoveCurrentRoom);
             AddAction("Undo", _host.Undo);
             AddAction("Redo", _host.Redo);

@@ -103,6 +103,96 @@ namespace DBV.Unity.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator MoveRoomMode_MovesToEmptySlot_UndoRestores_EscCancels()
+        {
+            var pointer = new FakePointer();
+            EditorBootstrap b = Boot(pointer);
+            yield return null;
+
+            Assert.IsFalse(b.MoveRoomMode);
+            b.ToggleMoveRoomMode();
+            Assert.IsTrue(b.MoveRoomMode);
+            Assert.Greater(b.Ui.Minimap.SlotButtonCount, 0);
+            Assert.IsFalse(b.Ui.Minimap.InvokeSlotButton(0, 0), "the active room's own slot is not a candidate");
+
+            pointer.CancelPressedThisFrame = true;
+            b.UpdateEditor();
+            pointer.CancelPressedThisFrame = false;
+            Assert.IsFalse(b.MoveRoomMode);
+            Assert.AreEqual(0, b.Ui.Minimap.SlotButtonCount);
+
+            b.ToggleMoveRoomMode();
+            Assert.IsTrue(b.Ui.Minimap.InvokeSlotButton(2, 1));
+            Assert.IsFalse(b.MoveRoomMode);
+            GridPos slot;
+            Assert.IsTrue(b.Editor.TryGetRoomLayout("r1", out slot));
+            Assert.AreEqual(new GridPos(2, 1), slot);
+
+            b.Undo();
+            Assert.IsTrue(b.Editor.TryGetRoomLayout("r1", out slot));
+            Assert.AreEqual(new GridPos(0, 0), slot);
+        }
+
+        [UnityTest]
+        public IEnumerator MoveRoomMode_ClickingAnotherRoomSwaps_AsOneUndoStep_AndModesAreExclusive()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+
+            b.AddRoomAtSlot(3, 1); // r2, 활성
+            b.SelectRoom("r1");
+            GridPos s1;
+            GridPos s2;
+            Assert.IsTrue(b.Editor.TryGetRoomLayout("r1", out s1));
+            Assert.IsTrue(b.Editor.TryGetRoomLayout("r2", out s2));
+
+            // 이동 모드가 아닐 때 방 사각형 클릭은 방 전환이다.
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r2"));
+            Assert.AreEqual("r2", b.CurrentRoomId);
+            b.SelectRoom("r1");
+
+            b.ToggleAddRoomMode();
+            b.ToggleMoveRoomMode();
+            Assert.IsTrue(b.MoveRoomMode);
+            Assert.IsFalse(b.AddRoomMode, "turning one mode on turns the other off");
+            b.ToggleAddRoomMode();
+            Assert.IsTrue(b.AddRoomMode);
+            Assert.IsFalse(b.MoveRoomMode);
+            b.ToggleMoveRoomMode();
+
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r1"), "clicking the active room does nothing");
+            Assert.IsTrue(b.MoveRoomMode);
+            Assert.IsTrue(b.Ui.Minimap.InvokeRoomButton("r2"));
+            Assert.IsFalse(b.MoveRoomMode);
+            Assert.AreEqual("r1", b.CurrentRoomId, "the active room stays the same");
+            GridPos n1;
+            GridPos n2;
+            b.Editor.TryGetRoomLayout("r1", out n1);
+            b.Editor.TryGetRoomLayout("r2", out n2);
+            Assert.AreEqual(s2, n1);
+            Assert.AreEqual(s1, n2);
+
+            b.Undo();
+            b.Editor.TryGetRoomLayout("r1", out n1);
+            b.Editor.TryGetRoomLayout("r2", out n2);
+            Assert.AreEqual(s1, n1);
+            Assert.AreEqual(s2, n2);
+        }
+
+        [UnityTest]
+        public IEnumerator MoveRoomMode_TestPlayTurnsItOff()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+
+            b.ToggleMoveRoomMode();
+            Assert.IsTrue(b.MoveRoomMode);
+            Assert.IsTrue(b.BeginTestPlay(null));
+            Assert.IsFalse(b.MoveRoomMode);
+            b.EndTestPlay();
+        }
+
+        [UnityTest]
         public IEnumerator PointerPicksTheRoomUnderTheCursor_InAnotherSlot()
         {
             var pointer = new FakePointer();

@@ -367,6 +367,28 @@ namespace DBV.Core.Dungeon.Edit
             return Done();
         }
 
+        /// <summary>두 방의 슬롯을 맞바꾼다. 같은 방이면 상태 변화 없는 성공. 실행 취소는 한 단계.</summary>
+        public EditResult SwapRoomLayouts(string roomIdA, string roomIdB)
+        {
+            RoomData a = FindRoom(roomIdA);
+            RoomData b = FindRoom(roomIdB);
+            if (a == null || b == null)
+            {
+                return EditResult.Fail(EditError.UnknownRoom);
+            }
+
+            if (a == b)
+            {
+                return EditResult.Success();
+            }
+
+            Commit();
+            LayoutData tmp = a.Layout;
+            a.Layout = b.Layout;
+            b.Layout = tmp;
+            return Done();
+        }
+
         private static EditResult CheckNewRoom(int w, int h)
         {
             if (w < MinRoomSize || w > DungeonLimits.MaxRoomWidth || h < MinRoomSize || h > DungeonLimits.MaxRoomHeight)

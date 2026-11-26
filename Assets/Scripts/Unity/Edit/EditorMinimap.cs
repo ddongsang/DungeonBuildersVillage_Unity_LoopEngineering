@@ -203,7 +203,7 @@ namespace DBV.Unity
         }
 
         /// <summary>모델대로 다시 그린다. 슬롯 경계를 넘거나 편집으로 내용이 바뀔 때만 부른다.</summary>
-        public void Rebuild(MinimapModel model, bool addMode)
+        public void Rebuild(MinimapModel model, bool addMode, bool moveMode = false)
         {
             Clear(_content);
             Clear(_labels);
@@ -218,14 +218,14 @@ namespace DBV.Unity
             _showNames = _cell >= MinNameCell;
             SetOffset(model);
 
-            if (addMode)
+            if (addMode || moveMode)
             {
                 foreach (MiniSlot s in model.EmptySlots)
                 {
                     int sx = s.SlotX;
                     int sy = s.SlotY;
                     Vector2 at = GridPos(sx - model.BaseX, sy - model.BaseY);
-                    GameObject b = MakeButton("+", _content, at, _cell - 2f, SlotColor, () => _host.AddRoomAtSlot(sx, sy));
+                    GameObject b = MakeButton("+", _content, at, _cell - 2f, SlotColor, moveMode ? (Action)(() => _host.MoveRoomToSlot(sx, sy)) : () => _host.AddRoomAtSlot(sx, sy));
                     if (_showNames)
                     {
                         AddLabel(Project(at.x, at.y), "+");
@@ -256,7 +256,7 @@ namespace DBV.Unity
             {
                 string id = r.Id;
                 Vector2 at = GridPos(r.SlotX - model.BaseX, r.SlotY - model.BaseY);
-                GameObject b = MakeButton(id, _content, at, _cell - RoomInset * 2f, r.Active ? ActiveColor : RoomColor, () => _host.SelectRoom(id));
+                GameObject b = MakeButton(id, _content, at, _cell - RoomInset * 2f, r.Active ? ActiveColor : RoomColor, () => _host.OnMinimapRoomClicked(id));
                 if (_showNames)
                 {
                     AddLabel(Project(at.x, at.y), id);

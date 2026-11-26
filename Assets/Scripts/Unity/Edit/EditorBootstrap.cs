@@ -69,6 +69,9 @@ namespace DBV.Unity
         /// <summary>방 추가 모드: 미니맵의 빈 슬롯(+)을 눌러 방을 만든다.</summary>
         public bool AddRoomMode { get; private set; }
 
+        /// <summary>방 이동 모드(M5.2): 미니맵의 빈 슬롯(+)이면 활성 방이 이동하고, 다른 방이면 두 방이 자리를 바꾼다.</summary>
+        public bool MoveRoomMode { get; private set; }
+
         public MinimapModel Minimap { get; private set; }
 
         public EditorCameraRig CameraRig { get { return _rig; } }
@@ -261,6 +264,10 @@ namespace DBV.Unity
                 {
                     CancelAddRoomMode();
                 }
+                else if (MoveRoomMode)
+                {
+                    CancelMoveRoomMode();
+                }
                 else
                 {
                     Tools.Cancel();
@@ -425,6 +432,7 @@ namespace DBV.Unity
         public void ToggleAddRoomMode()
         {
             AddRoomMode = !AddRoomMode;
+            MoveRoomMode = false;
             Message = AddRoomMode ? "Pick a + slot on the minimap (Esc cancels)" : string.Empty;
             _statusDirty = true;
             Refresh();
@@ -441,6 +449,89 @@ namespace DBV.Unity
             Message = string.Empty;
             _statusDirty = true;
             Refresh();
+        }
+
+        /// <summary>방 이동 모드를 켜고 끈다. 옮길 빈 슬롯도 맞바꿀 다른 방도 없으면 켜지 않고 알린다.</summary>
+        public void ToggleMoveRoomMode()
+        {
+            if (MoveRoomMode)
+            {
+                CancelMoveRoomMode();
+                return;
+            }
+
+            MinimapModel probe = MinimapLayout.Build(CurrentData(), CurrentRoomId, _miniPanX, _miniPanY, true, EditorMinimap.BoxWidth, MinimapCell);
+            if (probe.EmptySlots.Count == 0 && Editor.RoomIds().Count < 2)
+            {
+                Message = "No slot or room to move to";
+                _statusDirty = true;
+                Refresh();
+                return;
+            }
+
+            MoveRoomMode = true;
+            AddRoomMode = false;
+            Message = "Pick a + slot or another room on the minimap (Esc cancels)";
+            _statusDirty = true;
+            Refresh();
+        }
+
+        public void CancelMoveRoomMode()
+        {
+            if (!MoveRoomMode)
+            {
+                return;
+            }
+
+            MoveRoomMode = false;
+            Message = string.Empty;
+            _statusDirty = true;
+            Refresh();
+        }
+
+        /// <summary>이동 모드에서 미니맵에서 고른 빈 슬롯으로 활성 방을 옮긴다. 성공하면 이동 모드가 끝난다.</summary>
+        public EditResult MoveRoomToSlot(int slotX, int slotY)
+        {
+            EditResult r = Editor.SetRoomLayout(CurrentRoomId, slotX, slotY);
+            if (r.Ok)
+            {
+                MoveRoomMode = false;
+                FocusRoom(CurrentRoomId, false);
+            }
+
+            Report(r, "Move room");
+            return r;
+        }
+
+        /// <summary>이동 모드에서 활성 방과 다른 방의 슬롯을 맞바꾼다. 성공하면 이동 모드가 끝난다. 활성 방 자신이면 아무것도 안 한다.</summary>
+        public EditResult SwapWithRoom(string roomId)
+        {
+            if (roomId == CurrentRoomId)
+            {
+                return EditResult.Success();
+            }
+
+            EditResult r = Editor.SwapRoomLayouts(CurrentRoomId, roomId);
+            if (r.Ok)
+            {
+                MoveRoomMode = false;
+                FocusRoom(CurrentRoomId, false);
+            }
+
+            Report(r, "Swap rooms");
+            return r;
+        }
+
+        /// <summary>미니맵 방 사각형 클릭: 이동 모드면 교환, 아니면 그 방을 활성화한다.</summary>
+        public void OnMinimapRoomClicked(string roomId)
+        {
+            if (MoveRoomMode)
+            {
+                SwapWithRoom(roomId);
+                return;
+            }
+
+            SelectRoom(roomId);
         }
 
         /// <summary>미니맵에서 고른 빈 슬롯에 방을 만든다. 성공하면 방 추가 모드가 끝나고 새 방이 활성 방이 된다.</summary>
@@ -685,6 +776,7 @@ namespace DBV.Unity
             Mode = EditorMode.TestPlay;
             Tools.Cancel();
             AddRoomMode = false;
+            MoveRoomMode = false;
             _view.SetActive(false);
             if (_ui != null)
             {
@@ -745,6 +837,7 @@ namespace DBV.Unity
             Tools.Select(previous);
             Proof = proof;
             AddRoomMode = false;
+            MoveRoomMode = false;
             _miniPanX = 0;
             _miniPanY = 0;
             _miniKey = null;
@@ -903,7 +996,7 @@ namespace DBV.Unity
                 return;
             }
 
-            Minimap = MinimapLayout.Build(CurrentData(), CurrentRoomId, _miniPanX, _miniPanY, AddRoomMode, EditorMinimap.BoxWidth, MinimapCell);
+            Minimap = MinimapLayout.Build(CurrentData(), CurrentRoomId, _miniPanX, _miniPanY, AddRoomMode || MoveRoomMode, EditorMinimap.BoxWidth, MinimapCell);
             // 범위 밖으로 쌓인 이동량은 버려서, 끝에서 반대로 끌었을 때 바로 반응하게 한다.
             _miniPanX = Minimap.PanX;
             _miniPanY = Minimap.PanY;
@@ -913,7 +1006,7 @@ namespace DBV.Unity
             }
 
             // 슬롯 경계를 넘지 않은 드래그는 소수 오프셋만 바꾼다(다시 만들지 않는다).
-            string key = _editorSerial + "|" + Editor.Revision + "|" + CurrentRoomId + "|" + AddRoomMode + "|" + Minimap.StructureKey(AddRoomMode);
+            string key = _editorSerial + "|" + Editor.Revision + "|" + CurrentRoomId + "|" + AddRoomMode + "|" + MoveRoomMode + "|" + Minimap.StructureKey(AddRoomMode || MoveRoomMode);
             if (key == _miniKey)
             {
                 _ui.SetMinimapOffset(Minimap);
@@ -921,7 +1014,7 @@ namespace DBV.Unity
             }
 
             _miniKey = key;
-            _ui.SetMinimap(Minimap, AddRoomMode);
+            _ui.SetMinimap(Minimap, AddRoomMode, MoveRoomMode);
         }
 
         private void RefreshPending()

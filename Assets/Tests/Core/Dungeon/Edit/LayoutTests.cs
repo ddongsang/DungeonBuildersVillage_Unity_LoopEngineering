@@ -303,6 +303,56 @@ namespace DBV.Core.Tests.Dungeon.Edit
         }
 
         [Test]
+        public void SwapRoomLayouts_SwapsSlotsAndKeepsContent()
+        {
+            DungeonEditor e = EditUtil.New();
+            EditUtil.AssertOk(e.AddRoom(5, 5, 3, 4)); // r2
+            GridPos s1;
+            GridPos s2;
+            e.TryGetRoomLayout("r1", out s1);
+            string tilesBefore = EditUtil.Json(e);
+            EditUtil.AssertOk(e.SwapRoomLayouts("r1", "r2"));
+            GridPos n1;
+            GridPos n2;
+            e.TryGetRoomLayout("r1", out n1);
+            e.TryGetRoomLayout("r2", out n2);
+            e.TryGetRoomLayout("r2", out s2);
+            Assert.AreEqual(new GridPos(3, 4), n1);
+            Assert.AreEqual(s1, n2);
+            Assert.AreNotEqual(tilesBefore, EditUtil.Json(e));
+            Assert.AreEqual(0, e.Validate().Count);
+            EditUtil.AssertInvariants(e);
+        }
+
+        [Test]
+        public void SwapRoomLayouts_SameRoomIsNoOp_AndUnknownFailsAtomically()
+        {
+            DungeonEditor e = EditUtil.New();
+            EditUtil.AssertOk(e.AddRoom(5, 5));
+            int rev = e.Revision;
+            EditUtil.AssertOk(e.SwapRoomLayouts("r2", "r2"));
+            Assert.AreEqual(rev, e.Revision);
+            EditUtil.AssertFailsAtomically(e, () => e.SwapRoomLayouts("r1", "zz"), EditError.UnknownRoom);
+            EditUtil.AssertFailsAtomically(e, () => e.SwapRoomLayouts("zz", "r1"), EditError.UnknownRoom);
+            EditUtil.AssertFailsAtomically(e, () => e.SwapRoomLayouts(null, "r1"), EditError.UnknownRoom);
+            EditUtil.AssertFailsAtomically(e, () => e.SwapRoomLayouts("r1", null), EditError.UnknownRoom);
+        }
+
+        [Test]
+        public void SwapRoomLayouts_UndoRedoIsOneStep()
+        {
+            DungeonEditor e = EditUtil.New();
+            EditUtil.AssertOk(e.AddRoom(5, 5, 3, 3));
+            string j1 = EditUtil.Json(e);
+            EditUtil.AssertOk(e.SwapRoomLayouts("r1", "r2"));
+            string j2 = EditUtil.Json(e);
+            EditUtil.AssertOk(e.Undo());
+            Assert.AreEqual(j1, EditUtil.Json(e));
+            EditUtil.AssertOk(e.Redo());
+            Assert.AreEqual(j2, EditUtil.Json(e));
+        }
+
+        [Test]
         public void RemoveRoom_FreesItsSlot()
         {
             DungeonEditor e = EditUtil.New();
