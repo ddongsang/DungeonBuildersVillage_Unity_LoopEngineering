@@ -4,7 +4,7 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M1~M5, M5.1, M4.1, M5.2 구현과 수동 점검 완료. M5.2(방 이동/교환 UI)는 `Move Room` 모드에서 빈 슬롯으로 이동하거나 다른 방과 자리를 바꾼다. 명세 `m5-2-room-move.md`는 아직 `docs/specs/`에 있고 점검이 끝났으니 `_archive/`로 옮길 수 있다(M1~M5.1, M4.1은 보관 완료). 마무리 확인 훅(`.claude/hooks/require-end-of-day.ps1`)은 시험을 마쳤다(차단 확인). 남은 것: 던전 확장 싱크 설계, 방 프리셋(Next up 참고).
+M1~M5, M5.1, M4.1, M5.2 구현과 수동 점검 완료. M5.2(방 이동/교환 UI)는 `Move Room` 모드에서 빈 슬롯으로 이동하거나 다른 방과 자리를 바꾼다. 명세는 `docs/specs/_archive/`로 보관했다(M1~M5.1, M4.1, M5.2 모두 보관 완료). 마무리 확인 훅(`.claude/hooks/require-end-of-day.ps1`)은 시험을 마쳤다(차단 확인). 남은 것: 던전 확장 싱크 설계, 방 프리셋(Next up 참고).
 
 ## Recently done
 - 2026-11-26: M5.2 방 이동/교환 UI(대화 모드). 명세 `m5-2-room-move.md` 작성(방 교환 포함). Core `DungeonEditor.SwapRoomLayouts`(실행 취소 한 단계, 같은 방 no-op, 알 수 없는 방 `UnknownRoom`으로 원자적 실패). Unity `EditorBootstrap.MoveRoomMode`/`ToggleMoveRoomMode`/`MoveRoomToSlot`/`SwapWithRoom`/`OnMinimapRoomClicked`, `EditorMinimap.Rebuild`의 이동 모드 분기, `EditorUi`의 `Move Room` 버튼. 이동 모드에서 빈 슬롯(+)은 이동, 다른 방은 교환, `Esc`/테스트 플레이/편집기 교체 때 꺼짐, `Room <`/`Room >`는 모드 유지, 추가 모드와 상호 배타. `MinimapLayout`은 변경 없음(활성 방 슬롯은 이미 점유라 후보에서 빠짐). 검증: `test-core.ps1` 657/657(+3 Core, 무작위 편집 테스트에 교환 추가), EditMode 741/741, PlayMode 35/35(새 시나리오 3개, exit 0), 사용자가 에디터에서 직접 점검해 이상 없음. 기존 테스트 기대값 변경 없음.
@@ -16,7 +16,6 @@ M1~M5, M5.1, M4.1, M5.2 구현과 수동 점검 완료. M5.2(방 이동/교환 U
 - 2026-11-23: M5 수동 점검 완료(대화 모드). 폭탄/폭탄벽/적/보스 포함 동작 확인. 점검 중 진행 중인 링크/스위치 작업이 방 전환 때 취소되던 문제를 고침(`EditorBootstrap`, PlayMode 14/14). 쿼터뷰에 맞춰 키 배치를 45° 회전(`IPlayerInput`, 카메라 요 변경은 탑다운 느낌이라 보류). 결정: 방 `layout` 파일 저장, 스위치-도어 자동 연결 1:1(던전 전체, 먼저 놓은 것부터), 모든 방 동시 그리기, Pan 도구 + 핀치/휠 + 두 손가락 이동, 미니맵으로 아무 빈 슬롯에 방 추가, 방 프리셋은 별도 마일스톤. `m5-1-editor-ux.md` 초안 작성.
 
 ## Next up
-- [ ] 명세 `docs/specs/m5-2-room-move.md`를 `docs/specs/_archive/`로 보관(경로 참조 갱신)
 - [ ] 방 프리셋(별도 마일스톤, 방 이동/교환은 M5.2에서 끝남)
 - [ ] 던전 확장 싱크 설계(낭비 봇 소비 비율 재적용 조건, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] 첫 무인 루프에서 남은 프롬프트 확인 후 Bash/PowerShell 허용 목록 보강(`Set-Location ...; powershell -File ...`처럼 이어 붙인 명령이 규칙에 안 맞았을 가능성). `.claude/**`가 deny라 사용자가 직접 편집
