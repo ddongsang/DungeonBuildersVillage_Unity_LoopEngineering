@@ -75,7 +75,7 @@
 
 ## 6. 검증 데이터
 - 유효 샘플: 기존 `Assets/Tests/Core/Samples/dungeon/`의 해결 가능 샘플 + 최대 크기에 가까운 던전(방 30개) 1개를 증명과 함께 내보내고 가져온다.
-- **거부 목록**(각각 기대 오류): 빈 문자열/공백(`UnknownFormat`), `DBV2:`(`UnknownFormat`), 잘못된 base64url 문자(`BadEncoding`), 깨진 GZip(`BadEncoding`), 한도 초과 코드 길이(`TooLarge`), 압축 폭탄(`TooLarge`), 봉투에 알 수 없는 필드/버전 2/`dungeon` 누락/`proof` 누락(`BadEnvelope`), 안쪽 던전의 알 수 없는 필드·한도 초과·깊은 중첩(`InvalidDungeon`), 구조 오류(벽 위 시작 등, `InvalidDungeon`), 풀 수 없는 던전 + 그럴듯한 증명(`NotSolvable`), 풀 수 있는 던전 + 다른 던전의 증명/한 수 바꾼 증명/클리어 못 하는 증명/뒤에 이동이 붙은 증명(`NotCleared`), `proof`가 한도(`MaxMoves`) 초과(`BadEnvelope` 또는 `NotCleared` 중 기존 `ProofReadError` 매핑을 따름), 던전 `id`에 `../`나 경로 문자가 있어도 **키는 해시라 안전**(성공하고 저장 경로가 저장소 밖으로 나가지 않음). 해시 시험: 증명만 다른 두 봉투는 같은 키, 던전을 한 칸만 바꾸면 다른 키, 해시는 고정 입력의 골든 값과 일치.
+- **거부 목록**(각각 기대 오류): 빈 문자열/공백(`UnknownFormat`), `DBV2:`(`UnknownFormat`), 잘못된 base64url 문자(`BadEncoding`), 깨진 GZip(`BadEncoding`), 한도 초과 코드 길이(`TooLarge`), 압축 폭탄(`TooLarge`), 봉투에 알 수 없는 필드/버전 2/`dungeon` 누락/`proof` 누락(`BadEnvelope`), 안쪽 던전의 알 수 없는 필드·한도 초과(`InvalidDungeon`), 깊은 중첩(봉투 스캔이 먼저 걸러 `BadEnvelope`; 던전은 봉투 안이라 중첩 한도가 한 단계 더 빡빡하다), 구조 오류(벽 위 시작 등, `InvalidDungeon`), 풀 수 없는 던전 + 그럴듯한 증명(`NotSolvable`), 풀 수 있는 던전 + 다른 던전의 증명/한 수 바꾼 증명/클리어 못 하는 증명/뒤에 이동이 붙은 증명(`NotCleared`), `proof`가 한도(`MaxMoves`) 초과(`BadEnvelope` 또는 `NotCleared` 중 기존 `ProofReadError` 매핑을 따름), 던전 `id`에 `../`나 경로 문자가 있어도 **키는 해시라 안전**(성공하고 저장 경로가 저장소 밖으로 나가지 않음). 해시 시험: 증명만 다른 두 봉투는 같은 키, 던전을 한 칸만 바꾸면 다른 키, 해시는 고정 입력의 골든 값과 일치.
 - **불변식**: (1) 가져오기는 Ledger를 쓰지 않는다. (2) 거부된 입력은 저장소를 바꾸지 않는다. (3) 같은 입력은 같은 키와 같은 결과(결정성, 같은 입력 두 번 = 저장소에 1개). (4) 내보내기는 저장소를 바꾸지 않는다. (5) 어떤 입력도 예외를 밖으로 내지 않는다.
 
 ## 7. [임시] 값
