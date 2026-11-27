@@ -808,7 +808,7 @@ namespace DBV.Unity
             return r;
         }
 
-        // ---- 방 프리셋 (docs/specs/m5-3-room-preset.md) ----
+        // ---- 방 프리셋 (docs/specs/_archive/m5-3-room-preset.md) ----
 
         /// <summary>확인 대화창이 떠 있는가. 떠 있는 동안 뒤쪽 편집/카메라 입력은 막힌다.</summary>
         public bool DialogOpen

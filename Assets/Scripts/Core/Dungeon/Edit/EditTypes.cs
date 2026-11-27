@@ -29,7 +29,7 @@ namespace DBV.Core.Dungeon.Edit
         /// <summary>block_reset은 밀기 블록의 초기 칸과 상하좌우로 인접할 수 없다(반대로 블록을 기둥 옆에 놓는 것도).</summary>
         AdjacentBlockAndReset,
 
-        /// <summary>프리셋 id가 없다(null 포함). docs/specs/m5-3-room-preset.md §4.8.</summary>
+        /// <summary>프리셋 id가 없다(null 포함). docs/specs/_archive/m5-3-room-preset.md §4.8.</summary>
         UnknownPreset,
 
         /// <summary>프리셋이 RoomPresetValidator를 통과하지 못했다.</summary>

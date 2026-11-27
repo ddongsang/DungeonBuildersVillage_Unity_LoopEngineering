@@ -56,7 +56,7 @@ namespace DBV.Core.Dungeon
             return sb.ToString();
         }
 
-        /// <summary>프리셋 파일 { "schemaVersion": 1, "room": { ... } } (docs/specs/m5-3-room-preset.md §4.5). 방 형식은 던전과 같다.</summary>
+        /// <summary>프리셋 파일 { "schemaVersion": 1, "room": { ... } } (docs/specs/_archive/m5-3-room-preset.md §4.5). 방 형식은 던전과 같다.</summary>
         public static string WritePreset(RoomData room)
         {
             if (room == null)

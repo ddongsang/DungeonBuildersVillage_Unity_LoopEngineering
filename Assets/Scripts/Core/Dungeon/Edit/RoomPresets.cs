@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace DBV.Core.Dungeon.Edit
 {
     /// <summary>
-    /// 내장 방 프리셋 (docs/specs/m5-3-room-preset.md §4.6). 크기와 배치는 모두 [임시]이고 내용은 사람 소유다.
+    /// 내장 방 프리셋 (docs/specs/_archive/m5-3-room-preset.md §4.6). 크기와 배치는 모두 [임시]이고 내용은 사람 소유다.
     /// 새 항목은 RoomPresetValidator를 통과해야 한다(테스트가 전부 검사한다). 기존 항목 수치는 바꾸지 않는다.
     /// </summary>
     public static class RoomPresets

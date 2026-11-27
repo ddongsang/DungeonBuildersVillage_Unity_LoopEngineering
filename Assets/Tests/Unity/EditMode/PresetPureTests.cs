@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m5-3-room-preset.md §6: 썸네일 픽셀/텍스처 캐시, ArtManifest 색, 파일 저장소.</summary>
+    /// <summary>docs/specs/_archive/m5-3-room-preset.md §6: 썸네일 픽셀/텍스처 캐시, ArtManifest 색, 파일 저장소.</summary>
     public class PresetPureTests
     {
         // ---- ArtManifest 썸네일 색 ----

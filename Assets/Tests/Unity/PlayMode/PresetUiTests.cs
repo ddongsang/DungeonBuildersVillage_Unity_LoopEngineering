@@ -12,7 +12,7 @@ using CoreResources = DBV.Core.Economy.Resources;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/m5-3-room-preset.md §6 PlayMode: 프리셋 팝업/탭/선택, Add Room과 + 슬롯이 선택 프리셋을 씀,
+    /// docs/specs/_archive/m5-3-room-preset.md §6 PlayMode: 프리셋 팝업/탭/선택, Add Room과 + 슬롯이 선택 프리셋을 씀,
     /// 프리셋 모드(미니맵의 기존 방 덮어쓰기)의 제약 메시지와 확인 대화창, Save as Preset, 삭제 대화창, 실행 취소, 편집기 교체 때 복귀.
     /// 가짜 포인터와 메모리 저장소를 쓴다(디스크에 쓰지 않는다).
     /// </summary>

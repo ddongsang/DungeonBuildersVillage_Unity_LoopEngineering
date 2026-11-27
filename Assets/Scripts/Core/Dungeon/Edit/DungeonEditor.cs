@@ -479,7 +479,7 @@ namespace DBV.Core.Dungeon.Edit
             return Done(id);
         }
 
-        // ---- 방 프리셋 (docs/specs/m5-3-room-preset.md §4.4) ------------------------
+        // ---- 방 프리셋 (docs/specs/_archive/m5-3-room-preset.md §4.4) ------------------------
 
         /// <summary>프리셋으로 새 방을 추가한다. 슬롯은 AddRoom(w, h)와 같은 규칙으로 고른다.</summary>
         public EditResult AddRoomFromPreset(RoomPreset preset)

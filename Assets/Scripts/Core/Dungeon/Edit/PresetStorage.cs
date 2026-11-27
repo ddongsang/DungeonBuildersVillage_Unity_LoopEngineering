@@ -4,7 +4,7 @@ using System.Text;
 
 namespace DBV.Core.Dungeon.Edit
 {
-    /// <summary>사용자 프리셋 저장소 (docs/specs/m5-3-room-preset.md §4.5). 키는 StorageKey 규칙. 구현은 예외 대신 false를 돌려준다.</summary>
+    /// <summary>사용자 프리셋 저장소 (docs/specs/_archive/m5-3-room-preset.md §4.5). 키는 StorageKey 규칙. 구현은 예외 대신 false를 돌려준다.</summary>
     public interface IPresetStorage
     {
         bool TryWrite(string key, string json);

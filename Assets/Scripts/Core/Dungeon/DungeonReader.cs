@@ -35,7 +35,7 @@ namespace DBV.Core.Dungeon
         }
 
         /// <summary>
-        /// 프리셋 파일 { "schemaVersion": 1, "room": { 방 형식 } }을 읽는다(docs/specs/m5-3-room-preset.md §4.5).
+        /// 프리셋 파일 { "schemaVersion": 1, "room": { 방 형식 } }을 읽는다(docs/specs/_archive/m5-3-room-preset.md §4.5).
         /// 던전과 같은 엄격한 읽기 규칙을 쓰고 크기 한도만 프리셋용이다. 의미 검증(RoomPresetValidator)은 호출하지 않는다.
         /// </summary>
         public static bool TryReadPreset(string json, out RoomData room, out List<ReadError> errors)

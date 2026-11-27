@@ -126,7 +126,7 @@ namespace DBV.Unity
             }
         }
 
-        // ---- 프리셋 썸네일 색 (docs/specs/m5-3-room-preset.md §4.7). 모두 [임시]. 3D 오브젝트가 아니라 칸 색이라 Specs와 따로 둔다.
+        // ---- 프리셋 썸네일 색 (docs/specs/_archive/m5-3-room-preset.md §4.7). 모두 [임시]. 3D 오브젝트가 아니라 칸 색이라 Specs와 따로 둔다.
 
         private static readonly Dictionary<ThumbCell, string> ThumbIds = new Dictionary<ThumbCell, string>
         {

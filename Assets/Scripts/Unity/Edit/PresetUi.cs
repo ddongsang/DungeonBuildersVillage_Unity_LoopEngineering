@@ -91,7 +91,7 @@ namespace DBV.Unity
     }
 
     /// <summary>
-    /// 확인 대화창 (docs/specs/m5-3-room-preset.md §4.7 6번). 화면 가운데에 뜨는 작은 모달: 설명, 썸네일, 취소 / 실행 버튼.
+    /// 확인 대화창 (docs/specs/_archive/m5-3-room-preset.md §4.7 6번). 화면 가운데에 뜨는 작은 모달: 설명, 썸네일, 취소 / 실행 버튼.
     /// 뒤쪽 입력은 화면 전체를 덮는 막(raycast)이 막는다. Esc 처리는 호스트가 Cancel을 부른다. 규칙은 갖지 않는다.
     /// </summary>
     public sealed class ConfirmDialog
@@ -241,7 +241,7 @@ namespace DBV.Unity
     }
 
     /// <summary>
-    /// 프리셋 선택 팝업 (docs/specs/m5-3-room-preset.md §4.7 1번). 탭(Built-in / Custom) + 썸네일 스크롤 격자.
+    /// 프리셋 선택 팝업 (docs/specs/_archive/m5-3-room-preset.md §4.7 1번). 탭(Built-in / Custom) + 썸네일 스크롤 격자.
     /// 썸네일을 누르면 선택, Custom 탭의 작은 x는 삭제 요청이다. 규칙은 갖지 않고 EditorBootstrap의 공개 메서드만 부른다.
     /// </summary>
     public sealed class PresetPopup

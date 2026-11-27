@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 프리셋 썸네일 픽셀 계산과 텍스처 캐시 (docs/specs/m5-3-room-preset.md §4.7). 이미지 파일은 쓰지 않고 칸 종류 격자
+    /// 프리셋 썸네일 픽셀 계산과 텍스처 캐시 (docs/specs/_archive/m5-3-room-preset.md §4.7). 이미지 파일은 쓰지 않고 칸 종류 격자
     /// (Core의 PresetThumbnail)를 칸당 PixelsPerCell 픽셀의 색 점으로 칠한다. 색은 ArtManifest의 thumb.* ID로만 정한다.
     /// </summary>
     public static class PresetThumbnails

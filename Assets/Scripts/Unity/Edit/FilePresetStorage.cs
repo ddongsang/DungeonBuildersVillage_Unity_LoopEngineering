@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 사용자 프리셋 로컬 파일 저장소: {root}/dbv_{key}.json (docs/specs/m5-3-room-preset.md §4.5).
+    /// 사용자 프리셋 로컬 파일 저장소: {root}/dbv_{key}.json (docs/specs/_archive/m5-3-room-preset.md §4.5).
     /// 키는 항상 StorageKey로 검증하고(경로 이탈 방어) 접두사 dbv_로 Windows 예약 이름을 피한다.
     /// 쓰기는 임시 파일에 쓴 뒤 교체하고, 모든 입출력 오류는 예외 대신 false로 돌려준다.
     /// </summary>

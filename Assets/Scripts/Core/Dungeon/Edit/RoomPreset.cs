@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace DBV.Core.Dungeon.Edit
 {
     /// <summary>
-    /// 방 프리셋 (docs/specs/m5-3-room-preset.md). 방 하나의 내용물 틀이다. Room은 던전의 방과 같은 모델이고
+    /// 방 프리셋 (docs/specs/_archive/m5-3-room-preset.md). 방 하나의 내용물 틀이다. Room은 던전의 방과 같은 모델이고
     /// 엔티티 id와 스위치 대상은 프리셋 안에서만 의미 있는 지역 id다(적용할 때 새 id로 바뀐다).
     /// 이름은 없다(썸네일로 구분). 시작/출구/링크/배치 슬롯 정보는 담지 않는다.
     /// </summary>

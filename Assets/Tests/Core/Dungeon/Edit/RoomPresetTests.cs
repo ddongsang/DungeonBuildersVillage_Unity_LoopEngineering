@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Edit
 {
-    /// <summary>docs/specs/m5-3-room-preset.md §4~§6 (Core 부분). 순수 NUnit.</summary>
+    /// <summary>docs/specs/_archive/m5-3-room-preset.md §4~§6 (Core 부분). 순수 NUnit.</summary>
     public class RoomPresetTests
     {
         // ---- 도우미 ----
