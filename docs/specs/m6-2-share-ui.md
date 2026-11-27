@@ -32,7 +32,7 @@
   - `string ExportDirectory`(`share/export`), `string InboxDirectory`(`share/inbox`)
   - `bool TryWriteExport(string fileName, string text, out string fullPath)`: 임시 파일에 쓴 뒤 교체(`FileDungeonStorage`와 같은 방식), 예외를 밖으로 내지 않음.
   - `IReadOnlyList<ShareFileInfo> ListInbox()`: `*.json`만, 파일 이름순, 최대 `MaxInboxFiles`개. 항목은 파일 이름과 바이트 크기.
-  - `bool TryReadInbox(string fileName, out string text, out ShareError error)`: **읽기 전에 파일 크기를 보고** `MaxShareBytes`를 넘으면 읽지 않고 `TooLarge`. 파일 이름은 폴더 안 이름만 허용(경로 구분자, `..` 거부). 읽기 실패는 `StorageFailed`.
+  - `bool TryReadInbox(string fileName, out string text, out ShareError error)`: **읽기 전에 파일 크기를 보고** `MaxShareCodeChars + 3`(BOM 여유)를 넘으면 읽지 않고 `TooLarge`(파일이 공유 코드 텍스트일 수도 있어 봉투 한도 `MaxShareBytes`보다 큰 코드 한도를 쓴다). 파일 이름은 폴더 안 이름만 허용(경로 구분자, `..` 거부). 읽기 실패는 `StorageFailed`.
 - 실구현은 `FileShareFiles`(생성자에 루트 경로, 테스트는 임시 폴더). 모든 입출력 오류는 false/오류 코드로 돌려준다.
 - `ISceneLoader { void Load(SceneId scene); }`, `enum SceneId { Village, Editor, Play }` — 실구현 `UnitySceneLoader`(`SceneManager.LoadScene`, 씬 이름은 상수 한 곳), 시험용 `FakeSceneLoader`(호출 기록).
 
