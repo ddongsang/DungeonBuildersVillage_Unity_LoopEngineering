@@ -179,6 +179,9 @@ namespace DBV.Unity
             AddAction("Save Draft", () => _host.SaveDraft());
             AddAction("Load Draft", () => _host.LoadDraft());
             AddAction("Open Saved", () => _host.OpenSaved());
+            AddAction("Copy Code", () => _host.CopyCode());
+            AddAction("Export File", () => _host.ExportFile());
+            AddAction("Back to Village", _host.RequestBackToVillage);
         }
 
         private static string EntityLabel(EntityType type)

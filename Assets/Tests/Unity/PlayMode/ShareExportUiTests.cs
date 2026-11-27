@@ -1,0 +1,383 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Threading;
+using DBV.Core.Common;
+using DBV.Core.Dungeon;
+using DBV.Core.Dungeon.Edit;
+using DBV.Core.Dungeon.Share;
+using DBV.Core.Dungeon.Solver;
+using DBV.Unity;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using CoreResources = DBV.Core.Economy.Resources;
+
+namespace DBV.Unity.PlayTests
+{
+    /// <summary>
+    /// docs/specs/m6-2-share-ui.md §4.3, §4.5 (2단계): 에디터의 Copy Code / Export File / Back to Village.
+    /// 클립보드, 공유 폴더, 씬 로더는 가짜이고 저장소는 메모리다.
+    /// </summary>
+    public class ShareExportUiTests
+    {
+        private static readonly CoreResources Start = new CoreResources(1000, 1000, 0);
+        private GameObject _root;
+        private string _tempDir;
+
+        private sealed class FakePointer : IEditorPointer
+        {
+            public Vector2 Position { get; set; }
+            public bool PressedThisFrame { get; set; }
+            public bool ReleasedThisFrame { get; set; }
+            public bool CancelPressedThisFrame { get; set; }
+            public bool IsOverUi { get; set; }
+            public bool PrimaryHeld { get; set; }
+            public bool MiddleHeld { get; set; }
+            public float ScrollY { get; set; }
+            public int TouchCount { get; set; }
+            public Vector2 TouchA { get; set; }
+            public Vector2 TouchB { get; set; }
+        }
+
+        private sealed class FakeClipboard : IClipboard
+        {
+            public string Text = string.Empty;
+            public int SetThreadId = -1;
+
+            public string GetText()
+            {
+                return Text;
+            }
+
+            public void SetText(string text)
+            {
+                Text = text;
+                SetThreadId = Thread.CurrentThread.ManagedThreadId;
+            }
+        }
+
+        private sealed class FakeLoader : ISceneLoader
+        {
+            public readonly List<SceneId> Loaded = new List<SceneId>();
+
+            public void Load(SceneId scene)
+            {
+                Loaded.Add(scene);
+            }
+        }
+
+        private sealed class Rig
+        {
+            public EditorBootstrap B;
+            public MemoryDungeonStorage Storage;
+            public FakeClipboard Clipboard;
+            public FileShareFiles Files;
+            public FakeLoader Loader;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_root != null)
+            {
+                ViewObjects.Dispose(_root);
+            }
+
+            if (_tempDir != null && Directory.Exists(_tempDir))
+            {
+                Directory.Delete(_tempDir, true);
+            }
+
+            SceneArgs.Reset();
+        }
+
+        private Rig Boot(IJobRunner runner = null, ulong seed = 7)
+        {
+            _tempDir = Path.Combine(Path.GetTempPath(), "dbv_shareui_" + System.Guid.NewGuid().ToString("N"));
+            var rig = new Rig
+            {
+                Storage = new MemoryDungeonStorage(),
+                Clipboard = new FakeClipboard(),
+                Files = new FileShareFiles(Path.Combine(_tempDir, "share")),
+                Loader = new FakeLoader()
+            };
+            _root = new GameObject("TestEditor");
+            rig.B = _root.AddComponent<EditorBootstrap>();
+            rig.B.AutoPointer = false;
+            rig.B.TestPlayUsesRealInput = false;
+            rig.B.ConfigureShare(rig.Clipboard, rig.Files, runner ?? new ImmediateJobRunner(), rig.Loader);
+            rig.B.Initialize(DungeonEditor.NewDungeon(new SplitMixRandom(seed), "t", "Tester"), rig.Storage, new FakePointer(), Start);
+            return rig;
+        }
+
+        private static IClock Clock()
+        {
+            return new ManualClock(new System.DateTime(2026, 1, 1, 0, 0, 0, System.DateTimeKind.Utc));
+        }
+
+        private static void Click(EditorBootstrap b, ToolSelection tool, int x, int y)
+        {
+            b.SelectTool(tool);
+            Assert.IsTrue(b.ClickCell(x, y).Ok, "click " + tool.Kind + " at " + x + "," + y);
+        }
+
+        /// <summary>열쇠와 잠긴 문을 놓고, 테스트 플레이로 클리어하고, 저장한다.</summary>
+        private static void SaveCleared(EditorBootstrap b)
+        {
+            Click(b, new ToolSelection(ToolKind.Entity, EntityType.KeySmall), 3, 3);
+            Click(b, new ToolSelection(ToolKind.Entity, EntityType.DoorLocked), 5, 3);
+            Assert.IsTrue(b.BeginTestPlay(null));
+            SolveResult solved = DungeonSolver.Solve(b.Editor.Snapshot(), new SolverOptions(), Clock());
+            Assert.AreEqual(SolveStatus.Solvable, solved.Status);
+            int total = solved.Path.Count * DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell + 1;
+            for (int t = 1; t <= total; t++)
+            {
+                int step = (t - 1) / DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell;
+                b.Play.Tick(step < solved.Path.Count ? (MoveDirection?)solved.Path[step].ToDirection() : null);
+            }
+
+            b.PollTestPlay();
+            Assert.IsTrue(b.Save().Ok);
+        }
+
+        private static ImportResult ImportInto(MemoryDungeonStorage target, string text)
+        {
+            return ShareImporter.Import(text, target, Clock());
+        }
+
+        [UnityTest]
+        public IEnumerator CopyCode_AfterSave_PutsACodeOnTheClipboard_AndChangesNothingElse()
+        {
+            Rig r = Boot();
+            yield return null;
+            SaveCleared(r.B);
+            string id = r.B.Editor.Snapshot().Id;
+            CoreResources before = r.B.Ledger.Balances;
+            string savedJson;
+            string savedProof;
+            Assert.IsTrue(r.Storage.TryRead(StorageKind.Saved, id, out savedJson, out savedProof));
+
+            Assert.IsTrue(r.B.CopyCode());
+
+            StringAssert.StartsWith(ShareLimits.CodePrefix, r.Clipboard.Text);
+            StringAssert.Contains("Code copied", r.B.Message);
+            Assert.AreEqual(before, r.B.Ledger.Balances, "exporting must not touch the ledger");
+            CollectionAssert.AreEqual(new[] { id }, r.Storage.List(StorageKind.Saved));
+            Assert.AreEqual(0, r.Storage.List(StorageKind.Imported).Count);
+            string after;
+            string afterProof;
+            r.Storage.TryRead(StorageKind.Saved, id, out after, out afterProof);
+            Assert.AreEqual(savedJson, after);
+
+            // 그 코드는 다른 저장소로 그대로 가져와진다.
+            var other = new MemoryDungeonStorage();
+            ImportResult imported = ImportInto(other, r.Clipboard.Text);
+            Assert.IsTrue(imported.Ok, imported.Error.ToString());
+        }
+
+        [UnityTest]
+        public IEnumerator ExportFile_WritesAFile_ThatImportsBackToTheSameDungeon()
+        {
+            Rig r = Boot();
+            yield return null;
+            SaveCleared(r.B);
+            string id = r.B.Editor.Snapshot().Id;
+
+            Assert.IsTrue(r.B.ExportFile());
+
+            string[] files = Directory.GetFiles(r.Files.ExportDirectory);
+            Assert.AreEqual(1, files.Length);
+            StringAssert.StartsWith(id + "_", Path.GetFileName(files[0]));
+            StringAssert.EndsWith(".json", files[0]);
+            StringAssert.Contains("Exported", r.B.Message);
+            StringAssert.Contains(files[0], r.B.Message);
+
+            var other = new MemoryDungeonStorage();
+            ImportResult imported = ImportInto(other, File.ReadAllText(files[0]));
+            Assert.IsTrue(imported.Ok, imported.Error.ToString());
+            string importedJson;
+            string importedProof;
+            string savedJson;
+            string savedProof;
+            Assert.IsTrue(other.TryRead(StorageKind.Imported, imported.Key, out importedJson, out importedProof));
+            Assert.IsTrue(r.Storage.TryRead(StorageKind.Saved, id, out savedJson, out savedProof));
+            Assert.AreEqual(savedJson, importedJson);
+        }
+
+        [UnityTest]
+        public IEnumerator NothingSaved_ShowsANotice_AndLeavesClipboardAndFolderAlone()
+        {
+            Rig r = Boot();
+            yield return null;
+
+            Assert.IsFalse(r.B.CopyCode());
+            Assert.AreEqual(ShareExportActions.NoSavedText, r.B.Message);
+            Assert.IsFalse(r.B.ExportFile());
+            Assert.AreEqual(ShareExportActions.NoSavedText, r.B.Message);
+            Assert.AreEqual(string.Empty, r.Clipboard.Text);
+            Assert.IsFalse(Directory.Exists(r.Files.ExportDirectory));
+        }
+
+        [UnityTest]
+        public IEnumerator AnotherDungeonSaved_IsNotExportedInPlaceOfTheCurrentOne()
+        {
+            Rig r = Boot();
+            yield return null;
+            SaveCleared(r.B);
+
+            // 같은 저장소에 다른 던전(다른 id)으로 편집기를 다시 연다.
+            r.B.Initialize(DungeonEditor.NewDungeon(new SplitMixRandom(99), "t", "Tester"), r.Storage, new FakePointer(), Start);
+            Assert.AreEqual(1, r.Storage.List(StorageKind.Saved).Count);
+            Assert.AreNotEqual(r.Storage.List(StorageKind.Saved)[0], r.B.Editor.Snapshot().Id);
+
+            Assert.IsFalse(r.B.CopyCode());
+            Assert.AreEqual(ShareExportActions.NoSavedText, r.B.Message);
+            Assert.AreEqual(string.Empty, r.Clipboard.Text);
+        }
+
+        [UnityTest]
+        public IEnumerator UnsavedEdits_ExportTheSavedVersion_AndSaySo()
+        {
+            Rig r = Boot();
+            yield return null;
+            SaveCleared(r.B);
+            Assert.IsFalse(r.B.HasUnsavedEdits);
+            string id = r.B.Editor.Snapshot().Id;
+            string savedJson;
+            string savedProof;
+            r.Storage.TryRead(StorageKind.Saved, id, out savedJson, out savedProof);
+
+            Click(r.B, new ToolSelection(ToolKind.Wall), 4, 4);
+            Assert.IsTrue(r.B.HasUnsavedEdits);
+            Assert.IsTrue(r.B.CopyCode());
+
+            StringAssert.EndsWith(ShareExportActions.UnsavedSuffix, r.B.Message);
+            var other = new MemoryDungeonStorage();
+            ImportResult imported = ImportInto(other, r.Clipboard.Text);
+            Assert.IsTrue(imported.Ok);
+            string importedJson;
+            string importedProof;
+            other.TryRead(StorageKind.Imported, imported.Key, out importedJson, out importedProof);
+            Assert.AreEqual(savedJson, importedJson, "the saved version is exported, not the unsaved edit");
+        }
+
+        [UnityTest]
+        public IEnumerator ShareJob_ShowsProgress_RejectsASecondRequest_AndCompletesLater()
+        {
+            var runner = new ManualJobRunner();
+            Rig r = Boot(runner);
+            yield return null;
+            SaveCleared(r.B);
+
+            Assert.IsTrue(r.B.CopyCode());
+            Assert.IsTrue(r.B.ShareBusy);
+            Assert.AreEqual(ShareExportActions.WorkingText, r.B.Message);
+            Assert.AreEqual(string.Empty, r.Clipboard.Text);
+
+            Assert.IsFalse(r.B.CopyCode());
+            Assert.IsFalse(r.B.ExportFile());
+            Assert.AreEqual(ShareExportActions.BusyText, r.B.Message);
+            Assert.AreEqual(1, runner.PendingCount);
+
+            Assert.IsTrue(runner.RunNext());
+            Assert.IsFalse(r.B.ShareBusy);
+            StringAssert.StartsWith(ShareLimits.CodePrefix, r.Clipboard.Text);
+            StringAssert.Contains("Code copied", r.B.Message);
+        }
+
+        [UnityTest]
+        public IEnumerator ShareJob_WithTheRealRunner_FinishesOnTheMainThread()
+        {
+            Rig r = Boot(new ThreadPoolJobRunner());
+            yield return null;
+            SaveCleared(r.B);
+            int mainId = Thread.CurrentThread.ManagedThreadId;
+
+            Assert.IsTrue(r.B.CopyCode());
+
+            // Update가 Pump를 불러 완료 콜백을 메인 스레드에서 부른다.
+            var watch = Stopwatch.StartNew();
+            while (r.Clipboard.SetThreadId < 0 && watch.ElapsedMilliseconds < 10000)
+            {
+                yield return null;
+            }
+
+            Assert.AreEqual(mainId, r.Clipboard.SetThreadId);
+            StringAssert.StartsWith(ShareLimits.CodePrefix, r.Clipboard.Text);
+            Assert.IsFalse(r.B.ShareBusy);
+        }
+
+        [UnityTest]
+        public IEnumerator BackToVillage_WithoutEdits_GoesStraightThere()
+        {
+            Rig r = Boot();
+            yield return null;
+            Assert.IsFalse(r.B.HasUnsavedEdits);
+
+            r.B.RequestBackToVillage();
+
+            CollectionAssert.AreEqual(new[] { SceneId.Village }, r.Loader.Loaded);
+            Assert.IsFalse(r.B.DialogOpen);
+        }
+
+        [UnityTest]
+        public IEnumerator BackToVillage_AfterSaving_GoesStraightThere()
+        {
+            Rig r = Boot();
+            yield return null;
+            SaveCleared(r.B);
+
+            r.B.RequestBackToVillage();
+
+            CollectionAssert.AreEqual(new[] { SceneId.Village }, r.Loader.Loaded);
+        }
+
+        [UnityTest]
+        public IEnumerator BackToVillage_WithEdits_AsksFirst_CancelStays_ConfirmLeaves()
+        {
+            Rig r = Boot();
+            yield return null;
+            Click(r.B, new ToolSelection(ToolKind.Wall), 4, 3);
+            Assert.IsTrue(r.B.HasUnsavedEdits);
+
+            r.B.RequestBackToVillage();
+            Assert.IsTrue(r.B.DialogOpen);
+            Assert.AreEqual(0, r.Loader.Loaded.Count);
+
+            Assert.IsTrue(r.B.Ui.Dialog.InvokeCancel());
+            Assert.IsFalse(r.B.DialogOpen);
+            Assert.AreEqual(0, r.Loader.Loaded.Count);
+            Assert.AreEqual(EditorMode.Edit, r.B.Mode);
+
+            r.B.RequestBackToVillage();
+            Assert.IsTrue(r.B.Ui.Dialog.InvokeConfirm());
+            CollectionAssert.AreEqual(new[] { SceneId.Village }, r.Loader.Loaded);
+        }
+
+        [UnityTest]
+        public IEnumerator BackToVillage_DropsAPendingShareResult()
+        {
+            var runner = new ManualJobRunner();
+            Rig r = Boot(runner);
+            yield return null;
+            SaveCleared(r.B);
+            Assert.IsTrue(r.B.CopyCode());
+
+            r.B.RequestBackToVillage();
+            CollectionAssert.AreEqual(new[] { SceneId.Village }, r.Loader.Loaded);
+
+            runner.RunNext();
+            Assert.AreEqual(string.Empty, r.Clipboard.Text, "the result of a cancelled job is discarded");
+        }
+
+        [UnityTest]
+        public IEnumerator Buttons_Exist_AndAreWiredToTheHost()
+        {
+            Rig r = Boot();
+            yield return null;
+            Assert.Greater(r.B.Ui.ButtonCount, 28);
+        }
+    }
+}

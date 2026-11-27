@@ -47,6 +47,13 @@ namespace DBV.Unity
         private int _roomH;
         private DungeonData _baseline;
         private bool _statusDirty = true;
+        private IClipboard _clipboard;
+        private IShareFiles _shareFiles;
+        private IJobRunner _runner;
+        private ThreadPoolJobRunner _pool;
+        private ShareJobs _jobs;
+        private SceneFlow _flow;
+        private ShareExportActions _export;
         private readonly StringBuilder _status = new StringBuilder();
 
         private readonly EditorCameraRig _rig = new EditorCameraRig();
@@ -179,6 +186,10 @@ namespace DBV.Unity
             TickCamera(Time.deltaTime);
             TickMinimap(Time.deltaTime);
             PollTestPlay();
+            if (_pool != null)
+            {
+                _pool.Pump();
+            }
         }
 
         /// <summary>부드러운 카메라 이동을 진행하고, 바뀌었으면 카메라와 방 뷰(보이는 방)를 맞춘다.</summary>
@@ -219,6 +230,7 @@ namespace DBV.Unity
             Ledger = new Ledger(Clock, startingBalance);
             Storage = storage;
             Pointer = pointer;
+            EnsureShare();
             // 프리셋 저장소를 주지 않으면(테스트) 메모리 저장소라 디스크에 쓰지 않는다.
             if (Presets == null || presetStorage != null)
             {
@@ -1173,6 +1185,141 @@ namespace DBV.Unity
             Proof = _play.ClearedProof;
             Message = "Cleared! Proof recorded (" + Proof.Moves.Length + " moves)";
             EndTestPlay();
+        }
+
+        // ---- 공유와 마을 복귀 (docs/specs/m6-2-share-ui.md §4.3, §4.5) ----
+
+        /// <summary>클립보드, 공유 파일, 작업 실행기, 씬 로더를 바꾼다(테스트용). Initialize 전에 부른다.</summary>
+        public void ConfigureShare(IClipboard clipboard, IShareFiles files, IJobRunner runner, ISceneLoader loader)
+        {
+            _clipboard = clipboard;
+            _shareFiles = files;
+            _runner = runner;
+            _pool = runner as ThreadPoolJobRunner;
+            _jobs = new ShareJobs(runner);
+            _flow = new SceneFlow(loader);
+        }
+
+        /// <summary>공유 작업이 실행 중인가.</summary>
+        public bool ShareBusy
+        {
+            get { return _jobs != null && _jobs.Busy; }
+        }
+
+        /// <summary>마지막으로 저장한 뒤 바꾼 것이 있는가. 저장본이 없으면 되돌리기 기록이 있는지로 본다.</summary>
+        public bool HasUnsavedEdits
+        {
+            get
+            {
+                if (Editor == null)
+                {
+                    return false;
+                }
+
+                if (_baseline == null)
+                {
+                    return Editor.CanUndo;
+                }
+
+                return DungeonWriter.Write(Editor.Snapshot()) != DungeonWriter.Write(_baseline);
+            }
+        }
+
+        private void EnsureShare()
+        {
+            if (_clipboard == null)
+            {
+                _clipboard = new SystemClipboard();
+            }
+
+            if (_shareFiles == null)
+            {
+                _shareFiles = FileShareFiles.CreateDefault();
+            }
+
+            if (_runner == null)
+            {
+                _pool = new ThreadPoolJobRunner();
+                _runner = _pool;
+            }
+
+            if (_jobs == null)
+            {
+                _jobs = new ShareJobs(_runner);
+            }
+
+            if (_flow == null)
+            {
+                _flow = new SceneFlow(new UnitySceneLoader());
+            }
+
+            _export = new ShareExportActions(Storage, Clock, _clipboard, _shareFiles, _jobs);
+        }
+
+        /// <summary>현재 던전의 저장본 키. 현재 던전이 저장돼 있지 않으면 null(다른 던전을 대신 내보내지 않는다).</summary>
+        private string CurrentSavedKey()
+        {
+            string id = Editor.Snapshot().Id;
+            return ContainsId(Storage.List(StorageKind.Saved), id) ? id : null;
+        }
+
+        private void ReportShare(string text)
+        {
+            Message = text;
+            _statusDirty = true;
+            Refresh();
+        }
+
+        /// <summary>저장된 현재 던전을 공유 코드로 클립보드에 복사한다(백그라운드 실행).</summary>
+        public bool CopyCode()
+        {
+            if (Editor == null || Mode != EditorMode.Edit || DialogOpen)
+            {
+                return false;
+            }
+
+            string key = CurrentSavedKey();
+            return _export.CopyCode(key, key != null && HasUnsavedEdits, ReportShare);
+        }
+
+        /// <summary>저장된 현재 던전을 봉투 JSON 파일로 내보낸다(백그라운드 실행).</summary>
+        public bool ExportFile()
+        {
+            if (Editor == null || Mode != EditorMode.Edit || DialogOpen)
+            {
+                return false;
+            }
+
+            string key = CurrentSavedKey();
+            return _export.ExportFile(key, key != null && HasUnsavedEdits, ReportShare);
+        }
+
+        /// <summary>마을로 돌아간다. 저장하지 않은 편집이 있으면 확인 대화창을 먼저 띄운다.</summary>
+        public void RequestBackToVillage()
+        {
+            if (Editor == null || Mode != EditorMode.Edit || DialogOpen)
+            {
+                return;
+            }
+
+            if (HasUnsavedEdits && _ui != null)
+            {
+                _ui.Dialog.Show("Leave without saving?\nUnsaved edits will be lost.", null, "Leave", BackToVillage);
+                return;
+            }
+
+            BackToVillage();
+        }
+
+        /// <summary>확인 없이 마을로 돌아간다. 진행 중인 공유 작업의 결과는 버린다.</summary>
+        public void BackToVillage()
+        {
+            if (_jobs != null)
+            {
+                _jobs.Cancel();
+            }
+
+            _flow.ToVillage(null);
         }
 
         // ---- 내부 ----
