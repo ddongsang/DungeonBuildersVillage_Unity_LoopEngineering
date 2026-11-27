@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 작업 실행기 (docs/specs/m6-2-share-ui.md §4.4). 계약: work는 워커(또는 실행기가 정한 곳)에서, onDone은 반드시 메인 스레드에서
+    /// 작업 실행기 (docs/specs/_archive/m6-2-share-ui.md §4.4). 계약: work는 워커(또는 실행기가 정한 곳)에서, onDone은 반드시 메인 스레드에서
     /// 정확히 한 번 호출한다. 실구현은 ThreadPoolJobRunner.
     /// </summary>
     public interface IJobRunner

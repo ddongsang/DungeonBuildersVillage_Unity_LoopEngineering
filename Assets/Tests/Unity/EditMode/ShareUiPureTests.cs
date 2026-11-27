@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m6-2-share-ui.md §6 EditMode(순수): 이름 정리, 문구표, 씬 흐름, 작업 실행.</summary>
+    /// <summary>docs/specs/_archive/m6-2-share-ui.md §6 EditMode(순수): 이름 정리, 문구표, 씬 흐름, 작업 실행.</summary>
     public class ShareUiPureTests
     {
         private sealed class FakeSceneLoader : ISceneLoader

@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m6-2-share-ui.md §6: FileShareFiles는 임시 폴더에서 왕복하고, 위험한 이름과 큰 파일을 거부한다.</summary>
+    /// <summary>docs/specs/_archive/m6-2-share-ui.md §6: FileShareFiles는 임시 폴더에서 왕복하고, 위험한 이름과 큰 파일을 거부한다.</summary>
     public class ShareFilesTests
     {
         private string _outside;

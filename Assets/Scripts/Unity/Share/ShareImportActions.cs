@@ -6,7 +6,7 @@ using DBV.Core.Dungeon.Share;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 마을의 가져오기/삭제/탐험 동작 (docs/specs/m6-2-share-ui.md §4.4, §4.6). 가져오기 판정은 전부 ShareImporter가 워커에서 하고,
+    /// 마을의 가져오기/삭제/탐험 동작 (docs/specs/_archive/m6-2-share-ui.md §4.4, §4.6). 가져오기 판정은 전부 ShareImporter가 워커에서 하고,
     /// 이 클래스는 입력을 메인 스레드에서 읽어 넘기고 결과를 문구와 목록 갱신으로 바꾼다. 자원(원장)은 받지도 쓰지도 않는다.
     /// </summary>
     public sealed class ShareImportActions

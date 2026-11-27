@@ -6,7 +6,7 @@ using DBV.Core.Dungeon.Share;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 에디터의 내보내기 동작 (docs/specs/m6-2-share-ui.md §4.3, §4.5). 솔버와 증명 재생은 ShareExporter가 워커에서 하고,
+    /// 에디터의 내보내기 동작 (docs/specs/_archive/m6-2-share-ui.md §4.3, §4.5). 솔버와 증명 재생은 ShareExporter가 워커에서 하고,
     /// 클립보드와 파일 쓰기는 완료 콜백(메인 스레드)에서 한다. 저장소와 원장은 바꾸지 않는다.
     /// </summary>
     public sealed class ShareExportActions

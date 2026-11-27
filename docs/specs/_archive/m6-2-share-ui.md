@@ -1,6 +1,6 @@
 # M6.2 공유 Unity UI와 마을 씬 — 구현 명세
 
-> 상태: 구현됨(사람 점검 대기, 2026-11-27) · 마지막 업데이트: 2026-11-27
+> 상태: 구현됨 · 마지막 업데이트: 2026-11-27
 > 앞 단계: `docs/specs/m6-share.md`(Core 게이트, 구현됨). 이 명세는 그 Core를 Unity 화면에 연결한다. 공유 규칙은 새로 만들지 않는다.
 > 개정(2026-11-27): 마을 씬(씬 전환 + 입장 버튼만)을 이 명세에 포함, 탐험은 PlayScene으로, 가져오기/내보내기는 백그라운드 실행으로 확정.
 
@@ -159,6 +159,6 @@ VillageScene ──Build Dungeon──▶ EditorScene ──Back to Village─�
 Core 변경 없음(필요해 보이면 멈추고 사람에게 묻는다). 새 패키지 금지. 시각은 `UnityClock`, 모든 시각 요소는 `ArtManifest` ID(팝업/줄 색 등 새 색이 필요하면 ID를 추가하고 `ArtManifestTests`를 같이 갱신). Unity 코드에서 `DungeonSolver|PuzzleModel|DungeonValidator|DungeonCosts|TryDebit|.Credit(` 문자열은 주석에도 쓰지 않는다. `Resources`는 `UnityEngine.Resources`와 겹치므로 `using CoreResources = DBV.Core.Economy.Resources;`. 지연 파괴 유령을 막으려고 `UiKit.Detach`로 떼어낸 뒤 파괴한다. 스레드: 워커에서 UnityEngine API를 부르지 않는다. 씬 파일(`*.unity`)은 직접 편집하지 않는다. 기존 테스트 기대값을 바꾸지 않는다(버튼 개수 단언은 사유 기재). `*.asmdef`와 `ProjectSettings`는 수정하지 않는다(필요하면 묻는다).
 
 ## 10. 구현 상태와 `/goal`
-- 구현 커밋: `b140e05`(1단계), `0d1cfb0`(2단계), `4e87653`(3단계), `1dde5c0`(4단계), 5단계(시나리오 보강, 완료 조건 점검)는 이 문서와 함께 커밋. 사람 점검(§5-9)이 끝나면 `archive-spec`으로 보관한다.
+- 구현 커밋: `b140e05`(1단계), `0d1cfb0`(2단계), `4e87653`(3단계), `1dde5c0`(4단계), `cf3d673`(5단계와 사람 점검 반영: 탐험 결과 화면, 마을 알림 배너, 샌드박스 자원 5000), `a163ab7`(마을 씬과 빌드 씬 목록). 사람 점검(§5-9)은 2026-11-27에 통과했고 이 문서는 보관했다.
 - 구현 순서 권장: (1) 경계 인터페이스와 순수 클래스(`DisplayNames`, `ImportedCatalog`, `SceneFlow`, `ShareJobs`, `FileShareFiles`)와 EditMode 시험 → (2) 에디터 내보내기와 `Back to Village` → (3) `VillageBootstrap`/`SharePopup` → (4) `PlayBootstrap` 탐험 경로 → (5) PlayMode 시나리오. 한 번에 이어 가지 말고 대화 모드에서는 단계마다 확인한다.
-- `/goal` 프롬프트: `docs/specs/m6-2-share-ui.md`를 만족시킨다. 상한과 마감은 `LOOPS.md` 형식을 따른다. 종료 시 `end-of-day`를 루프 모드로 실행한다.
+- `/goal` 프롬프트: `docs/specs/_archive/m6-2-share-ui.md`를 만족시킨다. 상한과 마감은 `LOOPS.md` 형식을 따른다. 종료 시 `end-of-day`를 루프 모드로 실행한다.

@@ -4,7 +4,7 @@ using DBV.Core.Dungeon.Share;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 클립보드 경계 (docs/specs/m6-2-share-ui.md §4.1). 메인 스레드에서만 부른다. 실구현은 SystemClipboard.
+    /// 클립보드 경계 (docs/specs/_archive/m6-2-share-ui.md §4.1). 메인 스레드에서만 부른다. 실구현은 SystemClipboard.
     /// </summary>
     public interface IClipboard
     {

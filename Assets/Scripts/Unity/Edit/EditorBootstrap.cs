@@ -1187,7 +1187,7 @@ namespace DBV.Unity
             EndTestPlay();
         }
 
-        // ---- 공유와 마을 복귀 (docs/specs/m6-2-share-ui.md §4.3, §4.5) ----
+        // ---- 공유와 마을 복귀 (docs/specs/_archive/m6-2-share-ui.md §4.3, §4.5) ----
 
         /// <summary>클립보드, 공유 파일, 작업 실행기, 씬 로더를 바꾼다(테스트용). Initialize 전에 부른다.</summary>
         public void ConfigureShare(IClipboard clipboard, IShareFiles files, IJobRunner runner, ISceneLoader loader)

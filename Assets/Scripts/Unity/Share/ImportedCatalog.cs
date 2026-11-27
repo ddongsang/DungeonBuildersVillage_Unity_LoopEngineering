@@ -18,7 +18,7 @@ namespace DBV.Unity
     }
 
     /// <summary>
-    /// 가져온 던전 목록 (docs/specs/m6-2-share-ui.md §4.2). 저장소를 읽기만 한다. 디스크의 파일도 신뢰하지 않으므로
+    /// 가져온 던전 목록 (docs/specs/_archive/m6-2-share-ui.md §4.2). 저장소를 읽기만 한다. 디스크의 파일도 신뢰하지 않으므로
     /// 읽거나 검증이 안 되는 항목은 건너뛴다.
     /// </summary>
     public sealed class ImportedCatalog

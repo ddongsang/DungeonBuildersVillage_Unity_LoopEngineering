@@ -2,7 +2,7 @@ using DBV.Core.Dungeon.Share;
 
 namespace DBV.Unity
 {
-    /// <summary>ShareError를 화면 문구로 바꾸는 표 (docs/specs/m6-2-share-ui.md §4.7). 영문 [임시]. 모든 값에 문구가 있어야 한다(시험이 지킨다).</summary>
+    /// <summary>ShareError를 화면 문구로 바꾸는 표 (docs/specs/_archive/m6-2-share-ui.md §4.7). 영문 [임시]. 모든 값에 문구가 있어야 한다(시험이 지킨다).</summary>
     public static class ShareMessages
     {
         public static string Describe(ShareError error)

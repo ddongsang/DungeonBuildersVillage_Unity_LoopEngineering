@@ -17,7 +17,7 @@ using CoreResources = DBV.Core.Economy.Resources;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/m6-2-share-ui.md §4.3, §4.5 (2단계): 에디터의 Copy Code / Export File / Back to Village.
+    /// docs/specs/_archive/m6-2-share-ui.md §4.3, §4.5 (2단계): 에디터의 Copy Code / Export File / Back to Village.
     /// 클립보드, 공유 폴더, 씬 로더는 가짜이고 저장소는 메모리다.
     /// </summary>
     public class ShareExportUiTests

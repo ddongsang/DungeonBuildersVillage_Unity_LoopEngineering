@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 고정 폴더 공유 파일 (docs/specs/m6-2-share-ui.md §4.1): {root}/export 에 쓰고 {root}/inbox 에서 읽는다.
+    /// 고정 폴더 공유 파일 (docs/specs/_archive/m6-2-share-ui.md §4.1): {root}/export 에 쓰고 {root}/inbox 에서 읽는다.
     /// 모든 입출력 오류는 예외 대신 false/오류 코드로 돌려준다. 이름은 폴더 안의 순수 파일 이름만 허용한다.
     /// </summary>
     public sealed class FileShareFiles : IShareFiles

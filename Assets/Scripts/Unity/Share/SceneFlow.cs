@@ -16,7 +16,7 @@ namespace DBV.Unity
     }
 
     /// <summary>
-    /// 씬 사이로 넘기는 값은 이것뿐이다(docs/specs/m6-2-share-ui.md §4.3). 둘 다 한 번 꺼내면 비워진다.
+    /// 씬 사이로 넘기는 값은 이것뿐이다(docs/specs/_archive/m6-2-share-ui.md §4.3). 둘 다 한 번 꺼내면 비워진다.
     /// </summary>
     public static class SceneArgs
     {

@@ -14,7 +14,7 @@ using UnityEngine.TestTools;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/m6-2-share-ui.md §4.3 (4단계): 가져온 던전 탐험. PlayBootstrap은 AutoTick=false로 두고 Tick(held)를 직접 넣는다.
+    /// docs/specs/_archive/m6-2-share-ui.md §4.3 (4단계): 가져온 던전 탐험. PlayBootstrap은 AutoTick=false로 두고 Tick(held)를 직접 넣는다.
     /// 씬 로더는 가짜이고 저장소는 메모리다.
     /// </summary>
     public class ExploreHostTests

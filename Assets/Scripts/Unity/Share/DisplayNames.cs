@@ -4,7 +4,7 @@ using System.Text;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 신뢰하지 않는 문자열(던전 이름, 파일 이름)을 화면에 쓰기 전에 정리한다 (docs/specs/m6-2-share-ui.md §4.2).
+    /// 신뢰하지 않는 문자열(던전 이름, 파일 이름)을 화면에 쓰기 전에 정리한다 (docs/specs/_archive/m6-2-share-ui.md §4.2).
     /// 제어 문자와 서식 문자(양방향 제어, 제로폭 등)를 지우고, 공백 계열은 한 칸으로 합치고, 길이를 자른다.
     /// </summary>
     public static class DisplayNames

@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m6-2-share-ui.md §6: ImportedCatalog는 읽기만 하고, 깨진 항목은 건너뛰고, 이름을 정리한다.</summary>
+    /// <summary>docs/specs/_archive/m6-2-share-ui.md §6: ImportedCatalog는 읽기만 하고, 깨진 항목은 건너뛰고, 이름을 정리한다.</summary>
     public class ImportedCatalogTests
     {
         private MemoryDungeonStorage _storage;

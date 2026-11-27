@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 마을 씬 진입점 (docs/specs/m6-2-share-ui.md §4.3, §4.6). 버튼 두 개(Build Dungeon, Imported Dungeons)와 상태 문구뿐이고,
+    /// 마을 씬 진입점 (docs/specs/_archive/m6-2-share-ui.md §4.3, §4.6). 버튼 두 개(Build Dungeon, Imported Dungeons)와 상태 문구뿐이고,
     /// 가져온 던전 팝업을 연다. 규칙은 ShareImportActions/SceneFlow가 갖고 이 클래스는 화면과 입력만 맡는다. 마을 내용물(자원, 건물)은 없다.
     /// 씬에는 이 컴포넌트를 붙인 빈 오브젝트 하나(_autoStart 켬)만 있으면 된다.
     /// </summary>

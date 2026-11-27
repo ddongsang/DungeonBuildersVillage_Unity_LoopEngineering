@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 마을의 가져온 던전 팝업 (docs/specs/m6-2-share-ui.md §4.6). 탭 Imported / Inbox, 오른쪽 위 Paste Code. 규칙은 갖지 않고,
+    /// 마을의 가져온 던전 팝업 (docs/specs/_archive/m6-2-share-ui.md §4.6). 탭 Imported / Inbox, 오른쪽 위 Paste Code. 규칙은 갖지 않고,
     /// 버튼은 VillageBootstrap의 공개 메서드만 부른다. 이름은 신뢰하지 않는 문자열이라 항상 DisplayNames로 정리해서 보인다.
     /// </summary>
     public sealed class SharePopup

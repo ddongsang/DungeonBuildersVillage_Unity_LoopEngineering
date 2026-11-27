@@ -15,7 +15,7 @@ using UnityEngine.TestTools;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/m6-2-share-ui.md §4.3, §4.6 (3단계): 마을 씬의 가져온 던전 팝업. 클립보드, 공유 폴더, 씬 로더는 가짜이고 저장소는 메모리다.
+    /// docs/specs/_archive/m6-2-share-ui.md §4.3, §4.6 (3단계): 마을 씬의 가져온 던전 팝업. 클립보드, 공유 폴더, 씬 로더는 가짜이고 저장소는 메모리다.
     /// </summary>
     public class VillageUiTests
     {
