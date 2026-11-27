@@ -63,7 +63,7 @@ VillageScene ──Build Dungeon──▶ EditorScene ──Back to Village─�
 - 워커 안의 예외는 밖으로 새지 않고 `StorageFailed`로 돌려준다(방어선). 가져오기 게이트는 어차피 예외를 내지 않는다.
 
 ### 4.5 에디터: 내보내기
-- 액션 버튼 `Copy Code`, `Export File`. 둘 다 **마지막으로 저장된 현재 던전**(`PickKey(Saved)`)을 §4.4 실행기로 `ShareExporter.Export`한다. 저장본이 없으면 `No saved dungeon to share. Save it first.` 저장 후 편집이 있으면 성공 문구에 `(unsaved edits are not included)`를 덧붙인다.
+- 액션 버튼 `Copy Code`, `Export File`. 둘 다 **현재 던전의 저장본**(현재 던전 id가 `Saved`에 있을 때만, `PickKey`처럼 다른 던전의 마지막 저장본으로 대신하지 않는다)을 §4.4 실행기로 `ShareExporter.Export`한다. 저장본이 없으면 `No saved dungeon to share. Save it first.` 저장 후 편집이 있으면 성공 문구에 `(unsaved edits are not included)`를 덧붙인다.
 - `Copy Code`: 완료 콜백(메인)에서 `result.Code`를 `IClipboard.SetText`. 성공 문구 `Code copied (N chars)`.
 - `Export File`: 완료 콜백에서 `result.EnvelopeJson`을 `export/{저장 키}_{해시 앞 8자}.json`으로 쓴다(`StorageKey` 통과 키 + 소문자 16진이라 안전). 성공 문구는 전체 경로를 보인다.
 - 내보내기는 저장소와 Ledger를 바꾸지 않는다. 실패는 §4.7 문구표로.
