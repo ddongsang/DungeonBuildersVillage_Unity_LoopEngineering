@@ -1,9 +1,7 @@
 using DBV.Core.Common;
 using DBV.Core.Dungeon.Edit;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace DBV.Unity
@@ -288,23 +286,9 @@ namespace DBV.Unity
 
         private void BuildCanvas()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (Object.FindFirstObjectByType<EventSystem>() == null)
-            {
-                var es = new GameObject("EventSystem");
-                es.AddComponent<EventSystem>();
-                InputSystemUIInputModule module = es.AddComponent<InputSystemUIInputModule>();
-                module.AssignDefaultActions();
-            }
-
-            var canvasGo = new GameObject("VillageCanvas");
-            canvasGo.transform.SetParent(transform, false);
-            Canvas canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
-            canvasGo.AddComponent<GraphicRaycaster>();
+            Font font = ShareUiHelpers.DefaultFont();
+            ShareUiHelpers.EnsureEventSystem();
+            GameObject canvasGo = ShareUiHelpers.CreateCanvas("VillageCanvas", transform);
 
             _buildButton = UiKit.Button("BuildDungeon", canvasGo.transform, font, "Build Dungeon", new Vector2(200f, 44f),
                 new Color(0.25f, 0.3f, 0.42f, 1f), BuildDungeon);
