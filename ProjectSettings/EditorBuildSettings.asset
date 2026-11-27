@@ -4,7 +4,16 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/VillageScene.unity
+    guid: 3e27c9a18c18ca84b9ded899a26337e4
+  - enabled: 1
+    path: Assets/Scenes/EditorScene.unity
+    guid: 8d03d2a1728d7d7428d17f66b543c2ff
+  - enabled: 1
+    path: Assets/Scenes/PlayScene.unity
+    guid: 01ed12919973e6e4bb664d77450194de
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
