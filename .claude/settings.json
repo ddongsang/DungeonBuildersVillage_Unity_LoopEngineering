@@ -30,7 +30,19 @@
       "PowerShell(dotnet test *)",
       "PowerShell(dotnet build *)",
       "PowerShell(Get-Date*)",
-      "PowerShell(Get-CimInstance Win32_Process*)"
+      "PowerShell(Get-CimInstance Win32_Process*)",
+	  "PowerShell(powershell -NoProfile -File scripts/test-core.ps1*)",
+	  "PowerShell(powershell -NoProfile -File scripts/test-unity.ps1*)",
+	  "PowerShell(Set-Location *)",
+	  "PowerShell(git show*)",
+	  "PowerShell(git rev-parse*)",
+	  "PowerShell(git mv *)",
+	  "PowerShell(Get-ChildItem *)",
+	  "PowerShell(Select-String *)",
+	  "PowerShell(Test-Path *)",
+	  "Bash(git show*)",
+	  "Bash(git rev-parse*)",
+	  "Bash(git mv *)"
     ],
     "ask": [],
     "deny": [
