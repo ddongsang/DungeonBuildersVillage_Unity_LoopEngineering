@@ -65,6 +65,41 @@ namespace DBV.Core.Dungeon
             return true;
         }
 
+        /// <summary>
+        /// 공유 봉투 { "schemaVersion", "dungeon", "proof" }를 던전 JSON 문자열과 증명 JSON 문자열로 쪼갠다
+        /// (docs/specs/m6-share.md §4.1). 같은 엄격한 읽기 규칙(깊이, 중복 키, 알 수 없는 필드)을 쓴다.
+        /// 안쪽 내용의 의미 읽기는 호출한 쪽이 DungeonReader.TryRead/ClearProofJson으로 다시 한다(규칙 복제 없음).
+        /// </summary>
+        public static bool TryReadEnvelope(string json, int maxBytes, int supportedVersion, out string dungeonJson, out string proofJson, out List<ReadError> errors)
+        {
+            dungeonJson = null;
+            proofJson = null;
+            JObject obj;
+            if (!ParseObject(json, maxBytes, out obj, out errors))
+            {
+                return false;
+            }
+
+            int version = Int(Get(obj, "schemaVersion", "", errors), "schemaVersion", errors);
+            JToken dungeon = Obj(Get(obj, "dungeon", "", errors), "dungeon", errors);
+            JToken proof = Obj(Get(obj, "proof", "", errors), "proof", errors);
+            Unknown(obj, "", errors, "schemaVersion", "dungeon", "proof");
+            if (errors.Count > 0)
+            {
+                return false;
+            }
+
+            if (version != supportedVersion)
+            {
+                Add(errors, ReadErrorCode.WrongFieldType, "schemaVersion", "unsupported envelope schemaVersion");
+                return false;
+            }
+
+            dungeonJson = dungeon.ToString(Formatting.None);
+            proofJson = proof.ToString(Formatting.None);
+            return true;
+        }
+
         private static bool ParseObject(string json, int maxBytes, out JObject obj, out List<ReadError> errors)
         {
             obj = null;

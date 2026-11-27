@@ -9,7 +9,10 @@ namespace DBV.Core.Dungeon.Edit
         Saved,
 
         /// <summary>작업 중인 초안(비용과 증명 없음).</summary>
-        Draft
+        Draft,
+
+        /// <summary>남이 만든 것을 가져온 던전(docs/specs/m6-share.md). Saved와 섞이지 않고 증명을 함께 저장한다.</summary>
+        Imported
     }
 
     /// <summary>
@@ -58,12 +61,13 @@ namespace DBV.Core.Dungeon.Edit
     {
         private readonly Dictionary<string, string[]> _saved = new Dictionary<string, string[]>(StringComparer.Ordinal);
         private readonly Dictionary<string, string[]> _draft = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        private readonly Dictionary<string, string[]> _imported = new Dictionary<string, string[]>(StringComparer.Ordinal);
 
         public bool FailWrites { get; set; }
 
         private Dictionary<string, string[]> Map(StorageKind kind)
         {
-            return kind == StorageKind.Saved ? _saved : _draft;
+            return kind == StorageKind.Saved ? _saved : kind == StorageKind.Imported ? _imported : _draft;
         }
 
         public bool TryWrite(StorageKind kind, string key, string dungeonJson, string proofJson)
@@ -73,7 +77,7 @@ namespace DBV.Core.Dungeon.Edit
                 return false;
             }
 
-            if (kind == StorageKind.Saved && proofJson == null)
+            if (kind != StorageKind.Draft && proofJson == null)
             {
                 return false;
             }

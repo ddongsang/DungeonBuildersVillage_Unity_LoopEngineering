@@ -54,7 +54,7 @@ namespace DBV.Unity
 
         private string Dir(StorageKind kind)
         {
-            return Path.Combine(_root, kind == StorageKind.Saved ? "saved" : "draft");
+            return Path.Combine(_root, kind == StorageKind.Saved ? "saved" : kind == StorageKind.Imported ? "imported" : "draft");
         }
 
         private string DungeonPath(StorageKind kind, string key)
@@ -62,9 +62,9 @@ namespace DBV.Unity
             return Path.Combine(Dir(kind), Prefix + key + DungeonExt);
         }
 
-        private string ProofPath(string key)
+        private string ProofPath(StorageKind kind, string key)
         {
-            return Path.Combine(Dir(StorageKind.Saved), Prefix + key + ProofExt);
+            return Path.Combine(Dir(kind), Prefix + key + ProofExt);
         }
 
         public bool TryWrite(StorageKind kind, string key, string dungeonJson, string proofJson)
@@ -74,7 +74,7 @@ namespace DBV.Unity
                 return false;
             }
 
-            if ((kind == StorageKind.Saved) != (proofJson != null))
+            if ((kind != StorageKind.Draft) != (proofJson != null))
             {
                 return false;
             }
@@ -83,7 +83,7 @@ namespace DBV.Unity
             {
                 Directory.CreateDirectory(Dir(kind));
                 // 증명을 먼저 쓴다. 중간에 끊겨도 상태는 항상 재생으로 판정하므로 거짓 클리어는 생기지 않는다.
-                if (proofJson != null && !WriteAtomic(ProofPath(key), proofJson))
+                if (proofJson != null && !WriteAtomic(ProofPath(kind, key), proofJson))
                 {
                     return false;
                 }
@@ -114,9 +114,9 @@ namespace DBV.Unity
                 }
 
                 dungeonJson = File.ReadAllText(path, Encoding.UTF8);
-                if (kind == StorageKind.Saved && File.Exists(ProofPath(key)))
+                if (kind != StorageKind.Draft && File.Exists(ProofPath(kind, key)))
                 {
-                    proofJson = File.ReadAllText(ProofPath(key), Encoding.UTF8);
+                    proofJson = File.ReadAllText(ProofPath(kind, key), Encoding.UTF8);
                 }
 
                 return true;
@@ -180,9 +180,9 @@ namespace DBV.Unity
                     File.Delete(path);
                 }
 
-                if (kind == StorageKind.Saved && File.Exists(ProofPath(key)))
+                if (kind != StorageKind.Draft && File.Exists(ProofPath(kind, key)))
                 {
-                    File.Delete(ProofPath(key));
+                    File.Delete(ProofPath(kind, key));
                 }
 
                 return existed;
