@@ -25,6 +25,7 @@ namespace DBV.Unity.PlayTests
         private static readonly CoreResources Start = new CoreResources(1000, 1000, 0);
         private GameObject _root;
         private string _tempDir;
+        private readonly List<GameObject> _extra = new List<GameObject>();
 
         private sealed class FakePointer : IEditorPointer
         {
@@ -85,12 +86,43 @@ namespace DBV.Unity.PlayTests
                 ViewObjects.Dispose(_root);
             }
 
+            foreach (GameObject go in _extra)
+            {
+                if (go != null)
+                {
+                    ViewObjects.Dispose(go);
+                }
+            }
+
+            _extra.Clear();
             if (_tempDir != null && Directory.Exists(_tempDir))
             {
                 Directory.Delete(_tempDir, true);
             }
 
             SceneArgs.Reset();
+        }
+
+        /// <summary>다른 사람의 마을: 별도 저장소와 클립보드를 가진 VillageBootstrap(공유 폴더는 원본과 같은 경로를 쓸 수 있다).</summary>
+        private VillageBootstrap NewVillage(MemoryDungeonStorage storage, FakeClipboard clipboard, FileShareFiles files, FakeLoader loader)
+        {
+            var go = new GameObject("TestVillage");
+            _extra.Add(go);
+            VillageBootstrap v = go.AddComponent<VillageBootstrap>();
+            v.Initialize(storage, clipboard, files, new ImmediateJobRunner(), loader, Clock());
+            return v;
+        }
+
+        private static void PlayThrough(PlayBootstrap play)
+        {
+            SolveResult solved = DungeonSolver.Solve(play.Session.Dungeon, new SolverOptions(), Clock());
+            Assert.AreEqual(SolveStatus.Solvable, solved.Status);
+            int total = solved.Path.Count * DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell + 1;
+            for (int t = 1; t <= total; t++)
+            {
+                int step = (t - 1) / DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell;
+                play.Tick(step < solved.Path.Count ? (MoveDirection?)solved.Path[step].ToDirection() : null);
+            }
         }
 
         private Rig Boot(IJobRunner runner = null, ulong seed = 7)
@@ -370,6 +402,89 @@ namespace DBV.Unity.PlayTests
 
             runner.RunNext();
             Assert.AreEqual(string.Empty, r.Clipboard.Text, "the result of a cancelled job is discarded");
+        }
+
+        [UnityTest]
+        public IEnumerator ExportedFile_MovedToAnInbox_ImportsInAnotherVillage_AsTheSameDungeon()
+        {
+            Rig r = Boot();
+            yield return null;
+            SaveCleared(r.B);
+            string id = r.B.Editor.Snapshot().Id;
+            Assert.IsTrue(r.B.ExportFile());
+            string exported = Directory.GetFiles(r.Files.ExportDirectory)[0];
+
+            // 친구가 파일을 받아 자기 받은 편지함 폴더에 넣는다.
+            var friendFiles = new FileShareFiles(Path.Combine(_tempDir, "friend"));
+            Directory.CreateDirectory(friendFiles.InboxDirectory);
+            File.Copy(exported, Path.Combine(friendFiles.InboxDirectory, Path.GetFileName(exported)));
+            var friendStorage = new MemoryDungeonStorage();
+            VillageBootstrap v = NewVillage(friendStorage, new FakeClipboard(), friendFiles, new FakeLoader());
+            v.TogglePopup();
+            v.SetTab(SharePopup.TabInbox);
+            Assert.AreEqual(1, v.Popup.InboxRowCount);
+            Assert.IsTrue(v.Popup.InvokeInbox(Path.GetFileName(exported)));
+
+            Assert.AreEqual(1, friendStorage.List(StorageKind.Imported).Count);
+            string importedJson;
+            string importedProof;
+            string savedJson;
+            string savedProof;
+            Assert.IsTrue(friendStorage.TryRead(StorageKind.Imported, friendStorage.List(StorageKind.Imported)[0], out importedJson, out importedProof));
+            Assert.IsTrue(r.Storage.TryRead(StorageKind.Saved, id, out savedJson, out savedProof));
+            Assert.AreEqual(savedJson, importedJson);
+            Assert.AreEqual(0, friendStorage.List(StorageKind.Saved).Count, "an imported dungeon never lands among my own");
+        }
+
+        [UnityTest]
+        public IEnumerator FullJourney_EditorCode_ToAnotherVillage_ExploreAndClear_BackToTheVillageWithANotice()
+        {
+            Rig r = Boot();
+            yield return null;
+            SaveCleared(r.B);
+            Assert.IsTrue(r.B.CopyCode());
+            CoreResources ledgerBefore = r.B.Ledger.Balances;
+
+            // 다른 사람의 마을: 코드를 붙여넣어 가져온다.
+            var friendStorage = new MemoryDungeonStorage();
+            var friendClipboard = new FakeClipboard { Text = r.Clipboard.Text };
+            var friendLoader = new FakeLoader();
+            VillageBootstrap v = NewVillage(friendStorage, friendClipboard, new FileShareFiles(Path.Combine(_tempDir, "friend")), friendLoader);
+            v.TogglePopup();
+            Assert.IsTrue(v.PasteCode());
+            string key = friendStorage.List(StorageKind.Imported)[0];
+
+            // 탐험: 마을이 키를 넘기고 PlayScene의 호스트가 시작한다.
+            Assert.IsTrue(v.Explore(key));
+            CollectionAssert.AreEqual(new[] { SceneId.Play }, friendLoader.Loaded);
+            string pending = SceneArgs.TakeExploreKey();
+            Assert.AreEqual(key, pending);
+
+            var playGo = new GameObject("TestPlayScene");
+            _extra.Add(playGo);
+            PlayBootstrap play = playGo.AddComponent<PlayBootstrap>();
+            play.AutoTick = false;
+            ExploreHost host = playGo.AddComponent<ExploreHost>();
+            Assert.IsTrue(host.Begin(friendStorage, new SceneFlow(friendLoader), play, pending, true));
+            PlayThrough(play);
+            host.Poll();
+
+            // 클리어해도 바로 넘어가지 않고 결과 화면에서 기다린다.
+            Assert.IsTrue(host.Cleared);
+            CollectionAssert.AreEqual(new[] { SceneId.Play }, friendLoader.Loaded);
+            host.ReturnButton.onClick.Invoke();
+
+            CollectionAssert.AreEqual(new[] { SceneId.Play, SceneId.Village }, friendLoader.Loaded);
+            string notice = SceneArgs.Notice;
+            StringAssert.StartsWith("Cleared! (", notice);
+
+            // 마을이 다시 열리면 알림을 한 번 보여 준다.
+            VillageBootstrap again = NewVillage(friendStorage, new FakeClipboard(), new FileShareFiles(Path.Combine(_tempDir, "friend")), new FakeLoader());
+            Assert.AreEqual(notice, again.Message);
+            Assert.AreEqual(notice, again.BannerText, "the notice is also shown as a banner");
+            Assert.IsNull(SceneArgs.Notice);
+            Assert.AreEqual(1, again.Catalog.Entries.Count, "the imported dungeon is still listed after exploring");
+            Assert.AreEqual(ledgerBefore, r.B.Ledger.Balances, "sharing and exploring never move resources");
         }
 
         [UnityTest]

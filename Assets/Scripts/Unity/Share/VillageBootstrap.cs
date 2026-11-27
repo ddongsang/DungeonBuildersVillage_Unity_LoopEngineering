@@ -50,6 +50,15 @@ namespace DBV.Unity
 
         public string Message { get; private set; }
 
+        /// <summary>마을에 들어올 때 받은 알림(탐험 결과 등)을 화면 위쪽에 크게 보여 주는 시간(초).</summary>
+        public const float BannerSeconds = 5f;
+
+        /// <summary>지금 배너에 떠 있는 문구. 시간이 지나면 빈 문자열.</summary>
+        public string BannerText { get; private set; } = string.Empty;
+
+        private Text _bannerLabel;
+        private float _bannerUntil;
+
         public int Tab { get; private set; }
 
         public bool PopupOpen { get; private set; }
@@ -107,6 +116,8 @@ namespace DBV.Unity
             _initialized = true;
             string notice = SceneArgs.TakeNotice();
             Message = notice ?? string.Empty;
+            BannerText = notice ?? string.Empty;
+            _bannerUntil = Time.unscaledTime + BannerSeconds;
             RefreshUi();
         }
 
@@ -134,6 +145,12 @@ namespace DBV.Unity
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
                 HandleEscape();
+            }
+
+            if (BannerText.Length > 0 && Time.unscaledTime >= _bannerUntil)
+            {
+                BannerText = string.Empty;
+                RefreshUi();
             }
 
             if (Busy != _lastBusy)
@@ -254,6 +271,11 @@ namespace DBV.Unity
                 _statusText.text = Message ?? string.Empty;
             }
 
+            if (_bannerLabel != null)
+            {
+                _bannerLabel.text = BannerText;
+            }
+
             if (_popup == null)
             {
                 return;
@@ -303,6 +325,13 @@ namespace DBV.Unity
             _statusText.rectTransform.pivot = new Vector2(0f, 0f);
             _statusText.rectTransform.anchoredPosition = new Vector2(16f, 12f);
             _statusText.rectTransform.sizeDelta = new Vector2(-32f, 60f);
+
+            _bannerLabel = UiKit.Label("Banner", canvasGo.transform, font, 32, TextAnchor.MiddleCenter);
+            _bannerLabel.rectTransform.anchorMin = new Vector2(0.5f, 1f);
+            _bannerLabel.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            _bannerLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
+            _bannerLabel.rectTransform.anchoredPosition = new Vector2(0f, -24f);
+            _bannerLabel.rectTransform.sizeDelta = new Vector2(800f, 60f);
 
             _popup = new SharePopup(this, canvasGo.transform, font);
             _dialog = new ConfirmDialog(canvasGo.transform, font);

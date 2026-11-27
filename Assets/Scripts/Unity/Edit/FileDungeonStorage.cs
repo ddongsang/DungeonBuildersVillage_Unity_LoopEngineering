@@ -24,7 +24,7 @@ namespace DBV.Unity
     /// </summary>
     public static class EditorSandbox
     {
-        public static readonly CoreResources StartingBalance = new CoreResources(1000, 1000, 0);
+        public static readonly CoreResources StartingBalance = new CoreResources(5000, 5000, 0); // [임시] 방 30개(Wood 1500, Stone 900)+요소를 저장해 볼 수 있는 크기
         public const string Label = "SANDBOX";
     }
 

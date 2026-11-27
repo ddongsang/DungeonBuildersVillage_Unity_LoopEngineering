@@ -133,7 +133,7 @@ namespace DBV.Unity.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator Clearing_ReturnsToTheVillage_WithTheMoveCount_AndSavesNothing()
+        public IEnumerator Clearing_ShowsAResult_ThenReturnsToTheVillage_WithTheMoveCount_AndSavesNothing()
         {
             Rig r = NewRig();
             string key = Import(r.Storage, "Alpha", 7);
@@ -145,6 +145,16 @@ namespace DBV.Unity.PlayTests
             PlayPath(r.Play, solved.Path);
             Assert.IsNotNull(r.Play.ClearedProof);
             r.Host.Poll();
+
+            Assert.IsTrue(r.Host.Cleared);
+            Assert.IsFalse(r.Host.Finished, "the result screen waits for the player");
+            Assert.AreEqual(0, r.Loader.Loaded.Count, "no instant return");
+            Assert.IsFalse(r.Play.AutoTick, "input stops once cleared");
+            StringAssert.StartsWith("Cleared! (", r.Host.ResultText);
+            Assert.IsNotNull(r.Host.ReturnButton);
+            Assert.IsFalse(r.Host.ExitButton.gameObject.activeSelf);
+
+            r.Host.ReturnButton.onClick.Invoke();
 
             CollectionAssert.AreEqual(new[] { SceneId.Village }, r.Loader.Loaded);
             Assert.AreEqual("Cleared! (" + r.Play.ClearedProof.Moves.Length + " moves)", SceneArgs.Notice);

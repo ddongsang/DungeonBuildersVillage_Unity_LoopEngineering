@@ -27,6 +27,18 @@ namespace DBV.Unity
 
         public Button ExitButton { get; private set; }
 
+        /// <summary>클리어했는가(결과 화면이 떠 있고 입력은 멈췄다).</summary>
+        public bool Cleared { get; private set; }
+
+        /// <summary>결과 화면의 마을 복귀 버튼. UI를 만들지 않았거나 아직 클리어 전이면 null.</summary>
+        public Button ReturnButton { get; private set; }
+
+        /// <summary>결과 화면의 문구. 없으면 빈 문자열.</summary>
+        public string ResultText { get; private set; } = string.Empty;
+
+        private string _clearNotice;
+        private Transform _canvasRoot;
+
         /// <summary>
         /// 가져온 던전을 읽어 플레이를 시작한다. 키가 틀렸거나 파일을 읽을 수 없거나 검증을 통과하지 못하면(디스크 파일도 믿지 않는다)
         /// 시작하지 않고 알림과 함께 마을로 돌아간다. play가 null이면 씬의 PlayBootstrap을 찾고, 없으면 만든다.
@@ -92,18 +104,30 @@ namespace DBV.Unity
             Poll();
         }
 
-        /// <summary>클리어했으면 마을로 돌아간다(Update가 매 프레임 부른다).</summary>
+        /// <summary>
+        /// 클리어를 알아차리면 입력을 멈추고 결과 화면을 띄운다(Update가 매 프레임 부른다). 마을로는 Return 버튼/Esc로 돌아간다.
+        /// </summary>
         public void Poll()
         {
-            if (!_begun || Finished || _play == null || _play.ClearedProof == null)
+            if (!_begun || Finished || Cleared || _play == null || _play.ClearedProof == null)
             {
                 return;
             }
 
-            Finish("Cleared! (" + _play.ClearedProof.Moves.Length + " moves)");
+            Cleared = true;
+            _clearNotice = "Cleared! (" + _play.ClearedProof.Moves.Length + " moves)";
+            _play.AutoTick = false;
+            if (ExitButton != null)
+            {
+                ExitButton.gameObject.SetActive(false);
+            }
+
+            BuildResultPanel();
         }
 
-        /// <summary>탐험을 그만두고 마을로 돌아간다(알림 없음).</summary>
+        /// <summary>
+        /// 탐험을 끝내고 마을로 돌아간다. 클리어 뒤라면 클리어 알림과 함께, 도중이라면 알림 없이 돌아간다.
+        /// </summary>
         public void Exit()
         {
             if (!_begun || Finished)
@@ -111,7 +135,7 @@ namespace DBV.Unity
                 return;
             }
 
-            Finish(null);
+            Finish(Cleared ? _clearNotice : null);
         }
 
         private void Finish(string notice)
@@ -120,10 +144,46 @@ namespace DBV.Unity
             _flow.ToVillage(notice);
         }
 
+        /// <summary>클리어 결과 화면: 화면을 덮는 반투명 판, 결과 문구, 마을 복귀 버튼. UI를 만들지 않은 경우는 문구만 기록한다.</summary>
+        private void BuildResultPanel()
+        {
+            ResultText = _clearNotice + "\nPress Esc or the button to return to the village.";
+            if (_canvasRoot == null)
+            {
+                return;
+            }
+
+            Font font = ShareUiHelpers.DefaultFont();
+            var panel = new GameObject("ResultPanel");
+            panel.transform.SetParent(_canvasRoot, false);
+            RectTransform pr = panel.AddComponent<RectTransform>();
+            pr.anchorMin = Vector2.zero;
+            pr.anchorMax = Vector2.one;
+            pr.offsetMin = Vector2.zero;
+            pr.offsetMax = Vector2.zero;
+            Image dim = panel.AddComponent<Image>();
+            dim.color = new Color(0f, 0f, 0f, 0.55f);
+
+            Text title = UiKit.Label("ResultTitle", panel.transform, font, 36, TextAnchor.MiddleCenter);
+            title.text = _clearNotice;
+            title.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            title.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            title.rectTransform.sizeDelta = new Vector2(800f, 80f);
+            title.rectTransform.anchoredPosition = new Vector2(0f, 40f);
+
+            ReturnButton = UiKit.Button("ReturnToVillage", panel.transform, font, "Return to Village (Esc)", new Vector2(280f, 48f),
+                new Color(0.25f, 0.42f, 0.3f, 1f), Exit);
+            RectTransform br = (RectTransform)ReturnButton.transform;
+            br.anchorMin = new Vector2(0.5f, 0.5f);
+            br.anchorMax = new Vector2(0.5f, 0.5f);
+            br.anchoredPosition = new Vector2(0f, -40f);
+        }
+
         private void BuildExitButton()
         {
             ShareUiHelpers.EnsureEventSystem();
             GameObject canvas = ShareUiHelpers.CreateCanvas("ExploreCanvas", transform);
+            _canvasRoot = canvas.transform;
             ExitButton = UiKit.Button("ExitExplore", canvas.transform, ShareUiHelpers.DefaultFont(), "Exit Explore (Esc)", new Vector2(160f, 30f),
                 new Color(0.25f, 0.3f, 0.42f, 1f), Exit);
             RectTransform r = (RectTransform)ExitButton.transform;
