@@ -17,6 +17,17 @@ namespace DBV.Unity
 
         public static string Sanitize(string raw)
         {
+            return Sanitize(raw, MaxChars);
+        }
+
+        /// <summary>같은 정리에 글자 수 한도를 직접 정한다(오류 문구처럼 이름보다 긴 줄용). 한도는 2 이상.</summary>
+        public static string Sanitize(string raw, int maxChars)
+        {
+            if (maxChars < 2)
+            {
+                maxChars = 2;
+            }
+
             if (raw == null)
             {
                 return Unnamed;
@@ -62,9 +73,9 @@ namespace DBV.Unity
                 return Unnamed;
             }
 
-            if (text.Length > MaxChars)
+            if (text.Length > maxChars)
             {
-                int cut = MaxChars;
+                int cut = maxChars;
                 if (char.IsHighSurrogate(text[cut - 1]))
                 {
                     cut--;

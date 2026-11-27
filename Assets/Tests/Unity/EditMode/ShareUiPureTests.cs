@@ -87,6 +87,15 @@ namespace DBV.Unity.EditTests
         }
 
         [Test]
+        public void Sanitize_WithCustomLimit_CutsAtThatLimit_AndClampsTinyLimits()
+        {
+            Assert.AreEqual("abcde…", DisplayNames.Sanitize("abcdefghij", 5));
+            Assert.AreEqual("abcde", DisplayNames.Sanitize("abcde", 5));
+            Assert.AreEqual("ab…", DisplayNames.Sanitize("abcdef", 0), "limits below 2 are raised to 2 without throwing");
+            Assert.AreEqual("ab…", DisplayNames.Sanitize("abcdef", -3));
+        }
+
+        [Test]
         public void Sanitize_IsDeterministic()
         {
             string raw = "  A‮  b\t" + new string('z', 40);
