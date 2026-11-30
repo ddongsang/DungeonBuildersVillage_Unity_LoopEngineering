@@ -178,5 +178,5 @@ Open Questions: (없음)
 - 반복 순서 권장: `History` → 편집기 + 퍼즈 → 도구 컨트롤러 → 증명 → 예산 → 저장 게이트/저장소 → Unity(포인터 변환, 뷰, UI, 저장소, 부트스트랩) → Unity 테스트. `test-unity.ps1`은 Unity 코드를 건드린 반복에서만 돌리고 마지막 반복에서 EditMode와 PlayMode 둘 다 돌린다.
 
 ## 10. 구현 상태와 `/goal`
-- 구현 커밋: `cac4013`(Core), `b43e275`(Unity), `3fd0de6`(docs). 조건 1~15 충족(`test-core` 570, EditMode 609, PlayMode 13), 조건 16(수동 점검)은 사람 확인 대기. 구현 선택 8건은 `decisions.md` 2026-11-21 항목에서 승인.
+- 구현 커밋: `e3c4ef1`(Core), `66666ea`(Unity), `f0d76e0`(docs). 조건 1~15 충족(`test-core` 570, EditMode 609, PlayMode 13), 조건 16(수동 점검)은 사람 확인 대기. 구현 선택 8건은 `decisions.md` 2026-11-21 항목에서 승인.
 - `/goal` 프롬프트: `docs/LOOPS.md`의 "M5 에디터"(승인 후 추가). 상한(반복 20회)과 마감은 `LOOPS.md` 형식을 따른다. 종료 시 `end-of-day`를 루프 모드로 실행한다.

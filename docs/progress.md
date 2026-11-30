@@ -4,10 +4,10 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-포트폴리오 공개 준비 중: 루트 README 추가와 .NET 10 문구 정정을 커밋하고, 커밋 작성자 정보(Gmail·PC 이름)를 noreply 주소로 다시 쓴다(백업 번들 → 재작성 → 확인, `git push --force`는 사용자가 직접). 남은 것: 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
+포트폴리오 공개 준비 마무리: 해시 수정 커밋(`9dcfbf6`)을 `SKILL.md`와 합쳐 다시 커밋하고 `--force-with-lease`로 푸시(사용자). 남은 것: 루트 `LICENSE` 결정, README 스크린샷, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
 
 ## Recently done
-- 2026-11-30: 포트폴리오 공개 점검(대화 모드). 루트 `README.md` 추가(프로젝트 소개, `docs/README.md`는 인덱스 유지), `test-core.ps1` 안내 문구 .NET 8 → 10 정정(사용자가 직접 수정), M6.3 UI 아트 명세 추가. 점검 결과: 비밀 값·개인 로컬 경로·IP 제휴 문구 없음, 폰트 파일 없음, 커밋 작성자/커미터 정보가 개인 정보라 다시 쓰기로 결정. 루트 `LICENSE`는 아직 없음. `test-core.ps1`은 문구만 바뀌어 이번엔 실행하지 않음.
+- 2026-11-30: 포트폴리오 공개 점검(대화 모드). 루트 `README.md` 추가(프로젝트 소개, `docs/README.md`는 인덱스 유지), `test-core.ps1` 안내 문구 .NET 8 → 10 정정(사용자가 직접 수정), M6.3 UI 아트 명세 추가. 점검 결과: 비밀 값·개인 로컬 경로·IP 제휴 문구 없음, 폰트 파일 없음, 커밋 작성자/커미터 정보가 개인 정보라 다시 쓰기로 결정. 루트 `LICENSE`는 아직 없음. `test-core.ps1`은 문구만 바뀌어 이번엔 실행하지 않음. 이어서 작성자 정보를 `shnam <noreply>`로 다시 썼고(114커밋, 해시 전부 변경, 푸시 완료), 옛 이력 복사본과 백업 번들을 삭제했다. 문서 속 옛 해시는 옛/새 이력을 순서대로 짝지어 교체했고(10개 파일), `.claude/skills/archive-spec/SKILL.md`의 예시 해시 3개는 사용자가 직접 고쳤다.
 - 2026-11-27: 권한 허용 목록 보강 적용(대화 모드). 사용자가 `.claude/settings.json`에 `-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`를 추가했다(`.claude/**`는 에이전트가 수정 불가). 검증: JSON 정상(허용 28개), `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1` 프롬프트 없이 통과, `test-core.ps1` 757/757. `defaultMode: auto`라 규칙 덕인지는 미확정이라 첫 무인 루프에서 확인한다.
 - 2026-11-27: M6.2 구현 5단계와 사람 점검 반영(대화 모드). 파일 왕복과 전체 흐름(코드 → 붙여넣기 → 탐험 → 클리어 → 마을 알림) 시험을 보강했다. 사람 점검에서 즉시 복귀와 안 보이는 알림이 문제로 나와 고쳤다: 탐험 클리어는 결과 화면(`Cleared! (N moves)` + `Return to Village` 버튼, Esc)에서 입력을 멈추고 기다리며, 마을 알림은 상단 큰 배너 5초 + 기존 좌하단 줄에 보인다. 방 30개 저장이 샌드박스 자원(1000)에 막혀 5000/5000으로 올렸다(`[임시]`). 검증: `test-core.ps1` 757/757, EditMode 915/915, PlayMode 92/92, 명세 §5 조건 1~8 명령 점검 통과, 9는 사람 점검 완료(방 30개 가져오기 멈춤 없음, 기능 정상).
 - 2026-11-27: M6.2 구현 4단계(대화 모드). `ExploreHost`(가져온 던전을 `Imported`에서 읽어 검증한 뒤 `PlayBootstrap.Initialize`로 시작, 클리어는 `Cleared! (N moves)` 알림과 함께, `Exit Explore (Esc)`/`Esc`는 알림 없이 `SceneFlow.ToVillage`, 요청은 한 번만, 저장은 하지 않음, 키 오류/손상 파일은 시작하지 않고 `Imported dungeon is damaged` 알림), `ExploreInstaller`(PlayScene이 열릴 때 탐험 키가 있으면 호스트를 만듦, 키가 없으면 PlayScene 단독 실행은 그대로, 훅 등록은 `UnitySceneLoader.cs`의 `sceneLoaded`), `ShareUiHelpers`(이벤트 시스템/캔버스 공용). PlayScene 파일은 고치지 않았다. 검증: `test-core.ps1` 757/757, EditMode 915/915, PlayMode 90/90(+6), 점검 패턴 출력 없음, 기존 기대값 변경 없음. 씬 열림 훅은 시험으로 볼 수 없어 실제 씬에서 사람 확인 필요.
@@ -16,12 +16,11 @@
 - 2026-11-27: M6.2 구현 1단계(대화 모드). `Assets/Scripts/Unity/Share/`에 `IClipboard`/`SystemClipboard`, `IShareFiles`/`FileShareFiles`(고정 폴더 `share/export`, `share/inbox`, 큰 파일은 열지 않고 `TooLarge`, 읽기 한도는 `MaxShareCodeChars + 3`), `SceneId`/`ISceneLoader`/`UnitySceneLoader`/`SceneArgs`/`SceneFlow`, `DisplayNames`, `ImportedCatalog`(최대 50개, 깨진 항목은 건너뛰되 개수에는 셈), `IJobRunner`(`ImmediateJobRunner`/`ManualJobRunner`/`ThreadPoolJobRunner`)/`ShareJobs`(한 번에 하나, Cancel은 결과 콜백만 막음), `ShareMessages` 추가. Core 변경 없음. 검증: `test-core.ps1` 757/757, EditMode 914/914(+64), 규칙 복제/순수성/Unity API 격리 점검 출력 없음, 기존 기대값 변경 없음. PlayMode는 이 단계에서 돌리지 않음.
 
 ## Next up
-- [ ] 공개 전 남은 것: 루트 `LICENSE` 결정, README 스크린샷/GIF 자리 채우기, 작성자 다시 쓰기 뒤 새 폴더에 `git clone`해 작성자 확인
+- [ ] 공개 전 남은 것: 루트 `LICENSE` 결정, README 스크린샷/GIF 자리 채우기
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] 허용 목록 보강은 2026-11-27에 사용자가 적용함(`-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`). `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1`은 프롬프트 없이 통과(757/757)했으나 `defaultMode: auto`라 규칙 덕인지는 미확정. 첫 무인 루프에서 프롬프트가 안 뜨는지 확인하면 이 항목을 닫는다
 
 ## Blocked / Open questions
-- 작성자 다시 쓰기 후 커밋 해시가 모두 바뀐다: 문서에 적힌 옛 해시(약 6곳)는 맞지 않게 되고, 다른 PC의 클론은 다시 받아야 한다.
 - Git LFS / `.gitattributes` 미설정. 바이너리 아트가 들어오기 전에 결정 필요.
 - 루프 중 5시간 한도 도달 후 자동 재개가 이 환경에서 동작하는지 미검증(FM에서는 동작했다고 함).
 - 낭비 봇의 무한 누적(최대 레벨 이후)은 던전 확장 싱크가 들어올 때까지 검증하지 않음(`decisions.md` 2026-11-19). 방 추가만으로는 싱크가 못 된다(방 30개 한도).
@@ -32,6 +31,7 @@
 - `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
+- 이력 재작성(`filter-branch`) 뒤에는 문서의 옛 해시를 옛/새 이력의 같은 순서로 짝지어 바꾼다. `.claude/**`는 에이전트가 못 고친다. 이미 올린 커밋을 바꾸면 `--force-with-lease`가 필요하고 푸시는 사용자가 직접 한다.
 - 방 프리셋은 M5.1 뒤 별도 마일스톤. `layout`은 에디터/미니맵 전용이고 플레이, 솔버, 비용, 증명에는 영향이 없다(`m5-1-editor-ux.md` §4.1). 키 배치는 `IPlayerInput`(W=동, D=남, S=서, A=북, 방향키/패드 동일).
 - M5 구조: 편집/예산/증명/저장 게이트는 `Core/Dungeon/Edit`. 증명은 던전 해시 없이 저장 때마다 재생으로 판정한다. Unity 테스트 플레이는 `PlayBootstrap.ClearedProof`(클리어 이동까지의 기록, 같은 틱에 시작된 다음 이동은 뺌)를 쓰고, `DungeonSession.History` 전체를 `ClearProof.FromSession`으로 만들면 키를 계속 누를 때 `TrailingMoves`로 거부될 수 있다. 저장소 키는 `[A-Za-z0-9_-]{1,64}`만 통과, Unity는 마을 연결 전까지 샌드박스 원장(Wood/Stone 5000 [임시], 방 30개 저장 가능)을 쓴다. Unity 파일에 `Resources`를 쓰려면 `UnityEngine.Resources`와 겹치므로 `using CoreResources = DBV.Core.Economy.Resources;`를 쓴다. Unity 코드를 새로 쓸 때 `DungeonSolver|PuzzleModel|DungeonValidator|DungeonCosts|TryDebit|.Credit(` 문자열은 주석에도 쓰지 않는다(조건 13 점검 패턴).
 - M4 구조: 플레이 규칙은 `Core/Dungeon/Play/DungeonSession`(`PuzzleModel` 감쌈), 실시간은 `PlayerMotion`(정수 틱, `TicksPerCell`=10 [임시]). Unity는 `PlayBootstrap`이 `FixedUpdate`로 틱하고 도착 이벤트 때만 화면을 바꾼다(`ViewState`가 화면에 반영한 상태를 따로 보관). 모든 시각 요소는 `ArtManifest` ID. PlayMode 테스트는 `AutoTick=false` + `Tick(held)`. `PuzzleModel`은 `InternalsVisibleTo("DBV.Core.Tests")`로 테스트에 공개돼 있다.

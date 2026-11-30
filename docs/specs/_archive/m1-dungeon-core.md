@@ -97,5 +97,5 @@
 - 규칙마다 같은 변경에서 테스트를 만든다. 테스트의 기대값을 바꿔 통과시키지 않는다.
 
 ## 10. 구현 상태와 `/goal`
-- 구현 커밋: `63f9f51`(Reader/Writer/Loader/RoomGraph). 구현 선택은 `decisions.md` 2026-11-18 항목에서 승인.
+- 구현 커밋: `7f4c8bc`(Reader/Writer/Loader/RoomGraph). 구현 선택은 `decisions.md` 2026-11-18 항목에서 승인.
 - `/goal` 프롬프트: `docs/LOOPS.md`의 "M1 던전 코어(나머지)"를 따른다.

@@ -5,7 +5,7 @@ description: Move a finished implementation spec from docs/specs/ to docs/specs/
 
 # Archive a finished spec
 
-Rule source: `docs/README.md` ("구현이 끝난 명세는 `specs/_archive/`로 옮긴다"). Past runs: `c4161f7` (M1~M5.1 in one go), `2cd3710` (M4.1), `6b6a30b` (M5.2). Follow the same shape.
+Rule source: `docs/README.md` ("구현이 끝난 명세는 `specs/_archive/`로 옮긴다"). Past runs: `da3facd` (M1~M5.1 in one go), `5277f92` (M4.1), `a6d66e2` (M5.2). Follow the same shape.
 
 This skill is **not** the same as end-of-day's `docs/progress-archive.md` (that only holds old progress entries).
 

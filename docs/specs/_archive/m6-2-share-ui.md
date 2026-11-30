@@ -159,6 +159,6 @@ VillageScene ──Build Dungeon──▶ EditorScene ──Back to Village─�
 Core 변경 없음(필요해 보이면 멈추고 사람에게 묻는다). 새 패키지 금지. 시각은 `UnityClock`, 모든 시각 요소는 `ArtManifest` ID(팝업/줄 색 등 새 색이 필요하면 ID를 추가하고 `ArtManifestTests`를 같이 갱신). Unity 코드에서 `DungeonSolver|PuzzleModel|DungeonValidator|DungeonCosts|TryDebit|.Credit(` 문자열은 주석에도 쓰지 않는다. `Resources`는 `UnityEngine.Resources`와 겹치므로 `using CoreResources = DBV.Core.Economy.Resources;`. 지연 파괴 유령을 막으려고 `UiKit.Detach`로 떼어낸 뒤 파괴한다. 스레드: 워커에서 UnityEngine API를 부르지 않는다. 씬 파일(`*.unity`)은 직접 편집하지 않는다. 기존 테스트 기대값을 바꾸지 않는다(버튼 개수 단언은 사유 기재). `*.asmdef`와 `ProjectSettings`는 수정하지 않는다(필요하면 묻는다).
 
 ## 10. 구현 상태와 `/goal`
-- 구현 커밋: `b140e05`(1단계), `0d1cfb0`(2단계), `4e87653`(3단계), `1dde5c0`(4단계), `cf3d673`(5단계와 사람 점검 반영: 탐험 결과 화면, 마을 알림 배너, 샌드박스 자원 5000), `a163ab7`(마을 씬과 빌드 씬 목록). 사람 점검(§5-9)은 2026-11-27에 통과했고 이 문서는 보관했다.
+- 구현 커밋: `542164f`(1단계), `43be4e0`(2단계), `364ee52`(3단계), `55f9d5d`(4단계), `708d124`(5단계와 사람 점검 반영: 탐험 결과 화면, 마을 알림 배너, 샌드박스 자원 5000), `1717cc9`(마을 씬과 빌드 씬 목록). 사람 점검(§5-9)은 2026-11-27에 통과했고 이 문서는 보관했다.
 - 구현 순서 권장: (1) 경계 인터페이스와 순수 클래스(`DisplayNames`, `ImportedCatalog`, `SceneFlow`, `ShareJobs`, `FileShareFiles`)와 EditMode 시험 → (2) 에디터 내보내기와 `Back to Village` → (3) `VillageBootstrap`/`SharePopup` → (4) `PlayBootstrap` 탐험 경로 → (5) PlayMode 시나리오. 한 번에 이어 가지 말고 대화 모드에서는 단계마다 확인한다.
 - `/goal` 프롬프트: `docs/specs/_archive/m6-2-share-ui.md`를 만족시킨다. 상한과 마감은 `LOOPS.md` 형식을 따른다. 종료 시 `end-of-day`를 루프 모드로 실행한다.
