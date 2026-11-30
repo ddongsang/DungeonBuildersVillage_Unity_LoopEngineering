@@ -4,7 +4,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $proj = Join-Path $root "Tools/CoreTests/DBV.Core.Tests.csproj"
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
-    Write-Error "dotnet SDK를 찾을 수 없습니다. .NET 8 SDK를 설치하세요."
+    Write-Error "dotnet SDK를 찾을 수 없습니다. .NET 10 SDK를 설치하세요."
     exit 2
 }
 
