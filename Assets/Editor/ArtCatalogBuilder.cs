@@ -34,9 +34,43 @@ namespace DBV.EditorTools
             }
         }
 
-        // ④단계에서 채운다. 예:
-        // new Row("tile.wall", "Assets/Art/KayKit/Dungeon/floor_tile_small.fbx", Vector3.one, Vector3.zero, 0f, false),
-        private static readonly Row[] Table = new Row[0];
+        private const string Dun = "Assets/Art/KayKit/Dungeon/";
+        private const string Chr = "Assets/Art/KayKit/Characters/";
+
+        private static Row R(string id, string path, float scale, float ox, float oy, float oz, bool pivotAtBase)
+        {
+            return new Row(id, path, new Vector3(scale, scale, scale), new Vector3(ox, oy, oz), 0f, pivotAtBase);
+        }
+
+        // 축별 배율이 필요한 행(바닥 모델을 늘려 벽 블록으로 쓰는 경우 등)용.
+        private static Row RS(string id, string path, float sx, float sy, float sz, float ox, float oy, float oz, bool pivotAtBase)
+        {
+            return new Row(id, path, new Vector3(sx, sy, sz), new Vector3(ox, oy, oz), 0f, pivotAtBase);
+        }
+
+        // ④단계 연결표 [임시]: 치수는 docs/specs/m6-3-art-mapping.md §8의 측정값. 스케일은 균등 배율, 오프셋은 칸 바닥 기준(월드 단위).
+        // PivotAtBase=true: 모델 원점이 바닥이라 높이 보정을 하지 않는다. 표에 없는 ID는 플레이스홀더로 남는다.
+        private static readonly Row[] Table =
+        {
+            // 벽: 바닥 타일을 세로로 늘려 1칸 블록으로 쓴다(원본 y -0.1~0.05 → 0~1). 높이는 ArtManifest가 규칙대로 다시 맞춘다.
+            RS("tile.wall", Dun + "floor_tile_small.fbx", 0.5f, 6.667f, 0.5f, 0f, 0.667f, 0f, true),
+            // 바닥: 2칸 폭 타일을 0.5배, 윗면이 y 0이 되도록 내린다.
+            R("tile.floor", Dun + "floor_tile_small.fbx", 0.5f, 0f, -0.025f, 0f, true),
+            // 구덩이: 열린 격자판(4x2)을 가로 0.25, 세로 0.5배로 1칸에 맞추고 윗면을 -0.3에 둔다.
+            RS("tile.pit", Dun + "floor_tile_grate_open.fbx", 0.25f, 0.5f, 0.5f, 0f, -0.325f, 0f, true),
+            R("entity.push_block", Dun + "box_large.fbx", 0.6f, 0f, 0f, 0f, true),
+            R("entity.door_locked", Dun + "wall_gated.fbx", 0.25f, 0f, 0f, 0f, true),
+            R("entity.door_switch", Dun + "wall_archedwindow_gated.fbx", 0.25f, 0f, 0f, 0f, true),
+            R("entity.bomb_wall", Dun + "wall_cracked.fbx", 0.25f, 0f, 0f, 0f, true),
+            R("entity.block_reset", Dun + "pillar_decorated.fbx", 0.3f, 0f, 0f, 0f, true),
+            R("entity.key_small", Dun + "key.fbx", 0.6f, 0f, 0f, 0f, false),
+            R("entity.key_boss", Dun + "keyring.fbx", 0.6f, 0f, 0f, 0f, false),
+            R("marker.goal", "Assets/Art/KayKit/Village/flag_blue.fbx", 3f, 0f, 0f, 0.33f, true),
+            R("player", Chr + "Adventurers/Knight.fbx", 0.35f, 0f, 0.06f, 0f, true),
+            R("entity.enemy_basic", Chr + "Skeletons/Skeleton_Minion.fbx", 0.35f, 0f, 0.06f, 0f, true),
+            R("entity.boss", Chr + "Skeletons/Skeleton_Warrior.fbx", 0.45f, 0f, 0.06f, 0f, true),
+            R("entity.item_bomb", "Assets/Art/KayKit/Village/barrel.fbx", 2f, 0f, 0f, 0f, true),
+        };
 
         [MenuItem("DBV/Art/Build Catalog")]
         public static void Build()

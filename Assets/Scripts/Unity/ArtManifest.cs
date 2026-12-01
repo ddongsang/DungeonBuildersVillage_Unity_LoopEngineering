@@ -211,6 +211,20 @@ namespace DBV.Unity
         }
 
         /// <summary>Create가 만든 벽 오브젝트의 높이를 바꾼다(바닥 기준 유지: 중심 y = 높이/2).</summary>
+        /// <summary>프리팹 모델의 회전을 카탈로그 기본 회전에 더해 정한다(플레이스홀더는 그대로 둔다).</summary>
+        public static void AddYaw(GameObject go, float degrees)
+        {
+            if (degrees != 0f && go.GetComponent<ArtPrefabInstance>() != null)
+            {
+                go.transform.localRotation = go.transform.localRotation * Quaternion.Euler(0f, degrees, 0f);
+            }
+        }
+
+        public static bool IsPanel(string artId)
+        {
+            return artId == "entity.door_locked" || artId == "entity.door_switch" || artId == "entity.bomb_wall";
+        }
+
         public static void SetHeight(GameObject go, float height)
         {
             ArtPrefabInstance prefabInstance = go.GetComponent<ArtPrefabInstance>();

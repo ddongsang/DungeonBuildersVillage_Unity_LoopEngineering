@@ -292,7 +292,13 @@ namespace DBV.Unity
 
             foreach (EntityData e in room.Entities)
             {
-                ArtManifest.Create(ArtManifest.IdForEntity(e.Type), e.Id, cells, RoomLayout.CellToWorld(e.Pos.X, e.Pos.Y));
+                string entityArtId = ArtManifest.IdForEntity(e.Type);
+                GameObject entityGo = ArtManifest.Create(entityArtId, e.Id, cells, RoomLayout.CellToWorld(e.Pos.X, e.Pos.Y));
+                if (ArtManifest.IsPanel(entityArtId))
+                {
+                    ArtManifest.AddYaw(entityGo, RoomLayout.PanelYaw(room, e.Pos.X, e.Pos.Y));
+                }
+
                 LabelInfo info;
                 if (labels != null && labels.Entities.TryGetValue(e.Id, out info))
                 {

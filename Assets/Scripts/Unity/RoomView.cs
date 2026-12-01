@@ -197,6 +197,11 @@ namespace DBV.Unity
                 GameObject go = ArtManifest.Create(artId, e.Id, _root, RoomLayout.CellToWorld(e.Pos.X, e.Pos.Y));
                 _entities[e.Id] = go;
                 _types[e.Id] = e.Type;
+                if (ArtManifest.IsPanel(artId))
+                {
+                    ArtManifest.AddYaw(go, RoomLayout.PanelYaw(room, e.Pos.X, e.Pos.Y));
+                }
+
                 if (gone)
                 {
                     Flatten(go);

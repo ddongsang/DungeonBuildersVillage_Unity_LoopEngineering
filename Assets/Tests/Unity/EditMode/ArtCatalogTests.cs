@@ -168,6 +168,18 @@ namespace DBV.Unity.EditTests
         }
 
         [Test]
+        public void PanelYaw_FollowsTheWallsAroundTheCell()
+        {
+            var room = new DBV.Core.Dungeon.RoomData
+            {
+                Tiles = new List<string> { "#####", "#.#.#", "#...#", "#####" }
+            };
+            Assert.AreEqual(0f, RoomLayout.PanelYaw(room, 1, 1), "walls left and right: panel spans x");
+            Assert.AreEqual(90f, RoomLayout.PanelYaw(room, 2, 2), "walls above and below: panel spans z");
+            Assert.AreEqual(0f, RoomLayout.PanelYaw(room, 1, 2), "corner-like cell: default");
+        }
+
+        [Test]
         public void PrimitiveAndInstantiateCalls_LiveOnlyInArtManifest()
         {
             string root = Path.Combine(Application.dataPath, "Scripts", "Unity");

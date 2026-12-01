@@ -28,6 +28,34 @@ namespace DBV.Unity
         /// <summary>벽 높이가 목표로 변하는 속도(월드 단위/초) [임시]. 0.3 차이를 0.1초에 바꾼다.</summary>
         public const float WallHeightSpeed = 3f;
 
+        /// <summary>
+        /// 문/폭탄 벽처럼 통로를 막는 판 모양 모델의 회전(도) [임시]. 판은 기본으로 x축 방향으로 넓다. 좌우 칸이 둘 다 벽이면 0,
+        /// 위아래 칸이 둘 다 벽이면 90, 그 밖에는 0이다. 방 밖은 벽으로 본다.
+        /// </summary>
+        public static float PanelYaw(DBV.Core.Dungeon.RoomData room, int x, int y)
+        {
+            bool wallLeft = IsWallOrOutside(room, x - 1, y);
+            bool wallRight = IsWallOrOutside(room, x + 1, y);
+            bool wallUp = IsWallOrOutside(room, x, y - 1);
+            bool wallDown = IsWallOrOutside(room, x, y + 1);
+            if (wallLeft && wallRight)
+            {
+                return 0f;
+            }
+
+            return wallUp && wallDown ? 90f : 0f;
+        }
+
+        private static bool IsWallOrOutside(DBV.Core.Dungeon.RoomData room, int x, int y)
+        {
+            if (x < 0 || y < 0 || y >= room.Tiles.Count || x >= room.Tiles[y].Length)
+            {
+                return true;
+            }
+
+            return room.Tiles[y][x] == DBV.Core.Dungeon.TileLegend.Wall;
+        }
+
         public static Vector3 CellToWorld(int x, int y)
         {
             return new Vector3(x, 0f, -y);
