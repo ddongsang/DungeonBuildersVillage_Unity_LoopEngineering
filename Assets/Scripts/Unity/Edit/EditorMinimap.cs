@@ -81,7 +81,7 @@ namespace DBV.Unity
         private static readonly Color ArrowColor = new Color(1f, 0.55f, 0.1f, 1f);
 
         private readonly EditorBootstrap _host;
-        private readonly Font _font;
+        private Font _font;
         private readonly GameObject _root;
         private readonly RectTransform _rect;
         private readonly RectTransform _content;
@@ -137,6 +137,12 @@ namespace DBV.Unity
         public int LinkLineCount { get; private set; }
 
         public int ArrowCount { get; private set; }
+
+        /// <summary>UI 언어가 바뀌었을 때 이후에 만드는 글자의 글꼴을 바꾼다(이미 있는 글자는 EditorUi가 한꺼번에 바꾼다).</summary>
+        public void SetFont(Font font)
+        {
+            _font = font;
+        }
 
         public void SetVisible(bool visible)
         {

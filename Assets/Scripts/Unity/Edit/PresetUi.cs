@@ -270,8 +270,10 @@ namespace DBV.Unity
         private static readonly Color TabColor = new Color(0.25f, 0.3f, 0.42f, 1f);
         private static readonly Color TabActiveColor = new Color(0.45f, 0.5f, 0.7f, 1f);
 
+        private static readonly string[] TabKeys = { "preset.tab.builtin", "preset.tab.custom" };
+
         private readonly EditorBootstrap _host;
-        private readonly Font _font;
+        private Font _font;
         private readonly GameObject _root;
         private readonly RectTransform _content;
         private readonly Text _empty;
@@ -301,7 +303,7 @@ namespace DBV.Unity
             for (int i = 0; i < TabCount; i++)
             {
                 int tab = i;
-                Button b = UiKit.Button("Tab" + names[i], _root.transform, font, names[i], new Vector2(width * 0.5f - 12f, 26f), TabColor, () => _host.SetPresetTab(tab));
+                Button b = UiKit.Button("Tab" + names[i], _root.transform, font, UiText.Get(TabKeys[i]), new Vector2(width * 0.5f - 12f, 26f), TabColor, () => _host.SetPresetTab(tab));
                 RectTransform r = (RectTransform)b.transform;
                 r.anchorMin = new Vector2(0f, 1f);
                 r.anchorMax = new Vector2(0f, 1f);
@@ -345,7 +347,7 @@ namespace DBV.Unity
             _empty.rectTransform.anchorMax = new Vector2(1f, 1f);
             _empty.rectTransform.offsetMin = new Vector2(8f, 8f);
             _empty.rectTransform.offsetMax = new Vector2(-8f, -42f);
-            _empty.text = "No custom presets yet.\nUse Save as Preset.";
+            _empty.text = UiText.Get("preset.empty");
             _empty.gameObject.SetActive(false);
 
             _root.SetActive(false);
@@ -423,6 +425,19 @@ namespace DBV.Unity
                     _deletes[id] = del;
                 }
             }
+        }
+
+        /// <summary>UI 언어가 바뀌면 탭 문구, 빈 목록 문구, 글꼴을 다시 적용한다. 칸은 다음 Rebuild에서 다시 만들어진다.</summary>
+        public void ApplyLanguage(Font font)
+        {
+            _font = font;
+            for (int i = 0; i < TabCount; i++)
+            {
+                ShareUiHelpers.SetButtonText(_tabButtons[i], UiText.Get(TabKeys[i]));
+            }
+
+            _empty.text = UiText.Get("preset.empty");
+            ShareUiHelpers.ApplyFont(_root.transform, font);
         }
 
         /// <summary>탭 버튼을 누른 것처럼 동작한다(테스트용).</summary>

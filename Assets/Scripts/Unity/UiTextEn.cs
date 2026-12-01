@@ -5,7 +5,8 @@ namespace DBV.Unity
     /// <summary>UiText 영문 표. 한글 표(UiTextKo)와 키 집합과 {n} 개수가 같아야 한다(시험이 지킨다).</summary>
     internal static class UiTextEn
     {
-        internal static readonly Dictionary<string, string> Table = new Dictionary<string, string>
+        /// <summary>마을·공유·탐험 문구(에디터 문구는 UiTextEnEditor). Table에서 둘이 합쳐진다.</summary>
+        private static readonly Dictionary<string, string> Base = new Dictionary<string, string>
         {
             // 공통
             { "common.cancel", "Cancel" },
@@ -60,5 +61,7 @@ namespace DBV.Unity
             { "explore.return", "Return to Village (Esc)" },
             { "explore.exit", "Exit Explore (Esc)" },
         };
+
+        internal static readonly Dictionary<string, string> Table = UiText.Merge(Base, UiTextEnEditor.Entries);
     }
 }

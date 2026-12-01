@@ -265,7 +265,7 @@ namespace DBV.Unity
             }
 
             EditResult r = Tools.Click(CurrentRoomId, x, y);
-            Message = r.Ok ? string.Empty : "Edit failed: " + r.Error;
+            Message = r.Ok ? string.Empty : UiText.Format("editor.msg.edit_failed", r.Error);
             if (r.Ok && r.AutoLinkedId != null)
             {
                 Message = ConnectionLabels.LinkedMessage(ConnectionLabels.Compute(Editor.Snapshot()), r.NewId, r.AutoLinkedId) ?? string.Empty;
@@ -398,14 +398,29 @@ namespace DBV.Unity
             return true;
         }
 
+        /// <summary>UI 언어를 바꾸고 저장한다. 버튼, 팝업, 상태 줄을 바로 새 언어로 다시 그린다(이미 떠 있는 메시지는 그대로 둔다).</summary>
+        public void ToggleLanguage()
+        {
+            UiLanguage next = UiLanguageSetting.Other(UiText.Current);
+            UiText.Current = next;
+            UiLanguageSetting.Save(next);
+            if (_ui != null)
+            {
+                _ui.ApplyLanguage();
+            }
+
+            _statusDirty = true;
+            Refresh();
+        }
+
         public void Undo()
         {
-            Report(Editor.Undo(), "Undo");
+            Report(Editor.Undo(), "editor.act.undo");
         }
 
         public void Redo()
         {
-            Report(Editor.Redo(), "Redo");
+            Report(Editor.Redo(), "editor.act.redo");
         }
 
         /// <summary>방을 활성화하고 카메라가 그 방 중앙으로 부드럽게 이동한다(미니맵 클릭, 방 이전/다음 버튼).</summary>
@@ -495,7 +510,7 @@ namespace DBV.Unity
                 FocusRoom(r.NewId, false);
             }
 
-            Report(r, "Add room");
+            Report(r, "editor.act.add_room");
         }
 
         /// <summary>방 추가 모드를 켜고 끈다. 켜면 미니맵에 빈 슬롯(+)이 나타난다.</summary>
@@ -504,7 +519,7 @@ namespace DBV.Unity
             AddRoomMode = !AddRoomMode;
             _presetMode = false;
             MoveRoomMode = false;
-            Message = AddRoomMode ? "Pick a + slot on the minimap (Esc cancels)" : string.Empty;
+            Message = AddRoomMode ? UiText.Get("editor.msg.add_room_pick") : string.Empty;
             _statusDirty = true;
             Refresh();
         }
@@ -534,7 +549,7 @@ namespace DBV.Unity
             MinimapModel probe = MinimapLayout.Build(CurrentData(), CurrentRoomId, _miniPanX, _miniPanY, true, EditorMinimap.BoxWidth, MinimapCell);
             if (probe.EmptySlots.Count == 0 && Editor.RoomIds().Count < 2)
             {
-                Message = "No slot or room to move to";
+                Message = UiText.Get("editor.msg.no_slot");
                 _statusDirty = true;
                 Refresh();
                 return;
@@ -542,7 +557,7 @@ namespace DBV.Unity
 
             MoveRoomMode = true;
             AddRoomMode = false;
-            Message = "Pick a + slot or another room on the minimap (Esc cancels)";
+            Message = UiText.Get("editor.msg.move_pick");
             _statusDirty = true;
             Refresh();
         }
@@ -570,7 +585,7 @@ namespace DBV.Unity
                 FocusRoom(CurrentRoomId, false);
             }
 
-            Report(r, "Move room");
+            Report(r, "editor.act.move_room");
             return r;
         }
 
@@ -589,7 +604,7 @@ namespace DBV.Unity
                 FocusRoom(CurrentRoomId, false);
             }
 
-            Report(r, "Swap rooms");
+            Report(r, "editor.act.swap_rooms");
             return r;
         }
 
@@ -627,7 +642,7 @@ namespace DBV.Unity
                 FocusRoom(r.NewId, false);
             }
 
-            Report(r, "Add room");
+            Report(r, "editor.act.add_room");
             return r;
         }
 
@@ -707,7 +722,7 @@ namespace DBV.Unity
         {
             EditResult r = Editor.RemoveRoom(CurrentRoomId);
             Tools.Cancel();
-            Report(r, "Remove room");
+            Report(r, "editor.act.remove_room");
         }
 
         // ---- 분석, 저장 ----
@@ -718,13 +733,13 @@ namespace DBV.Unity
             switch (s.Status)
             {
                 case SolveStatus.Solvable:
-                    Message = "Solvable in " + s.Path.Count + " moves";
+                    Message = UiText.Format("editor.msg.solvable", s.Path.Count);
                     break;
                 case SolveStatus.Unsolvable:
-                    Message = "Unsolvable: " + s.UnsolvableReason;
+                    Message = UiText.Format("editor.msg.unsolvable", s.UnsolvableReason);
                     break;
                 default:
-                    Message = "Unknown: " + s.UnknownReason;
+                    Message = UiText.Format("editor.msg.unknown", s.UnknownReason);
                     break;
             }
 
@@ -736,7 +751,7 @@ namespace DBV.Unity
         public DraftError SaveDraft()
         {
             DraftError e = DungeonDrafts.Save(Editor.Snapshot(), Storage);
-            Message = e == DraftError.None ? "Draft saved" : "Draft save failed: " + e;
+            Message = e == DraftError.None ? UiText.Get("editor.msg.draft_saved") : UiText.Format("editor.msg.draft_save_failed", e);
             _statusDirty = true;
             Refresh();
             return e;
@@ -748,7 +763,7 @@ namespace DBV.Unity
             string key = PickKey(StorageKind.Draft);
             if (key == null)
             {
-                Message = "No draft found";
+                Message = UiText.Get("editor.msg.no_draft");
                 _statusDirty = true;
                 Refresh();
                 return DraftError.NotFound;
@@ -758,13 +773,13 @@ namespace DBV.Unity
             if (r.Error == DraftError.None)
             {
                 ReplaceEditor(r.Editor, null);
-                Message = "Draft loaded: " + key;
+                Message = UiText.Format("editor.msg.draft_loaded", key);
                 _statusDirty = true;
                 Refresh();
             }
             else
             {
-                Message = "Draft load failed: " + r.Error;
+                Message = UiText.Format("editor.msg.draft_load_failed", r.Error);
                 _statusDirty = true;
                 Refresh();
             }
@@ -778,7 +793,7 @@ namespace DBV.Unity
             string key = PickKey(StorageKind.Saved);
             if (key == null)
             {
-                Message = "No saved dungeon found";
+                Message = UiText.Get("editor.msg.no_saved");
                 _statusDirty = true;
                 Refresh();
                 return DraftError.NotFound;
@@ -788,11 +803,11 @@ namespace DBV.Unity
             if (r.Error == DraftError.None)
             {
                 ReplaceEditor(r.Editor, r.Proof);
-                Message = "Opened saved: " + key + " (proof " + r.ProofState + ")";
+                Message = UiText.Format("editor.msg.opened_saved", key, r.ProofState);
             }
             else
             {
-                Message = "Open failed: " + r.Error;
+                Message = UiText.Format("editor.msg.open_failed", r.Error);
             }
 
             _statusDirty = true;
@@ -807,12 +822,12 @@ namespace DBV.Unity
             LastSave = r;
             if (r.Ok)
             {
-                Message = "Saved. Charged " + r.Quote.Charge;
+                Message = UiText.Format("editor.msg.saved", r.Quote.Charge);
                 RefreshBaseline();
             }
             else
             {
-                Message = "Save failed: " + Describe(r);
+                Message = UiText.Format("editor.msg.save_failed", Describe(r));
             }
 
             _statusDirty = true;
@@ -919,7 +934,7 @@ namespace DBV.Unity
             AddRoomMode = true;
             _presetMode = true;
             MoveRoomMode = false;
-            Message = "Pick a + slot to add a room, or a room to overwrite (Esc cancels)";
+            Message = UiText.Get("editor.msg.preset_pick");
             _statusDirty = true;
             RefreshPresetUi();
             Refresh();
@@ -956,7 +971,7 @@ namespace DBV.Unity
 
             RefreshPresetUi();
             string target = roomId;
-            _ui.Dialog.Show("Overwrite room " + roomId + " with the selected preset?", _thumbs.Get(SelectedPreset), "Overwrite", () => ApplyPreset(target));
+            _ui.Dialog.Show(UiText.Format("editor.msg.overwrite_confirm", roomId), _thumbs.Get(SelectedPreset), UiText.Get("editor.msg.overwrite"), () => ApplyPreset(target));
             _statusDirty = true;
         }
 
@@ -1002,7 +1017,7 @@ namespace DBV.Unity
             RoomPreset preset = Editor.CapturePreset(CurrentRoomId, id);
             if (preset == null)
             {
-                Message = "Cannot save this room as a preset";
+                Message = UiText.Get("editor.msg.preset_cannot_save");
             }
             else
             {
@@ -1011,13 +1026,13 @@ namespace DBV.Unity
                 {
                     _thumbs.RemoveUser(id);
                     _userPresets = Presets.Load();
-                    Message = "Preset saved";
+                    Message = UiText.Get("editor.msg.preset_saved");
                 }
                 else
                 {
                     Message = result == PresetStoreResult.TooMany
-                        ? "Too many presets (max " + DungeonLimits.MaxUserPresets + ")"
-                        : "Preset save failed: " + result;
+                        ? UiText.Format("editor.msg.preset_too_many", DungeonLimits.MaxUserPresets)
+                        : UiText.Format("editor.msg.preset_save_failed", result);
                 }
             }
 
@@ -1050,7 +1065,7 @@ namespace DBV.Unity
 
             PresetPopupOpen = false;
             RefreshPresetUi();
-            _ui.Dialog.Show("Delete this preset?\nThis cannot be undone.", _thumbs.Get(target), "Delete", () => DeletePreset(id));
+            _ui.Dialog.Show(UiText.Get("editor.msg.preset_delete_confirm"), _thumbs.Get(target), UiText.Get("common.delete"), () => DeletePreset(id));
         }
 
         /// <summary>사용자 프리셋을 지운다(확인 뒤). 지금 프리셋 모드에서 고른 프리셋이면 그 모드를 끝낸다.</summary>
@@ -1070,7 +1085,7 @@ namespace DBV.Unity
                 _presetMode = false;
             }
 
-            Message = result == PresetStoreResult.Ok ? "Preset deleted" : "Preset delete failed: " + result;
+            Message = result == PresetStoreResult.Ok ? UiText.Get("editor.msg.preset_deleted") : UiText.Format("editor.msg.preset_delete_failed", result);
             _statusDirty = true;
             RefreshPresetUi();
             Refresh();
@@ -1081,10 +1096,10 @@ namespace DBV.Unity
         {
             switch (error)
             {
-                case EditError.RoomHasStartOrGoal: return "Cannot overwrite: the room has the start or goal";
-                case EditError.RoomHasLinks: return "Cannot overwrite: the room has links";
-                case EditError.RoomHasExternalTargets: return "Cannot overwrite: a switch points outside the room";
-                default: return "Apply preset failed: " + error;
+                case EditError.RoomHasStartOrGoal: return UiText.Get("editor.msg.overwrite_start_goal");
+                case EditError.RoomHasLinks: return UiText.Get("editor.msg.overwrite_links");
+                case EditError.RoomHasExternalTargets: return UiText.Get("editor.msg.overwrite_external");
+                default: return UiText.Format("editor.msg.apply_failed", error);
             }
         }
 
@@ -1113,7 +1128,7 @@ namespace DBV.Unity
             List<ValidationError> errors = Editor.Validate();
             if (errors.Count > 0)
             {
-                Message = "Cannot test play: " + errors[0];
+                Message = UiText.Format("editor.msg.test_play_blocked", errors[0]);
                 _statusDirty = true;
                 Refresh();
                 return false;
@@ -1126,7 +1141,7 @@ namespace DBV.Unity
             if (!play.Initialize(DungeonWriter.Write(Editor.Snapshot()), input))
             {
                 ViewObjects.Dispose(go);
-                Message = "Cannot test play";
+                Message = UiText.Get("editor.msg.test_play_failed");
                 _statusDirty = true;
                 Refresh();
                 return false;
@@ -1144,7 +1159,7 @@ namespace DBV.Unity
                 _ui.SetTestPlay(true);
             }
 
-            Message = "Test play: reach the goal";
+            Message = UiText.Get("editor.msg.test_play_goal");
             _statusDirty = true;
             return true;
         }
@@ -1183,7 +1198,7 @@ namespace DBV.Unity
             }
 
             Proof = _play.ClearedProof;
-            Message = "Cleared! Proof recorded (" + Proof.Moves.Length + " moves)";
+            Message = UiText.Format("editor.msg.cleared_proof", Proof.Moves.Length);
             EndTestPlay();
         }
 
@@ -1304,7 +1319,7 @@ namespace DBV.Unity
 
             if (HasUnsavedEdits && _ui != null)
             {
-                _ui.Dialog.Show("Leave without saving?\nUnsaved edits will be lost.", null, "Leave", BackToVillage);
+                _ui.Dialog.Show(UiText.Get("editor.msg.leave_confirm"), null, UiText.Get("editor.msg.leave"), BackToVillage);
                 return;
             }
 
@@ -1360,9 +1375,10 @@ namespace DBV.Unity
             Refresh();
         }
 
-        private void Report(EditResult r, string what)
+        /// <summary>실패하면 "{동작} failed: {오류}" 문구를 낸다. whatKey는 UiText 키(editor.act.*)다.</summary>
+        private void Report(EditResult r, string whatKey)
         {
-            Message = r.Ok ? string.Empty : what + " failed: " + r.Error;
+            Message = r.Ok ? string.Empty : UiText.Format("editor.msg.action_failed", UiText.Get(whatKey), r.Error);
             _statusDirty = true;
             Refresh();
         }
@@ -1561,8 +1577,8 @@ namespace DBV.Unity
 
             _status.Length = 0;
             _status.Append(EditorSandbox.Label).Append("  ").Append(Ledger.Balances).Append('\n');
-            _status.Append("Room ").Append(CurrentRoomId).Append(" (").Append(_roomW).Append('x').Append(_roomH)
-                .Append(")  Rev ").Append(Editor.Revision).Append("  Tool: ").Append(PanTool ? "Pan" : Tools.Selection.Kind.ToString());
+            _status.Append(UiText.Format("editor.status.room", CurrentRoomId, _roomW, _roomH, Editor.Revision,
+                PanTool ? UiText.Get("editor.btn.pan") : Tools.Selection.Kind.ToString()));
             if (!PanTool && Tools.Selection.Kind == ToolKind.Entity)
             {
                 _status.Append(' ').Append(Tools.Selection.Entity);
@@ -1570,23 +1586,17 @@ namespace DBV.Unity
 
             if (Tools.HasPending)
             {
-                _status.Append("  (pending: click again, Esc cancels)");
+                _status.Append(UiText.Get("editor.status.pending"));
             }
 
             _status.Append('\n');
-            _status.Append("Cost ").Append(Quote.Total).Append("  Charge ").Append(Quote.Charge)
-                .Append("  Upkeep/h ").Append(Quote.UpkeepPerHour).Append('\n');
-            _status.Append("Check: ");
-            if (errors.Count == 0)
-            {
-                _status.Append("OK");
-            }
-            else
-            {
-                _status.Append(errors.Count).Append(" error(s), first: ").Append(errors[0]);
-            }
-
-            _status.Append("   Proof: ").Append(Proof == null ? "none" : (ProofIsValid ? "valid" : "invalid")).Append('\n');
+            _status.Append(UiText.Format("editor.status.cost", Quote.Total, Quote.Charge, Quote.UpkeepPerHour)).Append('\n');
+            _status.Append(UiText.Format("editor.status.check", errors.Count == 0
+                ? UiText.Get("editor.status.check_ok")
+                : UiText.Format("editor.status.check_errors", errors.Count, errors[0])));
+            _status.Append(UiText.Format("editor.status.proof", Proof == null
+                ? UiText.Get("editor.status.proof_none")
+                : UiText.Get(ProofIsValid ? "editor.status.proof_valid" : "editor.status.proof_invalid"))).Append('\n');
             if (!string.IsNullOrEmpty(Message))
             {
                 _status.Append("> ").Append(Message);
@@ -1604,17 +1614,19 @@ namespace DBV.Unity
             switch (r.Error)
             {
                 case SaveError.InvalidId:
-                    return "invalid dungeon id";
+                    return UiText.Get("editor.save.invalid_id");
                 case SaveError.InvalidDungeon:
-                    return r.ValidationErrors.Count > 0 ? "invalid dungeon: " + r.ValidationErrors[0] : "invalid dungeon";
+                    return r.ValidationErrors.Count > 0
+                        ? UiText.Format("editor.save.invalid_dungeon_first", r.ValidationErrors[0])
+                        : UiText.Get("editor.save.invalid_dungeon");
                 case SaveError.NotSolvable:
-                    return "the dungeon is unsolvable";
+                    return UiText.Get("editor.save.unsolvable");
                 case SaveError.NotCleared:
-                    return "clear it yourself first (proof: " + (r.Proof != null ? r.Proof.Reason.ToString() : "none") + ")";
+                    return UiText.Format("editor.save.not_cleared", r.Proof != null ? r.Proof.Reason.ToString() : UiText.Get("editor.status.proof_none"));
                 case SaveError.InsufficientFunds:
-                    return "not enough resources (need " + r.Quote.Charge + ")";
+                    return UiText.Format("editor.save.insufficient", r.Quote.Charge);
                 case SaveError.StorageFailed:
-                    return "could not write the file";
+                    return UiText.Get("editor.save.storage_failed");
                 default:
                     return r.Error.ToString();
             }

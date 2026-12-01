@@ -40,6 +40,25 @@ namespace DBV.Unity
             return string.Format(CultureInfo.InvariantCulture, Get(key), args);
         }
 
+        /// <summary>표 두 개를 합친다. 같은 키가 둘 다 있으면 예외(문구가 조용히 덮어써지지 않게 한다).</summary>
+        internal static Dictionary<string, string> Merge(Dictionary<string, string> a, Dictionary<string, string> b)
+        {
+            var merged = new Dictionary<string, string>(a);
+            foreach (KeyValuePair<string, string> pair in b)
+            {
+                merged.Add(pair.Key, pair.Value);
+            }
+
+            return merged;
+        }
+
+        /// <summary>영문 문구. 언어와 무관하게 안정적이어야 하는 이름(오브젝트 이름 등)에 쓴다.</summary>
+        public static string English(string key)
+        {
+            string value;
+            return UiTextEn.Table.TryGetValue(key, out value) ? value : key;
+        }
+
         /// <summary>시험용: 언어의 표 전체(읽기 전용으로 쓸 것).</summary>
         public static IReadOnlyDictionary<string, string> TableFor(UiLanguage language)
         {

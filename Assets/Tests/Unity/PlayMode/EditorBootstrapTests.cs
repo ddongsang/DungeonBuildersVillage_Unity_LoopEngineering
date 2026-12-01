@@ -85,6 +85,40 @@ namespace DBV.Unity.PlayTests
             Assert.IsTrue(b.ClickCell(x, y).Ok, "click " + tool.Kind + " " + tool.Entity + " at " + x + "," + y);
         }
 
+        [UnityTest]
+        public IEnumerator ToggleLanguage_SwitchesStatusAndMessages_AndKeepsObjectNames()
+        {
+            UiLanguage original = UiText.Current;
+            try
+            {
+                UiText.Current = UiLanguage.En;
+                EditorBootstrap b = Boot(new MemoryDungeonStorage());
+                yield return null;
+                int buttons = b.Ui.ButtonCount;
+                StringAssert.Contains("Tool:", b.StatusText);
+                StringAssert.Contains("Check:", b.StatusText);
+
+                b.ToggleLanguage();
+                Assert.AreEqual(UiLanguage.Ko, UiText.Current);
+                StringAssert.Contains("검사:", b.StatusText);
+                StringAssert.Contains("증명:", b.StatusText);
+                Assert.AreEqual(buttons, b.Ui.ButtonCount, "the language button is outside the tool panel");
+                Assert.IsNotNull(b.transform.Find("EditorCanvas/ToolPanel/Add Room"), "object names stay English");
+
+                b.Solve();
+                StringAssert.Contains("풀", b.Message);
+
+                b.ToggleLanguage();
+                Assert.AreEqual(UiLanguage.En, UiText.Current);
+                StringAssert.Contains("Check:", b.StatusText);
+            }
+            finally
+            {
+                UiText.Current = original;
+                UiLanguageSetting.Save(original);
+            }
+        }
+
         // 시나리오 1
         [UnityTest]
         public IEnumerator Boot_CreatesANewDungeon_AndTheGridMatchesIt()

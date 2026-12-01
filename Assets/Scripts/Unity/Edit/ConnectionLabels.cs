@@ -181,7 +181,7 @@ namespace DBV.Unity
 
             LabelInfo sw = a.Text.StartsWith("S") ? a : b;
             LabelInfo door = a.Text.StartsWith("S") ? b : a;
-            return "Switch " + sw.Text + " ↔ Door " + door.Text + " linked";
+            return UiText.Format("editor.msg.linked", sw.Text, door.Text);
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using DBV.Core.Dungeon;
 using DBV.Core.Dungeon.Edit;
 using UnityEngine;
@@ -20,10 +21,12 @@ namespace DBV.Unity
         private const float Gap = 4f;
 
         private readonly EditorBootstrap _host;
-        private readonly Font _font;
+        private Font _font;
+        private readonly List<KeyValuePair<Text, string>> _labels = new List<KeyValuePair<Text, string>>();
         private readonly GameObject _canvas;
         private readonly RectTransform _panel;
         private readonly GameObject _exitButton;
+        private readonly GameObject _languageButton;
         private readonly Text _status;
         private readonly EditorMinimap _minimap;
         private PresetPopup _popup;
@@ -75,13 +78,21 @@ namespace DBV.Unity
             sr.anchoredPosition = new Vector2(-8f, -8f);
             sr.sizeDelta = new Vector2(720f, 120f);
 
-            _exitButton = MakeButton("Exit Test Play", _canvas.transform, new Vector2(140f, 30f), host.EndTestPlay);
+            _exitButton = MakeButton("editor.btn.exit_test", _canvas.transform, new Vector2(140f, 30f), host.EndTestPlay);
             RectTransform er = (RectTransform)_exitButton.transform;
             er.anchorMin = new Vector2(0f, 1f);
             er.anchorMax = new Vector2(0f, 1f);
             er.pivot = new Vector2(0f, 1f);
             er.anchoredPosition = new Vector2(8f, -40f);
             _exitButton.SetActive(false);
+
+            // 언어 전환 버튼은 도구 패널 밖(왼쪽 아래)에 둔다. 테스트 플레이 중에는 패널과 함께 숨긴다.
+            _languageButton = MakeButton("lang.switch", _canvas.transform, new Vector2(90f, 28f), host.ToggleLanguage);
+            RectTransform lr = (RectTransform)_languageButton.transform;
+            lr.anchorMin = new Vector2(0f, 0f);
+            lr.anchorMax = new Vector2(0f, 0f);
+            lr.pivot = new Vector2(0f, 0f);
+            lr.anchoredPosition = new Vector2(8f, 8f);
 
             _minimap = new EditorMinimap(host, _canvas.transform, _font);
 
@@ -138,6 +149,7 @@ namespace DBV.Unity
         {
             _panel.gameObject.SetActive(!testPlay);
             _exitButton.SetActive(testPlay);
+            _languageButton.SetActive(!testPlay);
             _minimap.SetVisible(!testPlay);
             if (testPlay)
             {
@@ -148,75 +160,92 @@ namespace DBV.Unity
 
         private void BuildButtons()
         {
-            AddAction("Pan", _host.SelectPanTool);
-            AddTool("Floor", new ToolSelection(ToolKind.Floor));
-            AddTool("Wall", new ToolSelection(ToolKind.Wall));
-            AddTool("Pit", new ToolSelection(ToolKind.Pit));
-            AddTool("Erase", new ToolSelection(ToolKind.Erase));
-            AddTool("Start", new ToolSelection(ToolKind.Start));
-            AddTool("Goal: Exit", new ToolSelection(ToolKind.GoalExit));
-            AddTool("Goal: Boss", new ToolSelection(ToolKind.GoalBoss));
-            AddTool("Link", new ToolSelection(ToolKind.Link));
-            AddTool("Link 1-way", new ToolSelection(ToolKind.LinkOneWay));
-            AddTool("Switch targets", new ToolSelection(ToolKind.SwitchTargets));
+            AddAction("editor.btn.pan", _host.SelectPanTool);
+            AddTool("editor.btn.floor", new ToolSelection(ToolKind.Floor));
+            AddTool("editor.btn.wall", new ToolSelection(ToolKind.Wall));
+            AddTool("editor.btn.pit", new ToolSelection(ToolKind.Pit));
+            AddTool("editor.btn.erase", new ToolSelection(ToolKind.Erase));
+            AddTool("editor.btn.start", new ToolSelection(ToolKind.Start));
+            AddTool("editor.btn.goal_exit", new ToolSelection(ToolKind.GoalExit));
+            AddTool("editor.btn.goal_boss", new ToolSelection(ToolKind.GoalBoss));
+            AddTool("editor.btn.link", new ToolSelection(ToolKind.Link));
+            AddTool("editor.btn.link_oneway", new ToolSelection(ToolKind.LinkOneWay));
+            AddTool("editor.btn.switch_targets", new ToolSelection(ToolKind.SwitchTargets));
             foreach (EntityType type in EditorPalette.Allowed)
             {
-                AddTool(EntityLabel(type), new ToolSelection(ToolKind.Entity, type));
+                AddTool(EntityLabelKey(type), new ToolSelection(ToolKind.Entity, type));
             }
 
-            AddAction("Room <", _host.PreviousRoom);
-            AddAction("Room >", _host.NextRoom);
-            AddAction("Add Room", _host.ToggleAddRoomMode);
-            AddAction("Move Room", _host.ToggleMoveRoomMode);
-            AddAction("Load Preset", _host.TogglePresetPopup);
-            AddAction("Save as Preset", _host.SaveRoomAsPreset);
-            AddAction("Delete Room", _host.RemoveCurrentRoom);
-            AddAction("Undo", _host.Undo);
-            AddAction("Redo", _host.Redo);
-            AddAction("Solve", () => _host.Solve());
-            AddAction("Test Play", () => _host.BeginTestPlay());
-            AddAction("Save", () => _host.Save());
-            AddAction("Save Draft", () => _host.SaveDraft());
-            AddAction("Load Draft", () => _host.LoadDraft());
-            AddAction("Open Saved", () => _host.OpenSaved());
-            AddAction("Copy Code", () => _host.CopyCode());
-            AddAction("Export File", () => _host.ExportFile());
-            AddAction("Back to Village", _host.RequestBackToVillage);
+            AddAction("editor.btn.room_prev", _host.PreviousRoom);
+            AddAction("editor.btn.room_next", _host.NextRoom);
+            AddAction("editor.btn.add_room", _host.ToggleAddRoomMode);
+            AddAction("editor.btn.move_room", _host.ToggleMoveRoomMode);
+            AddAction("editor.btn.load_preset", _host.TogglePresetPopup);
+            AddAction("editor.btn.save_preset", _host.SaveRoomAsPreset);
+            AddAction("editor.btn.delete_room", _host.RemoveCurrentRoom);
+            AddAction("editor.btn.undo", _host.Undo);
+            AddAction("editor.btn.redo", _host.Redo);
+            AddAction("editor.btn.solve", () => _host.Solve());
+            AddAction("editor.btn.test_play", () => _host.BeginTestPlay());
+            AddAction("editor.btn.save", () => _host.Save());
+            AddAction("editor.btn.save_draft", () => _host.SaveDraft());
+            AddAction("editor.btn.load_draft", () => _host.LoadDraft());
+            AddAction("editor.btn.open_saved", () => _host.OpenSaved());
+            AddAction("editor.btn.copy_code", () => _host.CopyCode());
+            AddAction("editor.btn.export_file", () => _host.ExportFile());
+            AddAction("editor.btn.back_village", _host.RequestBackToVillage);
         }
 
-        private static string EntityLabel(EntityType type)
+        /// <summary>개체 도구 버튼의 문구 키. 목록에 없는 종류는 영어 이름 그대로 키 자리에 쓴다(UiText가 키를 그대로 돌려줌).</summary>
+        private static string EntityLabelKey(EntityType type)
         {
             switch (type)
             {
-                case EntityType.KeySmall: return "Key";
-                case EntityType.KeyBoss: return "Boss Key";
-                case EntityType.DoorLocked: return "Locked Door";
-                case EntityType.Switch: return "Switch";
-                case EntityType.DoorSwitch: return "Switch Door";
-                case EntityType.PushBlock: return "Push Block";
-                case EntityType.BombWall: return "Bomb Wall";
-                case EntityType.ItemBomb: return "Bomb";
-                case EntityType.EnemyBasic: return "Enemy";
-                case EntityType.Boss: return "Boss";
-                case EntityType.BlockReset: return "Block Reset";
+                case EntityType.KeySmall: return "editor.entity.key";
+                case EntityType.KeyBoss: return "editor.entity.boss_key";
+                case EntityType.DoorLocked: return "editor.entity.locked_door";
+                case EntityType.Switch: return "editor.entity.switch";
+                case EntityType.DoorSwitch: return "editor.entity.switch_door";
+                case EntityType.PushBlock: return "editor.entity.push_block";
+                case EntityType.BombWall: return "editor.entity.bomb_wall";
+                case EntityType.ItemBomb: return "editor.entity.bomb";
+                case EntityType.EnemyBasic: return "editor.entity.enemy";
+                case EntityType.Boss: return "editor.entity.boss";
+                case EntityType.BlockReset: return "editor.entity.block_reset";
                 default: return type.ToString();
             }
         }
 
-        private void AddTool(string label, ToolSelection selection)
+        /// <summary>UI 언어가 바뀌면 버튼 문구, 글꼴, 하위 팝업/대화창/미니맵을 다시 적용한다.</summary>
+        public void ApplyLanguage()
         {
-            AddAction(label, () => _host.SelectTool(selection));
+            _font = UiFonts.Get();
+            foreach (KeyValuePair<Text, string> pair in _labels)
+            {
+                pair.Key.text = UiText.Get(pair.Value);
+            }
+
+            ShareUiHelpers.ApplyFont(_canvas.transform, _font);
+            _minimap.SetFont(_font);
+            _popup.ApplyLanguage(_font);
+            _dialog.ApplyLanguage(_font);
         }
 
-        private void AddAction(string label, Action onClick)
+        private void AddTool(string labelKey, ToolSelection selection)
         {
-            MakeButton(label, _panel, new Vector2(CellW, CellH), onClick);
+            AddAction(labelKey, () => _host.SelectTool(selection));
+        }
+
+        private void AddAction(string labelKey, Action onClick)
+        {
+            MakeButton(labelKey, _panel, new Vector2(CellW, CellH), onClick);
             _buttonCount++;
         }
 
-        private GameObject MakeButton(string label, Transform parent, Vector2 size, Action onClick)
+        /// <summary>버튼을 만든다. 오브젝트 이름은 언어와 무관하게 영문이고, 글자는 현재 언어다(언어가 바뀌면 ApplyLanguage가 다시 쓴다).</summary>
+        private GameObject MakeButton(string labelKey, Transform parent, Vector2 size, Action onClick)
         {
-            var go = new GameObject(label);
+            var go = new GameObject(UiText.English(labelKey));
             go.transform.SetParent(parent, false);
             Image img = go.AddComponent<Image>();
             img.color = new Color(0.25f, 0.3f, 0.42f, 1f);
@@ -226,7 +255,8 @@ namespace DBV.Unity
             ((RectTransform)go.transform).sizeDelta = size;
 
             Text text = MakeText("Label", go.transform, 12, TextAnchor.MiddleCenter);
-            text.text = label;
+            text.text = UiText.Get(labelKey);
+            _labels.Add(new KeyValuePair<Text, string>(text, labelKey));
             RectTransform tr = text.rectTransform;
             tr.anchorMin = Vector2.zero;
             tr.anchorMax = Vector2.one;
