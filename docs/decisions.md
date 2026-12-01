@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-01: UI 문구는 `UiText` 키, 폰트는 `Resources`에서 한 번 로드
+**Context**: UI 문구가 영문 리터럴로 여러 파일에 흩어져 있었고, 한/영 전환과 폰트 교체가 필요했다.
+**Decision**: (1) 모든 고정 문구는 `UiText` 키로 부르고 영문/한글 표를 분리한다(기본 영문, 시험이 키 집합과 `{n}` 개수를 비교). (2) 폰트는 `UiFonts` 한 곳에서 `Assets/Art/Resources/Fonts`의 TTF를 한 번 읽어 캐시한다(영문 Barlow Condensed, 한글 Noto Sans KR, 실패 시 내장 폰트). (3) 언어는 `PlayerPrefs`에 저장하고 실제 실행 경로에서만 읽는다.
+**Alternatives considered**: `ArtCatalog` ScriptableObject에 폰트 담기(③단계 구조를 앞당겨야 하고 결국 카탈로그 한 개는 `Resources.Load`가 필요), TextMeshPro 전환(새 패키지, 범위 밖).
+**Why this**: 이번 단계의 목표는 문구와 폰트 전환이고, `UiFonts` 한 파일만 바꾸면 ③단계에서 카탈로그로 옮길 수 있다.
+**Trade-offs accepted**: `Resources` 폴더 안 폰트는 항상 빌드에 들어가고 경로가 문자열이라 시험으로 로드를 확인한다. 영문 Barlow의 자간이 좁은 점은 일단 유지한다.
+
 ## 2026-12-01: M6.3 아트 출처와 스타일 혼용 규칙, Git LFS 적용
 **Context**: 바이너리 아트가 처음 들어오는데 KayKit(CC0, 로우폴리, 단색 면) 한 팩으로 스타일을 통일하기로 했고, 원격 저장소를 공개할 가능성이 있어 라이선스가 자유로운 팩을 골랐다.
 **Decision**: (1) 한 화면의 지형·소품은 한 팩만 쓴다. 던전은 KayKit(바닥은 `floor_tile_small`, 벽은 이를 세로로 늘린 블록), 마을도 KayKit. (2) `fbx/gltf/bin/png/ttf/otf`는 Git LFS로 추적한다(`.gitattributes`, 첫 아트 커밋 전에 적용). (3) 모든 아트는 계속 `ArtManifest` ID로만 참조한다. (4) UI는 한/영 둘 다, 폰트는 Barlow Condensed + Noto Sans KR(OFL).
