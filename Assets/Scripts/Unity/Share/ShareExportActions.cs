@@ -11,10 +11,11 @@ namespace DBV.Unity
     /// </summary>
     public sealed class ShareExportActions
     {
-        public const string NoSavedText = "No saved dungeon to share. Save it first.";
-        public const string BusyText = "Another share task is running";
-        public const string WorkingText = "Exporting...";
-        public const string UnsavedSuffix = " (unsaved edits are not included)";
+        // 문구는 현재 UI 언어를 따른다(UiText). 시험은 같은 언어로 비교한다.
+        public static string NoSavedText { get { return UiText.Get("share.error.no_saved"); } }
+        public static string BusyText { get { return UiText.Get("share.busy"); } }
+        public static string WorkingText { get { return UiText.Get("share.exporting"); } }
+        public static string UnsavedSuffix { get { return UiText.Get("share.unsaved"); } }
 
         private readonly IDungeonStorage _storage;
         private readonly IClock _clock;
@@ -84,13 +85,13 @@ namespace DBV.Unity
                 string name = savedKey + "_" + result.ContentHash.Substring(0, 8) + ".json";
                 string path;
                 text = _files.TryWriteExport(name, result.EnvelopeJson, out path)
-                    ? "Exported: " + path
+                    ? UiText.Format("share.exported", path)
                     : ShareMessages.Describe(ShareError.StorageFailed);
             }
             else
             {
                 _clipboard.SetText(result.Code);
-                text = "Code copied (" + result.Code.Length + " chars)";
+                text = UiText.Format("share.code_copied", result.Code.Length);
             }
 
             if (result.Ok && unsavedEdits)

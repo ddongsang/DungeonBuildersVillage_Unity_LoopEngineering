@@ -98,9 +98,10 @@ namespace DBV.Unity
     {
         public const float ThumbScale = 2f;
 
-        private readonly Font _font;
+        private Font _font;
         private readonly GameObject _root;
         private readonly Text _message;
+        private readonly Button _cancelButton;
         private readonly RectTransform _pictureSlot;
         private readonly Text _confirmLabel;
         private Action _onConfirm;
@@ -138,7 +139,8 @@ namespace DBV.Unity
             _pictureSlot.anchoredPosition = new Vector2(0f, 4f);
             _pictureSlot.sizeDelta = new Vector2(96f, 72f);
 
-            Button cancel = UiKit.Button("Cancel", box, font, "Cancel", new Vector2(120f, 30f), new Color(0.3f, 0.34f, 0.45f, 1f), () => Cancel());
+            Button cancel = UiKit.Button("Cancel", box, font, UiText.Get("common.cancel"), new Vector2(120f, 30f), new Color(0.3f, 0.34f, 0.45f, 1f), () => Cancel());
+            _cancelButton = cancel;
             Place(cancel, -66f);
             Button confirm = UiKit.Button("Confirm", box, font, string.Empty, new Vector2(120f, 30f), new Color(0.7f, 0.25f, 0.25f, 1f), () => Confirm());
             Place(confirm, 66f);
@@ -160,6 +162,14 @@ namespace DBV.Unity
         public bool IsOpen
         {
             get { return _root.activeSelf; }
+        }
+
+        /// <summary>UI 언어가 바뀌면 취소 버튼 문구와 글꼴을 다시 적용한다(메시지와 실행 문구는 Show가 새로 정한다).</summary>
+        public void ApplyLanguage(Font font)
+        {
+            _font = font;
+            ShareUiHelpers.SetButtonText(_cancelButton, UiText.Get("common.cancel"));
+            ShareUiHelpers.ApplyFont(_root.transform, font);
         }
 
         public string Message

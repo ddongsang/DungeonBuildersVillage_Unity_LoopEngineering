@@ -17,28 +17,22 @@ namespace DBV.Unity
         private const float CharacterSize = 0.1f;
         private const int FontSize = 40;
 
-        private static Font _font;
-
         public static GameObject Make(Transform parent, string text, bool warn, Vector3 cellWorld, float height = DefaultHeight)
         {
-            if (_font == null)
-            {
-                _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-
+            Font font = UiFonts.Get();
             var go = new GameObject("label " + text);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = cellWorld + new Vector3(0f, height, 0f);
             go.transform.rotation = Quaternion.Euler(QuarterViewCamera.PitchDegrees, QuarterViewCamera.YawDegrees, 0f);
             TextMesh tm = go.AddComponent<TextMesh>();
-            tm.font = _font;
+            tm.font = font;
             tm.text = text;
             tm.fontSize = FontSize;
             tm.characterSize = CharacterSize;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
             tm.color = warn ? WarnColor : Color.white;
-            go.GetComponent<MeshRenderer>().sharedMaterial = _font.material;
+            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             return go;
         }
     }

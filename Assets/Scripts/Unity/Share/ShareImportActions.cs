@@ -11,13 +11,14 @@ namespace DBV.Unity
     /// </summary>
     public sealed class ShareImportActions
     {
-        public const string BusyText = "Another share task is running";
-        public const string WorkingText = "Importing...";
-        public const string FullText = "Imported list is full (50). Delete one first.";
-        public const string DamagedText = "Imported dungeon is damaged";
-        public const string EmptyClipboardText = "Clipboard is empty";
-        public const string DeletedText = "Deleted";
-        public const string AlreadySuffix = " (already in list)";
+        // 문구는 현재 UI 언어를 따른다(UiText). 시험은 같은 언어로 비교한다.
+        public static string BusyText { get { return UiText.Get("share.busy"); } }
+        public static string WorkingText { get { return UiText.Get("share.importing"); } }
+        public static string FullText { get { return UiText.Get("share.list_full"); } }
+        public static string DamagedText { get { return UiText.Get("share.damaged"); } }
+        public static string EmptyClipboardText { get { return UiText.Get("share.clipboard_empty"); } }
+        public static string DeletedText { get { return UiText.Get("share.deleted"); } }
+        public static string AlreadySuffix { get { return UiText.Get("share.already"); } }
 
         /// <summary>오류 문구에 덧붙이는 첫 오류 한 줄의 최대 글자 수.</summary>
         public const int DetailChars = 60;
@@ -135,7 +136,7 @@ namespace DBV.Unity
                 }
             }
 
-            string message = "Imported: " + name + " (#" + hash + ")";
+            string message = UiText.Format("share.imported", name, hash);
             return _catalog.StoredCount == storedBefore ? message + AlreadySuffix : message;
         }
 

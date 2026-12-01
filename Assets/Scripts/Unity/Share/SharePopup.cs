@@ -27,7 +27,9 @@ namespace DBV.Unity
         private static readonly Color DeleteColor = new Color(0.65f, 0.2f, 0.2f, 1f);
 
         private readonly VillageBootstrap _host;
-        private readonly Font _font;
+        private static readonly string[] TabKeys = { "popup.tab.imported", "popup.tab.inbox" };
+
+        private Font _font;
         private readonly GameObject _root;
         private readonly RectTransform _content;
         private readonly Text _empty;
@@ -59,13 +61,13 @@ namespace DBV.Unity
             for (int i = 0; i < TabCount; i++)
             {
                 int tab = i;
-                Button b = UiKit.Button("Tab" + names[i], _root.transform, font, names[i], new Vector2(110f, 26f), TabColor, () => _host.SetTab(tab));
+                Button b = UiKit.Button("Tab" + names[i], _root.transform, font, UiText.Get(TabKeys[i]), new Vector2(110f, 26f), TabColor, () => _host.SetTab(tab));
                 Anchor((RectTransform)b.transform, 8f + i * 114f, -8f);
                 _tabButtons[i] = b;
                 _tabImages[i] = b.GetComponent<Image>();
             }
 
-            _pasteButton = UiKit.Button("Paste", _root.transform, font, "Paste Code", new Vector2(110f, 26f), ActionColor, () => _host.PasteCode());
+            _pasteButton = UiKit.Button("Paste", _root.transform, font, UiText.Get("popup.paste"), new Vector2(110f, 26f), ActionColor, () => _host.PasteCode());
             RectTransform pr = (RectTransform)_pasteButton.transform;
             pr.anchorMin = new Vector2(1f, 1f);
             pr.anchorMax = new Vector2(1f, 1f);
@@ -150,6 +152,19 @@ namespace DBV.Unity
             _root.SetActive(visible);
         }
 
+        /// <summary>UI 언어가 바뀌면 탭/붙여넣기 문구와 글꼴을 다시 적용한다. 줄은 다음 Rebuild에서 새 언어로 다시 만들어진다.</summary>
+        public void ApplyLanguage(Font font)
+        {
+            _font = font;
+            for (int i = 0; i < TabCount; i++)
+            {
+                ShareUiHelpers.SetButtonText(_tabButtons[i], UiText.Get(TabKeys[i]));
+            }
+
+            ShareUiHelpers.SetButtonText(_pasteButton, UiText.Get("popup.paste"));
+            ShareUiHelpers.ApplyFont(_root.transform, font);
+        }
+
         /// <summary>작업이 진행 중이면 가져오기/삭제/탐험 버튼을 끈다.</summary>
         public void SetInteractable(bool interactable)
         {
@@ -194,7 +209,7 @@ namespace DBV.Unity
 
             if (tab == TabImported)
             {
-                _empty.text = "Nothing imported yet.\nPaste a code or use the Inbox tab.";
+                _empty.text = UiText.Get("popup.empty.imported");
                 _empty.gameObject.SetActive(imported.Count == 0);
                 foreach (ImportedEntry entry in imported)
                 {
@@ -203,7 +218,7 @@ namespace DBV.Unity
             }
             else
             {
-                _empty.text = "Put .json files in:\n" + inboxFolder;
+                _empty.text = UiText.Format("popup.empty.inbox", inboxFolder);
                 _empty.gameObject.SetActive(inbox.Count == 0);
                 foreach (ShareFileInfo file in inbox)
                 {
@@ -237,9 +252,10 @@ namespace DBV.Unity
             label.rectTransform.anchorMax = new Vector2(1f, 1f);
             label.rectTransform.offsetMin = new Vector2(8f, 0f);
             label.rectTransform.offsetMax = new Vector2(-92f, 0f);
-            label.text = entry.DisplayName + "  #" + entry.ShortHash + "  " + entry.RoomCount + (entry.RoomCount == 1 ? " room" : " rooms");
+            label.text = entry.DisplayName + "  #" + entry.ShortHash + "  "
+                + UiText.Format(entry.RoomCount == 1 ? "popup.room.one" : "popup.room.many", entry.RoomCount);
 
-            Button explore = UiKit.Button("Explore", row, _font, "Explore", new Vector2(64f, 22f), ActionColor, () => _host.Explore(key));
+            Button explore = UiKit.Button("Explore", row, _font, UiText.Get("popup.explore"), new Vector2(64f, 22f), ActionColor, () => _host.Explore(key));
             RightAnchor((RectTransform)explore.transform, -28f);
             Button del = UiKit.Button("Delete", row, _font, "x", new Vector2(22f, 22f), DeleteColor, () => _host.RequestDelete(key));
             RightAnchor((RectTransform)del.transform, -2f);
@@ -259,7 +275,7 @@ namespace DBV.Unity
             label.rectTransform.offsetMax = new Vector2(-72f, 0f);
             label.text = DisplayNames.Sanitize(file.Name) + "  " + SizeText(file.SizeBytes);
 
-            Button import = UiKit.Button("Import", row, _font, "Import", new Vector2(64f, 22f), ActionColor, () => _host.ImportInbox(name));
+            Button import = UiKit.Button("Import", row, _font, UiText.Get("popup.import"), new Vector2(64f, 22f), ActionColor, () => _host.ImportInbox(name));
             RightAnchor((RectTransform)import.transform, -2f);
             _inbox[name] = import;
         }

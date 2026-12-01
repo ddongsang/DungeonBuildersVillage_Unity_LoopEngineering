@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+
+namespace DBV.Unity
+{
+    /// <summary>UiText 한글 표. 영문 표(UiTextEn)와 키 집합과 {n} 개수가 같아야 한다(시험이 지킨다).</summary>
+    internal static class UiTextKo
+    {
+        internal static readonly Dictionary<string, string> Table = new Dictionary<string, string>
+        {
+            // 공통
+            { "common.cancel", "취소" },
+            { "common.delete", "삭제" },
+            { "lang.switch", "English" },
+
+            // 마을
+            { "village.build", "던전 만들기" },
+            { "village.imported", "가져온 던전" },
+            { "village.delete.message", "이 가져온 던전을 삭제할까요?\n{0}\n되돌릴 수 없습니다." },
+
+            // 가져온 던전 팝업
+            { "popup.tab.imported", "가져옴" },
+            { "popup.tab.inbox", "받은 편지함" },
+            { "popup.paste", "코드 붙여넣기" },
+            { "popup.empty.imported", "가져온 던전이 없습니다.\n코드를 붙여넣거나 받은 편지함 탭을 쓰세요." },
+            { "popup.empty.inbox", "여기에 .json 파일을 넣으세요:\n{0}" },
+            { "popup.room.one", "방 {0}개" },
+            { "popup.room.many", "방 {0}개" },
+            { "popup.explore", "탐험" },
+            { "popup.import", "가져오기" },
+
+            // 공유 오류
+            { "share.error.too_large", "너무 커서 가져올 수 없습니다" },
+            { "share.error.unknown_format", "던전 공유 코드나 파일이 아닙니다" },
+            { "share.error.bad_encoding", "공유 코드가 손상되었거나 일부가 빠졌습니다" },
+            { "share.error.bad_envelope", "공유 데이터 형식이 잘못되었습니다" },
+            { "share.error.invalid_dungeon", "던전 데이터가 올바르지 않습니다" },
+            { "share.error.not_solvable", "이 던전은 클리어할 수 없습니다" },
+            { "share.error.not_cleared", "클리어 기록으로는 이 던전을 클리어할 수 없습니다" },
+            { "share.error.no_saved", "공유할 저장된 던전이 없습니다. 먼저 저장하세요." },
+            { "share.error.storage_failed", "파일을 쓸 수 없습니다" },
+            { "share.error.failed", "공유에 실패했습니다" },
+
+            // 공유 진행 문구
+            { "share.busy", "다른 공유 작업이 실행 중입니다" },
+            { "share.importing", "가져오는 중..." },
+            { "share.list_full", "가져온 목록이 가득 찼습니다(50개). 하나를 먼저 삭제하세요." },
+            { "share.damaged", "가져온 던전이 손상되었습니다" },
+            { "share.clipboard_empty", "클립보드가 비어 있습니다" },
+            { "share.deleted", "삭제했습니다" },
+            { "share.already", " (이미 목록에 있음)" },
+            { "share.imported", "가져옴: {0} (#{1})" },
+            { "share.exporting", "내보내는 중..." },
+            { "share.unsaved", " (저장하지 않은 편집은 포함되지 않음)" },
+            { "share.exported", "내보냄: {0}" },
+            { "share.code_copied", "코드를 복사했습니다({0}자)" },
+
+            // 탐험
+            { "explore.cleared", "클리어! ({0}번 이동)" },
+            { "explore.result_hint", "Esc 또는 버튼으로 마을에 돌아가세요." },
+            { "explore.return", "마을로 돌아가기 (Esc)" },
+            { "explore.exit", "탐험 종료 (Esc)" },
+        };
+    }
+}

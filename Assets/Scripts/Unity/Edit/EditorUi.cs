@@ -33,7 +33,7 @@ namespace DBV.Unity
         public EditorUi(EditorBootstrap host, Transform parent)
         {
             _host = host;
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _font = UiFonts.Get();
 
             EnsureEventSystem();
 

@@ -30,6 +30,8 @@ namespace DBV.Unity
         private Text _statusText;
         private Button _buildButton;
         private Button _importedButton;
+        private Button _languageButton;
+        private Transform _canvasRoot;
         private bool _lastBusy;
         private bool _initialized;
 
@@ -84,6 +86,7 @@ namespace DBV.Unity
         /// <summary>실제 저장소, 클립보드, 공유 폴더, 스레드 풀, 씬 로더로 시작한다.</summary>
         public void Initialize()
         {
+            UiLanguageSetting.LoadIntoUiText();
             Initialize(FileDungeonStorage.CreateDefault(), new SystemClipboard(), FileShareFiles.CreateDefault(), new ThreadPoolJobRunner(),
                 new UnitySceneLoader(), new UnityClock());
         }
@@ -237,7 +240,38 @@ namespace DBV.Unity
                 return;
             }
 
-            _dialog.Show("Delete this imported dungeon?\n" + name + "\nThis cannot be undone.", null, "Delete", () => _actions.Delete(key, Report, RefreshUi));
+            _dialog.Show(UiText.Format("village.delete.message", name), null, UiText.Get("common.delete"), () => _actions.Delete(key, Report, RefreshUi));
+        }
+
+        /// <summary>UI 언어를 바꾸고 저장한다. 글꼴과 고정 문구를 바로 다시 적용한다(이미 떠 있는 상태 문구는 그대로 둔다).</summary>
+        public void ToggleLanguage()
+        {
+            if (!_initialized || DialogOpen)
+            {
+                return;
+            }
+
+            UiLanguage next = UiLanguageSetting.Other(UiText.Current);
+            UiText.Current = next;
+            UiLanguageSetting.Save(next);
+            ApplyLanguage();
+        }
+
+        private void ApplyLanguage()
+        {
+            if (_buildButton == null)
+            {
+                return;
+            }
+
+            Font font = UiFonts.Get();
+            ShareUiHelpers.ApplyFont(_canvasRoot, font);
+            ShareUiHelpers.SetButtonText(_buildButton, UiText.Get("village.build"));
+            ShareUiHelpers.SetButtonText(_importedButton, UiText.Get("village.imported"));
+            ShareUiHelpers.SetButtonText(_languageButton, UiText.Get("lang.switch"));
+            _popup.ApplyLanguage(font);
+            _dialog.ApplyLanguage(font);
+            RefreshUi();
         }
 
         /// <summary>Esc: 대화창 → 팝업 순으로 닫는다.</summary>
@@ -308,16 +342,25 @@ namespace DBV.Unity
 
         private void BuildCanvas()
         {
-            Font font = ShareUiHelpers.DefaultFont();
+            Font font = UiFonts.Get();
             ShareUiHelpers.EnsureEventSystem();
             GameObject canvasGo = ShareUiHelpers.CreateCanvas("VillageCanvas", transform);
+            _canvasRoot = canvasGo.transform;
 
-            _buildButton = UiKit.Button("BuildDungeon", canvasGo.transform, font, "Build Dungeon", new Vector2(200f, 44f),
+            _buildButton = UiKit.Button("BuildDungeon", canvasGo.transform, font, UiText.Get("village.build"), new Vector2(200f, 44f),
                 new Color(0.25f, 0.3f, 0.42f, 1f), BuildDungeon);
             PlaceTopLeft((RectTransform)_buildButton.transform, 16f, -16f);
-            _importedButton = UiKit.Button("ImportedDungeons", canvasGo.transform, font, "Imported Dungeons", new Vector2(200f, 44f),
+            _importedButton = UiKit.Button("ImportedDungeons", canvasGo.transform, font, UiText.Get("village.imported"), new Vector2(200f, 44f),
                 new Color(0.25f, 0.3f, 0.42f, 1f), TogglePopup);
             PlaceTopLeft((RectTransform)_importedButton.transform, 16f, -68f);
+
+            _languageButton = UiKit.Button("Language", canvasGo.transform, font, UiText.Get("lang.switch"), new Vector2(90f, 28f),
+                new Color(0.25f, 0.3f, 0.42f, 1f), ToggleLanguage);
+            RectTransform lr = (RectTransform)_languageButton.transform;
+            lr.anchorMin = new Vector2(1f, 1f);
+            lr.anchorMax = new Vector2(1f, 1f);
+            lr.pivot = new Vector2(1f, 1f);
+            lr.anchoredPosition = new Vector2(-16f, -16f);
 
             _statusText = UiKit.Label("Status", canvasGo.transform, font, 14, TextAnchor.LowerLeft);
             _statusText.rectTransform.anchorMin = new Vector2(0f, 0f);

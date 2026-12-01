@@ -115,7 +115,7 @@ namespace DBV.Unity
             }
 
             Cleared = true;
-            _clearNotice = "Cleared! (" + _play.ClearedProof.Moves.Length + " moves)";
+            _clearNotice = UiText.Format("explore.cleared", _play.ClearedProof.Moves.Length);
             _play.AutoTick = false;
             if (ExitButton != null)
             {
@@ -147,13 +147,13 @@ namespace DBV.Unity
         /// <summary>클리어 결과 화면: 화면을 덮는 반투명 판, 결과 문구, 마을 복귀 버튼. UI를 만들지 않은 경우는 문구만 기록한다.</summary>
         private void BuildResultPanel()
         {
-            ResultText = _clearNotice + "\nPress Esc or the button to return to the village.";
+            ResultText = _clearNotice + "\n" + UiText.Get("explore.result_hint");
             if (_canvasRoot == null)
             {
                 return;
             }
 
-            Font font = ShareUiHelpers.DefaultFont();
+            Font font = UiFonts.Get();
             var panel = new GameObject("ResultPanel");
             panel.transform.SetParent(_canvasRoot, false);
             RectTransform pr = panel.AddComponent<RectTransform>();
@@ -171,7 +171,7 @@ namespace DBV.Unity
             title.rectTransform.sizeDelta = new Vector2(800f, 80f);
             title.rectTransform.anchoredPosition = new Vector2(0f, 40f);
 
-            ReturnButton = UiKit.Button("ReturnToVillage", panel.transform, font, "Return to Village (Esc)", new Vector2(280f, 48f),
+            ReturnButton = UiKit.Button("ReturnToVillage", panel.transform, font, UiText.Get("explore.return"), new Vector2(280f, 48f),
                 new Color(0.25f, 0.42f, 0.3f, 1f), Exit);
             RectTransform br = (RectTransform)ReturnButton.transform;
             br.anchorMin = new Vector2(0.5f, 0.5f);
@@ -184,7 +184,7 @@ namespace DBV.Unity
             ShareUiHelpers.EnsureEventSystem();
             GameObject canvas = ShareUiHelpers.CreateCanvas("ExploreCanvas", transform);
             _canvasRoot = canvas.transform;
-            ExitButton = UiKit.Button("ExitExplore", canvas.transform, ShareUiHelpers.DefaultFont(), "Exit Explore (Esc)", new Vector2(160f, 30f),
+            ExitButton = UiKit.Button("ExitExplore", canvas.transform, UiFonts.Get(), UiText.Get("explore.exit"), new Vector2(160f, 30f),
                 new Color(0.25f, 0.3f, 0.42f, 1f), Exit);
             RectTransform r = (RectTransform)ExitButton.transform;
             r.anchorMin = new Vector2(1f, 1f);

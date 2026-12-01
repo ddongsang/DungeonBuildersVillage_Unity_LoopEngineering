@@ -165,6 +165,33 @@ namespace DBV.Unity.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator ToggleLanguage_SwitchesTextAndFont_AndKeepsMessagesInTheNewLanguage()
+        {
+            UiLanguage original = UiText.Current;
+            try
+            {
+                UiText.Current = UiLanguage.En;
+                Rig r = Boot();
+                yield return null;
+                r.V.TogglePopup();
+                StringAssert.Contains("Nothing imported yet", r.V.Popup.EmptyNoticeText);
+
+                r.V.ToggleLanguage();
+                Assert.AreEqual(UiLanguage.Ko, UiText.Current);
+                StringAssert.Contains("가져온 던전이 없습니다", r.V.Popup.EmptyNoticeText);
+
+                r.V.ToggleLanguage();
+                Assert.AreEqual(UiLanguage.En, UiText.Current);
+                StringAssert.Contains("Nothing imported yet", r.V.Popup.EmptyNoticeText);
+            }
+            finally
+            {
+                UiText.Current = original;
+                UiLanguageSetting.Save(original);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator PasteCode_ImportsTheDungeon_AndListsIt()
         {
             Rig r = Boot();
