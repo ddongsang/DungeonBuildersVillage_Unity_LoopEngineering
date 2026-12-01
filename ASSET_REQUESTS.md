@@ -13,25 +13,25 @@
 | ID | 용도 | 형식/크기 | 스타일 | 우선순위 | 상태 |
 |---|---|---|---|---|---|
 | (예) tile.floor.stone | 던전 바닥 | 3D 모듈 1×1 칸, 프리팹 또는 FBX | 로우폴리 | P1 | requested |
-| tile.floor | 던전 바닥 칸 | 3D 모듈 1×1, 프리팹 또는 FBX | 로우폴리 | P2 | requested (M4 플레이스홀더: 단색 납작 큐브) |
-| tile.wall | 던전 벽 칸(가까운 변은 낮은 벽 변형 필요) | 3D 모듈 1×1×1 + 낮은 변형 | 로우폴리 | P2 | requested (M4 플레이스홀더: 단색 큐브) |
-| tile.pit | 구덩이 칸 | 3D 모듈 1×1 | 로우폴리 | P2 | requested (M4 플레이스홀더: 어두운 낮은 큐브) |
+| tile.floor | 던전 바닥 칸 | 3D 모듈 1×1, 프리팹 또는 FBX | 로우폴리 | P2 | integrated (M6.3 ④: KayKit floor_tile_small) / 대체 전 (M4 플레이스홀더: 단색 납작 큐브) |
+| tile.wall | 던전 벽 칸(가까운 변은 낮은 벽 변형 필요) | 3D 모듈 1×1×1 + 낮은 변형 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit floor_tile_small(세로로 늘림)) / 대체 전 (M4 플레이스홀더: 단색 큐브) |
+| tile.pit | 구덩이 칸 | 3D 모듈 1×1 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit floor_tile_grate_open) / 대체 전 (M4 플레이스홀더: 어두운 낮은 큐브) |
 | marker.start | 시작 칸 표식 | 바닥 데칼 또는 작은 모델 | 단순 | P2 | requested (M4 플레이스홀더: 파란 원판) |
-| marker.goal | 목표 칸 표식 | 바닥 데칼 또는 작은 모델 | 단순 | P2 | requested (M4 플레이스홀더: 노란 원판) |
-| player | 플레이어 캐릭터 | 3D 모델 1칸 크기, 4방향 | 로우폴리 | P2 | requested (M4 플레이스홀더: 파란 캡슐) |
-| entity.key_small | 소형 열쇠 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 노란 구) |
-| entity.key_boss | 보스 열쇠 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 빨간 구) |
-| entity.door_locked | 잠긴 문(다른 문/블록과 한눈에 구분되어야 함) | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4.1 플레이스홀더: 짙은 빨강의 얇고 높은 직육면체) |
+| marker.goal | 목표 칸 표식 | 바닥 데칼 또는 작은 모델 | 단순 | P2 | integrated (M6.3 ④: KayKit flag_blue) / 대체 전 (M4 플레이스홀더: 노란 원판) |
+| player | 플레이어 캐릭터 | 3D 모델 1칸 크기, 4방향 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit Knight) / 대체 전 (M4 플레이스홀더: 파란 캡슐) |
+| entity.key_small | 소형 열쇠 | 3D 모델 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit key) / 대체 전 (M4 플레이스홀더: 노란 구) |
+| entity.key_boss | 보스 열쇠 | 3D 모델 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit keyring) / 대체 전 (M4 플레이스홀더: 빨간 구) |
+| entity.door_locked | 잠긴 문(다른 문/블록과 한눈에 구분되어야 함) | 3D 모델 1칸 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit wall_gated) / 대체 전 (M4.1 플레이스홀더: 짙은 빨강의 얇고 높은 직육면체) |
 | entity.switch | 스위치(눌림 상태 변형 필요) | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 초록 원판) |
-| entity.door_switch | 스위치로 열리는 문 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4.1 플레이스홀더: 청록의 얇고 높은 직육면체, 번호 라벨 D1) |
-| entity.push_block | 미는 블록 | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4.1 플레이스홀더: 밝은 돌 회색 큐브) |
-| entity.bomb_wall | 폭탄으로 부서지는 벽(균열 표현) | 3D 모델 1칸 | 로우폴리 | P2 | requested (M4.1 플레이스홀더: 갈색 기운의 낮은 큐브) |
-| entity.block_reset | 밀기 블록 리셋 기둥(접촉하면 F 안내가 뜸) | 3D 모델 1칸, 높이 약 1.2 | 로우폴리 | P2 | requested (M4.1 플레이스홀더: 밝은 주황 원기둥) |
+| entity.door_switch | 스위치로 열리는 문 | 3D 모델 1칸 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit wall_archedwindow_gated) / 대체 전 (M4.1 플레이스홀더: 청록의 얇고 높은 직육면체, 번호 라벨 D1) |
+| entity.push_block | 미는 블록 | 3D 모델 1칸 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit box_large) / 대체 전 (M4.1 플레이스홀더: 밝은 돌 회색 큐브) |
+| entity.bomb_wall | 폭탄으로 부서지는 벽(균열 표현) | 3D 모델 1칸 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit wall_cracked) / 대체 전 (M4.1 플레이스홀더: 갈색 기운의 낮은 큐브) |
+| entity.block_reset | 밀기 블록 리셋 기둥(접촉하면 F 안내가 뜸) | 3D 모델 1칸, 높이 약 1.2 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit pillar_decorated) / 대체 전 (M4.1 플레이스홀더: 밝은 주황 원기둥) |
 | marker.link / marker.link_oneway (+ beam) | 방 이동 포털(링 + 기둥, 양방향/편도 색 구분) | 바닥 링 데칼 + 빛 기둥 이펙트 | 단순 | P2 | requested (M4.1 플레이스홀더: 큰 원판 + 얇은 원기둥, 보라/주황) |
-| entity.item_bomb | 폭탄 아이템 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 검은 구) |
+| entity.item_bomb | 폭탄 아이템 | 3D 모델 | 로우폴리 | P2 | requested (M6.3 ④: 임시로 KayKit barrel 연결, 폭탄답지 않아 전용 모델 필요) / 대체 전 (M4 플레이스홀더: 검은 구) |
 | entity.hook_point | 갈고리 지점(후속 기믹) | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 회색 원기둥) |
-| entity.enemy_basic | 기본 적 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 붉은 캡슐) |
-| entity.boss | 보스 | 3D 모델 | 로우폴리 | P2 | requested (M4 플레이스홀더: 보라 캡슐) |
+| entity.enemy_basic | 기본 적 | 3D 모델 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit Skeleton_Minion) / 대체 전 (M4 플레이스홀더: 붉은 캡슐) |
+| entity.boss | 보스 | 3D 모델 | 로우폴리 | P2 | integrated (M6.3 ④: KayKit Skeleton_Warrior) / 대체 전 (M4 플레이스홀더: 보라 캡슐) |
 | marker.link | 방 연결(양방향) 끝점 표식(에디터) | 바닥 데칼 또는 작은 모델 | 단순 | P2 | requested (M5 플레이스홀더: 보라 원판) |
 | marker.link_oneway | 일방 연결(낙하 등) 끝점 표식(에디터) | 바닥 데칼 또는 작은 모델 | 단순 | P2 | requested (M5 플레이스홀더: 주황 원판) |
 | marker.cursor | 에디터 커서(포인터가 가리키는 칸) | 바닥 데칼 | 단순 | P2 | requested (M5 플레이스홀더: 흰 원판) |

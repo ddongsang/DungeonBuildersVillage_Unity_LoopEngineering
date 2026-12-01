@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-01: 모델 연결표는 코드 표로, 판 모양 방향은 이웃 벽 규칙으로
+**Context**: ④에서 15개 ID에 KayKit 모델을 연결해야 했다. 문/폭탄 벽은 ID마다 한 값인 카탈로그 회전으로는 통로 방향에 맞지 않았다.
+**Decision**: 연결표는 `ArtCatalogBuilder.Table`(코드)에 두고 메뉴로 `ArtCatalog.asset`을 만든다(값은 `[임시]`, 치수는 `m6-3-art-mapping.md` §8). 판 모양 모델(문, 폭탄 벽)의 회전은 칸 좌우/위아래 벽을 보는 `RoomLayout.PanelYaw` 규칙으로 정한다. 자유 회전은 엔티티 `facing` 필드(화면 전용, 선택)로 별도 작업에서 한다.
+**Alternatives considered**: 어둡게 하기 포기, 벽/바닥을 KayKit으로 변경, 회전을 카탈로그에 고정.
+**Why this**: 표가 한 곳이라 눈대중 조정이 쉽고, 방향은 화면 전용이라 솔버에 영향이 없다.
+**Trade-offs accepted**: 방 한가운데 문은 `facing`이 생길 때까지 방향 고정. 폭탄 아이템은 임시로 통(barrel) 모델.
+
 ## 2026-12-01: 프리팹은 `ArtCatalog`로 연결하고 `ArtManifest`가 폴백을 갖는다
 **Context**: 아트 팩 모델을 ArtManifest ID에 연결해야 하는데 씬/프리팹 YAML을 직접 편집할 수 없고, 모델이 아직 없는 ID는 플레이스홀더로 계속 동작해야 했다.
 **Decision**: ID → 프리팹 목록을 `ArtCatalog` ScriptableObject(`Assets/Art/Resources/ArtCatalog.asset`)에 두고 `ArtManifest`만 `Instantiate`한다. 프리팹이 없거나 비어 있으면 프리미티브로 돌아간다. 벽 높이는 모델을 플레이스홀더 기준 높이 대비 Y 스케일로 늘린다. 카탈로그는 Editor 메뉴 `DBV/Art/Build Catalog`가 코드 안 표로 만든다.

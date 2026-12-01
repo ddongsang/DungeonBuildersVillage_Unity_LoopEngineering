@@ -61,3 +61,26 @@
 - 임포트 오류와 분홍색(셰이더 실패) 없음. 재질도 그대로 연결돼 보인다.
 - **크기**: KayKit `floor_tile_small`은 칸의 약 2배 폭이다(스케일 0.5 필요). `pillar`와 `wall_half`는 칸 높이의 3배 안팎으로 매우 높고 폭이 좁아 **칸 블록 벽으로는 쓸 수 없다**. Knight는 칸보다 1.3~1.5배, Skeleton_Minion은 칸과 비슷한 높이.
 - **결론**: 벽은 바닥 타일(`floor_tile_small`)을 세로로 늘려 쓰고, 바닥은 `floor_tile_small`을 0.5배로 쓴다. 캐릭터는 칸에 맞게 배율 조정이 필요하다([임시]).
+
+## 8. ④단계 연결표 (2026-12-01, 구현은 `Assets/Editor/ArtCatalogBuilder.cs`의 `Table`) [임시]
+
+측정 치수(월드 단위, 1칸 = 1)로 정한 값이다. 눈대중 조정은 표 값을 고치고 `DBV > Art > Build Catalog`를 다시 누른다.
+
+| ID | 모델 | 스케일 | 오프셋 | 비고 |
+|---|---|---|---|---|
+| tile.wall | KayKit floor_tile_small(세로로 늘림) | 0.5 / 높이 6.667 | y +0.667 | 높이는 ArtManifest가 규칙(벽 높이)대로 늘이고 줄인다 |
+| tile.floor | KayKit floor_tile_small | 0.5 | y -0.025 | 윗면이 y 0 |
+| tile.pit | KayKit floor_tile_grate_open | 가로 0.25 · 세로 0.5 | y -0.325 | 윗면 -0.3 |
+| entity.push_block | KayKit box_large | 0.6 | - | |
+| entity.door_locked / door_switch | KayKit wall_gated / wall_archedwindow_gated | 0.25 | - | 판 모양, 회전 규칙은 아래 |
+| entity.bomb_wall | KayKit wall_cracked | 0.25 | - | 판 모양 |
+| entity.block_reset | KayKit pillar_decorated | 0.3 | - | |
+| entity.key_small / key_boss | KayKit key / keyring | 0.6 | - | 원점이 가운데 |
+| marker.goal | KayKit flag_blue | 3 | z +0.33 | 원점이 z로 치우침 |
+| player | KayKit Knight | 0.35 | y +0.06 | |
+| entity.enemy_basic / boss | KayKit Skeleton_Minion / Skeleton_Warrior | 0.35 / 0.45 | y +0.06 | |
+| entity.item_bomb | KayKit barrel | 2 | - | 폭탄답지 않다(사용자 확인). 전용 모델 요청은 `ASSET_REQUESTS.md`에 유지 |
+
+플레이스홀더로 남긴 것: entity.switch, entity.hook_point, marker.start, 방 이동 포털(link 계열), 에디터 커서/대기 표식(맞는 모델 없음 또는 데칼/이펙트 성격).
+
+**판 모양 회전 규칙** [임시]: 문/폭탄 벽은 기본으로 x축으로 넓다. 좌우 칸이 모두 벽이면 0도, 위아래 칸이 모두 벽이면 90도, 그 밖에는 0도(`RoomLayout.PanelYaw`). 방 한가운데 놓인 문은 방향을 고를 수 없어, 엔티티 방향(`facing`) 기능을 별도 작업으로 만든다.
