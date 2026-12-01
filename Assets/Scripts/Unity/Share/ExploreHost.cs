@@ -162,9 +162,9 @@ namespace DBV.Unity
             pr.offsetMin = Vector2.zero;
             pr.offsetMax = Vector2.zero;
             Image dim = panel.AddComponent<Image>();
-            dim.color = new Color(0f, 0f, 0f, 0.55f);
+            dim.color = UiTheme.Dim;
 
-            Text title = UiKit.Label("ResultTitle", panel.transform, font, 36, TextAnchor.MiddleCenter);
+            Text title = UiKit.Label("ResultTitle", panel.transform, font, UiTheme.FontTitle, TextAnchor.MiddleCenter);
             title.text = _clearNotice;
             title.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
             title.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
@@ -172,7 +172,7 @@ namespace DBV.Unity
             title.rectTransform.anchoredPosition = new Vector2(0f, 40f);
 
             ReturnButton = UiKit.Button("ReturnToVillage", panel.transform, font, UiText.Get("explore.return"), new Vector2(280f, 48f),
-                new Color(0.25f, 0.42f, 0.3f, 1f), Exit);
+                UiTheme.Success, Exit);
             RectTransform br = (RectTransform)ReturnButton.transform;
             br.anchorMin = new Vector2(0.5f, 0.5f);
             br.anchorMax = new Vector2(0.5f, 0.5f);
@@ -185,7 +185,7 @@ namespace DBV.Unity
             GameObject canvas = ShareUiHelpers.CreateCanvas("ExploreCanvas", transform);
             _canvasRoot = canvas.transform;
             ExitButton = UiKit.Button("ExitExplore", canvas.transform, UiFonts.Get(), UiText.Get("explore.exit"), new Vector2(160f, 30f),
-                new Color(0.25f, 0.3f, 0.42f, 1f), Exit);
+                UiTheme.Button, Exit);
             RectTransform r = (RectTransform)ExitButton.transform;
             r.anchorMin = new Vector2(1f, 1f);
             r.anchorMax = new Vector2(1f, 1f);

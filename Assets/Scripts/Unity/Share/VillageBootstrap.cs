@@ -337,7 +337,7 @@ namespace DBV.Unity
             go.transform.SetParent(transform, false);
             Camera camera = go.AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.12f, 0.12f, 0.16f);
+            camera.backgroundColor = UiTheme.CameraBackground;
         }
 
         private void BuildCanvas()
@@ -347,29 +347,29 @@ namespace DBV.Unity
             GameObject canvasGo = ShareUiHelpers.CreateCanvas("VillageCanvas", transform);
             _canvasRoot = canvasGo.transform;
 
-            _buildButton = UiKit.Button("BuildDungeon", canvasGo.transform, font, UiText.Get("village.build"), new Vector2(200f, 44f),
-                new Color(0.25f, 0.3f, 0.42f, 1f), BuildDungeon);
+            _buildButton = UiKit.Button("BuildDungeon", canvasGo.transform, font, UiText.Get("village.build"), UiTheme.ButtonMain,
+                UiTheme.Button, BuildDungeon);
             PlaceTopLeft((RectTransform)_buildButton.transform, 16f, -16f);
-            _importedButton = UiKit.Button("ImportedDungeons", canvasGo.transform, font, UiText.Get("village.imported"), new Vector2(200f, 44f),
-                new Color(0.25f, 0.3f, 0.42f, 1f), TogglePopup);
+            _importedButton = UiKit.Button("ImportedDungeons", canvasGo.transform, font, UiText.Get("village.imported"), UiTheme.ButtonMain,
+                UiTheme.Button, TogglePopup);
             PlaceTopLeft((RectTransform)_importedButton.transform, 16f, -68f);
 
-            _languageButton = UiKit.Button("Language", canvasGo.transform, font, UiText.Get("lang.switch"), new Vector2(90f, 28f),
-                new Color(0.25f, 0.3f, 0.42f, 1f), ToggleLanguage);
+            _languageButton = UiKit.Button("Language", canvasGo.transform, font, UiText.Get("lang.switch"), UiTheme.ButtonToggle,
+                UiTheme.Button, ToggleLanguage);
             RectTransform lr = (RectTransform)_languageButton.transform;
             lr.anchorMin = new Vector2(1f, 1f);
             lr.anchorMax = new Vector2(1f, 1f);
             lr.pivot = new Vector2(1f, 1f);
             lr.anchoredPosition = new Vector2(-16f, -16f);
 
-            _statusText = UiKit.Label("Status", canvasGo.transform, font, 14, TextAnchor.LowerLeft);
+            _statusText = UiKit.Label("Status", canvasGo.transform, font, UiTheme.FontBody, TextAnchor.LowerLeft);
             _statusText.rectTransform.anchorMin = new Vector2(0f, 0f);
             _statusText.rectTransform.anchorMax = new Vector2(1f, 0f);
             _statusText.rectTransform.pivot = new Vector2(0f, 0f);
             _statusText.rectTransform.anchoredPosition = new Vector2(16f, 12f);
             _statusText.rectTransform.sizeDelta = new Vector2(-32f, 60f);
 
-            _bannerLabel = UiKit.Label("Banner", canvasGo.transform, font, 32, TextAnchor.MiddleCenter);
+            _bannerLabel = UiKit.Label("Banner", canvasGo.transform, font, UiTheme.FontBanner, TextAnchor.MiddleCenter);
             _bannerLabel.rectTransform.anchorMin = new Vector2(0.5f, 1f);
             _bannerLabel.rectTransform.anchorMax = new Vector2(0.5f, 1f);
             _bannerLabel.rectTransform.pivot = new Vector2(0.5f, 1f);

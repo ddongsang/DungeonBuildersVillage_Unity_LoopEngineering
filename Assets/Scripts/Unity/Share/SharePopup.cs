@@ -20,11 +20,11 @@ namespace DBV.Unity
         private const float RowH = 28f;
         private const float Gap = 4f;
 
-        private static readonly Color TabColor = new Color(0.25f, 0.3f, 0.42f, 1f);
-        private static readonly Color TabActiveColor = new Color(0.45f, 0.5f, 0.7f, 1f);
-        private static readonly Color RowColor = new Color(0.22f, 0.25f, 0.34f, 1f);
-        private static readonly Color ActionColor = new Color(0.2f, 0.45f, 0.3f, 1f);
-        private static readonly Color DeleteColor = new Color(0.65f, 0.2f, 0.2f, 1f);
+        private static readonly Color TabColor = UiTheme.Button;
+        private static readonly Color TabActiveColor = UiTheme.ButtonActive;
+        private static readonly Color RowColor = UiTheme.Row;
+        private static readonly Color ActionColor = UiTheme.Action;
+        private static readonly Color DeleteColor = UiTheme.Danger;
 
         private readonly VillageBootstrap _host;
         private static readonly string[] TabKeys = { "popup.tab.imported", "popup.tab.inbox" };
@@ -55,19 +55,19 @@ namespace DBV.Unity
             rect.anchoredPosition = Vector2.zero;
             rect.sizeDelta = new Vector2(Width, Height);
             Image bg = _root.AddComponent<Image>();
-            bg.color = new Color(0.08f, 0.09f, 0.13f, 0.96f);
+            bg.color = UiTheme.PanelBackground;
 
             string[] names = { "Imported", "Inbox" };
             for (int i = 0; i < TabCount; i++)
             {
                 int tab = i;
-                Button b = UiKit.Button("Tab" + names[i], _root.transform, font, UiText.Get(TabKeys[i]), new Vector2(110f, 26f), TabColor, () => _host.SetTab(tab));
+                Button b = UiKit.Button("Tab" + names[i], _root.transform, font, UiText.Get(TabKeys[i]), UiTheme.ButtonTab, TabColor, () => _host.SetTab(tab));
                 Anchor((RectTransform)b.transform, 8f + i * 114f, -8f);
                 _tabButtons[i] = b;
                 _tabImages[i] = b.GetComponent<Image>();
             }
 
-            _pasteButton = UiKit.Button("Paste", _root.transform, font, UiText.Get("popup.paste"), new Vector2(110f, 26f), ActionColor, () => _host.PasteCode());
+            _pasteButton = UiKit.Button("Paste", _root.transform, font, UiText.Get("popup.paste"), UiTheme.ButtonTab, ActionColor, () => _host.PasteCode());
             RectTransform pr = (RectTransform)_pasteButton.transform;
             pr.anchorMin = new Vector2(1f, 1f);
             pr.anchorMax = new Vector2(1f, 1f);
@@ -104,7 +104,7 @@ namespace DBV.Unity
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 24f;
 
-            _empty = UiKit.Label("Empty", _root.transform, font, 12, TextAnchor.MiddleCenter);
+            _empty = UiKit.Label("Empty", _root.transform, font, UiTheme.FontSmall, TextAnchor.MiddleCenter);
             _empty.rectTransform.anchorMin = new Vector2(0f, 0f);
             _empty.rectTransform.anchorMax = new Vector2(1f, 1f);
             _empty.rectTransform.offsetMin = new Vector2(8f, 8f);
@@ -246,7 +246,7 @@ namespace DBV.Unity
         {
             string key = entry.Key;
             RectTransform row = NewRow("Imported_" + key);
-            Text label = UiKit.Label("Name", row, _font, 12, TextAnchor.MiddleLeft);
+            Text label = UiKit.Label("Name", row, _font, UiTheme.FontSmall, TextAnchor.MiddleLeft);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.rectTransform.anchorMin = new Vector2(0f, 0f);
             label.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -255,7 +255,7 @@ namespace DBV.Unity
             label.text = entry.DisplayName + "  #" + entry.ShortHash + "  "
                 + UiText.Format(entry.RoomCount == 1 ? "popup.room.one" : "popup.room.many", entry.RoomCount);
 
-            Button explore = UiKit.Button("Explore", row, _font, UiText.Get("popup.explore"), new Vector2(64f, 22f), ActionColor, () => _host.Explore(key));
+            Button explore = UiKit.Button("Explore", row, _font, UiText.Get("popup.explore"), UiTheme.ButtonSmall, ActionColor, () => _host.Explore(key));
             RightAnchor((RectTransform)explore.transform, -28f);
             Button del = UiKit.Button("Delete", row, _font, "x", new Vector2(22f, 22f), DeleteColor, () => _host.RequestDelete(key));
             RightAnchor((RectTransform)del.transform, -2f);
@@ -267,7 +267,7 @@ namespace DBV.Unity
         {
             string name = file.Name;
             RectTransform row = NewRow("Inbox_" + name);
-            Text label = UiKit.Label("Name", row, _font, 12, TextAnchor.MiddleLeft);
+            Text label = UiKit.Label("Name", row, _font, UiTheme.FontSmall, TextAnchor.MiddleLeft);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.rectTransform.anchorMin = new Vector2(0f, 0f);
             label.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -275,7 +275,7 @@ namespace DBV.Unity
             label.rectTransform.offsetMax = new Vector2(-72f, 0f);
             label.text = DisplayNames.Sanitize(file.Name) + "  " + SizeText(file.SizeBytes);
 
-            Button import = UiKit.Button("Import", row, _font, UiText.Get("popup.import"), new Vector2(64f, 22f), ActionColor, () => _host.ImportInbox(name));
+            Button import = UiKit.Button("Import", row, _font, UiText.Get("popup.import"), UiTheme.ButtonSmall, ActionColor, () => _host.ImportInbox(name));
             RightAnchor((RectTransform)import.transform, -2f);
             _inbox[name] = import;
         }

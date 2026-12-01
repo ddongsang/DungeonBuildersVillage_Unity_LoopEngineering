@@ -58,7 +58,7 @@ namespace DBV.Unity
             ((RectTransform)go.transform).sizeDelta = size;
             if (!string.IsNullOrEmpty(label))
             {
-                Text text = Label("Label", go.transform, font, 12, TextAnchor.MiddleCenter);
+                Text text = Label("Label", go.transform, font, UiTheme.FontSmall, TextAnchor.MiddleCenter);
                 text.text = label;
                 Stretch(text.rectTransform);
             }
@@ -115,7 +115,7 @@ namespace DBV.Unity
             RectTransform rootRect = _root.AddComponent<RectTransform>();
             UiKit.Stretch(rootRect);
             Image blocker = _root.AddComponent<Image>();
-            blocker.color = new Color(0f, 0f, 0f, 0.55f);
+            blocker.color = UiTheme.Dim;
 
             RectTransform box = UiKit.Rect("Box", _root.transform);
             box.anchorMin = new Vector2(0.5f, 0.5f);
@@ -123,9 +123,9 @@ namespace DBV.Unity
             box.pivot = new Vector2(0.5f, 0.5f);
             box.sizeDelta = new Vector2(320f, 190f);
             Image boxBg = box.gameObject.AddComponent<Image>();
-            boxBg.color = new Color(0.14f, 0.16f, 0.22f, 1f);
+            boxBg.color = UiTheme.DialogBox;
 
-            _message = UiKit.Label("Message", box, font, 14, TextAnchor.UpperCenter);
+            _message = UiKit.Label("Message", box, font, UiTheme.FontBody, TextAnchor.UpperCenter);
             _message.rectTransform.anchorMin = new Vector2(0f, 1f);
             _message.rectTransform.anchorMax = new Vector2(1f, 1f);
             _message.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -139,12 +139,12 @@ namespace DBV.Unity
             _pictureSlot.anchoredPosition = new Vector2(0f, 4f);
             _pictureSlot.sizeDelta = new Vector2(96f, 72f);
 
-            Button cancel = UiKit.Button("Cancel", box, font, UiText.Get("common.cancel"), new Vector2(120f, 30f), new Color(0.3f, 0.34f, 0.45f, 1f), () => Cancel());
+            Button cancel = UiKit.Button("Cancel", box, font, UiText.Get("common.cancel"), UiTheme.ButtonDialog, UiTheme.Cancel, () => Cancel());
             _cancelButton = cancel;
             Place(cancel, -66f);
-            Button confirm = UiKit.Button("Confirm", box, font, string.Empty, new Vector2(120f, 30f), new Color(0.7f, 0.25f, 0.25f, 1f), () => Confirm());
+            Button confirm = UiKit.Button("Confirm", box, font, string.Empty, UiTheme.ButtonDialog, UiTheme.DangerStrong, () => Confirm());
             Place(confirm, 66f);
-            _confirmLabel = UiKit.Label("Label", confirm.transform, font, 12, TextAnchor.MiddleCenter);
+            _confirmLabel = UiKit.Label("Label", confirm.transform, font, UiTheme.FontSmall, TextAnchor.MiddleCenter);
             UiKit.Stretch(_confirmLabel.rectTransform);
 
             _root.SetActive(false);
@@ -265,10 +265,10 @@ namespace DBV.Unity
         private const float Gap = 6f;
         private const int Columns = 3;
 
-        private static readonly Color CellColor = new Color(0.22f, 0.25f, 0.34f, 1f);
-        private static readonly Color SelectedColor = new Color(0.8f, 0.65f, 0.2f, 1f);
-        private static readonly Color TabColor = new Color(0.25f, 0.3f, 0.42f, 1f);
-        private static readonly Color TabActiveColor = new Color(0.45f, 0.5f, 0.7f, 1f);
+        private static readonly Color CellColor = UiTheme.Row;
+        private static readonly Color SelectedColor = UiTheme.Selected;
+        private static readonly Color TabColor = UiTheme.Button;
+        private static readonly Color TabActiveColor = UiTheme.ButtonActive;
 
         private static readonly string[] TabKeys = { "preset.tab.builtin", "preset.tab.custom" };
 
@@ -297,7 +297,7 @@ namespace DBV.Unity
             float width = Columns * CellW + (Columns - 1) * Gap + 16f;
             rect.sizeDelta = new Vector2(width, 300f);
             Image bg = _root.AddComponent<Image>();
-            bg.color = new Color(0.08f, 0.09f, 0.13f, 0.96f);
+            bg.color = UiTheme.PanelBackground;
 
             string[] names = { "Built-in", "Custom" };
             for (int i = 0; i < TabCount; i++)
@@ -342,7 +342,7 @@ namespace DBV.Unity
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 24f;
 
-            _empty = UiKit.Label("Empty", _root.transform, font, 12, TextAnchor.MiddleCenter);
+            _empty = UiKit.Label("Empty", _root.transform, font, UiTheme.FontSmall, TextAnchor.MiddleCenter);
             _empty.rectTransform.anchorMin = new Vector2(0f, 0f);
             _empty.rectTransform.anchorMax = new Vector2(1f, 1f);
             _empty.rectTransform.offsetMin = new Vector2(8f, 8f);
@@ -416,7 +416,7 @@ namespace DBV.Unity
 
                 if (!preset.IsBuiltIn)
                 {
-                    Button del = UiKit.Button("Delete", cell.transform, _font, "x", new Vector2(18f, 18f), new Color(0.65f, 0.2f, 0.2f, 1f), () => _host.RequestDeletePreset(id));
+                    Button del = UiKit.Button("Delete", cell.transform, _font, "x", new Vector2(18f, 18f), UiTheme.Danger, () => _host.RequestDeletePreset(id));
                     RectTransform dr = (RectTransform)del.transform;
                     dr.anchorMin = new Vector2(1f, 1f);
                     dr.anchorMax = new Vector2(1f, 1f);

@@ -371,7 +371,7 @@ namespace DBV.Unity
                 go.transform.SetParent(transform, false);
                 _camera = go.AddComponent<Camera>();
                 _camera.clearFlags = CameraClearFlags.SolidColor;
-                _camera.backgroundColor = new Color(0.12f, 0.12f, 0.16f);
+                _camera.backgroundColor = UiTheme.CameraBackground;
             }
 
             if (Object.FindFirstObjectByType<Light>() == null)

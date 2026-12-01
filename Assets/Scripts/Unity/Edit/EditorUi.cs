@@ -57,7 +57,7 @@ namespace DBV.Unity
             _panel.pivot = new Vector2(0f, 1f);
             _panel.anchoredPosition = new Vector2(8f, -8f);
             Image bg = panelGo.AddComponent<Image>();
-            bg.color = new Color(0f, 0f, 0f, 0.55f);
+            bg.color = UiTheme.Dim;
             GridLayoutGroup grid = panelGo.AddComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(CellW, CellH);
             grid.spacing = new Vector2(Gap, Gap);
@@ -70,7 +70,7 @@ namespace DBV.Unity
             int rows = (_buttonCount + Columns - 1) / Columns;
             _panel.sizeDelta = new Vector2(Columns * CellW + (Columns - 1) * Gap + 8f, rows * CellH + (rows - 1) * Gap + 8f);
 
-            _status = MakeText("Status", _canvas.transform, 13, TextAnchor.UpperRight);
+            _status = MakeText("Status", _canvas.transform, UiTheme.FontStatus, TextAnchor.UpperRight);
             RectTransform sr = _status.rectTransform;
             sr.anchorMin = new Vector2(1f, 1f);
             sr.anchorMax = new Vector2(1f, 1f);
@@ -87,7 +87,7 @@ namespace DBV.Unity
             _exitButton.SetActive(false);
 
             // 언어 전환 버튼은 도구 패널 밖(왼쪽 아래)에 둔다. 테스트 플레이 중에는 패널과 함께 숨긴다.
-            _languageButton = MakeButton("lang.switch", _canvas.transform, new Vector2(90f, 28f), host.ToggleLanguage);
+            _languageButton = MakeButton("lang.switch", _canvas.transform, UiTheme.ButtonToggle, host.ToggleLanguage);
             RectTransform lr = (RectTransform)_languageButton.transform;
             lr.anchorMin = new Vector2(0f, 0f);
             lr.anchorMax = new Vector2(0f, 0f);
@@ -248,13 +248,13 @@ namespace DBV.Unity
             var go = new GameObject(UiText.English(labelKey));
             go.transform.SetParent(parent, false);
             Image img = go.AddComponent<Image>();
-            img.color = new Color(0.25f, 0.3f, 0.42f, 1f);
+            img.color = UiTheme.Button;
             Button button = go.AddComponent<Button>();
             button.targetGraphic = img;
             button.onClick.AddListener(() => onClick());
             ((RectTransform)go.transform).sizeDelta = size;
 
-            Text text = MakeText("Label", go.transform, 12, TextAnchor.MiddleCenter);
+            Text text = MakeText("Label", go.transform, UiTheme.FontSmall, TextAnchor.MiddleCenter);
             text.text = UiText.Get(labelKey);
             _labels.Add(new KeyValuePair<Text, string>(text, labelKey));
             RectTransform tr = text.rectTransform;
