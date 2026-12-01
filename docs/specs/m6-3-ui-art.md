@@ -39,7 +39,7 @@
 
 ### 4.2 폰트
 - 폰트는 `ArtManifest`와 같은 방식으로 ID(`font.ui`)로만 참조한다. 지금 3곳(`EditorUi`, `ShareUiHelpers`, `WorldLabels`)이 각자 내장 폰트를 찾는 것을 한 곳(`UiFonts.Get()`)으로 모은다.
-- 한글 폰트 파일은 사람이 준비한다(§8-2). 없으면 내장 폰트로 폴백하고 한글은 깨질 수 있다.
+- 폰트 파일은 `Assets/Art/Fonts/`에 둔다(Barlow Condensed Regular/Bold, Noto Sans KR Regular/Bold, 둘 다 OFL). 영문은 Barlow, 한글 글리프는 Noto로 폴백하는 구성은 구현 1단계에서 확정한다. 현재 UI는 레거시 `UnityEngine.UI.Text`이므로 동적 `Font`로 TTF를 직접 쓴다. Noto Sans KR은 파일이 커서 LFS 대상이다.
 
 ### 4.3 공통 부품
 - `UiKit`에 버튼/패널/대화창/목록 줄 생성을 모으고, 색·여백·글자 크기는 `UiTheme` 상수 한 곳에서 정한다(`[임시]`).
@@ -58,6 +58,20 @@
 3. 엔티티(열쇠/문/스위치/블록/폭탄 벽/리셋 기둥)
 4. 마커와 포털 효과
 5. UI 폰트(§4.2)와 아이콘
+
+아트 출처는 §8-3의 KayKit 팩이다. 압축을 프로젝트 밖에서 풀어 필요한 모델(fbx)과 텍스처만 `Assets/Art/KayKit/<팩이름>/`에 복사한다(팩 전체를 넣지 않는다: Dungeon Pack만 fbx 422개). 에이전트는 사용자가 이미 받아 둔 로컬 파일을 복사할 뿐 인터넷에서 받지 않는다. `.meta`는 Unity가 만든 것을 그대로 커밋한다.
+
+### 4.6 Git LFS (`.gitattributes` 제안, 적용은 승인 후)
+```
+*.fbx   filter=lfs diff=lfs merge=lfs -text
+*.gltf  filter=lfs diff=lfs merge=lfs -text
+*.bin   filter=lfs diff=lfs merge=lfs -text
+*.png   filter=lfs diff=lfs merge=lfs -text
+*.ttf   filter=lfs diff=lfs merge=lfs -text
+*.otf   filter=lfs diff=lfs merge=lfs -text
+```
+- git-lfs 3.8.1이 이 PC에 설치돼 있다. 첫 아트 커밋 전에 `git lfs install`과 `.gitattributes`를 먼저 적용한다. 히스토리 재작성(`git lfs migrate`)은 쓰지 않고 새 파일부터 적용한다. 이미 추적 중인 PNG가 있으면 먼저 목록을 확인한다.
+- GitHub 무료 LFS 저장 한도(약 1GB)가 있어 팩에서 쓰는 만큼만 복사한다. 푸시는 사용자가 한다.
 
 ## 5. 완료 조건
 | # | 조건 | 판정 명령 | 기대 출력 |
@@ -81,13 +95,15 @@
 | UI 색/여백/글자 크기 | 현재 화면 값 유지 | `UiTheme` (신규) |
 | 기본 언어 | §8-1 결정 전 영문 | `UiText` (신규) |
 
-## 8. Open Questions
-> 사람이 정해야 한다.
-- [ ] 1. **UI 언어**: 한글만 / 영문만 / 둘 다(설정으로 전환). 영문 유지면 `UiText` 표는 단순해진다.
-- [ ] 2. **폰트**: 사용할 한글 폰트(무료 라이선스)와 파일 위치. 없으면 폰트 단계는 보류.
-- [ ] 3. **아트 스타일/출처**: 로우폴리 유지? 에셋 스토어 구매 / 무료 팩 / 직접 제작 중 어느 쪽인지(첫 묶음 §4.5 범위가 달라진다).
-- [ ] 4. **Git LFS**: 바이너리 아트 반입 전에 설정할지(권장: 첫 아트 커밋 전). `.gitattributes` 수정은 승인 필요.
-- [ ] 5. **착수 순서**: 아트가 오기 전에 §4.1~4.3(UI 정리)부터 할지, 아트 수급 후 한꺼번에 할지.
+## 8. 결정과 Open Questions
+> 2026-12-01 사용자가 1~5를 정했다. 6, 7이 남아 있어 §0 (a)는 아직 체크하지 않는다.
+- [x] 1. **UI 언어**: 한글과 영문 둘 다(설정으로 전환). `UiText`는 언어별 표 2개, 키 완전성 시험이 두 표를 모두 본다.
+- [x] 2. **폰트**: `D:\Download\Barlow_Condensed,Noto_Sans_KR`(둘 다 OFL). 영문 Barlow Condensed, 한글 Noto Sans KR.
+- [x] 3. **아트**: `D:\Download\KayKit_*` 무료 팩(로우폴리). 던전 구조물 `Dungeon_Pack_1.1`(fbx/gltf), 캐릭터 `Adventurers_2.0`, 적 `Skeletons_1.1`, 애니메이션 `Character_Animations_1.1`. 압축 상태이므로 쓸 팩만 푼다.
+- [x] 4. **Git LFS**: 설정한다. `.gitattributes` 내용은 §4.6, 적용 전에 diff를 보여 승인받는다.
+- [x] 5. **착수 순서**: 아트가 준비됐으므로 UI 정리와 아트 연결을 한 마일스톤으로 하되 단계마다 사용자 점검(§10).
+- [ ] 6. **팩 라이선스**: 각 팩 `License.txt`를 읽고 `ASSET_LICENSES.md`에 기록(사람 확인).
+- [ ] 7. **아트 매핑**: Dungeon Pack의 어느 모델을 `tile.*`/`entity.*` ID에 쓸지. 에이전트가 후보표를 만들고 사람이 고른다.
 
 ## 9. 제약
 - Core 변경 없음(`UnityEngine` 격리 유지). 새 패키지 금지(TextMeshPro 전환도 이 명세 범위 밖, 필요하면 `PROPOSALS.md`).
@@ -97,5 +113,5 @@
 
 ## 10. 구현 상태와 `/goal`
 - 구현 커밋: (구현 후 기록)
-- 제안 단계: ① `UiText`+`UiFonts` ② `UiKit`/`UiTheme` 정리 ③ `ArtManifest` 프리팹 경로 ④ 첫 아트 묶음 연결(아트 도착 후). 단계마다 사용자 점검.
-- 무인 루프에는 §8이 모두 정해진 뒤 ①~③만 넘길 수 있다. ④는 사람 작업(아트 반입)이 선행한다.
+- 단계(단계마다 사용자 점검): ⓪ LFS 설정 + 폰트/아트 반입(라이선스 기록) ① `UiText`(한/영)+`UiFonts` ② `UiKit`/`UiTheme` 정리 ③ `ArtManifest` 프리팹 경로 ④ KayKit 모델 연결(타일 → 플레이어 → 엔티티 → 마커).
+- §8-6, 8-7이 정해지기 전에는 무인 루프에 넘기지 않는다. 대화 모드로 진행한다.

@@ -4,4 +4,8 @@
 
 | 에셋 이름 | 제작자 | 출처 URL | 라이선스 | 상업 이용 | 크레딧 필요 | 프로젝트 내 경로 | 추가한 날짜 |
 |---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| Barlow Condensed (Regular, Bold) | The Barlow Project Authors | https://github.com/jpt/barlow | SIL OFL 1.1 | 가능 | 아니오(저작권 고지와 OFL.txt 동봉) | `Assets/Art/Fonts/BarlowCondensed/` | 2026-12-01 |
+| Noto Sans KR (Regular, Bold) | Adobe (Google Fonts 배포) | https://fonts.google.com/noto/specimen/Noto+Sans+KR | SIL OFL 1.1 | 가능 | 아니오(저작권 고지와 OFL.txt 동봉) | `Assets/Art/Fonts/NotoSansKR/` | 2026-12-01 |
+| KayKit Dungeon Pack 1.1 FREE | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Dungeon/` (시험 반입 모델 12개 + 텍스처) | 2026-12-01 |
+| KayKit Adventurers 2.0 FREE (Knight) | Kay Lousberg | https://kaylousberg.com | CC0 | 가능 | 아니오(권장) | `Assets/Art/KayKit/Characters/Adventurers/` | 2026-12-01 |
+| KayKit Skeletons 1.1 FREE (Skeleton_Minion, Skeleton_Warrior) | Kay Lousberg | https://kaylousberg.com | CC0 | 가능 | 아니오(권장) | `Assets/Art/KayKit/Characters/Skeletons/` | 2026-12-01 |

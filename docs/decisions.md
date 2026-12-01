@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-01: M6.3 아트 출처와 스타일 혼용 규칙, Git LFS 적용
+**Context**: 바이너리 아트가 처음 들어오는데 KayKit(CC0, 로우폴리, 단색 면) 한 팩으로 스타일을 통일하기로 했고, 원격 저장소를 공개할 가능성이 있어 라이선스가 자유로운 팩을 골랐다.
+**Decision**: (1) 한 화면의 지형·소품은 한 팩만 쓴다. 던전은 KayKit(바닥은 `floor_tile_small`, 벽은 이를 세로로 늘린 블록), 마을도 KayKit. (2) `fbx/gltf/bin/png/ttf/otf`는 Git LFS로 추적한다(`.gitattributes`, 첫 아트 커밋 전에 적용). (3) 모든 아트는 계속 `ArtManifest` ID로만 참조한다. (4) UI는 한/영 둘 다, 폰트는 Barlow Condensed + Noto Sans KR(OFL).
+**Alternatives considered**: 다른 팩과 혼용(스타일이 어긋남), 에셋 전부 `.gitignore`(협업과 복구가 불편).
+**Why this**: KayKit은 CC0라 공개 저장소에 둘 수 있고, 던전 팩이 바닥/벽/문/상자가 한 세트라 분위기가 맞는다. 모델은 `ArtManifest` 한 항목의 교체로 되돌릴 수 있다.
+**Trade-offs accepted**: 벽이 얇은 패널이라 바닥 타일을 늘려 써야 한다. LFS 무료 한도(약 1GB)를 신경 써야 한다.
+
 ## 2026-11-27: M6.2 공유 UI는 마을 씬 경유, 백그라운드 실행, 고정 폴더로 한다
 **Context**: M6 Core(공유 게이트)를 Unity에 연결해야 하는데 마을 씬과 씬 전환이 아직 없고, 가져오기는 솔버를 돌려 메인 스레드를 막을 수 있으며, 파일 선택 창을 띄울 방법이 없다(새 패키지 금지).
 **Decision**: (1) 마을 씬은 씬 전환과 입장 버튼만 둔다(별도 마일스톤 없이 M6.2에 포함). 탐험은 마을에서 PlayScene으로 간다. (2) 가져오기/내보내기는 백그라운드로 실행한다(`IJobRunner`, 작업은 워커, 완료 콜백은 메인). (3) 파일은 고정 폴더(`share/export`, `share/inbox`)를 쓴다.

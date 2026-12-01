@@ -4,33 +4,33 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-포트폴리오 공개 준비 마무리: 해시 수정 커밋(`9dcfbf6`)을 `SKILL.md`와 합쳐 다시 커밋하고 `--force-with-lease`로 푸시(사용자). 남은 것: 루트 `LICENSE` 결정, README 스크린샷, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
+M6.3(UI 정리 + 아트 적용, `docs/specs/m6-3-ui-art.md`)을 시작했다: 결정 확정, LFS 설정, 폰트와 KayKit 시험 반입까지 마쳤다(2026-12-01). 다음은 단계 ①(`UiText` 한/영 + `UiFonts`)이고 아트 연결은 ④단계다. 포트폴리오 공개 준비 마무리(해시 수정 커밋 `9dcfbf6`을 `SKILL.md`와 합쳐 다시 커밋하고 `--force-with-lease` 푸시는 사용자)도 남아 있다. 남은 것: 루트 `LICENSE` 결정, README 스크린샷, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
 
 ## Recently done
+- 2026-12-01: M6.3 명세와 아트 반입(대화 모드, 코드 변경 없음). 명세 결정: UI는 한/영 둘 다, 폰트 Barlow Condensed + Noto Sans KR(OFL), 아트는 KayKit(CC0), Git LFS 적용(`.gitattributes`). 스타일 규칙: 한 화면의 지형·소품은 한 팩만 쓰고 던전은 KayKit. 후보표는 `docs/specs/m6-3-art-mapping.md`. 시험 씬(사용자 확인): 임포트 오류와 분홍색 없음, KayKit 벽/기둥은 칸 블록으로 못 씀(치수는 눈대중). 반입: `Assets/Art/`(폰트 4, KayKit 던전 모델 12 + 캐릭터 3). 검증은 명령으로 하지 않았다(코드 변경 없음).
 - 2026-11-30: 포트폴리오 공개 점검(대화 모드). 루트 `README.md` 추가(프로젝트 소개, `docs/README.md`는 인덱스 유지), `test-core.ps1` 안내 문구 .NET 8 → 10 정정(사용자가 직접 수정), M6.3 UI 아트 명세 추가. 점검 결과: 비밀 값·개인 로컬 경로·IP 제휴 문구 없음, 폰트 파일 없음, 커밋 작성자/커미터 정보가 개인 정보라 다시 쓰기로 결정. 루트 `LICENSE`는 아직 없음. `test-core.ps1`은 문구만 바뀌어 이번엔 실행하지 않음. 이어서 작성자 정보를 `shnam <noreply>`로 다시 썼고(114커밋, 해시 전부 변경, 푸시 완료), 옛 이력 복사본과 백업 번들을 삭제했다. 문서 속 옛 해시는 옛/새 이력을 순서대로 짝지어 교체했고(10개 파일), `.claude/skills/archive-spec/SKILL.md`의 예시 해시 3개는 사용자가 직접 고쳤다.
 - 2026-11-27: 권한 허용 목록 보강 적용(대화 모드). 사용자가 `.claude/settings.json`에 `-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`를 추가했다(`.claude/**`는 에이전트가 수정 불가). 검증: JSON 정상(허용 28개), `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1` 프롬프트 없이 통과, `test-core.ps1` 757/757. `defaultMode: auto`라 규칙 덕인지는 미확정이라 첫 무인 루프에서 확인한다.
 - 2026-11-27: M6.2 구현 5단계와 사람 점검 반영(대화 모드). 파일 왕복과 전체 흐름(코드 → 붙여넣기 → 탐험 → 클리어 → 마을 알림) 시험을 보강했다. 사람 점검에서 즉시 복귀와 안 보이는 알림이 문제로 나와 고쳤다: 탐험 클리어는 결과 화면(`Cleared! (N moves)` + `Return to Village` 버튼, Esc)에서 입력을 멈추고 기다리며, 마을 알림은 상단 큰 배너 5초 + 기존 좌하단 줄에 보인다. 방 30개 저장이 샌드박스 자원(1000)에 막혀 5000/5000으로 올렸다(`[임시]`). 검증: `test-core.ps1` 757/757, EditMode 915/915, PlayMode 92/92, 명세 §5 조건 1~8 명령 점검 통과, 9는 사람 점검 완료(방 30개 가져오기 멈춤 없음, 기능 정상).
 - 2026-11-27: M6.2 구현 4단계(대화 모드). `ExploreHost`(가져온 던전을 `Imported`에서 읽어 검증한 뒤 `PlayBootstrap.Initialize`로 시작, 클리어는 `Cleared! (N moves)` 알림과 함께, `Exit Explore (Esc)`/`Esc`는 알림 없이 `SceneFlow.ToVillage`, 요청은 한 번만, 저장은 하지 않음, 키 오류/손상 파일은 시작하지 않고 `Imported dungeon is damaged` 알림), `ExploreInstaller`(PlayScene이 열릴 때 탐험 키가 있으면 호스트를 만듦, 키가 없으면 PlayScene 단독 실행은 그대로, 훅 등록은 `UnitySceneLoader.cs`의 `sceneLoaded`), `ShareUiHelpers`(이벤트 시스템/캔버스 공용). PlayScene 파일은 고치지 않았다. 검증: `test-core.ps1` 757/757, EditMode 915/915, PlayMode 90/90(+6), 점검 패턴 출력 없음, 기존 기대값 변경 없음. 씬 열림 훅은 시험으로 볼 수 없어 실제 씬에서 사람 확인 필요.
 - 2026-11-27: M6.2 구현 3단계(대화 모드). `VillageBootstrap`(버튼 `Build Dungeon`/`Imported Dungeons`, 상태 문구, 삭제 확인 대화창, `Esc`는 대화창 → 팝업 순, 이전 씬 알림은 한 번만), `SharePopup`(탭 `Imported`/`Inbox`, `Paste Code`, 줄별 `Explore`/`x`, 작업 중 버튼 비활성), `ShareImportActions`(붙여넣기/받은 편지함 가져오기는 입력을 메인에서 읽고 `ShareImporter`를 워커에서 실행, 50개 한도, 삭제, 탐험은 목록에 있고 읽을 수 있을 때만 이동), `DisplayNames.Sanitize(raw, maxChars)` 오버로드 추가. 자동 시작은 `Awake`가 아니라 `Start`에서 한다(시험이 `Initialize`로 가짜를 먼저 넣으면 건너뜀). 검증: `test-core.ps1` 757/757, EditMode 915/915(+1), PlayMode 84/84(+21), 점검 패턴 출력 없음, 기존 기대값 변경 없음. `VillageScene.unity`가 아직 없어 실제 씬 동작은 확인하지 못했다.
 - 2026-11-27: M6.2 구현 2단계(대화 모드). `ShareExportActions`(내보내기 규칙: 작업은 워커, 클립보드/파일 쓰기는 완료 콜백(메인)), `EditorBootstrap`에 `ConfigureShare`(테스트용 가짜 주입)/`CopyCode`/`ExportFile`/`RequestBackToVillage`/`BackToVillage`/`HasUnsavedEdits`/`ShareBusy`, `Update`에서 `ThreadPoolJobRunner.Pump`, `EditorUi`에 `Copy Code`/`Export File`/`Back to Village` 버튼. 내보내기는 현재 던전 id가 `Saved`에 있을 때만 하고(`PickKey`처럼 다른 던전으로 대신하지 않음), 저장하지 않은 편집이 있으면 문구에 알리고 저장본을 내보낸다. 마을 복귀는 미저장 편집이 있으면 `ConfirmDialog`로 묻고, 진행 중인 공유 작업의 결과는 버린다. 검증: `test-core.ps1` 757/757, EditMode 914/914, PlayMode 63/63(+12), 규칙 복제/Unity API 격리 점검 출력 없음, 기존 기대값 변경 없음. 버튼 3개로 도구 패널이 길어져 화면에 넘치는지는 사람 확인 필요.
-- 2026-11-27: M6.2 구현 1단계(대화 모드). `Assets/Scripts/Unity/Share/`에 `IClipboard`/`SystemClipboard`, `IShareFiles`/`FileShareFiles`(고정 폴더 `share/export`, `share/inbox`, 큰 파일은 열지 않고 `TooLarge`, 읽기 한도는 `MaxShareCodeChars + 3`), `SceneId`/`ISceneLoader`/`UnitySceneLoader`/`SceneArgs`/`SceneFlow`, `DisplayNames`, `ImportedCatalog`(최대 50개, 깨진 항목은 건너뛰되 개수에는 셈), `IJobRunner`(`ImmediateJobRunner`/`ManualJobRunner`/`ThreadPoolJobRunner`)/`ShareJobs`(한 번에 하나, Cancel은 결과 콜백만 막음), `ShareMessages` 추가. Core 변경 없음. 검증: `test-core.ps1` 757/757, EditMode 914/914(+64), 규칙 복제/순수성/Unity API 격리 점검 출력 없음, 기존 기대값 변경 없음. PlayMode는 이 단계에서 돌리지 않음.
-
 ## Next up
+- [ ] M6.3 단계 ① `UiText`(한/영 표) + `UiFonts`(폰트 조회 한 곳), 이어서 ② `UiKit`/`UiTheme`, ③ `ArtManifest` 프리팹 경로(`ArtCatalog` ScriptableObject 권장), ④ 모델 연결(폭탄 벽과 문은 `wall_cracked`/`wall_gated`로 실제 시험 후 결정). 단계마다 사용자 점검
 - [ ] 공개 전 남은 것: 루트 `LICENSE` 결정, README 스크린샷/GIF 자리 채우기
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] 허용 목록 보강은 2026-11-27에 사용자가 적용함(`-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`). `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1`은 프롬프트 없이 통과(757/757)했으나 `defaultMode: auto`라 규칙 덕인지는 미확정. 첫 무인 루프에서 프롬프트가 안 뜨는지 확인하면 이 항목을 닫는다
 
 ## Blocked / Open questions
-- Git LFS / `.gitattributes` 미설정. 바이너리 아트가 들어오기 전에 결정 필요.
 - 루프 중 5시간 한도 도달 후 자동 재개가 이 환경에서 동작하는지 미검증(FM에서는 동작했다고 함).
 - 낭비 봇의 무한 누적(최대 레벨 이후)은 던전 확장 싱크가 들어올 때까지 검증하지 않음(`decisions.md` 2026-11-19). 방 추가만으로는 싱크가 못 된다(방 30개 한도).
 - 솔버가 `Unknown`을 내고 증명이 유효한 가져오기 경로는 시험용 샘플이 없어 검증하지 못했다.
 - 아직 시험하지 못한 것: 에디터 열림 검사(코드 10), `deny` 규칙(`ask`에서 이전)과 `.meta` 편집 차단, 마감 도달, 5시간 한도 재개. 확인됨: 스킬 호출, 세션 가드, 자동 커밋, Unity 배치 테스트, 반복 사이 가드(2회), 커밋 전 마무리 훅(차단 확인).
 - M1 루프 중 `RoomGraph.cs` 쓰기가 "permission request aborted"로 1회 취소됨(`acceptEdits` 설정에도 발생. 세션 권한 모드 선택기가 프로젝트 `defaultMode`를 덮어쓰는 것으로 의심). `defaultMode`는 `auto`로 바꿨다. 다음 루프 전에 새 세션 선택기가 "자동"으로 시작하는지 확인하고, 아니면 `/goal` 전에 직접 바꾼다.
-- UI 라벨 언어(영문)와 던전 이름 입력은 UI 전반을 다룰 때 함께 정한다(`m5-editor.md` §7).
+- 던전 이름 입력은 UI 전반을 다룰 때 함께 정한다(`m5-editor.md` §7). UI 라벨 언어는 M6.3에서 한/영 둘 다로 결정됨.
 - `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
+- M6.3 아트: 매핑은 `docs/specs/m6-3-art-mapping.md`. KayKit 벽/기둥은 얇고 높은 패널이라 칸 블록으로 못 쓴다: 던전 벽은 바닥 타일(`floor_tile_small`, 2배 폭이라 0.5배)을 세로로 늘린 블록이다. 아트 파일은 LFS(`.gitattributes`: fbx/gltf/bin/png/ttf/otf)라 새 바이너리 커밋 뒤 `git lfs ls-files`로 확인한다.
 - 이력 재작성(`filter-branch`) 뒤에는 문서의 옛 해시를 옛/새 이력의 같은 순서로 짝지어 바꾼다. `.claude/**`는 에이전트가 못 고친다. 이미 올린 커밋을 바꾸면 `--force-with-lease`가 필요하고 푸시는 사용자가 직접 한다.
 - 방 프리셋은 M5.1 뒤 별도 마일스톤. `layout`은 에디터/미니맵 전용이고 플레이, 솔버, 비용, 증명에는 영향이 없다(`m5-1-editor-ux.md` §4.1). 키 배치는 `IPlayerInput`(W=동, D=남, S=서, A=북, 방향키/패드 동일).
 - M5 구조: 편집/예산/증명/저장 게이트는 `Core/Dungeon/Edit`. 증명은 던전 해시 없이 저장 때마다 재생으로 판정한다. Unity 테스트 플레이는 `PlayBootstrap.ClearedProof`(클리어 이동까지의 기록, 같은 틱에 시작된 다음 이동은 뺌)를 쓰고, `DungeonSession.History` 전체를 `ClearProof.FromSession`으로 만들면 키를 계속 누를 때 `TrailingMoves`로 거부될 수 있다. 저장소 키는 `[A-Za-z0-9_-]{1,64}`만 통과, Unity는 마을 연결 전까지 샌드박스 원장(Wood/Stone 5000 [임시], 방 30개 저장 가능)을 쓴다. Unity 파일에 `Resources`를 쓰려면 `UnityEngine.Resources`와 겹치므로 `using CoreResources = DBV.Core.Economy.Resources;`를 쓴다. Unity 코드를 새로 쓸 때 `DungeonSolver|PuzzleModel|DungeonValidator|DungeonCosts|TryDebit|.Credit(` 문자열은 주석에도 쓰지 않는다(조건 13 점검 패턴).
