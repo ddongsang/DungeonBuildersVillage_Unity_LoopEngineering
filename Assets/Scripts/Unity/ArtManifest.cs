@@ -175,9 +175,51 @@ namespace DBV.Unity
             return ThumbColors.TryGetValue(id ?? string.Empty, out color);
         }
 
+        // ---- 프리팹 카탈로그 (docs/specs/m6-3-ui-art.md §4.4) ----
+
+        private const string CatalogResourcePath = "ArtCatalog";
+        private static ArtCatalog _catalog;
+        private static bool _catalogLoaded;
+
+        /// <summary>Resources의 ArtCatalog 에셋(없으면 null). 처음 부를 때 한 번만 읽는다.</summary>
+        public static ArtCatalog Catalog
+        {
+            get
+            {
+                if (!_catalogLoaded)
+                {
+                    _catalog = Resources.Load<ArtCatalog>(CatalogResourcePath);
+                    _catalogLoaded = true;
+                }
+
+                return _catalog;
+            }
+        }
+
+        /// <summary>시험용: 카탈로그를 바꿔 끼운다(null이면 전부 플레이스홀더).</summary>
+        public static void SetCatalogForTests(ArtCatalog catalog)
+        {
+            _catalog = catalog;
+            _catalogLoaded = true;
+        }
+
+        /// <summary>시험용: 다음 접근에서 Resources를 다시 읽게 한다.</summary>
+        public static void ResetCatalogForTests()
+        {
+            _catalog = null;
+            _catalogLoaded = false;
+        }
+
         /// <summary>Create가 만든 벽 오브젝트의 높이를 바꾼다(바닥 기준 유지: 중심 y = 높이/2).</summary>
         public static void SetHeight(GameObject go, float height)
         {
+            ArtPrefabInstance prefabInstance = go.GetComponent<ArtPrefabInstance>();
+            if (prefabInstance != null)
+            {
+                prefabInstance.ApplyHeight(height);
+                return;
+            }
+
             Vector3 s = go.transform.localScale;
             go.transform.localScale = new Vector3(s.x, height, s.z);
             Vector3 p = go.transform.localPosition;
@@ -187,19 +229,30 @@ namespace DBV.Unity
         /// <summary>오브젝트의 현재 색(속성 블록)에 밝기 배율을 곱한다. 에디터가 활성/비활성 방을 구분할 때만 쓴다.</summary>
         public static void ScaleColor(GameObject go, float factor)
         {
-            Renderer renderer = go.GetComponent<Renderer>();
-            if (renderer == null)
+            // 플레이스홀더는 렌더러 하나에 속성 블록 색이 있고, 프리팹은 렌더러가 여럿이며 색이 재질에 있다.
+            foreach (Renderer renderer in go.GetComponentsInChildren<Renderer>(true))
             {
-                return;
-            }
+                var block = new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(block);
+                Color c;
+                if (block.HasColor(BaseColorId))
+                {
+                    c = block.GetColor(BaseColorId);
+                }
+                else if (renderer.sharedMaterial != null && renderer.sharedMaterial.HasProperty(BaseColorId))
+                {
+                    c = renderer.sharedMaterial.GetColor(BaseColorId);
+                }
+                else
+                {
+                    continue; // 이 셰이더는 _BaseColor가 없어 어둡게 할 수 없다.
+                }
 
-            var block = new MaterialPropertyBlock();
-            renderer.GetPropertyBlock(block);
-            Color c = block.GetColor(BaseColorId);
-            c = new Color(c.r * factor, c.g * factor, c.b * factor, c.a);
-            block.SetColor(BaseColorId, c);
-            block.SetColor(ColorId, c);
-            renderer.SetPropertyBlock(block);
+                c = new Color(c.r * factor, c.g * factor, c.b * factor, c.a);
+                block.SetColor(BaseColorId, c);
+                block.SetColor(ColorId, c);
+                renderer.SetPropertyBlock(block);
+            }
         }
 
         /// <summary>
@@ -212,6 +265,13 @@ namespace DBV.Unity
             if (!Specs.TryGetValue(id, out spec))
             {
                 throw new ArgumentException("unknown art id: " + id);
+            }
+
+            ArtCatalog catalog = Catalog;
+            ArtCatalog.Entry entry;
+            if (catalog != null && catalog.TryGet(id, out entry))
+            {
+                return CreateFromPrefab(id, entry, spec, objectName, parent, basePos, heightOverride);
             }
 
             GameObject go = GameObject.CreatePrimitive(spec.Primitive);
@@ -238,6 +298,30 @@ namespace DBV.Unity
             block.SetColor(BaseColorId, spec.Color);
             block.SetColor(ColorId, spec.Color);
             go.GetComponent<Renderer>().SetPropertyBlock(block);
+            return go;
+        }
+
+        /// <summary>
+        /// 카탈로그의 프리팹으로 만든다. 콜라이더는 모두 제거하고, 높이 배율은 플레이스홀더의 기준 높이(spec.Scale.y) 대비로
+        /// 적용한다(모델이 기준 높이만큼 큰 단위 모델이라는 가정). 색은 프리팹 재질을 그대로 쓴다.
+        /// </summary>
+        private static GameObject CreateFromPrefab(string id, ArtCatalog.Entry entry, PlaceholderSpec spec, string objectName, Transform parent,
+            Vector3 basePos, float heightOverride)
+        {
+            GameObject go = UnityEngine.Object.Instantiate(entry.Prefab);
+            go.name = objectName;
+            foreach (Collider col in go.GetComponentsInChildren<Collider>(true))
+            {
+                ViewObjects.Dispose(col);
+            }
+
+            go.transform.SetParent(parent, false);
+            go.transform.localRotation = Quaternion.Euler(0f, entry.YawDegrees, 0f);
+            go.transform.localPosition = new Vector3(basePos.x + entry.Offset.x, 0f, basePos.z + entry.Offset.z);
+
+            var info = go.AddComponent<ArtPrefabInstance>();
+            info.Init(entry.Scale, entry.Offset, basePos.y, spec.CenterY, spec.Scale.y, entry.PivotAtBase);
+            info.ApplyFactor(heightOverride > 0f ? heightOverride / spec.Scale.y : 1f);
             return go;
         }
     }
