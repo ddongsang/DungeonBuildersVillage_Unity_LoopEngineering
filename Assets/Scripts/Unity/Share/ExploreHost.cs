@@ -181,8 +181,8 @@ namespace DBV.Unity
 
         private void BuildExitButton()
         {
-            ShareUiHelpers.EnsureEventSystem();
-            GameObject canvas = ShareUiHelpers.CreateCanvas("ExploreCanvas", transform);
+            UiKit.EnsureEventSystem();
+            GameObject canvas = UiKit.CreateCanvas("ExploreCanvas", transform);
             _canvasRoot = canvas.transform;
             ExitButton = UiKit.Button("ExitExplore", canvas.transform, UiFonts.Get(), UiText.Get("explore.exit"), new Vector2(160f, 30f),
                 UiTheme.Button, Exit);

@@ -158,11 +158,11 @@ namespace DBV.Unity
             _font = font;
             for (int i = 0; i < TabCount; i++)
             {
-                ShareUiHelpers.SetButtonText(_tabButtons[i], UiText.Get(TabKeys[i]));
+                UiKit.SetButtonText(_tabButtons[i], UiText.Get(TabKeys[i]));
             }
 
-            ShareUiHelpers.SetButtonText(_pasteButton, UiText.Get("popup.paste"));
-            ShareUiHelpers.ApplyFont(_root.transform, font);
+            UiKit.SetButtonText(_pasteButton, UiText.Get("popup.paste"));
+            UiKit.ApplyFont(_root.transform, font);
         }
 
         /// <summary>작업이 진행 중이면 가져오기/삭제/탐험 버튼을 끈다.</summary>

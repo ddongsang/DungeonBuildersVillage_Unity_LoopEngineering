@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using DBV.Core.Dungeon;
 using DBV.Core.Dungeon.Edit;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace DBV.Unity
@@ -38,16 +36,8 @@ namespace DBV.Unity
             _host = host;
             _font = UiFonts.Get();
 
-            EnsureEventSystem();
-
-            _canvas = new GameObject("EditorCanvas");
-            _canvas.transform.SetParent(parent, false);
-            Canvas canvas = _canvas.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            CanvasScaler scaler = _canvas.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
-            _canvas.AddComponent<GraphicRaycaster>();
+            UiKit.EnsureEventSystem();
+            _canvas = UiKit.CreateCanvas("EditorCanvas", parent);
 
             var panelGo = new GameObject("ToolPanel");
             panelGo.transform.SetParent(_canvas.transform, false);
@@ -225,7 +215,7 @@ namespace DBV.Unity
                 pair.Key.text = UiText.Get(pair.Value);
             }
 
-            ShareUiHelpers.ApplyFont(_canvas.transform, _font);
+            UiKit.ApplyFont(_canvas.transform, _font);
             _minimap.SetFont(_font);
             _popup.ApplyLanguage(_font);
             _dialog.ApplyLanguage(_font);
@@ -245,51 +235,14 @@ namespace DBV.Unity
         /// <summary>버튼을 만든다. 오브젝트 이름은 언어와 무관하게 영문이고, 글자는 현재 언어다(언어가 바뀌면 ApplyLanguage가 다시 쓴다).</summary>
         private GameObject MakeButton(string labelKey, Transform parent, Vector2 size, Action onClick)
         {
-            var go = new GameObject(UiText.English(labelKey));
-            go.transform.SetParent(parent, false);
-            Image img = go.AddComponent<Image>();
-            img.color = UiTheme.Button;
-            Button button = go.AddComponent<Button>();
-            button.targetGraphic = img;
-            button.onClick.AddListener(() => onClick());
-            ((RectTransform)go.transform).sizeDelta = size;
-
-            Text text = MakeText("Label", go.transform, UiTheme.FontSmall, TextAnchor.MiddleCenter);
-            text.text = UiText.Get(labelKey);
-            _labels.Add(new KeyValuePair<Text, string>(text, labelKey));
-            RectTransform tr = text.rectTransform;
-            tr.anchorMin = Vector2.zero;
-            tr.anchorMax = Vector2.one;
-            tr.offsetMin = Vector2.zero;
-            tr.offsetMax = Vector2.zero;
-            return go;
+            Button button = UiKit.Button(UiText.English(labelKey), parent, _font, UiText.Get(labelKey), size, UiTheme.Button, onClick);
+            _labels.Add(new KeyValuePair<Text, string>(button.GetComponentInChildren<Text>(true), labelKey));
+            return button.gameObject;
         }
 
         private Text MakeText(string name, Transform parent, int size, TextAnchor anchor)
         {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            Text text = go.AddComponent<Text>();
-            text.font = _font;
-            text.fontSize = size;
-            text.alignment = anchor;
-            text.color = Color.white;
-            text.raycastTarget = false;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            return text;
-        }
-
-        private static void EnsureEventSystem()
-        {
-            if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() != null)
-            {
-                return;
-            }
-
-            var go = new GameObject("EventSystem");
-            go.AddComponent<EventSystem>();
-            InputSystemUIInputModule module = go.AddComponent<InputSystemUIInputModule>();
-            module.AssignDefaultActions();
+            return UiKit.Label(name, parent, _font, size, anchor);
         }
     }
 }

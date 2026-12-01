@@ -265,10 +265,10 @@ namespace DBV.Unity
             }
 
             Font font = UiFonts.Get();
-            ShareUiHelpers.ApplyFont(_canvasRoot, font);
-            ShareUiHelpers.SetButtonText(_buildButton, UiText.Get("village.build"));
-            ShareUiHelpers.SetButtonText(_importedButton, UiText.Get("village.imported"));
-            ShareUiHelpers.SetButtonText(_languageButton, UiText.Get("lang.switch"));
+            UiKit.ApplyFont(_canvasRoot, font);
+            UiKit.SetButtonText(_buildButton, UiText.Get("village.build"));
+            UiKit.SetButtonText(_importedButton, UiText.Get("village.imported"));
+            UiKit.SetButtonText(_languageButton, UiText.Get("lang.switch"));
             _popup.ApplyLanguage(font);
             _dialog.ApplyLanguage(font);
             RefreshUi();
@@ -343,8 +343,8 @@ namespace DBV.Unity
         private void BuildCanvas()
         {
             Font font = UiFonts.Get();
-            ShareUiHelpers.EnsureEventSystem();
-            GameObject canvasGo = ShareUiHelpers.CreateCanvas("VillageCanvas", transform);
+            UiKit.EnsureEventSystem();
+            GameObject canvasGo = UiKit.CreateCanvas("VillageCanvas", transform);
             _canvasRoot = canvasGo.transform;
 
             _buildButton = UiKit.Button("BuildDungeon", canvasGo.transform, font, UiText.Get("village.build"), UiTheme.ButtonMain,
