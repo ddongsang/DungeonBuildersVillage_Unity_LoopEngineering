@@ -228,6 +228,27 @@ namespace DBV.Unity
             AddAction("editor.btn.back_village", _host.RequestBackToVillage);
         }
 
+        /// <summary>상태 줄의 도구 이름 키. 도구 버튼과 같은 문구를 쓰고, 개체 도구만 따로 있다(개체 이름은 뒤에 붙는다).</summary>
+        internal static string ToolLabelKey(ToolKind kind)
+        {
+            switch (kind)
+            {
+                case ToolKind.Floor: return "editor.btn.floor";
+                case ToolKind.Wall: return "editor.btn.wall";
+                case ToolKind.Pit: return "editor.btn.pit";
+                case ToolKind.Entity: return "editor.status.tool_entity";
+                case ToolKind.Erase: return "editor.btn.erase";
+                case ToolKind.Start: return "editor.btn.start";
+                case ToolKind.GoalExit: return "editor.btn.goal_exit";
+                case ToolKind.GoalBoss: return "editor.btn.goal_boss";
+                case ToolKind.Link: return "editor.btn.link";
+                case ToolKind.LinkOneWay: return "editor.btn.link_oneway";
+                case ToolKind.SwitchTargets: return "editor.btn.switch_targets";
+                case ToolKind.Select: return "editor.btn.select";
+                default: return kind.ToString();
+            }
+        }
+
         /// <summary>개체 도구 버튼의 문구 키. 목록에 없는 종류는 영어 이름 그대로 키 자리에 쓴다(UiText가 키를 그대로 돌려줌).</summary>
         internal static string EntityLabelKey(EntityType type)
         {

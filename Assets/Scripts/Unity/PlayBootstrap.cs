@@ -25,6 +25,7 @@ namespace DBV.Unity
         private RoomView _roomView;
         private GameObject _player;
         private string _hud = string.Empty;
+        private GUIStyle _hudStyle;
         private readonly StringBuilder _hudBuilder = new StringBuilder();
 
         public DungeonSession Session { get; private set; }
@@ -386,43 +387,50 @@ namespace DBV.Unity
         private void RefreshHud()
         {
             _hudBuilder.Length = 0;
-            _hudBuilder.Append("Keys ").Append(Session.SmallKeys);
+            _hudBuilder.Append(UiText.Format("play.hud.keys", Session.SmallKeys));
             if (Session.HasBossKey)
             {
-                _hudBuilder.Append("  BossKey");
+                _hudBuilder.Append(UiText.Get("play.hud.boss_key"));
             }
 
             if (Session.HasBomb)
             {
-                _hudBuilder.Append("  Bomb");
+                _hudBuilder.Append(UiText.Get("play.hud.bomb"));
             }
 
-            _hudBuilder.Append("  Moves ").Append(Session.MoveCount);
+            _hudBuilder.Append(UiText.Format("play.hud.moves", Session.MoveCount));
             if (ClearedShown)
             {
-                _hudBuilder.Append("\nCLEARED!  (R: restart)");
+                _hudBuilder.Append('\n').Append(UiText.Get("play.hud.cleared"));
             }
             else
             {
-                _hudBuilder.Append("\nWASD / Arrows: move   F: interact   R: restart");
+                _hudBuilder.Append('\n').Append(UiText.Get("play.hud.controls"));
             }
 
             _hud = _hudBuilder.ToString();
         }
 
-        /// <summary>[임시] 블록 리셋 접촉 안내 문구(영문, UI 정리 때 함께 다룸).</summary>
-        public const string InteractPromptText = "F: Reset blocks";
+        /// <summary>블록 리셋 접촉 안내 문구(현재 언어).</summary>
+        public static string InteractPromptText { get { return UiText.Get("play.prompt.reset"); } }
 
         private void OnGUI()
         {
+            // GUI.skin은 OnGUI 안에서만 읽을 수 있어 여기서 한 번 만든다. 글꼴은 언어를 따라간다.
+            if (_hudStyle == null)
+            {
+                _hudStyle = new GUIStyle(GUI.skin.label) { fontSize = UiTheme.FontBody };
+            }
+
+            _hudStyle.font = UiFonts.Get();
             if (_hud.Length > 0)
             {
-                GUI.Label(new Rect(12f, 10f, 600f, 60f), _hud);
+                GUI.Label(new Rect(12f, 10f, 600f, 60f), _hud, _hudStyle);
             }
 
             if (InteractPromptVisible)
             {
-                GUI.Label(new Rect(Screen.width * 0.5f - 80f, Screen.height - 60f, 160f, 30f), InteractPromptText);
+                GUI.Label(new Rect(Screen.width * 0.5f - 80f, Screen.height - 60f, 160f, 30f), InteractPromptText, _hudStyle);
             }
         }
     }

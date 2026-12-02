@@ -1734,12 +1734,12 @@ namespace DBV.Unity
             ProofIsValid = Proof != null && ClearProofVerifier.Verify(d, Proof).Valid;
 
             _status.Length = 0;
-            _status.Append(EditorSandbox.Label).Append("  ").Append(Ledger.Balances).Append('\n');
+            _status.Append(UiText.Get("editor.status.sandbox")).Append("  ").Append(Ledger.Balances).Append('\n');
             _status.Append(UiText.Format("editor.status.room", CurrentRoomId, _roomW, _roomH, Editor.Revision,
-                PanTool ? UiText.Get("editor.btn.pan") : Tools.Selection.Kind.ToString()));
+                UiText.Get(PanTool ? "editor.btn.pan" : EditorUi.ToolLabelKey(Tools.Selection.Kind))));
             if (!PanTool && Tools.Selection.Kind == ToolKind.Entity)
             {
-                _status.Append(' ').Append(Tools.Selection.Entity);
+                _status.Append(' ').Append(UiText.Get(EditorUi.EntityLabelKey(Tools.Selection.Entity)));
                 if (Tools.PlacementFacing.HasValue)
                 {
                     _status.Append(UiText.Format("editor.status.placing_facing", Tools.PlacementFacing.Value));

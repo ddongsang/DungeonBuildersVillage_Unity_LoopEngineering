@@ -60,6 +60,15 @@ namespace DBV.Unity
             { "explore.result_hint", "Esc 또는 버튼으로 마을에 돌아가세요." },
             { "explore.return", "마을로 돌아가기 (Esc)" },
             { "explore.exit", "탐험 종료 (Esc)" },
+
+            // 플레이 HUD
+            { "play.hud.keys", "열쇠 {0}" },
+            { "play.hud.boss_key", "  보스 열쇠" },
+            { "play.hud.bomb", "  폭탄" },
+            { "play.hud.moves", "  이동 {0}" },
+            { "play.hud.cleared", "클리어!  (R: 다시 시작)" },
+            { "play.hud.controls", "WASD / 방향키: 이동   F: 상호작용   R: 다시 시작" },
+            { "play.prompt.reset", "F: 블록 되돌리기" },
         };
 
         internal static readonly Dictionary<string, string> Table = UiText.Merge(Base, UiTextKoEditor.Entries);

@@ -63,6 +63,8 @@ namespace DBV.Unity
             { "editor.act.rotate", "Rotate" },
 
             // 상태 줄
+            { "editor.status.sandbox", "SANDBOX" },
+            { "editor.status.tool_entity", "Entity" },
             { "editor.status.room", "Room {0} ({1}x{2})  Rev {3}  Tool: {4}" },
             { "editor.status.pending", "  (pending: click again, Esc cancels)" },
             { "editor.status.placing_facing", "  Facing {0}°" },

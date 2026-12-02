@@ -104,6 +104,9 @@ namespace DBV.Unity.PlayTests
                 Assert.AreEqual(UiLanguage.Ko, UiText.Current);
                 StringAssert.Contains("검사:", b.StatusText);
                 StringAssert.Contains("증명:", b.StatusText);
+                StringAssert.Contains("샌드박스", b.StatusText);
+                b.SelectTool(new ToolSelection(ToolKind.Entity, EntityType.DoorLocked));
+                StringAssert.Contains("도구: 개체 잠긴 문", b.StatusText);
                 Assert.AreEqual(buttons, b.Ui.ButtonCount, "the language button is outside the tool panel");
                 Assert.IsNotNull(b.transform.Find("EditorCanvas/ToolPanel/Add Room"), "object names stay English");
 

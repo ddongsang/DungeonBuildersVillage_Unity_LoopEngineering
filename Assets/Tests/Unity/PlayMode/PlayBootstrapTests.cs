@@ -180,6 +180,26 @@ namespace DBV.Unity.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator Hud_UsesTheCurrentLanguage()
+        {
+            UiLanguage original = UiText.Current;
+            try
+            {
+                UiText.Current = UiLanguage.Ko;
+                PlayBootstrap b = Boot();
+                yield return null;
+                StringAssert.Contains("열쇠 0", b.HudText);
+                StringAssert.Contains("이동 0", b.HudText);
+                StringAssert.Contains("F: 상호작용", b.HudText);
+                Assert.AreEqual("F: 블록 되돌리기", PlayBootstrap.InteractPromptText);
+            }
+            finally
+            {
+                UiText.Current = original;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Initialize_RejectsBadDungeon_AndBuildsNothing()
         {
             _root = new GameObject("TestBootstrapBad");
