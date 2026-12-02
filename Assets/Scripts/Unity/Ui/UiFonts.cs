@@ -3,7 +3,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// UI 글꼴 조회는 이 클래스 한 곳이다 (docs/specs/m6-3-ui-art.md §4.2). 영문은 Barlow Condensed, 한글은 Noto Sans KR(영문 글리프도 있음).
+    /// UI 글꼴 조회는 이 클래스 한 곳이다 (docs/specs/_archive/m6-3-ui-art.md §4.2). 영문은 Barlow Condensed, 한글은 Noto Sans KR(영문 글리프도 있음).
     /// 둘 다 동적 글꼴이다. 파일은 Assets/Art/Resources/Fonts 아래에 두고 처음 쓸 때 한 번만 읽어 캐시한다.
     /// 읽지 못하면 유니티 내장 글꼴로 돌아간다(한글은 깨질 수 있다).
     /// </summary>

@@ -7,7 +7,7 @@ namespace DBV.EditorTools
 {
     /// <summary>
     /// 메뉴 DBV/Art/Build Catalog: 아래 표(ID → 프리팹 경로, 스케일, 오프셋, 회전, 피벗)로 Assets/Art/Resources/ArtCatalog.asset을 만들고 갱신한다
-    /// (docs/specs/m6-3-ui-art.md §4.4). 씬/프리팹 YAML을 직접 쓰지 않기 위한 도구다. 표는 ④단계에서 모델을 연결하며 채운다(지금은 비어 있다).
+    /// (docs/specs/_archive/m6-3-ui-art.md §4.4). 씬/프리팹 YAML을 직접 쓰지 않기 위한 도구다. 표는 ④단계에서 모델을 연결하며 채운다(지금은 비어 있다).
     /// 표에 없는 ID는 플레이스홀더로 남는다.
     /// </summary>
     public static class ArtCatalogBuilder
@@ -48,7 +48,7 @@ namespace DBV.EditorTools
             return new Row(id, path, new Vector3(sx, sy, sz), new Vector3(ox, oy, oz), 0f, pivotAtBase);
         }
 
-        // ④단계 연결표 [임시]: 치수는 docs/specs/m6-3-art-mapping.md §8의 측정값. 스케일은 균등 배율, 오프셋은 칸 바닥 기준(월드 단위).
+        // ④단계 연결표 [임시]: 치수는 docs/specs/_archive/m6-3-art-mapping.md §8의 측정값. 스케일은 균등 배율, 오프셋은 칸 바닥 기준(월드 단위).
         // PivotAtBase=true: 모델 원점이 바닥이라 높이 보정을 하지 않는다. 표에 없는 ID는 플레이스홀더로 남는다.
         private static readonly Row[] Table =
         {

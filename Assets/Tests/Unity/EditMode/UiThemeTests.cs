@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m6-3-ui-art.md §5 조건 6: 화면 파일은 색 리터럴을 직접 쓰지 않고 UiTheme를 거친다.</summary>
+    /// <summary>docs/specs/_archive/m6-3-ui-art.md §5 조건 6: 화면 파일은 색 리터럴을 직접 쓰지 않고 UiTheme를 거친다.</summary>
     public class UiThemeTests
     {
         // 색 리터럴을 직접 써도 되는 파일: 테마 자신, 월드 쪽 색(ArtManifest, WorldLabels), 지도 전용 색(EditorMinimap).

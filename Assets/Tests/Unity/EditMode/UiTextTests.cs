@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m6-3-ui-art.md §5 조건 4~5: UiText 표 완전성, 언어 전환, 글꼴 조회.</summary>
+    /// <summary>docs/specs/_archive/m6-3-ui-art.md §5 조건 4~5: UiText 표 완전성, 언어 전환, 글꼴 조회.</summary>
     public class UiTextTests
     {
         private UiLanguage _saved;

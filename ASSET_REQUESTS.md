@@ -37,4 +37,4 @@
 | marker.cursor | 에디터 커서(포인터가 가리키는 칸) | 바닥 데칼 | 단순 | P2 | requested (M5 플레이스홀더: 흰 원판) |
 | marker.pending | 에디터 2단계 클릭 도구의 대기 표식 | 바닥 데칼 | 단순 | P2 | requested (M5 플레이스홀더: 분홍 원판) |
 | marker.selection | 에디터에서 선택한 엔티티 칸 표식 | 바닥 데칼 또는 테두리 | 단순 | P3 | requested (엔티티 방향 기능 플레이스홀더: 노란 원판) |
-| font.ui | 에디터 UI 한글 폰트(지금은 영문 라벨, 내장 LegacyRuntime 폰트 사용) | TTF/OTF | 가독성 우선 | P2 | requested (UI 정리 때 라벨 언어와 함께 정한다) |
+| font.ui | 에디터 UI 한글 폰트(지금은 영문 라벨, 내장 LegacyRuntime 폰트 사용) | TTF/OTF | 가독성 우선 | P2 | integrated (M6.3: Barlow Condensed / Noto Sans KR, `UiFonts`) |

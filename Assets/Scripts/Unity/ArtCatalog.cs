@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// ArtManifest ID → 프리팹 목록 (docs/specs/m6-3-ui-art.md §4.4). 에셋은 Assets/Art/Resources/ArtCatalog.asset이고
+    /// ArtManifest ID → 프리팹 목록 (docs/specs/_archive/m6-3-ui-art.md §4.4). 에셋은 Assets/Art/Resources/ArtCatalog.asset이고
     /// Editor 메뉴 DBV/Art/Build Catalog가 만든다. 에셋이 없거나 항목의 프리팹이 비어 있으면 ArtManifest가 플레이스홀더를 쓴다.
     /// </summary>
     public sealed class ArtCatalog : ScriptableObject

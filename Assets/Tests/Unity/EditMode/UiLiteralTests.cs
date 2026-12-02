@@ -7,7 +7,7 @@ using UnityEngine;
 namespace DBV.Unity.EditTests
 {
     /// <summary>
-    /// docs/specs/m6-3-ui-art.md §5 조건 3: 화면에 나가는 문구는 UiText 키를 거친다. 글자 2개 이상이 이어진 리터럴만 본다
+    /// docs/specs/_archive/m6-3-ui-art.md §5 조건 3: 화면에 나가는 문구는 UiText 키를 거친다. 글자 2개 이상이 이어진 리터럴만 본다
     /// ("x", "+", "-" 같은 기호는 허용). 줄 단위 검사라 변수를 거치거나 삼항식에 숨긴 리터럴은 잡지 못한다.
     /// </summary>
     public class UiLiteralTests

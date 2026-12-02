@@ -4,7 +4,7 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-엔티티 방향과 놓기 방식은 사람 점검까지 끝냈고 반투명 미리보기는 후속이다. M6.3(`docs/specs/m6-3-ui-art.md`)은 단계 ①~⑤를 마쳤다(⑤ 문구 마무리, 2026-12-02). 남은 것은 ⑥ 네 화면 점검, ⑦ 문서 정리와 명세 보관이다. 포트폴리오 공개 준비 마무리(해시 수정 커밋 `9dcfbf6`을 `SKILL.md`와 합쳐 다시 커밋하고 `--force-with-lease` 푸시는 사용자)도 남아 있다. 남은 것: 루트 `LICENSE` 결정, README 스크린샷, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
+엔티티 방향과 놓기 방식은 사람 점검까지 끝냈고 반투명 미리보기는 후속이다. M6.3(`docs/specs/_archive/m6-3-ui-art.md`)은 화면 점검까지 마치고 보관했다(2026-12-02). 다음 작업은 정해지지 않았고 Next up에서 고른다. 포트폴리오 공개 준비 마무리(해시 수정 커밋 `9dcfbf6`을 `SKILL.md`와 합쳐 다시 커밋하고 `--force-with-lease` 푸시는 사용자)도 남아 있다. 남은 것: 루트 `LICENSE` 결정, README 스크린샷, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
 
 ## Recently done
 - 2026-12-02: M6.3 단계 ⑤ 문구 마무리(대화 모드). 플레이 HUD와 블록 리셋 안내를 `play.*` 키로 옮기고 `UiFonts` 글꼴, 크기 14를 적용했다. 에디터 상태 줄의 `SANDBOX`, 도구, 개체 이름도 키로 바꿨다(도구와 개체는 버튼 문구를 써서 영문 표시도 `GoalExit` → `Goal: Exit`처럼 바뀜). `EditorSandbox.Label` 삭제. 가드 시험 `UiLiteralTests` 추가(완료 조건 3, 패턴은 명세 §6). 검증: `test-core.ps1` 837/837, EditMode 1030/1030, PlayMode 112/112, 기존 기대값 변경 없음. 사람 점검: 화면 문제없음.
@@ -17,9 +17,7 @@
 
 ## Next up
 - [ ] 반투명 미리보기(후속, 지금 미리보기는 불투명+빨간 틴트): KayKit 재질의 투명 설정이나 틴트 대체가 필요하다. 미리보기 구현 뒤에 따로 한다
-- [ ] M6.3 ⑥ 화면 점검(에디터, 마을, 공유 팝업, 결과 화면)
-- [ ] M6.3 ⑦ 명세 상태, §8-6/8-7, §10 커밋 해시, `ASSET_REQUESTS.md`의 `font.ui` 상태를 정리하고 `_archive/`로 보관
-- [ ] 마을 모델은 M6.3 단계에 없음: 하려면 별도 명세
+- [ ] 마을 모델은 M6.3 단계에 없었음: 하려면 별도 명세
 - [ ] 공개 전 남은 것: 루트 `LICENSE` 결정, README 스크린샷/GIF 자리 채우기
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] 허용 목록 보강은 2026-11-27에 사용자가 적용함(`-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`). `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1`은 프롬프트 없이 통과(757/757)했으나 `defaultMode: auto`라 규칙 덕인지는 미확정. 첫 무인 루프에서 프롬프트가 안 뜨는지 확인하면 이 항목을 닫는다
@@ -45,7 +43,7 @@
 - 새 화면의 색·글자 크기·버튼 크기는 `UiTheme`에서 가져온다(`new Color(`는 `UiThemeTests`가 막는다. 예외는 `UiTheme`, `ArtManifest`, `WorldLabels`, `EditorMinimap`). 값은 [임시]이고 UI 스킨 단계에서 바뀐다.
 - 에디터 문구는 `UiTextEnEditor`/`UiTextKoEditor`에 추가한다(마을·공유는 `UiTextEn`/`UiTextKo`). 오브젝트 이름이 시험 조회 키라면 `UiText.English(key)`로 영문을 유지한다. 새 에디터 버튼은 `EditorUi.AddAction(key, …)`로 만들면 언어 전환 때 자동으로 다시 쓰인다.
 - M6.3 ①a 구조: 새 화면 문구는 `UiText.Get/Format` 키로 쓰고 `UiTextEn.cs`와 `UiTextKo.cs`에 같이 추가한다(시험이 키 집합과 `{n}` 개수를 비교). 폰트 조회는 `UiFonts.Get()`만 쓴다. 언어를 바꾸는 시험은 `try/finally`로 `UiText.Current`와 `UiLanguageSetting.Save`를 되돌린다. PlayTests는 UnityEngine.UI를 참조하지 않으므로 화면 문구 확인은 `Popup.EmptyNoticeText` 같은 훅으로 한다.
-- M6.3 아트: 매핑은 `docs/specs/m6-3-art-mapping.md`. KayKit 벽/기둥은 얇고 높은 패널이라 칸 블록으로 못 쓴다: 던전 벽은 바닥 타일(`floor_tile_small`, 2배 폭이라 0.5배)을 세로로 늘린 블록이다. 아트 파일은 LFS(`.gitattributes`: fbx/gltf/bin/png/ttf/otf)라 새 바이너리 커밋 뒤 `git lfs ls-files`로 확인한다.
+- M6.3 아트: 매핑은 `docs/specs/_archive/m6-3-art-mapping.md`. KayKit 벽/기둥은 얇고 높은 패널이라 칸 블록으로 못 쓴다: 던전 벽은 바닥 타일(`floor_tile_small`, 2배 폭이라 0.5배)을 세로로 늘린 블록이다. 아트 파일은 LFS(`.gitattributes`: fbx/gltf/bin/png/ttf/otf)라 새 바이너리 커밋 뒤 `git lfs ls-files`로 확인한다.
 - 이력 재작성(`filter-branch`) 뒤에는 문서의 옛 해시를 옛/새 이력의 같은 순서로 짝지어 바꾼다. `.claude/**`는 에이전트가 못 고친다. 이미 올린 커밋을 바꾸면 `--force-with-lease`가 필요하고 푸시는 사용자가 직접 한다.
 - 방 프리셋은 M5.1 뒤 별도 마일스톤. `layout`은 에디터/미니맵 전용이고 플레이, 솔버, 비용, 증명에는 영향이 없다(`m5-1-editor-ux.md` §4.1). 키 배치는 `IPlayerInput`(W=동, D=남, S=서, A=북, 방향키/패드 동일).
 - M5 구조: 편집/예산/증명/저장 게이트는 `Core/Dungeon/Edit`. 증명은 던전 해시 없이 저장 때마다 재생으로 판정한다. Unity 테스트 플레이는 `PlayBootstrap.ClearedProof`(클리어 이동까지의 기록, 같은 틱에 시작된 다음 이동은 뺌)를 쓰고, `DungeonSession.History` 전체를 `ClearProof.FromSession`으로 만들면 키를 계속 누를 때 `TrailingMoves`로 거부될 수 있다. 저장소 키는 `[A-Za-z0-9_-]{1,64}`만 통과, Unity는 마을 연결 전까지 샌드박스 원장(Wood/Stone 5000 [임시], 방 30개 저장 가능)을 쓴다. Unity 파일에 `Resources`를 쓰려면 `UnityEngine.Resources`와 겹치므로 `using CoreResources = DBV.Core.Economy.Resources;`를 쓴다. Unity 코드를 새로 쓸 때 `DungeonSolver|PuzzleModel|DungeonValidator|DungeonCosts|TryDebit|.Credit(` 문자열은 주석에도 쓰지 않는다(조건 13 점검 패턴).

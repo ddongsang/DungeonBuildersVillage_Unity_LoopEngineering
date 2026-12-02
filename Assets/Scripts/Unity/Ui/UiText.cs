@@ -10,7 +10,7 @@ namespace DBV.Unity
     }
 
     /// <summary>
-    /// 화면에 보이는 고정 문구는 모두 키로 부른다 (docs/specs/m6-3-ui-art.md §4.1). 표는 UiTextEn / UiTextKo.
+    /// 화면에 보이는 고정 문구는 모두 키로 부른다 (docs/specs/_archive/m6-3-ui-art.md §4.1). 표는 UiTextEn / UiTextKo.
     /// 현재 언어에 키가 없으면 영문을 쓰고, 영문에도 없으면 키 이름을 돌려준다. 기본 언어는 영문이다.
     /// 사용자 입력/외부 유래 문자열(던전 이름, 파일 이름)은 DisplayNames.Sanitize를 따로 거친다.
     /// </summary>

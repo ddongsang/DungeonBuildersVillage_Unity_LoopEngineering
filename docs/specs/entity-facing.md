@@ -19,7 +19,7 @@
 ## 3. 기준 문서
 - `docs/specs/DUNGEON_SCHEMA.md` §1, §2.1~2.3 (필드 추가, 읽기/검증 규칙)
 - `docs/decisions.md` 2026-12-01 "모델 연결표는 코드 표로, 판 모양 방향은 이웃 벽 규칙으로"
-- `docs/specs/m6-3-art-mapping.md` §8 (판 모양 회전 규칙)
+- `docs/specs/_archive/m6-3-art-mapping.md` §8 (판 모양 회전 규칙)
 - `docs/specs/_archive/m5-editor.md` §4.2 (도구와 편집 명령 구조)
 
 ## 4. 규칙과 모델

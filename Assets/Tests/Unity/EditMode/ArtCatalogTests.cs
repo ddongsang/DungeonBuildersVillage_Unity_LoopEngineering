@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m6-3-ui-art.md §5 조건 6, 7: 카탈로그 프리팹 사용/폴백, 벽 높이 배율, 프리팹 생성 호출 위치.</summary>
+    /// <summary>docs/specs/_archive/m6-3-ui-art.md §5 조건 6, 7: 카탈로그 프리팹 사용/폴백, 벽 높이 배율, 프리팹 생성 호출 위치.</summary>
     public class ArtCatalogTests
     {
         private readonly List<UnityEngine.Object> _made = new List<UnityEngine.Object>();

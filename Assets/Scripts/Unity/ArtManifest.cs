@@ -178,7 +178,7 @@ namespace DBV.Unity
             return ThumbColors.TryGetValue(id ?? string.Empty, out color);
         }
 
-        // ---- 프리팹 카탈로그 (docs/specs/m6-3-ui-art.md §4.4) ----
+        // ---- 프리팹 카탈로그 (docs/specs/_archive/m6-3-ui-art.md §4.4) ----
 
         private const string CatalogResourcePath = "ArtCatalog";
         private static ArtCatalog _catalog;

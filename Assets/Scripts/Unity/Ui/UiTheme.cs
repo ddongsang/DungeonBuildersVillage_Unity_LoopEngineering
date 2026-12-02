@@ -3,7 +3,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// uGUI 화면이 같이 쓰는 색, 글자 크기, 버튼 크기 (docs/specs/m6-3-ui-art.md §4.3). 화면 파일에 색/크기 리터럴을 직접 쓰지 않고 여기 이름으로 부른다.
+    /// uGUI 화면이 같이 쓰는 색, 글자 크기, 버튼 크기 (docs/specs/_archive/m6-3-ui-art.md §4.3). 화면 파일에 색/크기 리터럴을 직접 쓰지 않고 여기 이름으로 부른다.
     /// 값은 모두 [임시]다(스킨 작업 때 바뀐다). 지도 전용 색(EditorMinimap)과 ArtManifest의 월드 색은 여기에 두지 않는다.
     /// </summary>
     public static class UiTheme
