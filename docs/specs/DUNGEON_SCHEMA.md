@@ -37,8 +37,10 @@
 ```
 - `tiles`: 문자 격자(`#` 벽, `.` 바닥, `~` 구덩이 등 범례는 코드의 단일 정의를 따른다). `size`와 정확히 일치해야 한다.
 - `entities`: 위치와 `type`을 가진 오브젝트. 종류는 코드의 닫힌 목록(열거)이고, 모르는 `type`은 거부한다. v0 목록: `key_small`, `key_boss`, `door_locked`, `switch`, `door_switch`, `push_block`, `bomb_wall`, `item_bomb`(폭탄 획득, params 없음), `hook_point`(솔버 미지원), `enemy_basic`, `boss`, `block_reset`(밀기 블록 리셋 기둥, params 없음, 방당 1개, 바닥 칸 위에서 다른 엔티티/시작/목표/링크 끝점과 겹치지 않고 같은 방 밀기 블록의 초기 칸과 상하좌우로 인접하지 않음, 2026-11-24 추가).
+- `facing`(엔티티의 선택 필드, 2026-12-02, `docs/specs/entity-facing.md`): 정수 `0`/`90`/`180`/`270`(도). **화면 전용**이라 플레이, 솔버, 비용, 클리어 증명에는 영향이 없다. 판 모양 type(`door_locked`, `door_switch`, `bomb_wall`)에만 허용하고(**[임시]**) 다른 type이면 `FacingNotAllowed`, 값이 위 넷이 아니면 `InvalidFacing`, 정수가 아니면 읽기 단계 `WrongFieldType`이다. 생략하면 "자동"(이웃 벽 규칙 `EntityFacing.Auto`)이다: 에디터는 새로 놓는 판 모양에 값을 저장하지만 옛 파일은 생략돼 있다. Writer는 있을 때만 `pos` 다음에 쓰므로 `facing`이 없는 던전의 `ContentHash`는 변하지 않는다. `schemaVersion`은 1 유지 **[임시]**(이 필드를 모르는 이전 빌드는 `UnknownField`로 거부한다).
 - 엔티티 `id`는 방 안이 아니라 **던전 전체에서 유일**하다(스위치가 다른 방의 엔티티를 가리킬 수 있도록).
 - `params`는 type별로 허용되는 필드가 정해져 있다(§2.3).
+- 오류 코드 추가(§2.2): `InvalidFacing`, `FacingNotAllowed`.
 - `links`: 방과 칸을 직접 가리키는 연결이라 방끼리 인접할 필요가 없다(멀리 떨어진 방, 다른 층으로도 연결 가능). 선택 필드 `oneWay`(불리언, 기본 `false`)가 `true`이면 `from`에서 `to`로만 갈 수 있다(낙하, 일방통행 문). 생략하면 양방향이다.
 - `layout`(방의 선택 필드, M5.1): `{ "x": 정수, "y": 정수 }`, 에디터 월드 뷰와 미니맵의 **슬롯 좌표**다(방 한 개가 슬롯 한 칸, 방 크기와 무관). 플레이, 솔버, 비용, 클리어 증명에는 영향이 없다. 생략하면 유효하며(기존 파일 호환), 없는 방은 `DungeonLayout.Resolve`가 배열 순서대로 `(0,0)`부터 가로 5칸 줄바꿈의 행 우선으로 비어 있는 첫 슬롯에 자동 배치한다(원본 데이터는 바꾸지 않는다). Writer는 `layout`이 있으면 항상 쓴다(`size` 다음). `schemaVersion`은 1 유지 **[임시]**.
 - `cost`/`upkeep`은 **파일에 저장하지 않는다**(항상 계산한다).
