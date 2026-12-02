@@ -86,7 +86,7 @@
 | 8 | 화면 점검 | 사람 | 에디터/마을/공유 팝업/결과 화면에서 글자 깨짐·넘침 없음 |
 
 ## 6. 검증 데이터
-- 라벨 리터럴 점검 패턴: UI 파일에서 `text = "` 또는 `.text = "` 뒤에 영문/한글 리터럴이 직접 오는 줄(주석 제외). 정확한 패턴은 구현 1단계에서 정해 이 절에 적는다.
+- 라벨 리터럴 점검: `Assets/Tests/Unity/EditMode/UiLiteralTests.cs`(EditMode). `Assets/Scripts/Unity`에서 `UiText*` 파일과 주석 줄을 빼고, 글자 2개 이상이 이어진 리터럴이 `.text =`, HUD/상태 줄 `Append`, `GUI.*`, `UiKit.Button` 라벨, `SetButtonText`, 이름에 Text/Label/Message/Hint가 든 문자열 상수에 직접 오는 줄을 찾는다. 줄 단위 검사라 변수나 삼항식에 숨긴 리터럴은 잡지 못한다.
 - 기존 시험의 기대 문자열(`Cleared! (N moves)` 등)은 값이 바뀔 수 있다. 바꿀 때는 이유를 커밋 메시지에 적는다(언어 결정 때문).
 
 ## 7. [임시] 값
