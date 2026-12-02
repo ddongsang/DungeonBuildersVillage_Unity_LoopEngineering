@@ -26,6 +26,7 @@ namespace DBV.Unity
         private readonly GameObject _exitButton;
         private readonly GameObject _languageButton;
         private readonly GameObject _rotateButton;
+        private GameObject _repeatButton;
         private readonly Text _status;
         private readonly EditorMinimap _minimap;
         private PresetPopup _popup;
@@ -86,7 +87,7 @@ namespace DBV.Unity
             lr.anchoredPosition = new Vector2(8f, 8f);
 
             // 회전 버튼도 패널 밖(언어 버튼 위)에 둔다. 회전할 수 있는 엔티티를 선택했을 때만 보인다(entity-facing §4.5).
-            _rotateButton = MakeButton("editor.btn.rotate", _canvas.transform, UiTheme.ButtonToggle, () => host.RotateSelected());
+            _rotateButton = MakeButton("editor.btn.rotate", _canvas.transform, UiTheme.ButtonToggle, () => host.Rotate());
             RectTransform rr = (RectTransform)_rotateButton.transform;
             rr.anchorMin = new Vector2(0f, 0f);
             rr.anchorMax = new Vector2(0f, 0f);
@@ -142,6 +143,20 @@ namespace DBV.Unity
             get { return _rotateButton.activeSelf; }
         }
 
+        /// <summary>연속 놓기 버튼이 눌린(켜진) 상태로 칠해져 있는가.</summary>
+        public bool RepeatButtonActive { get; private set; }
+
+        /// <summary>연속 놓기 버튼을 켜짐/꺼짐 색으로 칠한다(docs/specs/entity-placement.md §4.6).</summary>
+        public void SetRepeatActive(bool active)
+        {
+            RepeatButtonActive = active;
+            Image image = _repeatButton != null ? _repeatButton.GetComponent<Image>() : null;
+            if (image != null)
+            {
+                image.color = active ? UiTheme.ButtonActive : UiTheme.Button;
+            }
+        }
+
         public void SetRotateVisible(bool visible)
         {
             if (_rotateButton.activeSelf != visible)
@@ -177,6 +192,7 @@ namespace DBV.Unity
         {
             AddAction("editor.btn.pan", _host.SelectPanTool);
             AddTool("editor.btn.select", new ToolSelection(ToolKind.Select));
+            _repeatButton = AddAction("editor.btn.repeat", _host.ToggleRepeatPlacement);
             AddTool("editor.btn.floor", new ToolSelection(ToolKind.Floor));
             AddTool("editor.btn.wall", new ToolSelection(ToolKind.Wall));
             AddTool("editor.btn.pit", new ToolSelection(ToolKind.Pit));
@@ -252,10 +268,11 @@ namespace DBV.Unity
             AddAction(labelKey, () => _host.SelectTool(selection));
         }
 
-        private void AddAction(string labelKey, Action onClick)
+        private GameObject AddAction(string labelKey, Action onClick)
         {
-            MakeButton(labelKey, _panel, new Vector2(CellW, CellH), onClick);
+            GameObject go = MakeButton(labelKey, _panel, new Vector2(CellW, CellH), onClick);
             _buttonCount++;
+            return go;
         }
 
         /// <summary>버튼을 만든다. 오브젝트 이름은 언어와 무관하게 영문이고, 글자는 현재 언어다(언어가 바뀌면 ApplyLanguage가 다시 쓴다).</summary>

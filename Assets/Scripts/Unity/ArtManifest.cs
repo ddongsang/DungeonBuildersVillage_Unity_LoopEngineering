@@ -246,6 +246,15 @@ namespace DBV.Unity
         /// <summary>오브젝트의 현재 색(속성 블록)에 밝기 배율을 곱한다. 에디터가 활성/비활성 방을 구분할 때만 쓴다.</summary>
         public static void ScaleColor(GameObject go, float factor)
         {
+            MultiplyColor(go, new Color(factor, factor, factor, 1f));
+        }
+
+        /// <summary>
+        /// 오브젝트의 현재 색(속성 블록, 없으면 재질)에 색을 곱한다. 인스턴스 속성만 바꾸고 재질 에셋은 건드리지 않는다.
+        /// 투명하게 만들지 않는다(알파는 그대로). 한 번 만든 오브젝트에 처음 한 번만 부른다(부를 때마다 곱해진다).
+        /// </summary>
+        public static void MultiplyColor(GameObject go, Color factor)
+        {
             // 플레이스홀더는 렌더러 하나에 속성 블록 색이 있고, 프리팹은 렌더러가 여럿이며 색이 재질에 있다.
             foreach (Renderer renderer in go.GetComponentsInChildren<Renderer>(true))
             {
@@ -265,7 +274,7 @@ namespace DBV.Unity
                     continue; // 이 셰이더는 _BaseColor가 없어 어둡게 할 수 없다.
                 }
 
-                c = new Color(c.r * factor, c.g * factor, c.b * factor, c.a);
+                c = new Color(c.r * factor.r, c.g * factor.g, c.b * factor.b, c.a);
                 block.SetColor(BaseColorId, c);
                 block.SetColor(ColorId, c);
                 renderer.SetPropertyBlock(block);

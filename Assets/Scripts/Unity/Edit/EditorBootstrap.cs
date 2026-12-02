@@ -47,6 +47,15 @@ namespace DBV.Unity
         private int _roomH;
         private DungeonData _baseline;
         private bool _statusDirty = true;
+
+        // 포인터가 지금 가리키는 칸(미리보기용)과 마지막으로 가리킨 칸(R 키로 놓을 방향을 돌릴 때의 기준 칸)
+        private bool _ctrlRepeatShown;
+        private string _hoverRoom;
+        private int _hoverX;
+        private int _hoverY;
+        private string _lastPickRoom;
+        private int _lastPickX;
+        private int _lastPickY;
         private IClipboard _clipboard;
         private IShareFiles _shareFiles;
         private IJobRunner _runner;
@@ -264,7 +273,8 @@ namespace DBV.Unity
                 return EditResult.Fail(EditError.InvalidParam);
             }
 
-            EditResult r = Tools.Click(CurrentRoomId, x, y);
+            // Ctrl을 누른 채 놓으면 이번 한 번은 엔티티를 놓은 뒤에도 도구가 유지된다(docs/specs/entity-placement.md §4.1, §4.6).
+            EditResult r = Tools.Click(CurrentRoomId, x, y, Pointer != null && Pointer.RepeatHeld);
             Message = r.Ok ? string.Empty : UiText.Format("editor.msg.edit_failed", r.Error);
             if (r.Ok && r.AutoLinkedId != null)
             {
@@ -310,6 +320,42 @@ namespace DBV.Unity
             EditResult r = Editor.RotateEntity(id);
             Report(r, "editor.act.rotate");
             return r;
+        }
+
+        /// <summary>
+        /// 회전 키(R)와 회전 버튼이 부른다(docs/specs/entity-placement.md §4.5). 엔티티 놓기 도구가 방향을 가질 수 있는 종류면
+        /// 놓을 방향을 돌리고, 아니면 선택된 엔티티를 돌린다.
+        /// </summary>
+        public EditResult Rotate()
+        {
+            if (Mode != EditorMode.Edit || Editor == null)
+            {
+                return EditResult.Fail(EditError.InvalidParam);
+            }
+
+            if (Tools.Selection.Kind == ToolKind.Entity && EntityFacing.IsAllowed(Tools.Selection.Entity))
+            {
+                // 기준 칸: 마지막으로 가리킨 칸, 없으면 활성 방의 (0,0)의 자동 규칙 [임시]
+                string room = _lastPickRoom != null && ContainsId(Editor.RoomIds(), _lastPickRoom) ? _lastPickRoom : CurrentRoomId;
+                bool known = room == _lastPickRoom;
+                EditResult r = Tools.RotatePlacement(room, known ? _lastPickX : 0, known ? _lastPickY : 0);
+                Refresh();
+                return r;
+            }
+
+            return RotateSelected();
+        }
+
+        /// <summary>연속 놓기 모드를 켜고 끈다(버튼). 도구를 바꿔도 유지된다.</summary>
+        public void ToggleRepeatPlacement()
+        {
+            Tools.RepeatPlacement = !Tools.RepeatPlacement;
+            if (_ui != null)
+            {
+                _ui.SetRepeatActive(Tools.RepeatPlacement);
+            }
+
+            Refresh();
         }
 
         public void SelectTool(ToolSelection selection)
@@ -358,21 +404,33 @@ namespace DBV.Unity
                 }
                 else
                 {
-                    Tools.Cancel();
+                    // 한 번에 한 단계: 대기 중 취소 → 놓기 도구에서 선택 도구로 → 선택 해제(entity-placement §4.2)
+                    Tools.CancelOrDeselect();
                     Refresh();
                 }
             }
+
+            // Ctrl을 누를 때마다 연속 모드가 토글된다(연속 버튼과 같다). 누르고 있는 동안의 클릭도 도구를 유지한다(ClickCell).
+            bool ctrlHeld = Pointer.RepeatHeld;
+            if (ctrlHeld && !_ctrlRepeatShown && !DialogOpen)
+            {
+                ToggleRepeatPlacement();
+            }
+
+            _ctrlRepeatShown = ctrlHeld;
 
             if (DialogOpen)
             {
                 // 확인 대화창이 떠 있는 동안 뒤쪽 편집과 카메라 입력은 막는다.
                 _view.SetCursor(false, null, -1, -1);
+                _hoverRoom = null;
+                RefreshPreview();
                 return;
             }
 
             if (Pointer.RotatePressedThisFrame && !PresetPopupOpen && !AddRoomMode && !MoveRoomMode)
             {
-                RotateSelected();
+                Rotate();
             }
 
             bool gesture = _rig.HandleInput(Pointer, PanTool, _camera.pixelWidth, _camera.pixelHeight);
@@ -386,6 +444,21 @@ namespace DBV.Unity
             int y = -1;
             bool hit = !gesture && !PanTool && !Pointer.IsOverUi && TryPick(Pointer.Position, out roomId, out x, out y);
             _view.SetCursor(hit, roomId, x, y);
+            if (hit)
+            {
+                _hoverRoom = roomId;
+                _hoverX = x;
+                _hoverY = y;
+                _lastPickRoom = roomId;
+                _lastPickX = x;
+                _lastPickY = y;
+            }
+            else
+            {
+                _hoverRoom = null;
+            }
+
+            RefreshPreview();
             if (!PanTool && _rig.ClickConfirmed)
             {
                 // 클릭은 누른 자리에서 움직이지 않고 뗄 때 확정된다(움직이면 카메라 이동 드래그).
@@ -1372,10 +1445,17 @@ namespace DBV.Unity
         private void ReplaceEditor(DungeonEditor editor, ClearProof proof)
         {
             ToolSelection previous = Tools != null ? Tools.Selection : new ToolSelection(ToolKind.Floor);
+            bool repeat = Tools != null && Tools.RepeatPlacement;
             Editor = editor;
             _editorSerial++;
             Tools = new EditorToolController(editor);
             Tools.Select(previous);
+            Tools.RepeatPlacement = repeat;
+            if (_ui != null)
+            {
+                _ui.SetRepeatActive(repeat);
+            }
+
             Proof = proof;
             AddRoomMode = false;
             MoveRoomMode = false;
@@ -1489,6 +1569,7 @@ namespace DBV.Unity
 
             RefreshPending();
             RefreshSelection();
+            RefreshPreview();
             RefreshMinimap();
             if (_statusDirty)
             {
@@ -1613,8 +1694,34 @@ namespace DBV.Unity
             _view.SetSelected(found, room, pos.X, pos.Y);
             if (_ui != null)
             {
-                _ui.SetRotateVisible(found && EntityFacing.IsAllowed(type));
+                // 놓기 도구가 방향을 가질 수 있는 종류면 놓을 방향을, 아니면 선택된 엔티티를 돌린다(entity-placement §4.5).
+                bool placing = Tools.Selection.Kind == ToolKind.Entity && EntityFacing.IsAllowed(Tools.Selection.Entity);
+                _ui.SetRotateVisible(placing || (found && EntityFacing.IsAllowed(type)));
             }
+        }
+
+        /// <summary>
+        /// 커서 칸에 놓일 엔티티의 미리보기를 맞춘다(docs/specs/entity-placement.md §4.7). 엔티티 도구이고 포인터가 칸을 가리킬 때만 보이며,
+        /// 놓을 수 없는 칸이면 빨간 틴트로 보인다. 프레임마다 불러도 가볍다(뷰가 같은 키면 위치만 옮긴다).
+        /// </summary>
+        private void RefreshPreview()
+        {
+            if (_view == null)
+            {
+                return;
+            }
+
+            bool show = Mode == EditorMode.Edit && Editor != null && !PanTool && _hoverRoom != null
+                && Tools.Selection.Kind == ToolKind.Entity;
+            if (!show)
+            {
+                _view.SetPreview(false, null, 0, 0, EntityType.Unknown, null, false);
+                return;
+            }
+
+            EntityType type = Tools.Selection.Entity;
+            bool blocked = Editor.CheckPlaceEntity(_hoverRoom, type, _hoverX, _hoverY) != EditError.None;
+            _view.SetPreview(true, _hoverRoom, _hoverX, _hoverY, type, Tools.PlacementFacingAt(_hoverRoom, _hoverX, _hoverY), blocked);
         }
 
         private void RebuildStatus()
@@ -1633,6 +1740,15 @@ namespace DBV.Unity
             if (!PanTool && Tools.Selection.Kind == ToolKind.Entity)
             {
                 _status.Append(' ').Append(Tools.Selection.Entity);
+                if (Tools.PlacementFacing.HasValue)
+                {
+                    _status.Append(UiText.Format("editor.status.placing_facing", Tools.PlacementFacing.Value));
+                }
+
+                if (Tools.RepeatPlacement)
+                {
+                    _status.Append(UiText.Get("editor.status.repeat"));
+                }
             }
 
             if (Tools.HasPending)

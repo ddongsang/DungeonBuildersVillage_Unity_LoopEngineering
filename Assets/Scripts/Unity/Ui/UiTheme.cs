@@ -17,6 +17,8 @@ namespace DBV.Unity
         public static readonly Color Danger = new Color(0.65f, 0.2f, 0.2f, 1f);
         public static readonly Color DangerStrong = new Color(0.7f, 0.25f, 0.25f, 1f);
         public static readonly Color Cancel = new Color(0.3f, 0.34f, 0.45f, 1f);
+        /// <summary>놓을 수 없는 칸의 미리보기에 곱하는 빨간 틴트(불투명 모델의 색만 바꾼다).</summary>
+        public static readonly Color PreviewBlocked = new Color(1f, 0.3f, 0.3f, 1f);
         public static readonly Color Selected = new Color(0.8f, 0.65f, 0.2f, 1f);
         public static readonly Color PanelBackground = new Color(0.08f, 0.09f, 0.13f, 0.96f);
         public static readonly Color DialogBox = new Color(0.14f, 0.16f, 0.22f, 1f);

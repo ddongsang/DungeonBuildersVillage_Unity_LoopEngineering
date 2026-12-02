@@ -750,40 +750,78 @@ namespace DBV.Core.Dungeon.Edit
             return Done();
         }
 
-        public EditResult PlaceEntity(string roomId, EntityType type, int x, int y)
+        /// <summary>
+        /// PlaceEntity가 놓기 전에 하는 검사를 상태 변경 없이 돌린다(docs/specs/entity-placement.md §4.4).
+        /// None이면 놓을 수 있다. 미리보기가 "놓을 수 없는 칸"을 판정할 때도 쓴다. 검사 규칙은 이 함수 한 곳에만 둔다.
+        /// </summary>
+        public EditError CheckPlaceEntity(string roomId, EntityType type, int x, int y)
         {
             RoomData room = FindRoom(roomId);
             if (room == null)
             {
-                return EditResult.Fail(EditError.UnknownRoom);
+                return EditError.UnknownRoom;
             }
 
             if (!EditorPalette.IsAllowed(type))
             {
-                return EditResult.Fail(EditError.UnsupportedType);
+                return EditError.UnsupportedType;
             }
 
             EditError cell = CheckEntityCell(room, x, y, null);
             if (cell != EditError.None)
             {
-                return EditResult.Fail(cell);
+                return cell;
             }
 
             if (CheckResetAdjacency(room, type, x, y, null) != EditError.None)
             {
-                return EditResult.Fail(EditError.AdjacentBlockAndReset);
+                return EditError.AdjacentBlockAndReset;
             }
 
             if (room.Entities.Count >= DungeonLimits.MaxEntitiesPerRoom)
             {
-                return EditResult.Fail(EditError.TooManyEntities);
+                return EditError.TooManyEntities;
             }
 
             if (type == EntityType.BlockReset && CountOf(room, EntityType.BlockReset) >= DungeonLimits.MaxBlockResetsPerRoom)
             {
-                return EditResult.Fail(EditError.LimitReached);
+                return EditError.LimitReached;
             }
 
+            return EditError.None;
+        }
+
+        public EditResult PlaceEntity(string roomId, EntityType type, int x, int y)
+        {
+            return PlaceEntity(roomId, type, x, y, null);
+        }
+
+        /// <summary>
+        /// 놓을 방향을 지정해 놓는다(docs/specs/entity-placement.md §4.4). facing이 null이면 칸의 자동 규칙 값을 저장한다.
+        /// 값이 있으면 방향을 가질 수 있는 type이어야 하고(UnsupportedType) 0/90/180/270이어야 한다(InvalidParam).
+        /// </summary>
+        public EditResult PlaceEntity(string roomId, EntityType type, int x, int y, int? facing)
+        {
+            EditError check = CheckPlaceEntity(roomId, type, x, y);
+            if (check != EditError.None)
+            {
+                return EditResult.Fail(check);
+            }
+
+            if (facing.HasValue)
+            {
+                if (!EntityFacing.IsAllowed(type))
+                {
+                    return EditResult.Fail(EditError.UnsupportedType);
+                }
+
+                if (!EntityFacing.IsValid(facing.Value))
+                {
+                    return EditResult.Fail(EditError.InvalidParam);
+                }
+            }
+
+            RoomData room = FindRoom(roomId);
             var ids = new List<string>();
             foreach (RoomData r in _data.Rooms)
             {
@@ -798,7 +836,7 @@ namespace DBV.Core.Dungeon.Edit
             if (EntityFacing.IsAllowed(type))
             {
                 // 놓는 순간의 자동 규칙 값을 저장한다. 이후 이웃 벽을 고쳐도 방향은 변하지 않는다(docs/specs/entity-facing.md §4.4).
-                entity.Facing = EntityFacing.Auto(room, x, y);
+                entity.Facing = facing.HasValue ? facing.Value : EntityFacing.Auto(room, x, y);
             }
 
             if (type == EntityType.DoorLocked)
@@ -1046,6 +1084,23 @@ namespace DBV.Core.Dungeon.Edit
         }
 
         /// <summary>엔티티가 그려질 방향(도). 저장된 값이 없으면 자동 규칙 값. 없는 id이거나 방향을 가질 수 없는 type이면 false.</summary>
+        /// <summary>
+        /// 이 칸에 놓았을 때 자동 규칙이 주는 방향(docs/specs/entity-placement.md §4.3). 방이 없으면 false.
+        /// 상태를 바꾸지 않는다.
+        /// </summary>
+        public bool TryGetAutoFacing(string roomId, int x, int y, out int degrees)
+        {
+            degrees = 0;
+            RoomData room = FindRoom(roomId);
+            if (room == null)
+            {
+                return false;
+            }
+
+            degrees = EntityFacing.Auto(room, x, y);
+            return true;
+        }
+
         public bool TryGetFacing(string id, out int degrees)
         {
             degrees = 0;

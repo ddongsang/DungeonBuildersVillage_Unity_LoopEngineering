@@ -38,6 +38,9 @@ namespace DBV.Unity
         private GameObject _cursor;
         private GameObject _pending;
         private GameObject _selected;
+        private GameObject _preview;
+        private string _previewKey;
+        private Vector3 _previewCell;
 
         public EditGridView(Transform parent)
         {
@@ -270,6 +273,77 @@ namespace DBV.Unity
         public bool SelectedVisible
         {
             get { return _selected != null && _selected.activeSelf; }
+        }
+
+        /// <summary>놓을 수 없는 칸의 미리보기에 곱하는 색(불투명 모델에 입히는 빨간 틴트, docs/specs/entity-placement.md §4.7).</summary>
+        public static readonly Color BlockedPreviewTint = UiTheme.PreviewBlocked;
+
+        /// <summary>
+        /// 커서 칸에 놓일 엔티티의 미리보기(불투명). 칸/종류/방향/틴트가 같으면 위치만 옮기고, 종류/방향/틴트가 바뀔 때만 다시 만든다.
+        /// visible이 거짓이거나 칸을 알 수 없으면 숨긴다.
+        /// </summary>
+        public void SetPreview(bool visible, string roomId, int x, int y, EntityType type, int? facing, bool blocked)
+        {
+            Vector3 cell;
+            if (!visible || !TryCellWorld(roomId, x, y, out cell))
+            {
+                if (_preview != null)
+                {
+                    _preview.SetActive(false);
+                }
+
+                return;
+            }
+
+            string artId = ArtManifest.IdForEntity(type);
+            string key = type + "|" + (facing.HasValue ? facing.Value.ToString() : "-") + "|" + blocked;
+            if (_preview == null || key != _previewKey)
+            {
+                if (_preview != null)
+                {
+                    ViewObjects.Dispose(_preview);
+                }
+
+                _preview = ArtManifest.Create(artId, "preview", _overlay, new Vector3(cell.x, 0f, cell.z));
+                if (facing.HasValue && ArtManifest.IsPanel(artId))
+                {
+                    ArtManifest.AddYaw(_preview, facing.Value);
+                }
+
+                if (blocked)
+                {
+                    ArtManifest.MultiplyColor(_preview, BlockedPreviewTint);
+                }
+
+                _previewKey = key;
+                _previewCell = cell;
+            }
+            else if (cell != _previewCell)
+            {
+                // 모델 위치 보정(Offset)이 이미 들어 있으므로 칸 사이의 이동량만 더한다.
+                Vector3 delta = cell - _previewCell;
+                Vector3 p = _preview.transform.localPosition;
+                _preview.transform.localPosition = new Vector3(p.x + delta.x, p.y, p.z + delta.z);
+                _previewCell = cell;
+            }
+
+            _preview.SetActive(true);
+        }
+
+        public bool PreviewVisible
+        {
+            get { return _preview != null && _preview.activeSelf; }
+        }
+
+        /// <summary>보이는 미리보기의 틴트 여부(테스트용).</summary>
+        public bool PreviewBlocked
+        {
+            get { return _preview != null && _previewKey != null && _previewKey.EndsWith("|True", StringComparison.Ordinal); }
+        }
+
+        public string PreviewKey
+        {
+            get { return _preview != null && _preview.activeSelf ? _previewKey : null; }
         }
 
         // ---- 내부 ----

@@ -11,6 +11,7 @@ namespace DBV.Unity
             { "editor.btn.pan", "이동" },
             { "editor.btn.select", "선택" },
             { "editor.btn.rotate", "회전 (R)" },
+            { "editor.btn.repeat", "연속" },
             { "editor.btn.floor", "바닥" },
             { "editor.btn.wall", "벽" },
             { "editor.btn.pit", "구덩이" },
@@ -64,6 +65,8 @@ namespace DBV.Unity
             // 상태 줄
             { "editor.status.room", "방 {0} ({1}x{2})  리비전 {3}  도구: {4}" },
             { "editor.status.pending", "  (대기 중: 한 번 더 클릭, Esc로 취소)" },
+            { "editor.status.placing_facing", "  방향 {0}°" },
+            { "editor.status.repeat", "  (연속)" },
             { "editor.status.selected", "선택: {0} ({1})" },
             { "editor.status.selected_facing", "선택: {0} ({1})  방향 {2}°" },
             { "editor.status.cost", "비용 {0}  청구 {1}  시간당 유지비 {2}" },

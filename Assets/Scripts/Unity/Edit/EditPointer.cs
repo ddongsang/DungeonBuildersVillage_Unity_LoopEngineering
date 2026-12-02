@@ -41,6 +41,9 @@ namespace DBV.Unity
 
         /// <summary>이번 프레임에 회전 키(R)를 눌렀는가. 편집 모드에서 선택한 엔티티를 90도 돌린다.</summary>
         bool RotatePressedThisFrame { get; }
+
+        /// <summary>연속 놓기 키(Ctrl)를 누르고 있는가. 클릭이 확정되는 프레임에 켜져 있으면 엔티티를 놓은 뒤에도 도구가 유지된다.</summary>
+        bool RepeatHeld { get; }
     }
 
     /// <summary>Input System의 마우스, 키보드, 터치로 읽는 실제 구현(마우스와 터치를 같은 포인터 입력으로 다룬다).</summary>
@@ -168,6 +171,15 @@ namespace DBV.Unity
         public bool RotatePressedThisFrame
         {
             get { return Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame; }
+        }
+
+        public bool RepeatHeld
+        {
+            get
+            {
+                return Keyboard.current != null
+                    && (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed);
+            }
         }
 
         public bool IsOverUi

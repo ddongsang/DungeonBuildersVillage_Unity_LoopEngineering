@@ -45,6 +45,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
         {
             DungeonEditor e = EditUtil.New();
             EditorToolController t = Tools(e);
+            t.RepeatPlacement = true; // 한 번 놓기가 기본이 된 뒤에도 도구를 유지해 같은 칸 재시도를 확인한다(docs/specs/entity-placement.md §4.1)
             t.Select(new ToolSelection(ToolKind.Entity, EntityType.KeyBoss));
             EditResult r = t.Click("r1", 3, 3);
             EditUtil.AssertOk(r);

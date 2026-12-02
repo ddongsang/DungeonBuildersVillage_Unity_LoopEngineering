@@ -234,6 +234,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
         {
             DungeonEditor e = EditUtil.New();
             EditorToolController t = Tools(e);
+            t.RepeatPlacement = true; // 도구를 유지해 연속으로 놓는 경우를 확인한다(docs/specs/entity-placement.md §4.1)
             t.Select(new ToolSelection(ToolKind.Entity, EntityType.DoorLocked));
             EditResult r = t.Click("r1", 5, 3);
             EditUtil.AssertOk(r);

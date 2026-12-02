@@ -116,8 +116,24 @@ namespace DBV.Core.Dungeon.Edit
             return _editor.RotateEntity(SelectedEntityId);
         }
 
+        /// <summary>
+        /// 연속 놓기 모드(docs/specs/entity-placement.md §4.1). 켜져 있으면 엔티티를 놓은 뒤에도 Entity 도구가 유지된다.
+        /// 도구를 바꿔도 유지된다. [임시] 기본값은 꺼짐.
+        /// </summary>
+        public bool RepeatPlacement { get; set; }
+
+        /// <summary>
+        /// 놓기 전에 사용자가 정한 방향(없으면 null = 칸의 자동 규칙). 도구나 엔티티 종류를 바꾸면 null로 돌아간다(§4.3).
+        /// </summary>
+        public int? PlacementFacing { get; private set; }
+
         public void Select(ToolSelection selection)
         {
+            if (selection.Kind != Selection.Kind || selection.Entity != Selection.Entity)
+            {
+                PlacementFacing = null;
+            }
+
             Selection = selection;
             Cancel();
         }
@@ -129,14 +145,77 @@ namespace DBV.Core.Dungeon.Edit
             PendingSwitch = null;
         }
 
+        /// <summary>
+        /// Esc/우클릭(§4.2). 한 번에 한 가지만 한다: 대기 중 링크/스위치 취소 → Entity 도구에서 Select 도구로 → 선택 해제.
+        /// 무언가 바뀌었으면 true.
+        /// </summary>
+        public bool CancelOrDeselect()
+        {
+            if (HasPending)
+            {
+                Cancel();
+                return true;
+            }
+
+            if (Selection.Kind == ToolKind.Entity)
+            {
+                Select(new ToolSelection(ToolKind.Select));
+                return true;
+            }
+
+            if (Selection.Kind == ToolKind.Select && _selectedEntity != null)
+            {
+                _selectedEntity = null;
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>지금 이 칸에 놓으면 저장될 방향. Entity 도구가 아니거나 방향을 가질 수 없는 type이면 null.</summary>
+        public int? PlacementFacingAt(string roomId, int x, int y)
+        {
+            if (Selection.Kind != ToolKind.Entity || !EntityFacing.IsAllowed(Selection.Entity))
+            {
+                return null;
+            }
+
+            if (PlacementFacing.HasValue)
+            {
+                return PlacementFacing;
+            }
+
+            int auto;
+            return _editor.TryGetAutoFacing(roomId, x, y, out auto) ? (int?)auto : null;
+        }
+
+        /// <summary>놓을 방향을 90도 돌린다(Period로 접는다). 방향을 가질 수 없거나 방이 없으면 InvalidParam.</summary>
+        public EditResult RotatePlacement(string roomId, int x, int y)
+        {
+            int? current = PlacementFacingAt(roomId, x, y);
+            if (!current.HasValue)
+            {
+                return EditResult.Fail(EditError.InvalidParam);
+            }
+
+            PlacementFacing = (current.Value + EntityFacing.Step) % EntityFacing.Period(Selection.Entity);
+            return EditResult.Success();
+        }
+
         public EditResult Click(string roomId, int x, int y)
+        {
+            return Click(roomId, x, y, false);
+        }
+
+        /// <summary>keepTool이 참이면 이번 한 번은 엔티티를 놓은 뒤에도 Entity 도구를 유지한다(Ctrl+클릭, §4.1).</summary>
+        public EditResult Click(string roomId, int x, int y, bool keepTool)
         {
             switch (Selection.Kind)
             {
                 case ToolKind.Floor: return _editor.SetTile(roomId, x, y, TileLegend.Floor);
                 case ToolKind.Wall: return _editor.SetTile(roomId, x, y, TileLegend.Wall);
                 case ToolKind.Pit: return _editor.SetTile(roomId, x, y, TileLegend.Pit);
-                case ToolKind.Entity: return PlaceAndSelect(roomId, x, y);
+                case ToolKind.Entity: return PlaceAndSelect(roomId, x, y, keepTool);
                 case ToolKind.Select: return SelectAt(roomId, x, y);
                 case ToolKind.Start: return _editor.SetStart(roomId, x, y);
                 case ToolKind.GoalExit: return _editor.SetGoal(roomId, x, y, GoalType.Exit);
@@ -150,12 +229,17 @@ namespace DBV.Core.Dungeon.Edit
         }
 
         /// <summary>엔티티를 놓고, 놓았다면 그 엔티티를 바로 선택한다(곧바로 돌릴 수 있게).</summary>
-        private EditResult PlaceAndSelect(string roomId, int x, int y)
+        private EditResult PlaceAndSelect(string roomId, int x, int y, bool keepTool)
         {
-            EditResult result = _editor.PlaceEntity(roomId, Selection.Entity, x, y);
+            EditResult result = _editor.PlaceEntity(roomId, Selection.Entity, x, y, PlacementFacing);
             if (result.Ok && result.NewId != null)
             {
                 _selectedEntity = result.NewId;
+                if (!RepeatPlacement && !keepTool)
+                {
+                    // 한 번 놓으면 끝(§4.1): 놓은 엔티티는 선택된 채로 두고 Select 도구로 돌아간다. 놓기가 실패하면 도구는 그대로다.
+                    Select(new ToolSelection(ToolKind.Select));
+                }
             }
 
             return result;
