@@ -34,6 +34,7 @@ namespace DBV.Unity.PlayTests
             public int TouchCount { get; set; }
             public Vector2 TouchA { get; set; }
             public Vector2 TouchB { get; set; }
+            public bool RotatePressedThisFrame { get; set; }
         }
 
         [TearDown]

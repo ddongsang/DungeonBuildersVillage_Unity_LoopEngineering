@@ -34,26 +34,7 @@ namespace DBV.Unity
         /// </summary>
         public static float PanelYaw(DBV.Core.Dungeon.RoomData room, int x, int y)
         {
-            bool wallLeft = IsWallOrOutside(room, x - 1, y);
-            bool wallRight = IsWallOrOutside(room, x + 1, y);
-            bool wallUp = IsWallOrOutside(room, x, y - 1);
-            bool wallDown = IsWallOrOutside(room, x, y + 1);
-            if (wallLeft && wallRight)
-            {
-                return 0f;
-            }
-
-            return wallUp && wallDown ? 90f : 0f;
-        }
-
-        private static bool IsWallOrOutside(DBV.Core.Dungeon.RoomData room, int x, int y)
-        {
-            if (x < 0 || y < 0 || y >= room.Tiles.Count || x >= room.Tiles[y].Length)
-            {
-                return true;
-            }
-
-            return room.Tiles[y][x] == DBV.Core.Dungeon.TileLegend.Wall;
+            return DBV.Core.Dungeon.EntityFacing.Auto(room, x, y);
         }
 
         public static Vector3 CellToWorld(int x, int y)

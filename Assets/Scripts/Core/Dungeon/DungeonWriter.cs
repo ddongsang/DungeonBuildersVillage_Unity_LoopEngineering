@@ -119,6 +119,11 @@ namespace DBV.Core.Dungeon
             sb.Append(", \"type\": ").Append(Q(typeName));
             sb.Append(", \"pos\": ");
             WritePos(sb, e.Pos);
+            if (e.Facing.HasValue)
+            {
+                sb.Append(", \"facing\": ").Append(e.Facing.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+
             if (e.Params != null)
             {
                 sb.Append(", \"params\": ");

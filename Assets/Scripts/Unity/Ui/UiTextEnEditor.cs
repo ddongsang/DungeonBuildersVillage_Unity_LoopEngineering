@@ -9,6 +9,8 @@ namespace DBV.Unity
         {
             // 버튼
             { "editor.btn.pan", "Pan" },
+            { "editor.btn.select", "Select" },
+            { "editor.btn.rotate", "Rotate (R)" },
             { "editor.btn.floor", "Floor" },
             { "editor.btn.wall", "Wall" },
             { "editor.btn.pit", "Pit" },
@@ -57,10 +59,13 @@ namespace DBV.Unity
             { "editor.act.move_room", "Move room" },
             { "editor.act.swap_rooms", "Swap rooms" },
             { "editor.act.remove_room", "Remove room" },
+            { "editor.act.rotate", "Rotate" },
 
             // 상태 줄
             { "editor.status.room", "Room {0} ({1}x{2})  Rev {3}  Tool: {4}" },
             { "editor.status.pending", "  (pending: click again, Esc cancels)" },
+            { "editor.status.selected", "Selected: {0} ({1})" },
+            { "editor.status.selected_facing", "Selected: {0} ({1})  Facing {2}°" },
             { "editor.status.cost", "Cost {0}  Charge {1}  Upkeep/h {2}" },
             { "editor.status.check", "Check: {0}" },
             { "editor.status.check_ok", "OK" },

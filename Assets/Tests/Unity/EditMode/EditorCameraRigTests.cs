@@ -23,6 +23,7 @@ namespace DBV.Unity.EditTests
             public int TouchCount { get; set; }
             public Vector2 TouchA { get; set; }
             public Vector2 TouchB { get; set; }
+            public bool RotatePressedThisFrame { get; set; }
         }
 
         private static Vector2 Project(CameraFrame f, Vector3 world)

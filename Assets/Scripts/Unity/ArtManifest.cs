@@ -40,6 +40,7 @@ namespace DBV.Unity
         public const string MarkerLinkBeamOneWay = "marker.link_beam_oneway";
         public const string MarkerCursor = "marker.cursor";
         public const string MarkerPending = "marker.pending";
+        public const string MarkerSelection = "marker.selection";
         public const string Player = "player";
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -64,6 +65,8 @@ namespace DBV.Unity
                 { MarkerLinkBeamOneWay, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.5f, 0.1f), new Vector3(0.14f, 0.9f, 0.14f), 0.9f) },
                 { MarkerCursor, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 1f, 1f), new Vector3(0.95f, 0.02f, 0.95f), 0.06f) },
                 { MarkerPending, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.2f, 0.9f), new Vector3(0.5f, 0.03f, 0.5f), 0.09f) },
+                // 선택된 엔티티 표식(entity-facing §4.5): 커서보다 조금 큰 노란 원판이라 커서 아래로 테두리가 보인다.
+                { MarkerSelection, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.9f, 0.1f), new Vector3(1.1f, 0.02f, 1.1f), 0.04f) },
                 { Player, new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.2f, 0.6f, 1f), new Vector3(0.6f, 0.5f, 0.6f), 0.5f) },
                 { "entity.key_small", new PlaceholderSpec(PrimitiveType.Sphere, new Color(1f, 0.9f, 0.2f), new Vector3(0.4f, 0.4f, 0.4f), 0.4f) },
                 { "entity.key_boss", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.9f, 0.2f, 0.2f), new Vector3(0.5f, 0.5f, 0.5f), 0.4f) },

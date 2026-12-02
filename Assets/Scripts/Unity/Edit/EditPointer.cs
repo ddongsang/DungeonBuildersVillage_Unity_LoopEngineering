@@ -38,6 +38,9 @@ namespace DBV.Unity
         Vector2 TouchA { get; }
 
         Vector2 TouchB { get; }
+
+        /// <summary>이번 프레임에 회전 키(R)를 눌렀는가. 편집 모드에서 선택한 엔티티를 90도 돌린다.</summary>
+        bool RotatePressedThisFrame { get; }
     }
 
     /// <summary>Input System의 마우스, 키보드, 터치로 읽는 실제 구현(마우스와 터치를 같은 포인터 입력으로 다룬다).</summary>
@@ -160,6 +163,11 @@ namespace DBV.Unity
                 bool esc = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
                 return right || esc;
             }
+        }
+
+        public bool RotatePressedThisFrame
+        {
+            get { return Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame; }
         }
 
         public bool IsOverUi

@@ -25,6 +25,7 @@ namespace DBV.Unity
         private readonly RectTransform _panel;
         private readonly GameObject _exitButton;
         private readonly GameObject _languageButton;
+        private readonly GameObject _rotateButton;
         private readonly Text _status;
         private readonly EditorMinimap _minimap;
         private PresetPopup _popup;
@@ -66,7 +67,7 @@ namespace DBV.Unity
             sr.anchorMax = new Vector2(1f, 1f);
             sr.pivot = new Vector2(1f, 1f);
             sr.anchoredPosition = new Vector2(-8f, -8f);
-            sr.sizeDelta = new Vector2(720f, 120f);
+            sr.sizeDelta = new Vector2(720f, 140f);
 
             _exitButton = MakeButton("editor.btn.exit_test", _canvas.transform, new Vector2(140f, 30f), host.EndTestPlay);
             RectTransform er = (RectTransform)_exitButton.transform;
@@ -83,6 +84,15 @@ namespace DBV.Unity
             lr.anchorMax = new Vector2(0f, 0f);
             lr.pivot = new Vector2(0f, 0f);
             lr.anchoredPosition = new Vector2(8f, 8f);
+
+            // 회전 버튼도 패널 밖(언어 버튼 위)에 둔다. 회전할 수 있는 엔티티를 선택했을 때만 보인다(entity-facing §4.5).
+            _rotateButton = MakeButton("editor.btn.rotate", _canvas.transform, UiTheme.ButtonToggle, () => host.RotateSelected());
+            RectTransform rr = (RectTransform)_rotateButton.transform;
+            rr.anchorMin = new Vector2(0f, 0f);
+            rr.anchorMax = new Vector2(0f, 0f);
+            rr.pivot = new Vector2(0f, 0f);
+            rr.anchoredPosition = new Vector2(8f, 8f + UiTheme.ButtonToggle.y + Gap);
+            _rotateButton.SetActive(false);
 
             _minimap = new EditorMinimap(host, _canvas.transform, _font);
 
@@ -126,6 +136,20 @@ namespace DBV.Unity
             get { return _status.text; }
         }
 
+        /// <summary>회전 버튼이 보이는가(회전할 수 있는 엔티티가 선택돼 있을 때만).</summary>
+        public bool RotateButtonVisible
+        {
+            get { return _rotateButton.activeSelf; }
+        }
+
+        public void SetRotateVisible(bool visible)
+        {
+            if (_rotateButton.activeSelf != visible)
+            {
+                _rotateButton.SetActive(visible);
+            }
+        }
+
         public void SetStatus(string text)
         {
             if (_status.text != text)
@@ -143,6 +167,7 @@ namespace DBV.Unity
             _minimap.SetVisible(!testPlay);
             if (testPlay)
             {
+                _rotateButton.SetActive(false);
                 _popup.SetVisible(false);
                 _dialog.Cancel();
             }
@@ -151,6 +176,7 @@ namespace DBV.Unity
         private void BuildButtons()
         {
             AddAction("editor.btn.pan", _host.SelectPanTool);
+            AddTool("editor.btn.select", new ToolSelection(ToolKind.Select));
             AddTool("editor.btn.floor", new ToolSelection(ToolKind.Floor));
             AddTool("editor.btn.wall", new ToolSelection(ToolKind.Wall));
             AddTool("editor.btn.pit", new ToolSelection(ToolKind.Pit));
@@ -187,7 +213,7 @@ namespace DBV.Unity
         }
 
         /// <summary>개체 도구 버튼의 문구 키. 목록에 없는 종류는 영어 이름 그대로 키 자리에 쓴다(UiText가 키를 그대로 돌려줌).</summary>
-        private static string EntityLabelKey(EntityType type)
+        internal static string EntityLabelKey(EntityType type)
         {
             switch (type)
             {

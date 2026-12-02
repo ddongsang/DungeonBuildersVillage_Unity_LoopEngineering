@@ -199,7 +199,7 @@ namespace DBV.Unity
                 _types[e.Id] = e.Type;
                 if (ArtManifest.IsPanel(artId))
                 {
-                    ArtManifest.AddYaw(go, RoomLayout.PanelYaw(room, e.Pos.X, e.Pos.Y));
+                    ArtManifest.AddYaw(go, EntityFacing.Resolve(room, e));
                 }
 
                 if (gone)

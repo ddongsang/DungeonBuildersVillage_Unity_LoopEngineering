@@ -37,6 +37,7 @@ namespace DBV.Unity
         private int _keyRevision = int.MinValue;
         private GameObject _cursor;
         private GameObject _pending;
+        private GameObject _selected;
 
         public EditGridView(Transform parent)
         {
@@ -260,6 +261,17 @@ namespace DBV.Unity
             Place(ref _pending, ArtManifest.MarkerPending, "pending", visible, roomId, x, y);
         }
 
+        /// <summary>선택된 엔티티 칸의 표식(docs/specs/entity-facing.md §4.5). 에디터 뷰에만 있다.</summary>
+        public void SetSelected(bool visible, string roomId, int x, int y)
+        {
+            Place(ref _selected, ArtManifest.MarkerSelection, "selected", visible, roomId, x, y);
+        }
+
+        public bool SelectedVisible
+        {
+            get { return _selected != null && _selected.activeSelf; }
+        }
+
         // ---- 내부 ----
 
         private RoomNode BuildRoom(DungeonData d, RoomData room, RoomPlacement place, ConnectionLabelSet labels, string key)
@@ -296,7 +308,7 @@ namespace DBV.Unity
                 GameObject entityGo = ArtManifest.Create(entityArtId, e.Id, cells, RoomLayout.CellToWorld(e.Pos.X, e.Pos.Y));
                 if (ArtManifest.IsPanel(entityArtId))
                 {
-                    ArtManifest.AddYaw(entityGo, RoomLayout.PanelYaw(room, e.Pos.X, e.Pos.Y));
+                    ArtManifest.AddYaw(entityGo, EntityFacing.Resolve(room, e));
                 }
 
                 LabelInfo info;
@@ -382,6 +394,11 @@ namespace DBV.Unity
             foreach (EntityData e in room.Entities)
             {
                 sb.Append(";e").Append(e.Id).Append(':').Append((int)e.Type).Append('@').Append(e.Pos.X).Append(',').Append(e.Pos.Y);
+                if (e.Facing.HasValue)
+                {
+                    sb.Append('^').Append(e.Facing.Value); // 방향이 바뀌면 방 뷰를 다시 만든다
+                }
+
                 LabelInfo info;
                 if (labels != null && labels.Entities.TryGetValue(e.Id, out info))
                 {

@@ -287,6 +287,31 @@ namespace DBV.Unity
             return ClickCell(x, y);
         }
 
+        /// <summary>활성 방에서 선택된 엔티티 id(없으면 null). 선택은 엔티티가 지워지거나 다른 방으로 가면 저절로 풀린다.</summary>
+        public string SelectedEntityId
+        {
+            get { return Tools != null && Editor != null ? Tools.SelectedEntityIn(CurrentRoomId) : null; }
+        }
+
+        /// <summary>선택된 판 모양 엔티티를 90도 돌린다(R 키와 회전 버튼이 같이 쓴다). 선택이 없으면 아무 일도 하지 않고 UnknownEntity.</summary>
+        public EditResult RotateSelected()
+        {
+            if (Mode != EditorMode.Edit || Editor == null)
+            {
+                return EditResult.Fail(EditError.InvalidParam);
+            }
+
+            string id = SelectedEntityId;
+            if (id == null)
+            {
+                return EditResult.Fail(EditError.UnknownEntity);
+            }
+
+            EditResult r = Editor.RotateEntity(id);
+            Report(r, "editor.act.rotate");
+            return r;
+        }
+
         public void SelectTool(ToolSelection selection)
         {
             PanTool = false;
@@ -343,6 +368,11 @@ namespace DBV.Unity
                 // 확인 대화창이 떠 있는 동안 뒤쪽 편집과 카메라 입력은 막는다.
                 _view.SetCursor(false, null, -1, -1);
                 return;
+            }
+
+            if (Pointer.RotatePressedThisFrame && !PresetPopupOpen && !AddRoomMode && !MoveRoomMode)
+            {
+                RotateSelected();
             }
 
             bool gesture = _rig.HandleInput(Pointer, PanTool, _camera.pixelWidth, _camera.pixelHeight);
@@ -1458,6 +1488,7 @@ namespace DBV.Unity
             }
 
             RefreshPending();
+            RefreshSelection();
             RefreshMinimap();
             if (_statusDirty)
             {
@@ -1566,6 +1597,26 @@ namespace DBV.Unity
             _view.SetPending(false, null, 0, 0);
         }
 
+        /// <summary>선택 표식과 회전 버튼을 선택 상태에 맞춘다(활성 방의 선택만 보인다).</summary>
+        private void RefreshSelection()
+        {
+            if (Mode != EditorMode.Edit)
+            {
+                return;
+            }
+
+            EntityType type = EntityType.Unknown;
+            string room = null;
+            GridPos pos = default(GridPos);
+            string id = Tools.SelectedEntityIn(CurrentRoomId);
+            bool found = id != null && Editor.TryGetEntity(id, out type, out room, out pos);
+            _view.SetSelected(found, room, pos.X, pos.Y);
+            if (_ui != null)
+            {
+                _ui.SetRotateVisible(found && EntityFacing.IsAllowed(type));
+            }
+        }
+
         private void RebuildStatus()
         {
             _statusDirty = false;
@@ -1590,6 +1641,19 @@ namespace DBV.Unity
             }
 
             _status.Append('\n');
+            string selected = Tools.SelectedEntityIn(CurrentRoomId);
+            EntityType selectedType;
+            string selectedRoom;
+            GridPos selectedPos;
+            if (selected != null && Editor.TryGetEntity(selected, out selectedType, out selectedRoom, out selectedPos))
+            {
+                string name = UiText.Get(EditorUi.EntityLabelKey(selectedType));
+                int degrees;
+                _status.Append(Editor.TryGetFacing(selected, out degrees)
+                    ? UiText.Format("editor.status.selected_facing", name, selected, degrees)
+                    : UiText.Format("editor.status.selected", name, selected)).Append('\n');
+            }
+
             _status.Append(UiText.Format("editor.status.cost", Quote.Total, Quote.Charge, Quote.UpkeepPerHour)).Append('\n');
             _status.Append(UiText.Format("editor.status.check", errors.Count == 0
                 ? UiText.Get("editor.status.check_ok")

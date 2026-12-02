@@ -687,7 +687,7 @@ namespace DBV.Core.Dungeon.Edit
                     }
                 }
 
-                result.Add(new EntityData { Id = map[e.Id], Type = e.Type, Pos = e.Pos, Params = p });
+                result.Add(new EntityData { Id = map[e.Id], Type = e.Type, Pos = e.Pos, Facing = e.Facing, Params = p });
             }
 
             return result;
@@ -795,6 +795,12 @@ namespace DBV.Core.Dungeon.Edit
 
             string id = "e" + NextNumber(ids, 'e');
             var entity = new EntityData { Id = id, Type = type, Pos = new GridPos(x, y) };
+            if (EntityFacing.IsAllowed(type))
+            {
+                // 놓는 순간의 자동 규칙 값을 저장한다. 이후 이웃 벽을 고쳐도 방향은 변하지 않는다(docs/specs/entity-facing.md §4.4).
+                entity.Facing = EntityFacing.Auto(room, x, y);
+            }
+
             if (type == EntityType.DoorLocked)
             {
                 entity.Params = new EntityParams { Lock = LockNames.KeySmall };
@@ -1010,6 +1016,48 @@ namespace DBV.Core.Dungeon.Edit
             entity.Pos = new GridPos(x, y);
             to.Entities.Add(entity);
             return Done();
+        }
+
+        /// <summary>
+        /// 판 모양 엔티티를 90도 돌린다(docs/specs/entity-facing.md §4.4). 현재 방향(저장된 값, 없으면 자동 규칙)에 90을 더하고
+        /// 모델이 같아 보이는 주기(<see cref="EntityFacing.Period"/>)로 접는다. 결과는 항상 저장된 값이다.
+        /// 없는 id는 UnknownEntity, 방향을 가질 수 없는 type은 UnsupportedType.
+        /// </summary>
+        public EditResult RotateEntity(string id)
+        {
+            RoomData room;
+            int index;
+            if (!FindEntity(id, out room, out index))
+            {
+                return EditResult.Fail(EditError.UnknownEntity);
+            }
+
+            EntityData entity = room.Entities[index];
+            if (!EntityFacing.IsAllowed(entity.Type))
+            {
+                return EditResult.Fail(EditError.UnsupportedType);
+            }
+
+            int next = (EntityFacing.Resolve(room, entity) + EntityFacing.Step) % EntityFacing.Period(entity.Type);
+            Commit();
+            // Commit이 상태를 바꾸지 않으므로 위에서 찾은 참조가 그대로 유효하다.
+            entity.Facing = next;
+            return Done();
+        }
+
+        /// <summary>엔티티가 그려질 방향(도). 저장된 값이 없으면 자동 규칙 값. 없는 id이거나 방향을 가질 수 없는 type이면 false.</summary>
+        public bool TryGetFacing(string id, out int degrees)
+        {
+            degrees = 0;
+            RoomData room;
+            int index;
+            if (!FindEntity(id, out room, out index) || !EntityFacing.IsAllowed(room.Entities[index].Type))
+            {
+                return false;
+            }
+
+            degrees = EntityFacing.Resolve(room, room.Entities[index]);
+            return true;
         }
 
         public EditResult RemoveEntity(string id)

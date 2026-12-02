@@ -413,13 +413,19 @@ namespace DBV.Core.Dungeon
 
             e.Pos = ReadPos(Get(o, "pos", path, errors), Join(path, "pos"), errors);
 
+            JToken facing = Get(o, "facing", path, errors, false);
+            if (facing != null)
+            {
+                e.Facing = Int(facing, Join(path, "facing"), errors);
+            }
+
             JToken p = Get(o, "params", path, errors, false);
             if (p != null)
             {
                 e.Params = ReadParams(p, Join(path, "params"), errors);
             }
 
-            Unknown(o, path, errors, "id", "type", "pos", "params");
+            Unknown(o, path, errors, "id", "type", "pos", "facing", "params");
             return e;
         }
 

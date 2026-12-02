@@ -24,7 +24,9 @@ namespace DBV.Core.Dungeon
         LayoutOutOfRange,
         DuplicateRoomLayout,
         TooManyBlockResets,
-        InvalidBlockResetPlacement
+        InvalidBlockResetPlacement,
+        InvalidFacing,
+        FacingNotAllowed
     }
 
     /// <summary>코드와 위치(경로)를 가진 구조화된 검증 오류. 경로 예: rooms[0].entities[2].pos</summary>

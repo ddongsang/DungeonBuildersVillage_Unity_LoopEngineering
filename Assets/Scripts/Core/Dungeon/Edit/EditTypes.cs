@@ -191,7 +191,7 @@ namespace DBV.Core.Dungeon.Edit
                 };
             }
 
-            return new EntityData { Id = e.Id, Type = e.Type, Pos = e.Pos, Params = p };
+            return new EntityData { Id = e.Id, Type = e.Type, Pos = e.Pos, Facing = e.Facing, Params = p };
         }
     }
 }

@@ -102,6 +102,10 @@ namespace DBV.Core.Dungeon
         public string Id;
         public EntityType Type;
         public GridPos Pos;
+
+        /// <summary>화면 전용 방향(도: 0/90/180/270). null이면 자동(이웃 벽 규칙). docs/specs/entity-facing.md.</summary>
+        public int? Facing;
+
         public EntityParams Params;
     }
 

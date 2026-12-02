@@ -338,6 +338,7 @@ namespace DBV.Core.Dungeon
                 else
                 {
                     ValidateParams(errors, entity, epath);
+                    ValidateFacing(errors, entity, epath);
                 }
 
                 if (!InRange(entity.Pos, size))
@@ -387,6 +388,24 @@ namespace DBV.Core.Dungeon
                         break; // 행마다 한 번만 보고한다.
                     }
                 }
+            }
+        }
+
+        // docs/specs/entity-facing.md §4.2
+        private static void ValidateFacing(List<ValidationError> errors, EntityData entity, string path)
+        {
+            if (!entity.Facing.HasValue)
+            {
+                return;
+            }
+
+            if (!EntityFacing.IsAllowed(entity.Type))
+            {
+                Add(errors, ValidationCode.FacingNotAllowed, path + ".facing", "this entity type takes no facing");
+            }
+            else if (!EntityFacing.IsValid(entity.Facing.Value))
+            {
+                Add(errors, ValidationCode.InvalidFacing, path + ".facing", "facing must be 0, 90, 180 or 270");
             }
         }
 
