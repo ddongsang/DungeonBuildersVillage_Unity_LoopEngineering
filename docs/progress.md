@@ -4,7 +4,7 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-마을 3D 화면(`docs/specs/village-3d.md`)은 1~3단계와 화면 점검을 마쳤고 커밋이 남았다. 커밋 뒤 LFS 확인(§5 조건 5)과 §10 해시 기록을 한다. 반투명 미리보기는 후속이다. 포트폴리오 공개 준비 마무리(해시 수정 커밋 `9dcfbf6`을 `SKILL.md`와 합쳐 다시 커밋하고 `--force-with-lease` 푸시는 사용자)도 남아 있다. 남은 것: 루트 `LICENSE` 결정, README 스크린샷, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
+마을 3D 화면(`docs/specs/village-3d.md`)은 완료해 커밋했다(`1496eee`). 다음 작업은 Next up에서 고른다(마을 경제 연결이 후보). 반투명 미리보기는 후속이다. 포트폴리오 공개 준비 마무리(해시 수정 커밋 `9dcfbf6`을 `SKILL.md`와 합쳐 다시 커밋하고 `--force-with-lease` 푸시는 사용자)도 남아 있다. 남은 것: 루트 `LICENSE` 결정, README 스크린샷, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
 
 ## Recently done
 - 2026-12-03: 마을 3D 화면(대화 모드, 명세 `docs/specs/village-3d.md`). `VillageLayout`/`VillageView`로 육각 19칸, 벌목장, 채석장, 집, 꾸밈과 한/영 이름표, 고정 쿼터뷰 직교 카메라를 만들었다. 아트는 KayKit Medieval Hexagon(CC0, `decisions.md` 2026-12-03). 경제(`VillageModel`)는 연결하지 않았다. 검증: `test-core.ps1` 837/837, EditMode 1033/1033, PlayMode 116/116, Core 변경 없음. 사람 점검: 화면 문제없음(점검에서 건물 정면 회전과 이름표 높이를 고침).
