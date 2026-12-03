@@ -42,6 +42,14 @@ namespace DBV.Unity
         public const string MarkerPending = "marker.pending";
         public const string MarkerSelection = "marker.selection";
         public const string Player = "player";
+        public const string VillageGround = "village.ground";
+        public const string VillageLumberYard = "village.lumber_yard";
+        public const string VillageQuarry = "village.quarry";
+        public const string VillageHome = "village.home";
+        public const string VillageTree = "village.tree";
+        public const string VillageRock = "village.rock";
+        public const string VillageStockWood = "village.stock_wood";
+        public const string VillageStockStone = "village.stock_stone";
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -82,6 +90,15 @@ namespace DBV.Unity
                 { "entity.block_reset", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.55f, 0.1f), new Vector3(0.55f, 0.6f, 0.55f), 0.6f) },
                 { "entity.enemy_basic", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.85f, 0.25f, 0.25f), new Vector3(0.5f, 0.4f, 0.5f), 0.4f) },
                 { "entity.boss", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.6f, 0.1f, 0.5f), new Vector3(0.9f, 0.7f, 0.9f), 0.7f) },
+                // 마을(docs/specs/village-3d.md §4.3) [임시]. 지면은 원기둥(높이 = scale.y * 2)이고 윗면이 y = 0이다.
+                { VillageGround, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.42f, 0.66f, 0.32f), new Vector3(1.96f, 0.1f, 1.96f), -0.1f) },
+                { VillageLumberYard, new PlaceholderSpec(cube, new Color(0.55f, 0.35f, 0.18f), new Vector3(1.2f, 1f, 1.2f), 0.5f) },
+                { VillageQuarry, new PlaceholderSpec(cube, new Color(0.5f, 0.52f, 0.56f), new Vector3(1.2f, 1f, 1.2f), 0.5f) },
+                { VillageHome, new PlaceholderSpec(cube, new Color(0.92f, 0.85f, 0.65f), new Vector3(0.9f, 0.8f, 0.9f), 0.4f) },
+                { VillageTree, new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.15f, 0.42f, 0.2f), new Vector3(0.6f, 0.6f, 0.6f), 0.6f) },
+                { VillageRock, new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.4f, 0.4f, 0.43f), new Vector3(0.7f, 0.45f, 0.7f), 0.2f) },
+                { VillageStockWood, new PlaceholderSpec(cube, new Color(0.7f, 0.5f, 0.28f), new Vector3(0.5f, 0.3f, 0.5f), 0.15f) },
+                { VillageStockStone, new PlaceholderSpec(cube, new Color(0.7f, 0.72f, 0.76f), new Vector3(0.5f, 0.3f, 0.5f), 0.15f) },
             };
             return d;
         }

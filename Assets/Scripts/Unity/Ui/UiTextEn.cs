@@ -16,6 +16,8 @@ namespace DBV.Unity
             // 마을
             { "village.build", "Build Dungeon" },
             { "village.imported", "Imported Dungeons" },
+            { "village.building.lumber_yard", "Lumber Yard" },
+            { "village.building.quarry", "Quarry" },
             { "village.delete.message", "Delete this imported dungeon?\n{0}\nThis cannot be undone." },
 
             // 가져온 던전 팝업

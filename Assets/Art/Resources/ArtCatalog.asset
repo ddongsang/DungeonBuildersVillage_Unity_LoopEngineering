@@ -103,3 +103,51 @@ MonoBehaviour:
     Offset: {x: 0, y: 0, z: 0}
     YawDegrees: 0
     PivotAtBase: 1
+  - Id: village.ground
+    Prefab: {fileID: 919132149155446097, guid: 80fc765128fdfec4da8af5631637d2f5, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.lumber_yard
+    Prefab: {fileID: 919132149155446097, guid: 1f97a670e362d6d47b3e6fa82584b3dd, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.quarry
+    Prefab: {fileID: 919132149155446097, guid: 7e1eea4f78182d044aca72a5206b6756, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.home
+    Prefab: {fileID: 919132149155446097, guid: 65655d339fa0a0d45ab6d51de1314325, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.tree
+    Prefab: {fileID: 919132149155446097, guid: 0b4db06b96d44b74b93b9d12f5bed771, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.rock
+    Prefab: {fileID: 919132149155446097, guid: 61b2da555b692964b8f4d37279a213bc, type: 3}
+    Scale: {x: 2.5, y: 2.5, z: 2.5}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.stock_wood
+    Prefab: {fileID: 919132149155446097, guid: 01b1ef30903555445825d08f9f765127, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.stock_stone
+    Prefab: {fileID: 919132149155446097, guid: d5e1d8e87338b894e9a0b050461a7bc8, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1

@@ -16,6 +16,8 @@ namespace DBV.Unity
             // 마을
             { "village.build", "던전 만들기" },
             { "village.imported", "가져온 던전" },
+            { "village.building.lumber_yard", "벌목장" },
+            { "village.building.quarry", "채석장" },
             { "village.delete.message", "이 가져온 던전을 삭제할까요?\n{0}\n되돌릴 수 없습니다." },
 
             // 가져온 던전 팝업

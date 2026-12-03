@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 마을 씬 진입점 (docs/specs/_archive/m6-2-share-ui.md §4.3, §4.6). 버튼 두 개(Build Dungeon, Imported Dungeons)와 상태 문구뿐이고,
-    /// 가져온 던전 팝업을 연다. 규칙은 ShareImportActions/SceneFlow가 갖고 이 클래스는 화면과 입력만 맡는다. 마을 내용물(자원, 건물)은 없다.
+    /// 마을 씬 진입점 (docs/specs/_archive/m6-2-share-ui.md §4.3, §4.6, docs/specs/village-3d.md). 버튼 두 개(Build Dungeon, Imported Dungeons)와 상태 문구,
+    /// 3D 마을 뷰(VillageView, 보기만)를 갖고 가져온 던전 팝업을 연다. 규칙은 ShareImportActions/SceneFlow가 갖고 이 클래스는 화면과 입력만 맡는다. 경제(자원, 레벨)는 연결하지 않았다.
     /// 씬에는 이 컴포넌트를 붙인 빈 오브젝트 하나(_autoStart 켬)만 있으면 된다.
     /// </summary>
     public sealed class VillageBootstrap : MonoBehaviour
@@ -17,6 +17,21 @@ namespace DBV.Unity
 
         /// <summary>끄면 uGUI를 만들지 않는다.</summary>
         public bool BuildUi = true;
+
+        /// <summary>끄면 3D 마을을 만들지 않고 카메라도 건드리지 않는다.</summary>
+        public bool BuildWorld = true;
+
+        private VillageView _view;
+        private float _framedAspect;
+
+        /// <summary>마을 3D 뷰. BuildWorld가 꺼져 있으면 null.</summary>
+        public VillageView View
+        {
+            get { return _view; }
+        }
+
+        /// <summary>마을을 비추는 카메라.</summary>
+        public Camera WorldCamera { get; private set; }
 
         private IDungeonStorage _storage;
         private IShareFiles _files;
@@ -111,6 +126,11 @@ namespace DBV.Unity
             _catalog.Refresh(_storage);
 
             EnsureCamera();
+            if (BuildWorld)
+            {
+                BuildVillage();
+            }
+
             if (BuildUi && _popup == null)
             {
                 BuildCanvas();
@@ -154,6 +174,11 @@ namespace DBV.Unity
             {
                 BannerText = string.Empty;
                 RefreshUi();
+            }
+
+            if (_view != null && WorldCamera != null && !Mathf.Approximately(WorldCamera.aspect, _framedAspect))
+            {
+                FrameCamera();
             }
 
             if (Busy != _lastBusy)
@@ -259,6 +284,11 @@ namespace DBV.Unity
 
         private void ApplyLanguage()
         {
+            if (_view != null)
+            {
+                _view.ApplyLanguage();
+            }
+
             if (_buildButton == null)
             {
                 return;
@@ -328,16 +358,42 @@ namespace DBV.Unity
 
         private void EnsureCamera()
         {
-            if (Camera.main != null || Object.FindFirstObjectByType<Camera>() != null)
+            if (WorldCamera != null)
+            {
+                return;
+            }
+
+            WorldCamera = Camera.main != null ? Camera.main : Object.FindFirstObjectByType<Camera>();
+            if (WorldCamera != null)
             {
                 return;
             }
 
             var go = new GameObject("DBV Camera");
             go.transform.SetParent(transform, false);
-            Camera camera = go.AddComponent<Camera>();
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = UiTheme.CameraBackground;
+            WorldCamera = go.AddComponent<Camera>();
+            WorldCamera.clearFlags = CameraClearFlags.SolidColor;
+            WorldCamera.backgroundColor = UiTheme.CameraBackground;
+        }
+
+        private void BuildVillage()
+        {
+            if (_view == null)
+            {
+                _view = new VillageView(transform);
+            }
+
+            _view.ApplyLanguage();
+            _view.EnsureLight();
+            WorldCamera.clearFlags = CameraClearFlags.SolidColor;
+            WorldCamera.backgroundColor = UiTheme.CameraBackground;
+            FrameCamera();
+        }
+
+        private void FrameCamera()
+        {
+            _framedAspect = WorldCamera.aspect;
+            QuarterViewCamera.Apply(WorldCamera, VillageView.Frame(_framedAspect));
         }
 
         private void BuildCanvas()
