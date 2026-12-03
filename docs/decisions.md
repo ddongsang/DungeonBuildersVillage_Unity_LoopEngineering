@@ -23,6 +23,13 @@
 **Why this**: 일반 게임 편집기처럼 오브젝트가 항상 자기 방향을 갖고 유저가 돌리기 전에는 바뀌지 않는다. 기존 파일은 `facing`이 없어도 그대로 읽히고 `ContentHash`도 변하지 않는다.
 **Trade-offs accepted**: `facing`이 든 파일은 이 필드를 모르는 이전 빌드에서 `UnknownField`로 거부된다. 문을 다른 통로로 옮기면 직접 다시 돌려야 한다. 선택 표식은 플레이스홀더(`marker.selection`).
 
+## 2026-12-03: 마을 아트는 KayKit Medieval Hexagon을 쓴다
+**Context**: 마을 3D 화면(`specs/village-3d.md`)을 만들려는데 던전 팩(KayKit Dungeon)에는 건물 모델이 없다.
+**Decision**: 마을의 지면, 건물, 꾸밈은 KayKit Medieval Hexagon Pack(CC0)에서 가져온다. "한 화면의 지형·소품은 한 팩만"과 `ArtManifest` ID 참조는 유지한다. 던전 아트 규칙은 바뀌지 않는다.
+**Alternatives considered**: KayKit Dungeon의 돌 타일·기둥으로 건물 조립(건물 느낌이 약함), 프리미티브만 두고 모델 선택 보류.
+**Why this**: 제재소, 광산, 집이 완성된 모델이고 던전의 KayKit 캐릭터와 화풍이 같다.
+**Trade-offs accepted**: 마을 지면이 육각 타일이라 던전의 사각 격자와 모양이 다르다.
+
 ## 2026-12-01: 모델 연결표는 코드 표로, 판 모양 방향은 이웃 벽 규칙으로
 **Context**: ④에서 15개 ID에 KayKit 모델을 연결해야 했다. 문/폭탄 벽은 ID마다 한 값인 카탈로그 회전으로는 통로 방향에 맞지 않았다.
 **Decision**: 연결표는 `ArtCatalogBuilder.Table`(코드)에 두고 메뉴로 `ArtCatalog.asset`을 만든다(값은 `[임시]`, 치수는 `m6-3-art-mapping.md` §8). 판 모양 모델(문, 폭탄 벽)의 회전은 칸 좌우/위아래 벽을 보는 `RoomLayout.PanelYaw` 규칙으로 정한다. 자유 회전은 엔티티 `facing` 필드(화면 전용, 선택)로 별도 작업에서 한다.
