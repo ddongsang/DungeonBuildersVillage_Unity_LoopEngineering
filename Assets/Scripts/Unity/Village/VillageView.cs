@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 3D 마을 (docs/specs/village-3d.md §4.1). VillageLayout을 ArtManifest로 만들고 건물 이름표를 붙인다. 규칙과 상태는 없다.
+    /// 3D 마을 (docs/specs/_archive/village-3d.md §4.1). VillageLayout을 ArtManifest로 만들고 건물 이름표를 붙인다. 규칙과 상태는 없다.
     /// 오브젝트는 parent 아래 "VillageWorld"에 모이므로 parent를 없애면 같이 없어진다.
     /// </summary>
     public sealed class VillageView

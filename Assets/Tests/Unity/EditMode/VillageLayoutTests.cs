@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/village-3d.md §6 불변식 1~3.</summary>
+    /// <summary>docs/specs/_archive/village-3d.md §6 불변식 1~3.</summary>
     public class VillageLayoutTests
     {
         [Test]

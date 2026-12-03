@@ -24,7 +24,7 @@
 **Trade-offs accepted**: `facing`이 든 파일은 이 필드를 모르는 이전 빌드에서 `UnknownField`로 거부된다. 문을 다른 통로로 옮기면 직접 다시 돌려야 한다. 선택 표식은 플레이스홀더(`marker.selection`).
 
 ## 2026-12-03: 마을 아트는 KayKit Medieval Hexagon을 쓴다
-**Context**: 마을 3D 화면(`specs/village-3d.md`)을 만들려는데 던전 팩(KayKit Dungeon)에는 건물 모델이 없다.
+**Context**: 마을 3D 화면(`specs/_archive/village-3d.md`)을 만들려는데 던전 팩(KayKit Dungeon)에는 건물 모델이 없다.
 **Decision**: 마을의 지면, 건물, 꾸밈은 KayKit Medieval Hexagon Pack(CC0)에서 가져온다. "한 화면의 지형·소품은 한 팩만"과 `ArtManifest` ID 참조는 유지한다. 던전 아트 규칙은 바뀌지 않는다.
 **Alternatives considered**: KayKit Dungeon의 돌 타일·기둥으로 건물 조립(건물 느낌이 약함), 프리미티브만 두고 모델 선택 보류.
 **Why this**: 제재소, 광산, 집이 완성된 모델이고 던전의 KayKit 캐릭터와 화풍이 같다.

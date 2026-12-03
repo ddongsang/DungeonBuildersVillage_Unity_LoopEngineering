@@ -28,7 +28,7 @@ namespace DBV.Unity
     }
 
     /// <summary>
-    /// 마을 배치 데이터 (docs/specs/village-3d.md §4.2). 전부 [임시]. 카메라 요가 45도라 화면 왼쪽은 월드 (-x, +z) 방향이다.
+    /// 마을 배치 데이터 (docs/specs/_archive/village-3d.md §4.2). 전부 [임시]. 카메라 요가 45도라 화면 왼쪽은 월드 (-x, +z) 방향이다.
     /// 건물은 레벨과 무관하게 항상 지어진 모습이다(VillageModel은 아직 연결하지 않는다).
     /// </summary>
     public static class VillageLayout

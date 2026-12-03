@@ -90,7 +90,7 @@ namespace DBV.Unity
                 { "entity.block_reset", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.55f, 0.1f), new Vector3(0.55f, 0.6f, 0.55f), 0.6f) },
                 { "entity.enemy_basic", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.85f, 0.25f, 0.25f), new Vector3(0.5f, 0.4f, 0.5f), 0.4f) },
                 { "entity.boss", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.6f, 0.1f, 0.5f), new Vector3(0.9f, 0.7f, 0.9f), 0.7f) },
-                // 마을(docs/specs/village-3d.md §4.3) [임시]. 지면은 원기둥(높이 = scale.y * 2)이고 윗면이 y = 0이다.
+                // 마을(docs/specs/_archive/village-3d.md §4.3) [임시]. 지면은 원기둥(높이 = scale.y * 2)이고 윗면이 y = 0이다.
                 { VillageGround, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.42f, 0.66f, 0.32f), new Vector3(1.96f, 0.1f, 1.96f), -0.1f) },
                 { VillageLumberYard, new PlaceholderSpec(cube, new Color(0.55f, 0.35f, 0.18f), new Vector3(1.2f, 1f, 1.2f), 0.5f) },
                 { VillageQuarry, new PlaceholderSpec(cube, new Color(0.5f, 0.52f, 0.56f), new Vector3(1.2f, 1f, 1.2f), 0.5f) },

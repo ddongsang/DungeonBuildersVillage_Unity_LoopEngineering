@@ -71,7 +71,7 @@ namespace DBV.EditorTools
             R("entity.enemy_basic", Chr + "Skeletons/Skeleton_Minion.fbx", 0.35f, 0f, 0.06f, 0f, true),
             R("entity.boss", Chr + "Skeletons/Skeleton_Warrior.fbx", 0.45f, 0f, 0.06f, 0f, true),
             R("entity.item_bomb", "Assets/Art/KayKit/Village/barrel.fbx", 2f, 0f, 0f, 0f, true),
-            // 마을 (docs/specs/village-3d.md §4.3)
+            // 마을 (docs/specs/_archive/village-3d.md §4.3)
             R("village.ground", Vil + "hex_grass.fbx", 1f, 0f, 0f, 0f, true),
             R("village.lumber_yard", Vil + "building_lumbermill_blue.fbx", 1f, 0f, 0f, 0f, true),
             R("village.quarry", Vil + "building_mine_blue.fbx", 1f, 0f, 0f, 0f, true),
