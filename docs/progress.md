@@ -4,7 +4,7 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-마을 지형·배경 프리팹(`docs/specs/village-terrain.md`)은 화면 점검까지 마쳤다. 다음 작업은 Next up에서 고른다(마을 경제 연결이 후보). 반투명 미리보기는 후속이다. 포트폴리오 공개 준비 마무리(해시 수정 커밋 `9dcfbf6`을 `SKILL.md`와 합쳐 다시 커밋하고 `--force-with-lease` 푸시는 사용자)도 남아 있다. 남은 것: 루트 `LICENSE` 결정, README 스크린샷, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
+마을 지형·배경 프리팹(`docs/specs/village-terrain.md`)은 완료해 커밋했다(`daf9ac4`). 다음 작업은 Next up에서 고른다(마을 경제 연결이 후보). 반투명 미리보기는 후속이다. 포트폴리오 공개 준비 마무리(해시 수정 커밋 `9dcfbf6`을 `SKILL.md`와 합쳐 다시 커밋하고 `--force-with-lease` 푸시는 사용자)도 남아 있다. 남은 것: 루트 `LICENSE` 결정, README 스크린샷, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
 
 ## Recently done
 - 2026-12-04: 마을 지형과 배경(대화 모드, 명세 `docs/specs/village-terrain.md`). 계단식 육각 지형, 배경 마을, 원근 카메라, 그림자(URP 그림자 거리 100). 지형·배경은 `Assets/Art/Village/VillageBackdrop.prefab`(사람이 편집), 게임 건물·자원 더미·이름표는 코드. 아트에 KayKit Forest Nature(CC0) 추가. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, Core 변경 없음. 사람 점검: 잘 동작함(점검에서 단 아래 하늘색 틈을 고침).
