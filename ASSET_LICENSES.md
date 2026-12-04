@@ -9,4 +9,5 @@
 | KayKit Dungeon Pack 1.1 FREE | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Dungeon/` (시험 반입 모델 12개 + 텍스처) | 2026-12-01 |
 | KayKit Adventurers 2.0 FREE (Knight) | Kay Lousberg | https://kaylousberg.com | CC0 | 가능 | 아니오(권장) | `Assets/Art/KayKit/Characters/Adventurers/` | 2026-12-01 |
 | KayKit Skeletons 1.1 FREE (Skeleton_Minion, Skeleton_Warrior) | Kay Lousberg | https://kaylousberg.com | CC0 | 가능 | 아니오(권장) | `Assets/Art/KayKit/Characters/Skeletons/` | 2026-12-01 |
-| KayKit Medieval Hexagon Pack 1.0 FREE | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Village/` (모델 8개 + 텍스처) | 2026-12-03 |
+| KayKit Medieval Hexagon Pack 1.0 FREE | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Village/` (모델과 텍스처, 2026-12-04에 배경 건물·언덕·소품 추가) | 2026-12-03 |
+| KayKit Forest Nature Pack 1.0 FREE | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Village/Forest/` (나무 8개 + 텍스처) | 2026-12-04 |
