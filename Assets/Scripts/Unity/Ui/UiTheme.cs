@@ -29,6 +29,9 @@ namespace DBV.Unity
         /// <summary>카메라가 그릴 것이 없을 때의 바탕(에디터, 플레이, 마을).</summary>
         public static readonly Color CameraBackground = new Color(0.12f, 0.12f, 0.16f);
 
+        /// <summary>마을 화면의 하늘색 바탕(docs/specs/village-terrain.md §4.4).</summary>
+        public static readonly Color VillageSky = new Color(0.6f, 0.75f, 0.9f);
+
         // ---- 글자 크기 ----
         public const int FontSmall = 12;
         public const int FontStatus = 13;

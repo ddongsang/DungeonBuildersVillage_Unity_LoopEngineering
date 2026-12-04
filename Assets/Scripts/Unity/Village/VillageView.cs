@@ -4,24 +4,25 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 3D 마을 (docs/specs/_archive/village-3d.md §4.1). VillageLayout을 ArtManifest로 만들고 건물 이름표를 붙인다. 규칙과 상태는 없다.
+    /// 3D 마을 (docs/specs/village-terrain.md §4.1). 배경 프리팹(없으면 VillageBackdrop이 데이터로)과 게임 건물을 만들고 이름표를 붙인다. 규칙과 상태는 없다.
     /// 오브젝트는 parent 아래 "VillageWorld"에 모이므로 parent를 없애면 같이 없어진다.
     /// </summary>
     public sealed class VillageView
     {
-        /// <summary>마을 카메라 피치/요 [임시].</summary>
-        public const float PitchDegrees = 45f;
-        public const float YawDegrees = 45f;
+        // 원근 카메라 (§4.4) [임시]
+        public const float FieldOfView = 36f;
+        public const float PitchDegrees = 30f;
+        private const float Distance = 54f;
+        private const float ReferenceAspect = 1.6f;   // 이보다 좁으면 거리를 늘린다.
+        private static readonly Vector3 Focus = new Vector3(0f, 1f, 14f);
 
-        private const float Margin = 0.5f;          // [임시] 화면 여백(월드)
-        private const float MaxHeight = 2f;         // [임시] 화면에 들어와야 하는 높이
-        private const float LabelHeight = 2.3f;     // [임시]
-        private const float Distance = 40f;
+        private const float LabelHeight = 5f;         // [임시]
+        private const float LabelScale = 3f;          // [임시] 카메라가 멀어 글자를 키운다.
 
         private readonly Transform _root;
         private readonly Dictionary<string, TextMesh> _labels = new Dictionary<string, TextMesh>();
 
-        /// <summary>지면과 건물/꾸밈의 수(이름표, 조명 제외).</summary>
+        /// <summary>만든 오브젝트의 수(이름표, 조명 제외). 배경 프리팹은 하나로 센다.</summary>
         public int ObjectCount { get; private set; }
 
         public VillageView(Transform parent)
@@ -29,27 +30,26 @@ namespace DBV.Unity
             _root = new GameObject("VillageWorld").transform;
             _root.SetParent(parent, false);
 
-            foreach (Vector2Int cell in VillageLayout.GroundCells())
+            if (ArtManifest.HasPrefab(ArtManifest.VillageBackdropId))
             {
-                ArtManifest.Create(ArtManifest.VillageGround, "ground " + cell.x + "," + cell.y, _root,
-                    VillageLayout.HexToWorld(cell.x, cell.y));
+                ArtManifest.Create(ArtManifest.VillageBackdropId, ArtManifest.VillageBackdropId, _root, Vector3.zero);
                 ObjectCount++;
             }
-
-            foreach (VillagePlacement p in VillageLayout.Objects)
+            else
             {
-                GameObject go = ArtManifest.Create(p.ArtId, p.ArtId, _root, p.World);
-                if (p.Yaw != 0f)
-                {
-                    go.transform.localRotation = Quaternion.Euler(0f, p.Yaw, 0f) * go.transform.localRotation;
-                }
+                ObjectCount += VillageBackdrop.Build(_root, (id, name, group, basePos) => ArtManifest.Create(id, name, group, basePos));
+            }
 
+            foreach (VillagePlacement p in VillageLayout.Game)
+            {
+                VillageBackdrop.Place(ArtManifest.Create(p.ArtId, p.ArtId, _root, p.World), p);
                 ObjectCount++;
                 string key = LabelKey(p.ArtId);
                 if (key != null)
                 {
                     GameObject label = WorldLabels.Make(_root, UiText.Get(key), false, p.World, LabelHeight);
-                    label.transform.rotation = Quaternion.Euler(PitchDegrees, YawDegrees, 0f);
+                    label.transform.rotation = Quaternion.Euler(PitchDegrees, 0f, 0f);
+                    label.transform.localScale = Vector3.one * LabelScale;
                     _labels[p.ArtId] = label.GetComponent<TextMesh>();
                 }
             }
@@ -83,51 +83,39 @@ namespace DBV.Unity
             }
         }
 
-        /// <summary>씬에 조명이 하나도 없을 때만(코드로만 띄운 경우) 방향광을 만든다.</summary>
+        /// <summary>방향광의 그림자를 켠다. 씬에 조명이 하나도 없으면(코드로만 띄운 경우) 방향광을 만든다. 씬 파일은 고치지 않는다.</summary>
         public void EnsureLight()
         {
-            if (Object.FindFirstObjectByType<Light>() != null)
+            Light light = Object.FindFirstObjectByType<Light>();
+            if (light == null)
             {
-                return;
+                var go = new GameObject("VillageLight");
+                go.transform.SetParent(_root, false);
+                go.transform.rotation = Quaternion.Euler(45f, -35f, 0f);
+                light = go.AddComponent<Light>();
+                light.type = LightType.Directional;
             }
 
-            var go = new GameObject("VillageLight");
-            go.transform.SetParent(_root, false);
-            go.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-            go.AddComponent<Light>().type = LightType.Directional;
+            if (light.type == LightType.Directional)
+            {
+                light.shadows = LightShadows.Soft;
+            }
         }
 
-        /// <summary>지면 전체가 보이는 고정 쿼터뷰 프레임.</summary>
-        public static CameraFrame Frame(float aspect)
+        /// <summary>마을의 고정 원근 카메라를 적용한다. 화면이 좁으면 뒤로 물러난다.</summary>
+        public static void ApplyCamera(Camera camera, float aspect)
         {
-            var frame = new CameraFrame();
-            frame.Rotation = Quaternion.Euler(PitchDegrees, YawDegrees, 0f);
-            frame.Position = -(frame.Rotation * Vector3.forward) * Distance;
-
-            Vector3 right = frame.Rotation * Vector3.right;
-            Vector3 up = frame.Rotation * Vector3.up;
-            float halfW = 0f;
-            float halfH = 0f;
-            float half = VillageLayout.HexWidth * 0.5f;
-            foreach (Vector2Int cell in VillageLayout.GroundCells())
-            {
-                Vector3 c = VillageLayout.HexToWorld(cell.x, cell.y);
-                for (int i = 0; i < 8; i++)
-                {
-                    var corner = new Vector3(c.x + ((i & 1) == 0 ? -half : half), (i & 4) == 0 ? 0f : MaxHeight,
-                        c.z + ((i & 2) == 0 ? -half : half));
-                    halfW = Mathf.Max(halfW, Mathf.Abs(Vector3.Dot(corner, right)));
-                    halfH = Mathf.Max(halfH, Mathf.Abs(Vector3.Dot(corner, up)));
-                }
-            }
-
             if (aspect <= 0f)
             {
                 aspect = 16f / 9f;
             }
 
-            frame.OrthoSize = Mathf.Max(halfH, halfW / aspect) + Margin;
-            return frame;
+            float distance = Distance * Mathf.Max(1f, ReferenceAspect / aspect);
+            Quaternion rotation = Quaternion.Euler(PitchDegrees, 0f, 0f);
+            camera.orthographic = false;
+            camera.fieldOfView = FieldOfView;
+            camera.transform.SetPositionAndRotation(Focus - rotation * Vector3.forward * distance, rotation);
+            camera.farClipPlane = Mathf.Max(camera.farClipPlane, distance * 4f);
         }
     }
 }

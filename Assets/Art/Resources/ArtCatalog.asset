@@ -127,18 +127,6 @@ MonoBehaviour:
     Offset: {x: 0, y: 0, z: 0}
     YawDegrees: 0
     PivotAtBase: 1
-  - Id: village.tree
-    Prefab: {fileID: 919132149155446097, guid: 0b4db06b96d44b74b93b9d12f5bed771, type: 3}
-    Scale: {x: 1, y: 1, z: 1}
-    Offset: {x: 0, y: 0, z: 0}
-    YawDegrees: 0
-    PivotAtBase: 1
-  - Id: village.rock
-    Prefab: {fileID: 919132149155446097, guid: 61b2da555b692964b8f4d37279a213bc, type: 3}
-    Scale: {x: 2.5, y: 2.5, z: 2.5}
-    Offset: {x: 0, y: 0, z: 0}
-    YawDegrees: 0
-    PivotAtBase: 1
   - Id: village.stock_wood
     Prefab: {fileID: 919132149155446097, guid: 01b1ef30903555445825d08f9f765127, type: 3}
     Scale: {x: 1, y: 1, z: 1}
@@ -147,6 +135,210 @@ MonoBehaviour:
     PivotAtBase: 1
   - Id: village.stock_stone
     Prefab: {fileID: 919132149155446097, guid: d5e1d8e87338b894e9a0b050461a7bc8, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.backdrop
+    Prefab: {fileID: 4013658333475978836, guid: 19086c8c4caf0214b8cb648f313adbf6, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.castle
+    Prefab: {fileID: 919132149155446097, guid: 53bf048a12b5dcf40bec39969e4ac3d2, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.church
+    Prefab: {fileID: 919132149155446097, guid: 2c179b50d84af6f4784ff98f74aeb48d, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tavern
+    Prefab: {fileID: 919132149155446097, guid: 2b6309b8cf1b683488408957c40c7756, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.home_a
+    Prefab: {fileID: 919132149155446097, guid: 65655d339fa0a0d45ab6d51de1314325, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.home_b
+    Prefab: {fileID: 919132149155446097, guid: eb98ea61849de5f4ba8eb73f8b50dbca, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.market
+    Prefab: {fileID: 919132149155446097, guid: fa3f540e5f34dfd4881715ff0894dca7, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.blacksmith
+    Prefab: {fileID: 919132149155446097, guid: e6e1f09459b6bc84586cc99651c83a58, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.windmill
+    Prefab: {fileID: 919132149155446097, guid: 94b7c9aa887b51242b5426c6a26f065d, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.well
+    Prefab: {fileID: 919132149155446097, guid: f1332830b7573ad479dc034ae29f3174, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tower
+    Prefab: {fileID: 919132149155446097, guid: 16919926293690748bfbd16b426ad66f, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.archery_range
+    Prefab: {fileID: 919132149155446097, guid: 4e5dea9d69384764b9e9a33fa1d17793, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.barracks
+    Prefab: {fileID: 919132149155446097, guid: 784096e8d0c6e2342b78b0b40c72f848, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.hill_trees_a
+    Prefab: {fileID: 919132149155446097, guid: 131e55ad7dfb99c47b2ed90ce1ef6660, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.hill_trees_b
+    Prefab: {fileID: 919132149155446097, guid: 1b467554be691634c9eb9ee8c2a1f5ef, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.hill_trees_c
+    Prefab: {fileID: 919132149155446097, guid: 6abef651ba7d78442881734b1843373a, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.hill_a
+    Prefab: {fileID: 919132149155446097, guid: ceedddfca5b2b5c4dadcb72cd77372c4, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.hill_b
+    Prefab: {fileID: 919132149155446097, guid: c71aa22a7cae8db4fb77014ff600667c, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.barrel
+    Prefab: {fileID: 919132149155446097, guid: f1b39157bfea2f64992ae2bcd3382a54, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.crate_big
+    Prefab: {fileID: 919132149155446097, guid: 7b5407ef71aeac345bc4c7375c8d80a7, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.crate_long
+    Prefab: {fileID: 919132149155446097, guid: b87b0c8e907de8c4088cf7c9563afbf6, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.sack
+    Prefab: {fileID: 919132149155446097, guid: cf6ed15698ba4bf40a0129a2e7c0b01a, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tent
+    Prefab: {fileID: 919132149155446097, guid: 080f82752a931054daca94675482d6d3, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.wheelbarrow
+    Prefab: {fileID: 919132149155446097, guid: 4ec577852e266a74cb2d240016b5db13, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.weapon_rack
+    Prefab: {fileID: 919132149155446097, guid: 50ca5097ef9493f4a824cddba0c85932, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.flag
+    Prefab: {fileID: 919132149155446097, guid: e767e646ce61819468d17d261b98925a, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tree_1a
+    Prefab: {fileID: 919132149155446097, guid: 9cedea51733b0d943a84865bdcacfa14, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tree_1b
+    Prefab: {fileID: 919132149155446097, guid: c9f063b3f1c3d8b4188a8670ef9982fb, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tree_1c
+    Prefab: {fileID: 919132149155446097, guid: 54d25651498168247b4c83b4f815a672, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tree_2a
+    Prefab: {fileID: 919132149155446097, guid: b66cbd78dfd39fd499355eff98281b2a, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tree_2b
+    Prefab: {fileID: 919132149155446097, guid: ed2380b91108fae4bb6f5c1c873b2dc1, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tree_2c
+    Prefab: {fileID: 919132149155446097, guid: 4852f521ffbfac64b8e4f51ac6f3b979, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tree_3a
+    Prefab: {fileID: 919132149155446097, guid: 1bc60d9702e006240be9ec8a1059c05e, type: 3}
+    Scale: {x: 1, y: 1, z: 1}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: village.bg.tree_4a
+    Prefab: {fileID: 919132149155446097, guid: d5b04b0b647bf6f4bba0f74fd1f0b956, type: 3}
     Scale: {x: 1, y: 1, z: 1}
     Offset: {x: 0, y: 0, z: 0}
     YawDegrees: 0

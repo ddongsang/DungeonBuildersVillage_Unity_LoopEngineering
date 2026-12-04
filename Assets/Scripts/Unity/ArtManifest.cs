@@ -43,13 +43,47 @@ namespace DBV.Unity
         public const string MarkerSelection = "marker.selection";
         public const string Player = "player";
         public const string VillageGround = "village.ground";
+        public const string VillageBackdropId = "village.backdrop";
         public const string VillageLumberYard = "village.lumber_yard";
         public const string VillageQuarry = "village.quarry";
         public const string VillageHome = "village.home";
-        public const string VillageTree = "village.tree";
-        public const string VillageRock = "village.rock";
         public const string VillageStockWood = "village.stock_wood";
         public const string VillageStockStone = "village.stock_stone";
+
+        // 마을 배경 장식(docs/specs/village-terrain.md §4.3). 보기 전용이다.
+        public const string BgCastle = "village.bg.castle";
+        public const string BgChurch = "village.bg.church";
+        public const string BgTavern = "village.bg.tavern";
+        public const string BgHomeA = "village.bg.home_a";
+        public const string BgHomeB = "village.bg.home_b";
+        public const string BgMarket = "village.bg.market";
+        public const string BgBlacksmith = "village.bg.blacksmith";
+        public const string BgWindmill = "village.bg.windmill";
+        public const string BgWell = "village.bg.well";
+        public const string BgTower = "village.bg.tower";
+        public const string BgArcheryRange = "village.bg.archery_range";
+        public const string BgBarracks = "village.bg.barracks";
+        public const string BgHillTreesA = "village.bg.hill_trees_a";
+        public const string BgHillTreesB = "village.bg.hill_trees_b";
+        public const string BgHillTreesC = "village.bg.hill_trees_c";
+        public const string BgHillA = "village.bg.hill_a";
+        public const string BgHillB = "village.bg.hill_b";
+        public const string BgTree1A = "village.bg.tree_1a";
+        public const string BgTree1B = "village.bg.tree_1b";
+        public const string BgTree1C = "village.bg.tree_1c";
+        public const string BgTree2A = "village.bg.tree_2a";
+        public const string BgTree2B = "village.bg.tree_2b";
+        public const string BgTree2C = "village.bg.tree_2c";
+        public const string BgTree3A = "village.bg.tree_3a";
+        public const string BgTree4A = "village.bg.tree_4a";
+        public const string BgBarrel = "village.bg.barrel";
+        public const string BgCrateBig = "village.bg.crate_big";
+        public const string BgCrateLong = "village.bg.crate_long";
+        public const string BgSack = "village.bg.sack";
+        public const string BgTent = "village.bg.tent";
+        public const string BgWheelbarrow = "village.bg.wheelbarrow";
+        public const string BgWeaponRack = "village.bg.weapon_rack";
+        public const string BgFlag = "village.bg.flag";
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -90,17 +124,72 @@ namespace DBV.Unity
                 { "entity.block_reset", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.55f, 0.1f), new Vector3(0.55f, 0.6f, 0.55f), 0.6f) },
                 { "entity.enemy_basic", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.85f, 0.25f, 0.25f), new Vector3(0.5f, 0.4f, 0.5f), 0.4f) },
                 { "entity.boss", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.6f, 0.1f, 0.5f), new Vector3(0.9f, 0.7f, 0.9f), 0.7f) },
-                // 마을(docs/specs/_archive/village-3d.md §4.3) [임시]. 지면은 원기둥(높이 = scale.y * 2)이고 윗면이 y = 0이다.
-                { VillageGround, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.42f, 0.66f, 0.32f), new Vector3(1.96f, 0.1f, 1.96f), -0.1f) },
+                // 마을(docs/specs/_archive/village-3d.md §4.3) [임시]. 지면은 원기둥(두께 1, 층으로 쌓는다)이고 윗면이 y = 0이다.
+                { VillageGround, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.42f, 0.66f, 0.32f), new Vector3(1.96f, 0.5f, 1.96f), -0.5f) },
                 { VillageLumberYard, new PlaceholderSpec(cube, new Color(0.55f, 0.35f, 0.18f), new Vector3(1.2f, 1f, 1.2f), 0.5f) },
                 { VillageQuarry, new PlaceholderSpec(cube, new Color(0.5f, 0.52f, 0.56f), new Vector3(1.2f, 1f, 1.2f), 0.5f) },
                 { VillageHome, new PlaceholderSpec(cube, new Color(0.92f, 0.85f, 0.65f), new Vector3(0.9f, 0.8f, 0.9f), 0.4f) },
-                { VillageTree, new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.15f, 0.42f, 0.2f), new Vector3(0.6f, 0.6f, 0.6f), 0.6f) },
-                { VillageRock, new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.4f, 0.4f, 0.43f), new Vector3(0.7f, 0.45f, 0.7f), 0.2f) },
                 { VillageStockWood, new PlaceholderSpec(cube, new Color(0.7f, 0.5f, 0.28f), new Vector3(0.5f, 0.3f, 0.5f), 0.15f) },
                 { VillageStockStone, new PlaceholderSpec(cube, new Color(0.7f, 0.72f, 0.76f), new Vector3(0.5f, 0.3f, 0.5f), 0.15f) },
             };
+            AddVillageBackground(d);
+            // 지형과 배경을 담은 프리팹(docs/specs/village-terrain.md §4.1). 카탈로그에 없으면 VillageView가 데이터로 직접 만든다.
+            Box(d, VillageBackdropId, new Color(0.42f, 0.66f, 0.32f), 1f, 1f, 1f);
             return d;
+        }
+
+        /// <summary>마을 배경의 플레이스홀더 [임시]. 크기는 배치 배율 1 기준의 대략값이다.</summary>
+        private static void AddVillageBackground(Dictionary<string, PlaceholderSpec> d)
+        {
+            var wall = new Color(0.85f, 0.78f, 0.62f);
+            var stone = new Color(0.55f, 0.58f, 0.64f);
+            var wood = new Color(0.6f, 0.42f, 0.25f);
+            var hill = new Color(0.5f, 0.6f, 0.35f);
+            var leaf = new Color(0.35f, 0.65f, 0.3f);
+
+            Box(d, BgCastle, stone, 2f, 3.8f, 2.2f);
+            Box(d, BgChurch, wall, 1.3f, 1.6f, 1.4f);
+            Box(d, BgTavern, wall, 1.2f, 1.4f, 1.3f);
+            Box(d, BgHomeA, wall, 0.9f, 0.9f, 0.9f);
+            Box(d, BgHomeB, wall, 1.1f, 1.2f, 1.2f);
+            Box(d, BgMarket, wall, 1.8f, 1f, 1.4f);
+            Box(d, BgBlacksmith, stone, 1.3f, 1f, 1.3f);
+            Box(d, BgWindmill, wall, 1f, 1.4f, 1f);
+            Box(d, BgWell, stone, 0.6f, 0.7f, 0.7f);
+            Box(d, BgTower, stone, 1.2f, 2.2f, 1.2f);
+            Box(d, BgArcheryRange, wall, 1.8f, 1.7f, 1.8f);
+            Box(d, BgBarracks, stone, 1.8f, 1.6f, 1.8f);
+            Box(d, BgHillTreesA, hill, 1.7f, 1.2f, 1.7f);
+            Box(d, BgHillTreesB, hill, 1.5f, 1.3f, 1.6f);
+            Box(d, BgHillTreesC, hill, 1.7f, 1.2f, 1.8f);
+            Box(d, BgHillA, hill, 1.3f, 0.3f, 1.2f);
+            Box(d, BgHillB, hill, 1.4f, 0.4f, 1.6f);
+            Tree(d, BgTree1A, leaf, 2f, 4f);
+            Tree(d, BgTree1B, leaf, 2.5f, 4.8f);
+            Tree(d, BgTree1C, leaf, 4f, 7.8f);
+            Tree(d, BgTree2A, leaf, 2f, 4.6f);
+            Tree(d, BgTree2B, leaf, 2.2f, 6f);
+            Tree(d, BgTree2C, leaf, 3f, 7f);
+            Tree(d, BgTree3A, leaf, 2.5f, 3.5f);
+            Tree(d, BgTree4A, leaf, 2f, 5.2f);
+            Box(d, BgBarrel, wood, 0.2f, 0.22f, 0.2f);
+            Box(d, BgCrateBig, wood, 0.26f, 0.22f, 0.26f);
+            Box(d, BgCrateLong, wood, 0.26f, 0.15f, 0.42f);
+            Box(d, BgSack, wall, 0.2f, 0.12f, 0.2f);
+            Box(d, BgTent, wall, 0.7f, 0.5f, 0.7f);
+            Box(d, BgWheelbarrow, wood, 0.48f, 0.2f, 0.55f);
+            Box(d, BgWeaponRack, wood, 0.22f, 0.24f, 0.24f);
+            Box(d, BgFlag, stone, 0.08f, 0.28f, 0.26f);
+        }
+
+        private static void Box(Dictionary<string, PlaceholderSpec> d, string id, Color color, float width, float height, float depth)
+        {
+            d.Add(id, new PlaceholderSpec(PrimitiveType.Cube, color, new Vector3(width, height, depth), height * 0.5f));
+        }
+
+        private static void Tree(Dictionary<string, PlaceholderSpec> d, string id, Color color, float width, float height)
+        {
+            d.Add(id, new PlaceholderSpec(PrimitiveType.Capsule, color, new Vector3(width, height * 0.5f, width), height * 0.5f));
         }
 
         public static IReadOnlyCollection<string> AllIds
@@ -214,6 +303,14 @@ namespace DBV.Unity
 
                 return _catalog;
             }
+        }
+
+        /// <summary>카탈로그에 이 ID의 프리팹이 있는지.</summary>
+        public static bool HasPrefab(string id)
+        {
+            ArtCatalog catalog = Catalog;
+            ArtCatalog.Entry entry;
+            return catalog != null && catalog.TryGet(id, out entry) && entry.Prefab != null;
         }
 
         /// <summary>시험용: 카탈로그를 바꿔 끼운다(null이면 전부 플레이스홀더).</summary>

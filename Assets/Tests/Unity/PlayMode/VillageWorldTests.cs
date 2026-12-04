@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/_archive/village-3d.md §6 불변식 5~7과 이름표 언어 전환.</summary>
+    /// <summary>docs/specs/village-terrain.md §6 불변식 6~8, 11과 이름표 언어 전환.</summary>
     public class VillageWorldTests
     {
         private sealed class NoClipboard : IClipboard
@@ -68,9 +68,31 @@ namespace DBV.Unity.PlayTests
         public void EmptyCatalog_CreatesOneObjectPerPlacement()
         {
             VillageBootstrap village = Boot();
-            int expected = VillageLayout.GroundCells().Count() + VillageLayout.Objects.Count;
+            int expected = VillageTerrain.Cells().Sum(c => VillageTerrain.Layers(c).Count()) + VillageLayout.Objects.Count;
             Assert.AreEqual(expected, village.View.ObjectCount);
             Assert.AreEqual(expected, _root.transform.Find("VillageWorld").GetComponentsInChildren<MeshFilter>().Length);
+        }
+
+        [Test]
+        public void BackdropPrefabInTheCatalog_ReplacesTheGeneratedBackground()
+        {
+            var model = new GameObject("fake backdrop");
+            var catalog = ScriptableObject.CreateInstance<ArtCatalog>();
+            try
+            {
+                catalog.SetEntries(new[] { new ArtCatalog.Entry { Id = ArtManifest.VillageBackdropId, Prefab = model } });
+                ArtManifest.SetCatalogForTests(catalog);
+                VillageBootstrap village = Boot();
+                Assert.AreEqual(1 + VillageLayout.Game.Count, village.View.ObjectCount);
+                Transform world = _root.transform.Find("VillageWorld");
+                Assert.IsNotNull(world.Find(ArtManifest.VillageBackdropId));
+                Assert.IsNull(world.Find(VillageBackdrop.GroundGroup));
+            }
+            finally
+            {
+                Object.DestroyImmediate(model);
+                Object.DestroyImmediate(catalog);
+            }
         }
 
         [Test]
@@ -84,11 +106,32 @@ namespace DBV.Unity.PlayTests
         }
 
         [Test]
-        public void Camera_IsOrthographic()
+        public void Camera_IsPerspective_AndShowsTheGameBuildings()
         {
             VillageBootstrap village = Boot();
-            Assert.IsNotNull(village.WorldCamera);
-            Assert.IsTrue(village.WorldCamera.orthographic);
+            Camera camera = village.WorldCamera;
+            Assert.IsNotNull(camera);
+            Assert.IsFalse(camera.orthographic);
+            try
+            {
+                foreach (float aspect in new[] { 16f / 9f, 4f / 3f })
+                {
+                    camera.aspect = aspect;
+                    VillageView.ApplyCamera(camera, aspect);
+                    foreach (VillagePlacement p in VillageLayout.Objects.Where(o => o.ArtId == ArtManifest.VillageLumberYard
+                        || o.ArtId == ArtManifest.VillageQuarry || o.ArtId == ArtManifest.VillageHome))
+                    {
+                        Vector3 v = camera.WorldToViewportPoint(p.World);
+                        Assert.Greater(v.z, 0f, p.ArtId);
+                        Assert.That(v.x, Is.InRange(0f, 1f), p.ArtId + " " + aspect);
+                        Assert.That(v.y, Is.InRange(0f, 1f), p.ArtId + " " + aspect);
+                    }
+                }
+            }
+            finally
+            {
+                camera.ResetAspect();
+            }
         }
 
         [Test]
