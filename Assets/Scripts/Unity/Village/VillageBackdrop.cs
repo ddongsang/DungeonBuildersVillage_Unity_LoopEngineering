@@ -3,7 +3,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 마을의 지형과 배경 장식을 데이터(VillageTerrain, VillageLayout.Background)로 만든다 (docs/specs/village-terrain.md §4.1).
+    /// 마을의 지형과 배경 장식을 데이터(VillageTerrain, VillageLayout.Background)로 만든다 (docs/specs/_archive/village-terrain.md §4.1).
     /// 에디터 메뉴는 이걸로 VillageBackdrop.prefab을 만들고, 카탈로그에 프리팹이 없으면 VillageView가 직접 부른다.
     /// 오브젝트를 만드는 방법은 부르는 쪽이 정한다(실행 중: ArtManifest.Create, 에디터: 중첩 프리팹).
     /// </summary>

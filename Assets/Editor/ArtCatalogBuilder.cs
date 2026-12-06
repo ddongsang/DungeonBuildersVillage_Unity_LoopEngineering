@@ -80,7 +80,7 @@ namespace DBV.EditorTools
             R("village.stock_stone", Vil + "resource_stone.fbx", 1f, 0f, 0f, 0f, true),
             // 지형과 배경을 담은 프리팹. 메뉴 DBV/Village/Build Backdrop Prefab이 만든다.
             R("village.backdrop", "Assets/Art/Village/VillageBackdrop.prefab", 1f, 0f, 0f, 0f, true),
-            // 마을 배경 (docs/specs/village-terrain.md §4.5). 배율은 VillageLayout의 배치가 정한다.
+            // 마을 배경 (docs/specs/_archive/village-terrain.md §4.5). 배율은 VillageLayout의 배치가 정한다.
             R("village.bg.castle", Vil + "building_castle_blue.fbx", 1f, 0f, 0f, 0f, true),
             R("village.bg.church", Vil + "building_church_blue.fbx", 1f, 0f, 0f, 0f, true),
             R("village.bg.tavern", Vil + "building_tavern_blue.fbx", 1f, 0f, 0f, 0f, true),

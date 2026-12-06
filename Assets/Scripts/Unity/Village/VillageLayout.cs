@@ -32,7 +32,7 @@ namespace DBV.Unity
     }
 
     /// <summary>
-    /// 마을 배치 데이터 (docs/specs/village-terrain.md §4.3). 전부 [임시]. 카메라는 +z를 보고, 건물의 문은 요 180도에서 카메라를 본다.
+    /// 마을 배치 데이터 (docs/specs/_archive/village-terrain.md §4.3). 전부 [임시]. 카메라는 +z를 보고, 건물의 문은 요 180도에서 카메라를 본다.
     /// 게임 건물은 레벨과 무관하게 항상 지어진 모습이다(VillageModel은 아직 연결하지 않는다). 배경 좌표는 참고 자료에서 옮겼다.
     /// </summary>
     public static class VillageLayout

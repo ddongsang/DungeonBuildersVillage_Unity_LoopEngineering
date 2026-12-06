@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/village-terrain.md §6 불변식 6~8, 11과 이름표 언어 전환.</summary>
+    /// <summary>docs/specs/_archive/village-terrain.md §6 불변식 6~8, 11과 이름표 언어 전환.</summary>
     public class VillageWorldTests
     {
         private sealed class NoClipboard : IClipboard

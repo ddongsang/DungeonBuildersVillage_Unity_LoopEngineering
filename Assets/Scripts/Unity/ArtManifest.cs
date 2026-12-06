@@ -50,7 +50,7 @@ namespace DBV.Unity
         public const string VillageStockWood = "village.stock_wood";
         public const string VillageStockStone = "village.stock_stone";
 
-        // 마을 배경 장식(docs/specs/village-terrain.md §4.3). 보기 전용이다.
+        // 마을 배경 장식(docs/specs/_archive/village-terrain.md §4.3). 보기 전용이다.
         public const string BgCastle = "village.bg.castle";
         public const string BgChurch = "village.bg.church";
         public const string BgTavern = "village.bg.tavern";
@@ -133,7 +133,7 @@ namespace DBV.Unity
                 { VillageStockStone, new PlaceholderSpec(cube, new Color(0.7f, 0.72f, 0.76f), new Vector3(0.5f, 0.3f, 0.5f), 0.15f) },
             };
             AddVillageBackground(d);
-            // 지형과 배경을 담은 프리팹(docs/specs/village-terrain.md §4.1). 카탈로그에 없으면 VillageView가 데이터로 직접 만든다.
+            // 지형과 배경을 담은 프리팹(docs/specs/_archive/village-terrain.md §4.1). 카탈로그에 없으면 VillageView가 데이터로 직접 만든다.
             Box(d, VillageBackdropId, new Color(0.42f, 0.66f, 0.32f), 1f, 1f, 1f);
             return d;
         }

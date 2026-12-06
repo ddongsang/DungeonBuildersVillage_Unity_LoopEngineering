@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 마을 지형 (docs/specs/village-terrain.md §4.2). 좌표만으로 정해지는 순수 함수이고 무작위는 쓰지 않는다. 경계와 높이는 모두 [임시].
+    /// 마을 지형 (docs/specs/_archive/village-terrain.md §4.2). 좌표만으로 정해지는 순수 함수이고 무작위는 쓰지 않는다. 경계와 높이는 모두 [임시].
     /// 칸은 (col, row): x = HexWidth * col + (홀수 줄이면 1), z = RowDepth * row. 뾰족한 꼭짓점이 ±z 방향이다.
     /// </summary>
     public static class VillageTerrain

@@ -7,7 +7,7 @@ namespace DBV.EditorTools
 {
     /// <summary>
     /// 메뉴 DBV/Village/Build Backdrop Prefab: 지형과 배경 장식으로 VillageBackdrop.prefab을 만들고 카탈로그를 갱신한다
-    /// (docs/specs/village-terrain.md §4.1). 모델은 카탈로그의 것을 중첩 프리팹 연결을 유지한 채 놓는다.
+    /// (docs/specs/_archive/village-terrain.md §4.1). 모델은 카탈로그의 것을 중첩 프리팹 연결을 유지한 채 놓는다.
     /// 이미 있으면 사람이 확인해야 덮어쓴다. 배치모드에서는 덮어쓰지 않는다(손으로 고친 내용을 지키기 위해서다).
     /// </summary>
     public static class VillageBackdropMenu

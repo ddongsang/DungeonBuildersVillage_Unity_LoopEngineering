@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 3D 마을 (docs/specs/village-terrain.md §4.1). 배경 프리팹(없으면 VillageBackdrop이 데이터로)과 게임 건물을 만들고 이름표를 붙인다. 규칙과 상태는 없다.
+    /// 3D 마을 (docs/specs/_archive/village-terrain.md §4.1). 배경 프리팹(없으면 VillageBackdrop이 데이터로)과 게임 건물을 만들고 이름표를 붙인다. 규칙과 상태는 없다.
     /// 오브젝트는 parent 아래 "VillageWorld"에 모이므로 parent를 없애면 같이 없어진다.
     /// </summary>
     public sealed class VillageView

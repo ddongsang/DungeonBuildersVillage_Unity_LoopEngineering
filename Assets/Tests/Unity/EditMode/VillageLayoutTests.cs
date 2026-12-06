@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/village-terrain.md §6 불변식 1~5, 9, 10.</summary>
+    /// <summary>docs/specs/_archive/village-terrain.md §6 불변식 1~5, 9, 10.</summary>
     public class VillageLayoutTests
     {
         /// <summary>그려지는 타일 수 상한 [임시] (§7).</summary>
