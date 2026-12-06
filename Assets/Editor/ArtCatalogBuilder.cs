@@ -66,11 +66,11 @@ namespace DBV.EditorTools
             R("entity.block_reset", Dun + "pillar_decorated.fbx", 0.3f, 0f, 0f, 0f, true),
             R("entity.key_small", Dun + "key.fbx", 0.6f, 0f, 0f, 0f, false),
             R("entity.key_boss", Dun + "keyring.fbx", 0.6f, 0f, 0f, 0f, false),
-            R("marker.goal", "Assets/Art/KayKit/Village/flag_blue.fbx", 3f, 0f, 0f, 0.33f, true),
+            R("marker.goal", Vil + "flag_blue.fbx", 3f, 0f, 0f, 0.33f, true),
             R("player", Chr + "Adventurers/Knight.fbx", 0.35f, 0f, 0.06f, 0f, true),
             R("entity.enemy_basic", Chr + "Skeletons/Skeleton_Minion.fbx", 0.35f, 0f, 0.06f, 0f, true),
             R("entity.boss", Chr + "Skeletons/Skeleton_Warrior.fbx", 0.45f, 0f, 0.06f, 0f, true),
-            R("entity.item_bomb", "Assets/Art/KayKit/Village/barrel.fbx", 2f, 0f, 0f, 0f, true),
+            R("entity.item_bomb", Vil + "barrel.fbx", 2f, 0f, 0f, 0f, true),
             // 마을 (docs/specs/_archive/village-3d.md §4.3)
             R("village.ground", Vil + "hex_grass.fbx", 1f, 0f, 0f, 0f, true),
             R("village.lumber_yard", Vil + "building_lumbermill_blue.fbx", 1f, 0f, 0f, 0f, true),

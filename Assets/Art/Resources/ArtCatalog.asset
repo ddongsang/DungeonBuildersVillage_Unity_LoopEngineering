@@ -14,21 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: DBV.Unity::DBV.Unity.ArtCatalog
   _entries:
   - Id: tile.wall
-    Prefab: {fileID: 1295462230422698, guid: 9fb789cf5f3582f4c94bdd8d504cd805, type: 3}
-    Scale: {x: 1, y: 1, z: 1}
-    Offset: {x: 0, y: 0, z: 0}
+    Prefab: {fileID: 919132149155446097, guid: debed659be289c44abdb67b57fa4766e, type: 3}
+    Scale: {x: 0.5, y: 6.667, z: 0.5}
+    Offset: {x: 0, y: 0.667, z: 0}
     YawDegrees: 0
     PivotAtBase: 1
   - Id: tile.floor
-    Prefab: {fileID: 1324602744094098, guid: 1510f1f86a390dc49a62d3e55b9d24e9, type: 3}
-    Scale: {x: 1, y: 1, z: 1}
-    Offset: {x: 0, y: -0.5, z: 0}
+    Prefab: {fileID: 919132149155446097, guid: debed659be289c44abdb67b57fa4766e, type: 3}
+    Scale: {x: 0.5, y: 0.5, z: 0.5}
+    Offset: {x: 0, y: -0.025, z: 0}
     YawDegrees: 0
     PivotAtBase: 1
   - Id: tile.pit
-    Prefab: {fileID: 1745447707790088, guid: f3e523fbea572b94ebb4f807af161326, type: 3}
-    Scale: {x: 1, y: 1, z: 1}
-    Offset: {x: 0, y: -1.3, z: 0}
+    Prefab: {fileID: 919132149155446097, guid: fd3bf4f55f5975c4a8e26a178d8df644, type: 3}
+    Scale: {x: 0.25, y: 0.5, z: 0.5}
+    Offset: {x: 0, y: -0.325, z: 0}
     YawDegrees: 0
     PivotAtBase: 1
   - Id: entity.push_block
@@ -74,9 +74,9 @@ MonoBehaviour:
     YawDegrees: 0
     PivotAtBase: 0
   - Id: marker.goal
-    Prefab: {fileID: 1621770781084184, guid: aafb4a2cf7eaea648aa96c4759b38293, type: 3}
-    Scale: {x: 1, y: 1, z: 1}
-    Offset: {x: 0.25, y: 0, z: 0}
+    Prefab: {fileID: 919132149155446097, guid: e767e646ce61819468d17d261b98925a, type: 3}
+    Scale: {x: 3, y: 3, z: 3}
+    Offset: {x: 0, y: 0, z: 0.33}
     YawDegrees: 0
     PivotAtBase: 1
   - Id: player
@@ -98,8 +98,8 @@ MonoBehaviour:
     YawDegrees: 0
     PivotAtBase: 1
   - Id: entity.item_bomb
-    Prefab: {fileID: 1277699181497372, guid: e8af3eb65268e164dab3288939b29adb, type: 3}
-    Scale: {x: 0.4, y: 0.4, z: 0.4}
+    Prefab: {fileID: 919132149155446097, guid: f1b39157bfea2f64992ae2bcd3382a54, type: 3}
+    Scale: {x: 2, y: 2, z: 2}
     Offset: {x: 0, y: 0, z: 0}
     YawDegrees: 0
     PivotAtBase: 1
