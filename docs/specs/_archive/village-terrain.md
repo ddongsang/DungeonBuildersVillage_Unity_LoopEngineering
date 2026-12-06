@@ -75,7 +75,7 @@
 | 1 | Core 시험 유지 | `powershell -File scripts/test-core.ps1` | 실패 0, 837개 이상 |
 | 2 | EditMode 통과(§6 불변식 1~5, 9, 10) | `powershell -File scripts/test-unity.ps1` | 종료 코드 0, 실패 0 |
 | 3 | PlayMode 통과(§6 불변식 6~8, 11), 기존 `VillageUiTests` 기대값 변경 없음 | `powershell -File scripts/test-unity.ps1 -Platform PlayMode` | 종료 코드 0, 실패 0, total > 0 |
-| 4 | Core 변경 없음 | `git diff --stat ba52799 -- Assets/Scripts/Core` | 출력 없음 |
+| 4 | Core 변경 없음 | `git diff --stat 480a41d -- Assets/Scripts/Core` | 출력 없음 |
 | 5 | 모델이 LFS로 들어감 | `git lfs ls-files -I "Assets/Art/KayKit/Village/**"` | 반입한 fbx/png 전부 |
 
 바뀌는 기대값: `VillageWorldTests`의 직교 검사(→ 원근), `VillageLayoutTests`의 19칸 검사(→ 새 지형). 근거는 §3의 결정과 §4.2다. 커밋 본문에 적는다.
@@ -113,5 +113,5 @@
 Core 수정 없음. 시각 오브젝트는 `ArtManifest.Create`로만 만든다. 색은 `UiTheme`(월드 색은 `ArtManifest`/`WorldLabels`). 새 패키지 금지. URP 설정을 더 바꿔야 하면 고치지 말고 사람에게 묻는다.
 
 ## 10. 구현 상태와 `/goal`
-- 구현 커밋: `f3639b9` (2026-12-04). 완료 조건 1~5와 사람 점검 통과.
+- 구현 커밋: `22e1459` (2026-12-04). 완료 조건 1~5와 사람 점검 통과.
 - 대화 모드 전용이라 `/goal` 프롬프트는 두지 않는다.
