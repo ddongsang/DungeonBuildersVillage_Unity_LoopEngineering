@@ -64,3 +64,7 @@ docs                   기획, 명세, 결정 기록, 진행 상황
 ```
 
 문서 안내: [docs/README.md](docs/README.md)
+
+## 라이선스
+
+이 저장소는 포트폴리오 열람용입니다. 코드와 게임 디자인의 무단 복제·재사용은 허용하지 않습니다([LICENSE](LICENSE)). 서드파티 에셋의 라이선스는 [ASSET_LICENSES.md](ASSET_LICENSES.md)를 보세요.
