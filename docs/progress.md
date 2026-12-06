@@ -4,9 +4,10 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-남은 것: 루트 `LICENSE`, README 스크린샷, 마을 경제 연결, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
+포트폴리오 공개 준비를 거의 마쳤다(2026-12-06). 남은 것: README 스크린샷, 던전 새 모양의 Unity 육안 확인, 공개 전 GitHub 서버 잔여물 처리, 마을 경제 연결, 던전 확장 싱크 설계(보류), 허용 목록 무인 루프 검증.
 
 ## Recently done
+- 2026-12-06: 포트폴리오 공개 준비(대화 모드). 커밋 작성자·커미터를 noreply 주소로 통일했고, 재배포가 금지된 외부 에셋의 파일과 언급을 이력 전체에서 지워 던전 아트를 KayKit만 쓰게 했다(바닥/벽/구덩이/목표/폭탄 아이템, 값은 `[임시]`). 이력 재작성으로 커밋 해시가 바뀌어 문서의 해시를 교체했다. 루트 `README.md`와 열람용 `LICENSE`(모든 권리 보유, 출시 가능성 때문에 오픈소스 라이선스 없음)를 추가하고 `test-core.ps1` 안내 문구를 .NET 10으로 정정했다. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, 새 `clone`에서 이력 재검색 0건. 푸시는 사용자가 `--force-with-lease`로 했다.
 - 2026-12-04: 마을 지형과 배경(대화 모드, 명세 `docs/specs/_archive/village-terrain.md`). 계단식 육각 지형, 배경 마을, 원근 카메라, 그림자(URP 그림자 거리 100). 지형·배경은 `Assets/Art/Village/VillageBackdrop.prefab`(사람이 편집), 게임 건물·자원 더미·이름표는 코드. 아트에 KayKit Forest Nature(CC0) 추가. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, Core 변경 없음. 사람 점검: 잘 동작함(점검에서 단 아래 하늘색 틈을 고침).
 - 2026-12-03: 마을 3D 화면(대화 모드, 명세 `docs/specs/_archive/village-3d.md`). `VillageLayout`/`VillageView`로 육각 19칸, 벌목장, 채석장, 집, 꾸밈과 한/영 이름표, 고정 쿼터뷰 직교 카메라를 만들었다. 아트는 KayKit Medieval Hexagon(CC0, `decisions.md` 2026-12-03). 경제(`VillageModel`)는 연결하지 않았다. 검증: `test-core.ps1` 837/837, EditMode 1033/1033, PlayMode 116/116, Core 변경 없음. 사람 점검: 화면 문제없음(점검에서 건물 정면 회전과 이름표 높이를 고침).
 - 2026-12-02: M6.3 단계 ⑤ 문구 마무리(대화 모드). 플레이 HUD와 블록 리셋 안내를 `play.*` 키로 옮기고 `UiFonts` 글꼴, 크기 14를 적용했다. 에디터 상태 줄의 `SANDBOX`, 도구, 개체 이름도 키로 바꿨다(도구와 개체는 버튼 문구를 써서 영문 표시도 `GoalExit` → `Goal: Exit`처럼 바뀜). `EditorSandbox.Label` 삭제. 가드 시험 `UiLiteralTests` 추가(완료 조건 3, 패턴은 명세 §6). 검증: `test-core.ps1` 837/837, EditMode 1030/1030, PlayMode 112/112, 기존 기대값 변경 없음. 사람 점검: 화면 문제없음.
@@ -18,7 +19,7 @@
 - [ ] 반투명 미리보기(후속, 지금 미리보기는 불투명+빨간 틴트): KayKit 재질의 투명 설정이나 틴트 대체가 필요하다. 미리보기 구현 뒤에 따로 한다
 - [ ] 마을 경제 연결(별도 명세): `VillageModel`/원장, 건설·업그레이드·수령 UI, 레벨별 외형, 마을 저장, 에디터 샌드박스 원장 교체
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
-- [ ] 공개 전 남은 것: 루트 `LICENSE` 결정, README 스크린샷/GIF 자리 채우기
+- [ ] 공개 전 남은 것: README 스크린샷/GIF 자리 채우기, 던전 새 모양(바닥/벽/구덩이/목표/폭탄 아이템)을 Unity에서 육안 확인하고 `ArtCatalogBuilder.Table` 값 조정, 공개 전환 전에 GitHub 서버의 옛 커밋 캐시와 LFS 잔여물 처리(지원 요청이나 새 저장소). 그때까지 저장소는 비공개로 둔다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] 허용 목록 보강은 2026-11-27에 사용자가 적용함(`-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`). `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1`은 프롬프트 없이 통과(757/757)했으나 `defaultMode: auto`라 규칙 덕인지는 미확정. 첫 무인 루프에서 프롬프트가 안 뜨는지 확인하면 이 항목을 닫는다
 
@@ -33,6 +34,7 @@
 - `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
+- 이력 재작성(`filter-branch`) 팁: 문서만 치환할 땐 `--index-filter`로 하면 LFS 파일을 체크아웃하지 않아 빠르다(약 4분/150커밋). 문서의 옛 해시는 옛/새 이력을 같은 순서로 짝지어 바꾼다(커밋 수가 같을 때). 푸시는 `--force-with-lease=master:<옛 해시>` 형식으로 사용자가 직접 한다.
 - 마을 구조: 배경은 `VillageBackdrop.prefab`(카탈로그 ID `village.backdrop`, 프리팹이 기준), 게임 건물은 `VillageLayout.Game`. 지형 데이터(`VillageTerrain`)와 `Background` 표는 프리팹을 처음 만들 때와 프리팹이 없을 때만 쓴다. 메뉴 `DBV/Village/Build Backdrop Prefab`은 손 편집을 덮어쓴다. 타일 윗면 가장자리는 0.05 깎여 있다(`VillageTerrain.RimDrop`). 카메라 요 0, 건물 정면은 180도 근처.
 - 새 화면 문구를 리터럴로 쓰면 `UiLiteralTests`가 막는다. 줄 단위 검사라 변수나 삼항식에 숨긴 리터럴은 못 잡는다. 자원 표시(`W/S/G`)와 검사 오류 코드는 영문으로 남겨 두었다.
 - `scripts/test-unity.ps1`은 인자 없이 돌리면 **EditMode만** 실행한다. PlayMode는 `-Platform PlayMode`로 따로 돌리고, 결과 파일(`Logs/cli/unity-PlayMode-results.xml`)의 수정 시각이 방금인지 확인한다(2026-12-02에 낡은 파일을 읽고 잘못 보고한 적이 있다).
