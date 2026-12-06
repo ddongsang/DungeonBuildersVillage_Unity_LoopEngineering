@@ -68,7 +68,7 @@
 | 1 | Core 시험 유지 | `powershell -File scripts/test-core.ps1` | 실패 0, 837개 이상 |
 | 2 | EditMode 통과(§6 불변식 1~4 포함) | `powershell -File scripts/test-unity.ps1` | 종료 코드 0, 실패 0 |
 | 3 | PlayMode 통과(§6 불변식 5~7 포함), 기존 `VillageUiTests` 기대값 변경 없음 | `powershell -File scripts/test-unity.ps1 -Platform PlayMode` | 종료 코드 0, 실패 0, total > 0 |
-| 4 | Core 변경 없음 | `git diff --stat 1700dfd -- Assets/Scripts/Core` | 출력 없음 |
+| 4 | Core 변경 없음 | `git diff --stat 2a7a017 -- Assets/Scripts/Core` | 출력 없음 |
 | 5 | 모델이 LFS로 들어감 | `git lfs ls-files -I "Assets/Art/KayKit/Village/**"` | §4.5의 fbx/png 전부 |
 
 사람 점검: 마을 씬에서 지면·건물·꾸밈이 보이고, 모델이 겹치거나 뜨지 않으며, 버튼과 팝업이 정상이고, 한/영 전환 때 이름표가 바뀐다.
@@ -101,5 +101,5 @@
 Core 수정 없음. 시각 오브젝트는 `ArtManifest.Create`로만 만든다. 색과 글자 크기는 `UiTheme`(월드 색은 `ArtManifest`/`WorldLabels`). 화면 문구는 `UiText` 키. 새 패키지 금지.
 
 ## 10. 구현 상태와 `/goal`
-- 구현 커밋: `1496eee` (2026-12-03). 완료 조건 1~5와 사람 점검 통과.
+- 구현 커밋: `f51fe6c` (2026-12-03). 완료 조건 1~5와 사람 점검 통과.
 - 대화 모드 전용이라 `/goal` 프롬프트는 두지 않는다.
