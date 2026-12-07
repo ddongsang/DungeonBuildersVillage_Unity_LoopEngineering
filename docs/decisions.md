@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-07: 커서 미리보기 반투명은 디더 Shader Graph로, 미리보기에만 재질을 바꿔 끼운다
+**Context**: 에디터 커서 미리보기가 불투명이라 이미 놓인 엔티티와 구별하기 어려웠다(`docs/specs/preview-dither.md`).
+**Decision**: FantasyManager_Unity의 `SG_DitherFade`(Lit, Alpha Clip, Dither)를 가져와 사용자가 Shader Graph 창에서 `_BaseColor`를 더했다. 메뉴 `DBV/Art/Build Preview Materials`가 아틀라스별 디더 재질을 만들고, 미리보기를 만들 때만 같은 텍스처의 디더 재질로 바꿔 끼운다(`ArtManifest.ApplyPreviewLook`).
+**Alternatives considered**: 손으로 쓴 HLSL 셰이더(Unlit이면 주변 모델과 음영이 어긋나고, Lit이면 URP 조명 코드까지 써야 해서 길어짐).
+**Why this**: 불투명 셰이더라 그리는 순서나 깊이 문제가 없고, FM과 구조가 같으며, 사용자 작업은 약 3분이다.
+**Trade-offs accepted**: 점 무늬가 보인다. 진하기 `PreviewFade` 0.6은 [임시]다.
+
 ## 2026-12-04: 마을 배경은 프리팹, 게임 건물은 코드로 만든다
 **Context**: 마을을 전부 코드로 만들면 Play 전에는 보이지 않고 손으로 꾸밀 수 없었다.
 **Decision**: 지형과 배경은 에디터 메뉴로 만든 `VillageBackdrop.prefab`을 사람이 고친다. 게임 건물, 자원 더미, 이름표는 코드가 만든다.
