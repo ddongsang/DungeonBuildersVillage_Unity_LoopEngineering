@@ -4,10 +4,10 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-반투명 커서 미리보기(디더)를 마쳤다(2026-12-07). 다음 후보는 마을 경제 연결(별도 명세)이고, 월드 이름표 가독성은 선택 과제다. 던전 확장 싱크 설계는 보류, 허용 목록 무인 루프 검증은 남아 있다.
+반투명 커서 미리보기(디더)를 마쳤다(2026-12-07, 명세는 `_archive`로 보관). 다음 후보는 마을 경제 연결(별도 명세)이고, 월드 이름표 가독성은 선택 과제다. 던전 확장 싱크 설계는 보류, 허용 목록 무인 루프 검증은 남아 있다.
 
 ## Recently done
-- 2026-12-07: 반투명 커서 미리보기(대화 모드, 명세 `docs/specs/preview-dither.md`). FM의 `SG_DitherFade`를 가져와 사용자가 Shader Graph 창에서 `_BaseColor`를 더했다. 메뉴 `DBV/Art/Build Preview Materials`가 아틀라스별 디더 재질 4개(dungeon/skeleton/hexagon/plain)를 만들어 `ArtCatalog`에 등록하고, 미리보기를 만들 때만 `ArtManifest.ApplyPreviewLook`이 같은 텍스처의 디더 재질로 바꿔 끼우고 그림자를 끈다(빨간 틴트 유지). 진하기 `ArtCatalog.PreviewFade` 0.6 `[임시]`(0.4는 너무 옅음). 검증: `test-core.ps1` 837/837, EditMode 1044/1044, PlayMode 118/118. 사람 점검 확인(그림자는 시험 P1로 확인).
+- 2026-12-07: 반투명 커서 미리보기(대화 모드, 명세 `docs/specs/_archive/preview-dither.md`). FM의 `SG_DitherFade`를 가져와 사용자가 Shader Graph 창에서 `_BaseColor`를 더했다. 메뉴 `DBV/Art/Build Preview Materials`가 아틀라스별 디더 재질 4개(dungeon/skeleton/hexagon/plain)를 만들어 `ArtCatalog`에 등록하고, 미리보기를 만들 때만 `ArtManifest.ApplyPreviewLook`이 같은 텍스처의 디더 재질로 바꿔 끼우고 그림자를 끈다(빨간 틴트 유지). 진하기 `ArtCatalog.PreviewFade` 0.6 `[임시]`(0.4는 너무 옅음). 검증: `test-core.ps1` 837/837, EditMode 1044/1044, PlayMode 118/118. 사람 점검 확인(그림자는 시험 P1로 확인).
 - 2026-12-06: 포트폴리오 공개 준비(대화 모드). 커밋 작성자·커미터를 noreply 주소로 통일했고, 재배포가 금지된 외부 에셋의 파일과 언급을 이력 전체에서 지워 던전 아트를 KayKit만 쓰게 했다(바닥/벽/구덩이/목표/폭탄 아이템, 값은 `[임시]`). 이력 재작성으로 커밋 해시가 바뀌어 문서의 해시를 교체했다. 루트 `README.md`와 열람용 `LICENSE`(모든 권리 보유, 출시 가능성 때문에 오픈소스 라이선스 없음)를 추가하고 `test-core.ps1` 안내 문구를 .NET 10으로 정정했다. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, 새 `clone`에서 이력 재검색 0건. 푸시는 사용자가 `--force-with-lease`로 했다.
 - 2026-12-04: 마을 지형과 배경(대화 모드, 명세 `docs/specs/_archive/village-terrain.md`). 계단식 육각 지형, 배경 마을, 원근 카메라, 그림자(URP 그림자 거리 100). 지형·배경은 `Assets/Art/Village/VillageBackdrop.prefab`(사람이 편집), 게임 건물·자원 더미·이름표는 코드. 아트에 KayKit Forest Nature(CC0) 추가. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, Core 변경 없음. 사람 점검: 잘 동작함(점검에서 단 아래 하늘색 틈을 고침).
 - 2026-12-03: 마을 3D 화면(대화 모드, 명세 `docs/specs/_archive/village-3d.md`). `VillageLayout`/`VillageView`로 육각 19칸, 벌목장, 채석장, 집, 꾸밈과 한/영 이름표, 고정 쿼터뷰 직교 카메라를 만들었다. 아트는 KayKit Medieval Hexagon(CC0, `decisions.md` 2026-12-03). 경제(`VillageModel`)는 연결하지 않았다. 검증: `test-core.ps1` 837/837, EditMode 1033/1033, PlayMode 116/116, Core 변경 없음. 사람 점검: 화면 문제없음(점검에서 건물 정면 회전과 이름표 높이를 고침).

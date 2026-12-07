@@ -310,7 +310,7 @@ namespace DBV.Unity
                     ArtManifest.AddYaw(_preview, facing.Value);
                 }
 
-                ArtManifest.ApplyPreviewLook(_preview); // 점 무늬 반투명(docs/specs/preview-dither.md §4.5). 틴트보다 먼저.
+                ArtManifest.ApplyPreviewLook(_preview); // 점 무늬 반투명(docs/specs/_archive/preview-dither.md §4.5). 틴트보다 먼저.
                 if (blocked)
                 {
                     ArtManifest.MultiplyColor(_preview, BlockedPreviewTint);

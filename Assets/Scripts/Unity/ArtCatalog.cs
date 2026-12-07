@@ -31,7 +31,7 @@ namespace DBV.Unity
             public bool PivotAtBase = true;
         }
 
-        /// <summary>미리보기 디더 재질의 진하기(_Fade) [임시]. 메뉴 DBV/Art/Build Preview Materials가 재질에 넣는다(docs/specs/preview-dither.md §7).</summary>
+        /// <summary>미리보기 디더 재질의 진하기(_Fade) [임시]. 메뉴 DBV/Art/Build Preview Materials가 재질에 넣는다(docs/specs/_archive/preview-dither.md §7).</summary>
         public const float PreviewFade = 0.6f;
 
         /// <summary>미리보기 디더 재질의 셰이더 이름(Assets/Art/Shaders/SG_DitherFade.shadergraph).</summary>
@@ -41,7 +41,7 @@ namespace DBV.Unity
 
         [SerializeField] private List<Entry> _entries = new List<Entry>();
 
-        /// <summary>미리보기 디더 재질(아틀라스마다 하나, 텍스처 없는 것 하나). docs/specs/preview-dither.md §4.4.</summary>
+        /// <summary>미리보기 디더 재질(아틀라스마다 하나, 텍스처 없는 것 하나). docs/specs/_archive/preview-dither.md §4.4.</summary>
         [SerializeField] private List<Material> _previewMaterials = new List<Material>();
 
         public IReadOnlyList<Entry> Entries

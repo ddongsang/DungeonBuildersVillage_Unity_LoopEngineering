@@ -191,7 +191,7 @@ namespace DBV.Unity.EditTests
         [Test]
         public void ApplyPreviewLook_SwapsToThePreviewMaterialOfTheSameTexture_AndTurnsOffShadows()
         {
-            // docs/specs/preview-dither.md §4.5
+            // docs/specs/_archive/preview-dither.md §4.5
             Texture2D atlas = TestTexture("atlas");
             Material original = LitMaterial(atlas);
             original.SetColor("_BaseColor", Color.yellow);

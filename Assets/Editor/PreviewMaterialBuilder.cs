@@ -7,7 +7,7 @@ namespace DBV.EditorTools
 {
     /// <summary>
     /// 메뉴 DBV/Art/Build Preview Materials: 커서 미리보기용 디더 재질을 아틀라스마다 하나씩(텍스처 없는 것 하나 포함) 만들고
-    /// ArtCatalog.asset의 미리보기 재질 목록을 채운다(docs/specs/preview-dither.md §4.3). 재질 YAML을 직접 쓰지 않기 위한 도구다.
+    /// ArtCatalog.asset의 미리보기 재질 목록을 채운다(docs/specs/_archive/preview-dither.md §4.3). 재질 YAML을 직접 쓰지 않기 위한 도구다.
     /// 다시 실행하면 같은 경로의 재질을 갱신한다. 엔티티 목록에 새 아틀라스가 생기면 Table에 행을 더한다(시험이 막는다).
     /// </summary>
     public static class PreviewMaterialBuilder

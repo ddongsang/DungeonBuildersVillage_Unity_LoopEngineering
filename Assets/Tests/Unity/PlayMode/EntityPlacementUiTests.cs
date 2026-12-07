@@ -272,7 +272,7 @@ namespace DBV.Unity.PlayTests
         [UnityTest]
         public IEnumerator Preview_IsDithered_RedWhenBlocked_AndPlacedEntitiesKeepTheirMaterials()
         {
-            // docs/specs/preview-dither.md §6 P1~P3
+            // docs/specs/_archive/preview-dither.md §6 P1~P3
             var pointer = new FakePointer();
             EditorBootstrap b = Boot(pointer);
             yield return null;

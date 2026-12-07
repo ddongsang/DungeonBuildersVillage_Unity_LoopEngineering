@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DBV.Unity.EditTests
 {
     /// <summary>
-    /// docs/specs/preview-dither.md §6 E1~E3: 실제 셰이더와 카탈로그의 미리보기 재질. 재질은 메뉴 DBV/Art/Build Preview Materials가 만든다
+    /// docs/specs/_archive/preview-dither.md §6 E1~E3: 실제 셰이더와 카탈로그의 미리보기 재질. 재질은 메뉴 DBV/Art/Build Preview Materials가 만든다
     /// (메뉴를 실행하지 않았거나 새 아틀라스가 빠지면 실패한다).
     /// </summary>
     public class PreviewMaterialTests
