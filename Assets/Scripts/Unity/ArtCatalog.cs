@@ -31,11 +31,57 @@ namespace DBV.Unity
             public bool PivotAtBase = true;
         }
 
+        /// <summary>미리보기 디더 재질의 진하기(_Fade) [임시]. 메뉴 DBV/Art/Build Preview Materials가 재질에 넣는다(docs/specs/preview-dither.md §7).</summary>
+        public const float PreviewFade = 0.6f;
+
+        /// <summary>미리보기 디더 재질의 셰이더 이름(Assets/Art/Shaders/SG_DitherFade.shadergraph).</summary>
+        public const string PreviewShaderName = "Shader Graphs/SG_DitherFade";
+
+        private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+
         [SerializeField] private List<Entry> _entries = new List<Entry>();
+
+        /// <summary>미리보기 디더 재질(아틀라스마다 하나, 텍스처 없는 것 하나). docs/specs/preview-dither.md §4.4.</summary>
+        [SerializeField] private List<Material> _previewMaterials = new List<Material>();
 
         public IReadOnlyList<Entry> Entries
         {
             get { return _entries; }
+        }
+
+        public IReadOnlyList<Material> PreviewMaterials
+        {
+            get { return _previewMaterials; }
+        }
+
+        /// <summary>
+        /// 원래 재질의 _BaseMap과 같은 텍스처를 쓰는 미리보기 재질을 찾는다. baseMap이 null이면 텍스처 없는 미리보기 재질.
+        /// </summary>
+        public bool TryGetPreviewMaterial(Texture baseMap, out Material material)
+        {
+            foreach (Material m in _previewMaterials)
+            {
+                if (m == null || !m.HasProperty(BaseMapId))
+                {
+                    continue;
+                }
+
+                Texture t = m.GetTexture(BaseMapId);
+                if (baseMap == null ? t == null : t == baseMap)
+                {
+                    material = m;
+                    return true;
+                }
+            }
+
+            material = null;
+            return false;
+        }
+
+        /// <summary>미리보기 재질 목록을 통째로 바꾼다(Editor 메뉴와 시험이 쓴다).</summary>
+        public void SetPreviewMaterials(IEnumerable<Material> materials)
+        {
+            _previewMaterials = new List<Material>(materials);
         }
 
         /// <summary>프리팹이 들어 있는 항목만 돌려준다. 프리팹이 비어 있으면 false(플레이스홀더로 돌아가게).</summary>

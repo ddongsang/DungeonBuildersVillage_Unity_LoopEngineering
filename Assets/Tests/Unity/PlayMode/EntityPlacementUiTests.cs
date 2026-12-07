@@ -253,6 +253,87 @@ namespace DBV.Unity.PlayTests
             Assert.IsFalse(b.View.PreviewVisible);
         }
 
+        private static void AssertDitherPreview(EditorBootstrap b)
+        {
+            GameObject preview = b.View.PreviewObject;
+            Assert.IsNotNull(preview);
+            Renderer[] renderers = preview.GetComponentsInChildren<Renderer>(true);
+            Assert.IsNotEmpty(renderers);
+            foreach (Renderer r in renderers)
+            {
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, r.shadowCastingMode, r.name);
+                foreach (Material m in r.sharedMaterials)
+                {
+                    Assert.AreEqual(ArtCatalog.PreviewShaderName, m.shader.name, r.name);
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Preview_IsDithered_RedWhenBlocked_AndPlacedEntitiesKeepTheirMaterials()
+        {
+            // docs/specs/preview-dither.md §6 P1~P3
+            var pointer = new FakePointer();
+            EditorBootstrap b = Boot(pointer);
+            yield return null;
+            if (NoViewport(b))
+            {
+                Assert.Ignore("no viewport in this environment (batch mode without graphics)");
+            }
+
+            int baseColor = Shader.PropertyToID("_BaseColor");
+            ArtCatalog.Entry keyEntry;
+            Assert.IsTrue(ArtManifest.Catalog.TryGet("entity.key_small", out keyEntry));
+            Material keyMaterial = keyEntry.Prefab.GetComponentInChildren<Renderer>(true).sharedMaterial;
+            Shader keyShader = keyMaterial.shader;
+            Color keyColor = keyMaterial.GetColor(baseColor);
+
+            // P1: 모델 미리보기와 플레이스홀더 미리보기(스위치) 모두 디더, 그림자 없음
+            b.SelectTool(new ToolSelection(ToolKind.Entity, EntityType.KeySmall));
+            Hover(b, pointer, 5, 3);
+            AssertDitherPreview(b);
+            b.SelectTool(new ToolSelection(ToolKind.Entity, EntityType.Switch));
+            Hover(b, pointer, 6, 3);
+            AssertDitherPreview(b);
+
+            // P2: 놓을 수 없는 칸은 원래 색 x 빨간 틴트
+            Assert.IsTrue(b.Editor.PlaceEntity("r1", EntityType.KeyBoss, 3, 3).Ok);
+            b.SelectTool(new ToolSelection(ToolKind.Entity, EntityType.KeySmall));
+            Hover(b, pointer, 3, 3);
+            Assert.IsTrue(b.View.PreviewBlocked);
+            AssertDitherPreview(b);
+            var block = new MaterialPropertyBlock();
+            b.View.PreviewObject.GetComponentInChildren<Renderer>(true).GetPropertyBlock(block);
+            Color tinted = block.GetColor(baseColor);
+            Color tint = UiTheme.PreviewBlocked;
+            Assert.AreEqual(keyColor.r * tint.r, tinted.r, 1e-3f);
+            Assert.AreEqual(keyColor.g * tint.g, tinted.g, 1e-3f);
+            Assert.AreEqual(keyColor.b * tint.b, tinted.b, 1e-3f);
+
+            // P3: 놓인 엔티티는 디더 재질이 아니고 재질 에셋은 그대로
+            Assert.IsTrue(b.ClickCell(6, 3).Ok);
+            yield return null; // 다시 만들 때 지운 옛 미리보기는 Destroy라 프레임 끝에 사라진다
+            GameObject previewObject = b.View.PreviewObject;
+            foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (previewObject != null && r.transform.IsChildOf(previewObject.transform))
+                {
+                    continue;
+                }
+
+                foreach (Material m in r.sharedMaterials)
+                {
+                    if (m != null)
+                    {
+                        Assert.AreNotEqual(ArtCatalog.PreviewShaderName, m.shader.name, r.name + " is not a preview");
+                    }
+                }
+            }
+
+            Assert.AreSame(keyShader, keyMaterial.shader, "the model material asset keeps its shader");
+            Assert.AreEqual(keyColor, keyMaterial.GetColor(baseColor), "the model material asset keeps its color");
+        }
+
         [UnityTest]
         public IEnumerator RKey_RotatesThePlacementFacing_BeforePlacing_AndTheDoorIsPlacedThatWay()
         {

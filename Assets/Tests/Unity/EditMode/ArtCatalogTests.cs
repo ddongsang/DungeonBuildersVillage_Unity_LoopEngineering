@@ -167,6 +167,98 @@ namespace DBV.Unity.EditTests
             Assert.AreEqual(c0.r * 0.5f, c1.r, 1e-4f);
         }
 
+        private Material LitMaterial(Texture baseMap)
+        {
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null)
+            {
+                Assert.Ignore("URP Lit shader not available in this run");
+            }
+
+            var m = new Material(lit);
+            m.SetTexture("_BaseMap", baseMap);
+            _made.Add(m);
+            return m;
+        }
+
+        private Texture2D TestTexture(string name)
+        {
+            var t = new Texture2D(2, 2) { name = name };
+            _made.Add(t);
+            return t;
+        }
+
+        [Test]
+        public void ApplyPreviewLook_SwapsToThePreviewMaterialOfTheSameTexture_AndTurnsOffShadows()
+        {
+            // docs/specs/preview-dither.md §4.5
+            Texture2D atlas = TestTexture("atlas");
+            Material original = LitMaterial(atlas);
+            original.SetColor("_BaseColor", Color.yellow);
+            Material previewAtlas = LitMaterial(atlas);
+            Material previewPlain = LitMaterial(null);
+            GameObject model = MakeModel("withAtlas");
+            model.GetComponent<Renderer>().sharedMaterial = original;
+            ArtCatalog catalog = Catalog(new ArtCatalog.Entry { Id = "entity.key_small", Prefab = model });
+            catalog.SetPreviewMaterials(new[] { previewPlain, previewAtlas });
+
+            GameObject go = ArtManifest.Create("entity.key_small", "p", _parent.transform, Vector3.zero);
+            _made.Add(go);
+            ArtManifest.ApplyPreviewLook(go);
+
+            Renderer r = go.GetComponent<Renderer>();
+            Assert.AreSame(previewAtlas, r.sharedMaterial);
+            Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, r.shadowCastingMode);
+            var block = new MaterialPropertyBlock();
+            r.GetPropertyBlock(block);
+            Assert.AreEqual(Color.yellow, block.GetColor(Shader.PropertyToID("_BaseColor")), "the original color moves to the block");
+            Assert.AreSame(original, model.GetComponent<Renderer>().sharedMaterial, "the source renderer keeps its material");
+            Assert.AreEqual(Color.yellow, original.GetColor("_BaseColor"), "the material asset is not written");
+        }
+
+        [Test]
+        public void ApplyPreviewLook_NoTextureUsesThePlainMaterial_AndAnUnknownTextureIsLeftAsIs()
+        {
+            Material previewPlain = LitMaterial(null);
+            Material noTexture = LitMaterial(null);
+            Material otherAtlas = LitMaterial(TestTexture("other"));
+            GameObject plain = MakeModel("plain");
+            plain.GetComponent<Renderer>().sharedMaterial = noTexture;
+            GameObject other = MakeModel("other");
+            other.GetComponent<Renderer>().sharedMaterial = otherAtlas;
+            ArtCatalog catalog = Catalog(
+                new ArtCatalog.Entry { Id = "entity.key_small", Prefab = plain },
+                new ArtCatalog.Entry { Id = "entity.key_boss", Prefab = other });
+            catalog.SetPreviewMaterials(new[] { previewPlain });
+
+            GameObject a = ArtManifest.Create("entity.key_small", "a", _parent.transform, Vector3.zero);
+            GameObject b = ArtManifest.Create("entity.key_boss", "b", _parent.transform, Vector3.zero);
+            _made.Add(a);
+            _made.Add(b);
+            ArtManifest.ApplyPreviewLook(a);
+            ArtManifest.ApplyPreviewLook(b);
+
+            Assert.AreSame(previewPlain, a.GetComponent<Renderer>().sharedMaterial);
+            Assert.AreSame(otherAtlas, b.GetComponent<Renderer>().sharedMaterial, "no matching preview material: unchanged");
+        }
+
+        [Test]
+        public void ApplyPreviewLook_WithoutPreviewMaterials_ChangesNothing()
+        {
+            Material original = LitMaterial(null);
+            GameObject model = MakeModel("m");
+            model.GetComponent<Renderer>().sharedMaterial = original;
+            Catalog(new ArtCatalog.Entry { Id = "entity.key_small", Prefab = model });
+
+            GameObject go = ArtManifest.Create("entity.key_small", "p", _parent.transform, Vector3.zero);
+            _made.Add(go);
+            UnityEngine.Rendering.ShadowCastingMode shadows = go.GetComponent<Renderer>().shadowCastingMode;
+            ArtManifest.ApplyPreviewLook(go);
+
+            Assert.AreSame(original, go.GetComponent<Renderer>().sharedMaterial);
+            Assert.AreEqual(shadows, go.GetComponent<Renderer>().shadowCastingMode);
+        }
+
         [Test]
         public void PanelYaw_FollowsTheWallsAroundTheCell()
         {

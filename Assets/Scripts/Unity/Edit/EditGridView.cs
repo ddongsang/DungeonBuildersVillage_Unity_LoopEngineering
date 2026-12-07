@@ -275,11 +275,11 @@ namespace DBV.Unity
             get { return _selected != null && _selected.activeSelf; }
         }
 
-        /// <summary>놓을 수 없는 칸의 미리보기에 곱하는 색(불투명 모델에 입히는 빨간 틴트, docs/specs/entity-placement.md §4.7).</summary>
+        /// <summary>놓을 수 없는 칸의 미리보기에 곱하는 색(빨간 틴트, docs/specs/entity-placement.md §4.7).</summary>
         public static readonly Color BlockedPreviewTint = UiTheme.PreviewBlocked;
 
         /// <summary>
-        /// 커서 칸에 놓일 엔티티의 미리보기(불투명). 칸/종류/방향/틴트가 같으면 위치만 옮기고, 종류/방향/틴트가 바뀔 때만 다시 만든다.
+        /// 커서 칸에 놓일 엔티티의 미리보기(점 무늬 반투명, 디더 재질이 없으면 불투명). 칸/종류/방향/틴트가 같으면 위치만 옮기고, 종류/방향/틴트가 바뀔 때만 다시 만든다.
         /// visible이 거짓이거나 칸을 알 수 없으면 숨긴다.
         /// </summary>
         public void SetPreview(bool visible, string roomId, int x, int y, EntityType type, int? facing, bool blocked)
@@ -310,6 +310,7 @@ namespace DBV.Unity
                     ArtManifest.AddYaw(_preview, facing.Value);
                 }
 
+                ArtManifest.ApplyPreviewLook(_preview); // 점 무늬 반투명(docs/specs/preview-dither.md §4.5). 틴트보다 먼저.
                 if (blocked)
                 {
                     ArtManifest.MultiplyColor(_preview, BlockedPreviewTint);
@@ -339,6 +340,12 @@ namespace DBV.Unity
         public bool PreviewBlocked
         {
             get { return _preview != null && _previewKey != null && _previewKey.EndsWith("|True", StringComparison.Ordinal); }
+        }
+
+        /// <summary>지금 미리보기 오브젝트(없으면 null, 테스트용).</summary>
+        public GameObject PreviewObject
+        {
+            get { return _preview; }
         }
 
         public string PreviewKey

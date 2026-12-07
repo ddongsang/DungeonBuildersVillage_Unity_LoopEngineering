@@ -395,6 +395,64 @@ namespace DBV.Unity
             }
         }
 
+        private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+        private static bool _warnedPreviewMaterial;
+
+        /// <summary>
+        /// 커서 미리보기 모양(docs/specs/preview-dither.md §4.5): 모든 렌더러의 재질 칸을 같은 텍스처의 디더 재질로 바꾸고 그림자를 끈다.
+        /// 원래 재질의 _BaseColor는 속성 블록으로 옮겨 색을 유지한다. 재질 에셋은 읽기만 한다. 대응하는 디더 재질이 없는 칸은
+        /// 그대로 두고 경고를 한 번 남긴다. 카탈로그나 디더 재질이 없으면 아무것도 하지 않는다(불투명 미리보기).
+        /// 틴트(MultiplyColor)보다 먼저 부른다.
+        /// </summary>
+        public static void ApplyPreviewLook(GameObject go)
+        {
+            ArtCatalog catalog = Catalog;
+            if (catalog == null || catalog.PreviewMaterials.Count == 0)
+            {
+                return;
+            }
+
+            foreach (Renderer renderer in go.GetComponentsInChildren<Renderer>(true))
+            {
+                Material[] slots = renderer.sharedMaterials;
+                if (slots.Length == 0)
+                {
+                    continue;
+                }
+
+                var block = new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(block);
+                Material first = slots[0];
+                if (!block.HasColor(BaseColorId) && first != null && first.HasProperty(BaseColorId))
+                {
+                    Color c = first.GetColor(BaseColorId);
+                    block.SetColor(BaseColorId, c);
+                    block.SetColor(ColorId, c);
+                    renderer.SetPropertyBlock(block);
+                }
+
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    Material original = slots[i];
+                    Texture baseMap = original != null && original.HasProperty(BaseMapId) ? original.GetTexture(BaseMapId) : null;
+                    Material preview;
+                    if (catalog.TryGetPreviewMaterial(baseMap, out preview))
+                    {
+                        slots[i] = preview;
+                    }
+                    else if (!_warnedPreviewMaterial)
+                    {
+                        _warnedPreviewMaterial = true;
+                        Debug.LogWarning("DBV: no preview material for texture '" + (baseMap != null ? baseMap.name : "none") + "' on " + go.name +
+                                         " (run DBV/Art/Build Preview Materials, docs/specs/preview-dither.md §4.3)");
+                    }
+                }
+
+                renderer.sharedMaterials = slots;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
         /// <summary>
         /// ID의 플레이스홀더를 parent 아래 basePos(바닥 기준 위치)에 만든다. 콜라이더는 쓰지 않으므로 제거한다.
         /// heightOverride가 양수이면 높이를 그 값으로 바꾼다(벽 높이 조절용).

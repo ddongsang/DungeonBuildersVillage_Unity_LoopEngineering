@@ -343,3 +343,8 @@ MonoBehaviour:
     Offset: {x: 0, y: 0, z: 0}
     YawDegrees: 0
     PivotAtBase: 1
+  _previewMaterials:
+  - {fileID: 2100000, guid: 5353f65ad4d320c4cb4092a7122db668, type: 2}
+  - {fileID: 2100000, guid: 02eab0ac0b012d64884892895a4bacf4, type: 2}
+  - {fileID: 2100000, guid: e3d75376792a7184ba6413399f43f077, type: 2}
+  - {fileID: 2100000, guid: 501e6db7fc328c54e9acd4104709044c, type: 2}
