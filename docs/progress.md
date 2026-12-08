@@ -4,19 +4,22 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-반투명 커서 미리보기(디더)를 마쳤다(2026-12-07, 명세는 `_archive`로 보관). 다음 후보는 마을 경제 연결(별도 명세)이고, 월드 이름표 가독성은 선택 과제다. 던전 확장 싱크 설계는 보류, 허용 목록 무인 루프 검증은 남아 있다.
+마을 경제 연결(명세 `docs/specs/village-economy.md`) ① Core를 마쳤다(2026-12-08). 다음은 ② 마을 화면(저장소, 자원 표시줄, 수령, 건물 패널, 미건설 외형)이다.
 
 ## Recently done
+- 2026-12-08: 마을 경제 연결 ① Core(대화 모드, 명세 `docs/specs/village-economy.md`, Q1~Q4 권장안 승인). `VillageModel.PendingProduction`(부수 효과 없음, `Collect`와 같은 `Compute`를 씀), `Snapshot`/`Restore`(범위 밖이면 `ArgumentException`), `VillageSnapshot`, `VillageSave.Write/TryRead`(schemaVersion 1, 오류 `Malformed`/`UnsupportedVersion`/`OutOfRange`/`BadTime`, 모르는 필드 무시 `[임시]`). 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 868/868, EditMode 1075/1075, 순수성과 Village→Dungeon 점검 0건.
 - 2026-12-07: 반투명 커서 미리보기(대화 모드, 명세 `docs/specs/_archive/preview-dither.md`). FM의 `SG_DitherFade`를 가져와 사용자가 Shader Graph 창에서 `_BaseColor`를 더했다. 메뉴 `DBV/Art/Build Preview Materials`가 아틀라스별 디더 재질 4개(dungeon/skeleton/hexagon/plain)를 만들어 `ArtCatalog`에 등록하고, 미리보기를 만들 때만 `ArtManifest.ApplyPreviewLook`이 같은 텍스처의 디더 재질로 바꿔 끼우고 그림자를 끈다(빨간 틴트 유지). 진하기 `ArtCatalog.PreviewFade` 0.6 `[임시]`(0.4는 너무 옅음). 검증: `test-core.ps1` 837/837, EditMode 1044/1044, PlayMode 118/118. 사람 점검 확인(그림자는 시험 P1로 확인).
 - 2026-12-06: 포트폴리오 공개 준비(대화 모드). 커밋 작성자·커미터를 noreply 주소로 통일했고, 재배포가 금지된 외부 에셋의 파일과 언급을 이력 전체에서 지워 던전 아트를 KayKit만 쓰게 했다(바닥/벽/구덩이/목표/폭탄 아이템, 값은 `[임시]`). 이력 재작성으로 커밋 해시가 바뀌어 문서의 해시를 교체했다. 루트 `README.md`와 열람용 `LICENSE`(모든 권리 보유, 출시 가능성 때문에 오픈소스 라이선스 없음)를 추가하고 `test-core.ps1` 안내 문구를 .NET 10으로 정정했다. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, 새 `clone`에서 이력 재검색 0건. 푸시는 사용자가 `--force-with-lease`로 했다.
 - 2026-12-04: 마을 지형과 배경(대화 모드, 명세 `docs/specs/_archive/village-terrain.md`). 계단식 육각 지형, 배경 마을, 원근 카메라, 그림자(URP 그림자 거리 100). 지형·배경은 `Assets/Art/Village/VillageBackdrop.prefab`(사람이 편집), 게임 건물·자원 더미·이름표는 코드. 아트에 KayKit Forest Nature(CC0) 추가. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, Core 변경 없음. 사람 점검: 잘 동작함(점검에서 단 아래 하늘색 틈을 고침).
 - 2026-12-03: 마을 3D 화면(대화 모드, 명세 `docs/specs/_archive/village-3d.md`). `VillageLayout`/`VillageView`로 육각 19칸, 벌목장, 채석장, 집, 꾸밈과 한/영 이름표, 고정 쿼터뷰 직교 카메라를 만들었다. 아트는 KayKit Medieval Hexagon(CC0, `decisions.md` 2026-12-03). 경제(`VillageModel`)는 연결하지 않았다. 검증: `test-core.ps1` 837/837, EditMode 1033/1033, PlayMode 116/116, Core 변경 없음. 사람 점검: 화면 문제없음(점검에서 건물 정면 회전과 이름표 높이를 고침).
 - 2026-12-02: M6.3 단계 ⑤ 문구 마무리(대화 모드). 플레이 HUD와 블록 리셋 안내를 `play.*` 키로 옮기고 `UiFonts` 글꼴, 크기 14를 적용했다. 에디터 상태 줄의 `SANDBOX`, 도구, 개체 이름도 키로 바꿨다(도구와 개체는 버튼 문구를 써서 영문 표시도 `GoalExit` → `Goal: Exit`처럼 바뀜). `EditorSandbox.Label` 삭제. 가드 시험 `UiLiteralTests` 추가(완료 조건 3, 패턴은 명세 §6). 검증: `test-core.ps1` 837/837, EditMode 1030/1030, PlayMode 112/112, 기존 기대값 변경 없음. 사람 점검: 화면 문제없음.
 - 2026-12-02: 엔티티 놓기 방식과 커서 미리보기(대화 모드, 명세 `docs/specs/entity-placement.md`). 엔티티는 한 번 놓으면 `Select` 도구로 돌아간다(`RepeatPlacement`가 꺼져 있고 Ctrl 클릭이 아닐 때). `연속` 버튼과 Ctrl 키 누름(토글)으로 연속 놓기를 켠다. Esc/우클릭은 한 단계씩 처리한다(대기 중 취소 → `Select`로 복귀 → 선택 해제). Core: `CheckPlaceEntity`(검사 한 곳), `PlaceEntity(..., int? facing)`, `PlacementFacing`/`RotatePlacement`. Unity: 커서 미리보기는 불투명이고 놓을 수 없는 칸은 빨간 틴트(`UiTheme.PreviewBlocked`, 재질 에셋은 건드리지 않음)이며, `R`은 놓기 도구에서 놓을 방향을, 그 밖에서는 선택한 엔티티를 돌린다. 기존 Core 시험 2개는 연속 놓기를 전제해서 `RepeatPlacement = true`를 넣었다(의도는 그대로, 명세 §9 설계 변경). 검증: `test-core.ps1` 837/837, EditMode 1017/1017, PlayMode 111/111. 사람 점검: 에디터 확인함. 점검에서 Ctrl 동작을 '누르는 동안만'에서 '누를 때마다 토글'로 바꿨다.
-- 2026-12-02: 엔티티 방향(`facing`) ①~③(대화 모드, 명세 `docs/specs/entity-facing.md`). 스키마: 엔티티 선택 필드 `facing`(0/90/180/270, 문/스위치 문/폭탄 벽만), 생략 = 옛 파일용 자동 규칙(`EntityFacing.Auto`, `PanelYaw`를 Core로 옮김). 에러 `InvalidFacing`/`FacingNotAllowed`, 쓰기는 값이 있을 때만이라 기존 던전의 `ContentHash`는 그대로(골든 해시 시험). 에디터: 놓을 때 자동 값을 저장, `RotateEntity`는 0↔90, 옮겨도 방향 유지, 선택 상태와 `Select` 도구(놓으면 자동 선택), `R` 키와 `회전` 버튼, 선택 표식 `marker.selection`(`ASSET_REQUESTS.md` P3), 상태 줄. `DungeonClone.CopyEntity`와 `BuildPresetEntities`가 `Facing`을 복사한다(빠지면 프리셋에서 값이 사라짐). 검증: `test-core.ps1` 820/820, EditMode 1000/1000, PlayMode 103/103(`-Platform PlayMode`로 따로 실행). 사람 점검: 에디터 확인함. 점검에서 "놓은 뒤 다른 곳을 누르면 계속 놓인다"와 "커서 미리보기" 요청이 나와 후속 명세로 정함.
 
 ## Next up
-- [ ] 마을 경제 연결(별도 명세): `VillageModel`/원장, 건설·업그레이드·수령 UI, 레벨별 외형, 마을 저장, 에디터 샌드박스 원장 교체
+- [ ] 마을 경제 연결 ②: `VillageStore`/`VillageGame`, 마을 HUD(자원 표시줄, 미수령과 `수령`, 건물 패널), 이름표 `Lv n`, 미건설 `village.plot` 상자, 손상 파일 `.bad-<시각>.json` 처리
+- [ ] 마을 경제 연결 ③: 에디터 원장을 마을 원장으로 교체, 상태 줄에 자원 표시
+- [ ] 마을 경제 연결 ④: Unity Editor 전용 시간 건너뛰기(`OffsetClock`, `+1h`/`+8h`)
+- [ ] 던전 운영(유지비, Gold 수입, 휴면) 별도 명세. 마을 경제 연결에서 범위 밖으로 둠(Q1)
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] 허용 목록 보강은 2026-11-27에 사용자가 적용함(`-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`). `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1`은 프롬프트 없이 통과(757/757)했으나 `defaultMode: auto`라 규칙 덕인지는 미확정. 첫 무인 루프에서 프롬프트가 안 뜨는지 확인하면 이 항목을 닫는다
@@ -32,6 +35,7 @@
 - `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
+- 마을 저장 구조: Core는 `VillageSave`(JSON, 줄바꿈 `\n` 고정, 시각은 `yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'`)와 `VillageSnapshot`(레벨/carry/마지막 수령 시각, 잔액 제외)이다. 원장은 저장된 잔액을 초기 잔액으로 다시 만들고 거래 기록은 저장하지 않는다(보존 점검은 세션 안에서만 성립). 건물을 늘리면 `VillageSave.BuildingKeys`와 `VillageModel.BuildingCount`를 같이 바꾼다.
 - 미리보기 재질 구조: `ArtCatalog._previewMaterials`(같은 `_BaseMap`으로 대응), 생성은 메뉴 `DBV/Art/Build Preview Materials`. 재질 값은 셰이더 기본값이 아니라 메뉴가 쓴 값이라, `PreviewFade`를 바꾸면 메뉴를 다시 실행해야 한다(`PreviewMaterialTests` E3가 확인). 엔티티 모델에 새 아틀라스가 생기면 메뉴의 `Table`에 행을 더한다(E2가 막는다). 미리보기를 다시 만들 때 옛 것은 `Destroy`라 같은 프레임에 남아 있다(장면을 훑는 시험은 한 프레임 넘긴다).
 - 저장소 공개 전환 전에 할 일(사용자가 꺼낼 때만 다룬다): README 스크린샷/GIF, GitHub 서버의 옛 커밋 캐시와 LFS 잔여물 처리. 그때까지 비공개 유지.
 - 이력 재작성(`filter-branch`) 팁: 문서만 치환할 땐 `--index-filter`로 하면 LFS 파일을 체크아웃하지 않아 빠르다(약 4분/150커밋). 문서의 옛 해시는 옛/새 이력을 같은 순서로 짝지어 바꾼다(커밋 수가 같을 때). 푸시는 `--force-with-lease=master:<옛 해시>` 형식으로 사용자가 직접 한다.

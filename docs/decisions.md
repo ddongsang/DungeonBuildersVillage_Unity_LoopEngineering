@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-08: 마을 경제 연결은 원장 교체와 로컬 저장 파일로, 던전 운영은 뺀다, 샌드박스 대신 개발용 시간 건너뛰기
+**Context**: 마을 화면에 `VillageModel`과 원장을 연결하는 명세(`docs/specs/village-economy.md`)를 쓰면서 범위, 저장 방식, 에디터 샌드박스를 정해야 했다. 시작 자원(Wood 50)으로는 첫 방(W50/S30)까지 몇 시간이 걸린다.
+**Decision**: (1) 던전 운영(유지비, Gold 수입, 휴면)은 이 명세에서 빼고 별도 명세로 둔다. Gold는 계속 0이다. (2) 저장은 `persistentDataPath/village/village.json` 하나(schemaVersion 1, 잔액·레벨·carry·마지막 수령 시각)이고, 거래 기록은 저장하지 않는다. 읽을 때 검사하고, 손상된 파일은 `.bad-<시각>.json`으로 옮긴 뒤 새 마을로 시작한다. (3) 에디터 실행 경로의 샌드박스 원장을 없애고 마을 원장을 쓴다. 개발 중에는 Unity Editor 전용 시계 오프셋(`+1h`/`+8h`)으로 시간을 건너뛴다. (4) 미건설 외형은 상자 플레이스홀더로 시작한다.
+**Alternatives considered**: 던전 운영까지 한 번에 연결하기(운영 중 던전의 정의와 휴면 UI 설계가 필요해 범위가 커짐), 개발용 샌드박스 토글 유지(실행 경로가 둘로 나뉨), 디버그 입금 버튼(생산 경로를 시험하지 못함), 거래 기록까지 저장하기(파일이 끝없이 커짐).
+**Why this**: 마을 루프(생산, 수령, 건설)와 던전 건설 비용을 실제 경로 하나로 먼저 돌리고, 시험 가능한 작은 단위로 나눈다. 시계 오프셋은 실제 생산 계산을 그대로 거친다.
+**Trade-offs accepted**: 당분간 Gold 싱크도 수입도 없다. 보존 점검은 세션 안에서만 성립한다. 저장 파일 조작을 막지 못한다(M7). 손상된 파일이 생기면 진행 상황이 초기화된다(원본은 남김).
+
 ## 2026-12-07: 커서 미리보기 반투명은 디더 Shader Graph로, 미리보기에만 재질을 바꿔 끼운다
 **Context**: 에디터 커서 미리보기가 불투명이라 이미 놓인 엔티티와 구별하기 어려웠다(`docs/specs/_archive/preview-dither.md`).
 **Decision**: FantasyManager_Unity의 `SG_DitherFade`(Lit, Alpha Clip, Dither)를 가져와 사용자가 Shader Graph 창에서 `_BaseColor`를 더했다. 메뉴 `DBV/Art/Build Preview Materials`가 아틀라스별 디더 재질을 만들고, 미리보기를 만들 때만 같은 텍스처의 디더 재질로 바꿔 끼운다(`ArtManifest.ApplyPreviewLook`).
