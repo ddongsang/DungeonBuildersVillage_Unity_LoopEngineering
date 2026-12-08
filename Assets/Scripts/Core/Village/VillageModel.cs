@@ -13,7 +13,8 @@ namespace DBV.Core.Village
     /// <summary>최소 마을: 건물 종류당 1개, 레벨 0(미건설)~최대. 생산은 Collect 때 IClock 경과 시간으로 정산한다.</summary>
     public sealed class VillageModel
     {
-        private const int BuildingCount = 2;
+        /// <summary>건물 종류 수(BuildingType 값 개수).</summary>
+        public const int BuildingCount = 2;
         private readonly ILedger _ledger;
         private readonly IClock _clock;
         private readonly int[] _levels = new int[BuildingCount];
@@ -93,7 +94,32 @@ namespace DBV.Core.Village
         /// </summary>
         public Resources Collect()
         {
-            DateTime now = _clock.UtcNow;
+            var carry = new long[BuildingCount];
+            DateTime nextLastCollect;
+            Resources produced = Compute(_clock.UtcNow, carry, out nextLastCollect);
+            if (nextLastCollect == _lastCollect) return Resources.Zero;
+
+            _lastCollect = nextLastCollect;
+            Array.Copy(carry, _carry, BuildingCount);
+            _ledger.Credit(produced, Reasons.VillageCollect);
+            return produced;
+        }
+
+        /// <summary>지금 Collect하면 들어올 양. 상태와 원장을 바꾸지 않는다(docs/specs/village-economy.md §4.1).</summary>
+        public Resources PendingProduction()
+        {
+            DateTime ignored;
+            return Compute(_clock.UtcNow, new long[BuildingCount], out ignored);
+        }
+
+        /// <summary>
+        /// Collect와 PendingProduction이 공유하는 계산. 상태를 바꾸지 않고 결과(생산량, 새 carry, 새 마지막 정산 시각)만 돌려준다.
+        /// 정산할 것이 없으면 nextLastCollect는 지금의 마지막 정산 시각이고 carry는 지금 값 그대로다.
+        /// </summary>
+        private Resources Compute(DateTime now, long[] carry, out DateTime nextLastCollect)
+        {
+            Array.Copy(_carry, carry, BuildingCount);
+            nextLastCollect = _lastCollect;
             if (now <= _lastCollect) return Resources.Zero;
 
             long seconds = (now - _lastCollect).Ticks / TimeSpan.TicksPerSecond;
@@ -101,11 +127,11 @@ namespace DBV.Core.Village
             if (seconds > cap)
             {
                 seconds = cap;
-                _lastCollect = now;
+                nextLastCollect = now;
             }
             else
             {
-                _lastCollect = _lastCollect.AddTicks(seconds * TimeSpan.TicksPerSecond);
+                nextLastCollect = _lastCollect.AddTicks(seconds * TimeSpan.TicksPerSecond);
             }
 
             if (seconds == 0) return Resources.Zero;
@@ -116,14 +142,35 @@ namespace DBV.Core.Village
                 BuildingType type = (BuildingType)i;
                 long rate = ProductionPerHour(type, _levels[i]);
                 if (rate == 0) continue;
-                long total = checked(_carry[i] + rate * seconds);
+                long total = checked(carry[i] + rate * seconds);
                 long amount = total / EconomyTable.SecondsPerHour;
-                _carry[i] = total % EconomyTable.SecondsPerHour;
+                carry[i] = total % EconomyTable.SecondsPerHour;
                 produced = produced + Resources.Of(Output(type), amount);
             }
 
-            _ledger.Credit(produced, Reasons.VillageCollect);
             return produced;
+        }
+
+        /// <summary>저장용 상태(레벨, carry, 마지막 정산 시각). 원장 잔액은 담지 않는다.</summary>
+        public VillageSnapshot Snapshot()
+        {
+            return new VillageSnapshot(_levels, _carry, _lastCollect);
+        }
+
+        /// <summary>스냅샷으로 마을을 만든다. 값이 범위 밖이면 ArgumentException(VillageSnapshot.IsValid).</summary>
+        public static VillageModel Restore(ILedger ledger, IClock clock, VillageSnapshot snapshot)
+        {
+            if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+            if (!snapshot.IsValid()) throw new ArgumentException("snapshot out of range", nameof(snapshot));
+            var model = new VillageModel(ledger, clock);
+            for (int i = 0; i < BuildingCount; i++)
+            {
+                model._levels[i] = snapshot.Level((BuildingType)i);
+                model._carry[i] = snapshot.Carry((BuildingType)i);
+            }
+
+            model._lastCollect = snapshot.LastCollectUtc;
+            return model;
         }
 
         /// <summary>건설(레벨 0 에서 1) 또는 업그레이드. 먼저 Collect한 뒤 비용을 낸다. 부족하거나 최대 레벨이면 false.</summary>
