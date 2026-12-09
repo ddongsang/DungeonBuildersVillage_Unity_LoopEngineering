@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 바깥 시계에 오프셋을 더한 시계(docs/specs/village-economy.md §4.7, 개발용 시간 건너뛰기).
+    /// 바깥 시계에 오프셋을 더한 시계(docs/specs/_archive/village-economy.md §4.7, 개발용 시간 건너뛰기).
     /// 오프셋은 앞으로만 늘어난다(시계가 거꾸로 가면 마을 생산이 멈추므로 되돌리지 않는다).
     /// </summary>
     public sealed class OffsetClock : IClock

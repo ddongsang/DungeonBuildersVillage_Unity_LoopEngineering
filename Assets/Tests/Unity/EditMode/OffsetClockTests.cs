@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/village-economy.md §4.7: 개발용 시계 오프셋은 바깥 시계에 더해지고 앞으로만 간다.</summary>
+    /// <summary>docs/specs/_archive/village-economy.md §4.7: 개발용 시계 오프셋은 바깥 시계에 더해지고 앞으로만 간다.</summary>
     public class OffsetClockTests
     {
         private static readonly DateTime T0 = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);

@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/village-economy.md §4.3, §4.4: 마을 읽기/쓰기 시점, 손상 파일 처리, 파일 저장소.</summary>
+    /// <summary>docs/specs/_archive/village-economy.md §4.3, §4.4: 마을 읽기/쓰기 시점, 손상 파일 처리, 파일 저장소.</summary>
     public class VillageGameTests
     {
         private static readonly DateTime T0 = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);

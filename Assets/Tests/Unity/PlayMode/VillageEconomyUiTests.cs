@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/village-economy.md §4.5, §5 조건 7(마을): 자원 표시, 수령, 건설/업그레이드, 미건설 외형, 다시 시작해도 남는 상태, 손상 파일 알림.
+    /// docs/specs/_archive/village-economy.md §4.5, §5 조건 7(마을): 자원 표시, 수령, 건설/업그레이드, 미건설 외형, 다시 시작해도 남는 상태, 손상 파일 알림.
     /// 시계는 ManualClock, 마을 저장소는 메모리(한 시험만 임시 폴더 파일)다. 문구는 영문으로 고정해서 확인한다.
     /// </summary>
     public class VillageEconomyUiTests

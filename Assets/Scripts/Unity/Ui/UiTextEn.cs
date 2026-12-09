@@ -20,7 +20,7 @@ namespace DBV.Unity
             { "village.building.quarry", "Quarry" },
             { "village.delete.message", "Delete this imported dungeon?\n{0}\nThis cannot be undone." },
 
-            // 마을 경제 (docs/specs/village-economy.md §4.5)
+            // 마을 경제 (docs/specs/_archive/village-economy.md §4.5)
             { "village.resources", "Wood {0}    Stone {1}    Gold {2}" },
             { "village.pending", "Ready: Wood +{0}  Stone +{1}" },
             { "village.collect", "Collect" },

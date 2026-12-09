@@ -4,19 +4,18 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-마을 경제 연결(명세 `docs/specs/village-economy.md`) ①~④를 마쳤다(2026-12-09 사람 점검 완료). 다음은 명세를 `_archive`로 옮기고 구현 커밋을 기록하는 일, 그다음 마을 연출 명세다.
+마을 경제 연결(명세 `docs/specs/_archive/village-economy.md`, 2026-12-09 보관) ①~④ 완료. 다음은 마을 연출 명세(건물 위 미수령 아이콘, 결과 표시, 건설 시간은 GDD/ECONOMY 결정 후)다.
 
 ## Recently done
 - 2026-12-09: 마을 경제 연결 ④ 시간 건너뛰기(대화 모드). `OffsetClock`(바깥 시계 + 오프셋, 앞으로만)과 `DebugClock.Create()`(Unity Editor에서는 PlayerPrefs `dbv.debug.clockOffsetMinutes`의 오프셋, 빌드에서는 `UnityClock`)를 마을과 에디터 실행 경로가 쓴다. 시계가 `OffsetClock`일 때만 마을 왼쪽 위에 `+1h`/`+8h` 버튼(`[임시]`). 되돌리기 없음(되돌리면 생산이 멈춤). 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 134/134. 사람 점검: 잘 동작함.
 - 2026-12-09: 마을 경제 연결 ③ 에디터 원장 교체(대화 모드). 실행 경로(`Awake`)는 `VillageGame.Load(FileVillageStore)`로 새 `Initialize(..., VillageGame, ...)`를 불러 마을의 원장과 시계를 쓰고, 던전 저장이 성공하면 `village.Save()`(마을 파일 쓰기만 실패하면 차감은 두고 메시지로 알림 `[임시]`). 상태 줄 첫 줄은 마을 자원. 시험용 `Initialize(..., startingBalance)`와 `샌드박스` 표시는 그대로라 기존 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1088/1088, PlayMode 131/131(새 시험 6개). 사람 점검: 던전 생성과 자원 감소 확인.
 - 2026-12-09: 마을 경제 연결 ② 마을 화면(대화 모드). `VillageStore`(파일/메모리, `.tmp` 후 교체, 손상 파일 `village.bad-<시각>.json`로 옮김), `VillageGame`(상태가 바뀌면 바로 저장, 읽기·옮기기 실패면 이번 실행은 저장 안 함), `VillageHud`(오른쪽 패널: 자원, 미수령과 `수령`, 건물 줄), 건물 아래 레벨 표시(`Lv n`/`미건설`, 명세 §4.5 구현 때 변경), 레벨 0은 `village.plot` 빈 터. Core `CanLevelUp`은 잔액+미수령으로 판정. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1088/1088, PlayMode 125/125. 사람 점검: 잘 동작함(결과 메시지가 왼쪽 아래 상태 줄이라 눈에 안 띔은 후속 연출 명세에서 다룸).
-- 2026-12-08: 마을 경제 연결 ① Core(대화 모드, 명세 `docs/specs/village-economy.md`, Q1~Q4 권장안 승인). `VillageModel.PendingProduction`(부수 효과 없음, `Collect`와 같은 `Compute`를 씀), `Snapshot`/`Restore`(범위 밖이면 `ArgumentException`), `VillageSnapshot`, `VillageSave.Write/TryRead`(schemaVersion 1, 오류 `Malformed`/`UnsupportedVersion`/`OutOfRange`/`BadTime`, 모르는 필드 무시 `[임시]`). 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 868/868, EditMode 1075/1075, 순수성과 Village→Dungeon 점검 0건.
+- 2026-12-08: 마을 경제 연결 ① Core(대화 모드, 명세 `docs/specs/_archive/village-economy.md`, Q1~Q4 권장안 승인). `VillageModel.PendingProduction`(부수 효과 없음, `Collect`와 같은 `Compute`를 씀), `Snapshot`/`Restore`(범위 밖이면 `ArgumentException`), `VillageSnapshot`, `VillageSave.Write/TryRead`(schemaVersion 1, 오류 `Malformed`/`UnsupportedVersion`/`OutOfRange`/`BadTime`, 모르는 필드 무시 `[임시]`). 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 868/868, EditMode 1075/1075, 순수성과 Village→Dungeon 점검 0건.
 - 2026-12-07: 반투명 커서 미리보기(대화 모드, 명세 `docs/specs/_archive/preview-dither.md`). FM의 `SG_DitherFade`를 가져와 사용자가 Shader Graph 창에서 `_BaseColor`를 더했다. 메뉴 `DBV/Art/Build Preview Materials`가 아틀라스별 디더 재질 4개(dungeon/skeleton/hexagon/plain)를 만들어 `ArtCatalog`에 등록하고, 미리보기를 만들 때만 `ArtManifest.ApplyPreviewLook`이 같은 텍스처의 디더 재질로 바꿔 끼우고 그림자를 끈다(빨간 틴트 유지). 진하기 `ArtCatalog.PreviewFade` 0.6 `[임시]`(0.4는 너무 옅음). 검증: `test-core.ps1` 837/837, EditMode 1044/1044, PlayMode 118/118. 사람 점검 확인(그림자는 시험 P1로 확인).
 - 2026-12-06: 포트폴리오 공개 준비(대화 모드). 커밋 작성자·커미터를 noreply 주소로 통일했고, 재배포가 금지된 외부 에셋의 파일과 언급을 이력 전체에서 지워 던전 아트를 KayKit만 쓰게 했다(바닥/벽/구덩이/목표/폭탄 아이템, 값은 `[임시]`). 이력 재작성으로 커밋 해시가 바뀌어 문서의 해시를 교체했다. 루트 `README.md`와 열람용 `LICENSE`(모든 권리 보유, 출시 가능성 때문에 오픈소스 라이선스 없음)를 추가하고 `test-core.ps1` 안내 문구를 .NET 10으로 정정했다. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, 새 `clone`에서 이력 재검색 0건. 푸시는 사용자가 `--force-with-lease`로 했다.
 - 2026-12-04: 마을 지형과 배경(대화 모드, 명세 `docs/specs/_archive/village-terrain.md`). 계단식 육각 지형, 배경 마을, 원근 카메라, 그림자(URP 그림자 거리 100). 지형·배경은 `Assets/Art/Village/VillageBackdrop.prefab`(사람이 편집), 게임 건물·자원 더미·이름표는 코드. 아트에 KayKit Forest Nature(CC0) 추가. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, Core 변경 없음. 사람 점검: 잘 동작함(점검에서 단 아래 하늘색 틈을 고침).
 
 ## Next up
-- [ ] 마을 경제 연결 명세 아카이브(`archive-spec`, §10 구현 커밋 기록: ① `7b9187a`, ② `d21bf3d`, ③ `0cbdd24`, ④ 이번 커밋)
 - [ ] 마을 연출 명세(③④ 다음, 2026-12-09 순서 합의): 건물 위 미수령 아이콘과 건물 눌러 수령(화면만), 동작 결과를 누른 자리 근처에 표시. 건설 시간 + 진행 바 + 완료 아이콘은 `GDD.md`/`ECONOMY.md`에 `[임시]`로 먼저 정한 뒤(건설 시간, 오프라인 진행, 동시 건설 수) 넣는다. 저장 형식 `schemaVersion` 2와 경제 시뮬 재검증이 따른다
 - [ ] 던전 운영(유지비, Gold 수입, 휴면) 별도 명세. 마을 경제 연결에서 범위 밖으로 둠(Q1)
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다

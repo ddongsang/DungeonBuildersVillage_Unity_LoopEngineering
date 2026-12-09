@@ -19,7 +19,7 @@ using CoreResources = DBV.Core.Economy.Resources;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/village-economy.md §4.6, §5 조건 7(에디터): 에디터가 마을 원장을 쓰고, 던전 저장 차감이 마을 파일과 마을 화면에 남는다.
+    /// docs/specs/_archive/village-economy.md §4.6, §5 조건 7(에디터): 에디터가 마을 원장을 쓰고, 던전 저장 차감이 마을 파일과 마을 화면에 남는다.
     /// 시계는 ManualClock, 던전·마을 저장소는 메모리다. 문구는 영문으로 고정해서 확인한다.
     /// </summary>
     public class EditorVillageLedgerTests

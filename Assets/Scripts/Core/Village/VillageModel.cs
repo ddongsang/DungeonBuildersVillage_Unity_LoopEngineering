@@ -105,7 +105,7 @@ namespace DBV.Core.Village
             return produced;
         }
 
-        /// <summary>지금 Collect하면 들어올 양. 상태와 원장을 바꾸지 않는다(docs/specs/village-economy.md §4.1).</summary>
+        /// <summary>지금 Collect하면 들어올 양. 상태와 원장을 바꾸지 않는다(docs/specs/_archive/village-economy.md §4.1).</summary>
         public Resources PendingProduction()
         {
             DateTime ignored;
@@ -174,7 +174,7 @@ namespace DBV.Core.Village
         }
 
         /// <summary>
-        /// 지금 TryLevelUp이 성공하는지(docs/specs/village-economy.md §4.5). TryLevelUp은 먼저 Collect하므로 잔액 + 미수령으로 판정한다.
+        /// 지금 TryLevelUp이 성공하는지(docs/specs/_archive/village-economy.md §4.5). TryLevelUp은 먼저 Collect하므로 잔액 + 미수령으로 판정한다.
         /// 최대 레벨이면 false. 상태와 원장을 바꾸지 않는다.
         /// </summary>
         public bool CanLevelUp(BuildingType type)

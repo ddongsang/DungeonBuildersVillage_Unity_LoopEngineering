@@ -6,7 +6,7 @@ using DBV.Core.Village;
 
 namespace DBV.Core.Tests.Village
 {
-    /// <summary>마을 미수령 조회, 스냅샷/복원, 저장 파일 (docs/specs/village-economy.md §4.1, §4.2, §5 조건 2~5, §6).</summary>
+    /// <summary>마을 미수령 조회, 스냅샷/복원, 저장 파일 (docs/specs/_archive/village-economy.md §4.1, §4.2, §5 조건 2~5, §6).</summary>
     [TestFixture]
     public class VillageSaveTests
     {

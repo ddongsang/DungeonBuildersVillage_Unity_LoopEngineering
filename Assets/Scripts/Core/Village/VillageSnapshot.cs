@@ -4,7 +4,7 @@ using DBV.Core.Economy;
 namespace DBV.Core.Village
 {
     /// <summary>
-    /// 마을 저장용 상태(docs/specs/village-economy.md §4.1): 건물별 레벨과 carry(시간당 생산을 초 단위로 나눈 나머지), 마지막 정산 시각.
+    /// 마을 저장용 상태(docs/specs/_archive/village-economy.md §4.1): 건물별 레벨과 carry(시간당 생산을 초 단위로 나눈 나머지), 마지막 정산 시각.
     /// 원장 잔액은 담지 않는다(VillageSave가 따로 다룬다). 만들 때 배열을 복사하므로 바깥에서 바꿀 수 없다.
     /// </summary>
     public sealed class VillageSnapshot

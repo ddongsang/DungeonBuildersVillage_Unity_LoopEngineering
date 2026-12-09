@@ -19,7 +19,7 @@ namespace DBV.Unity
     }
 
     /// <summary>
-    /// 시험용 샌드박스 원장의 시작 자원 [임시]. 실행 경로는 마을 원장을 쓴다(docs/specs/village-economy.md §4.6, Q2).
+    /// 시험용 샌드박스 원장의 시작 자원 [임시]. 실행 경로는 마을 원장을 쓴다(docs/specs/_archive/village-economy.md §4.6, Q2).
     /// 샌드박스로 시작하면 상태 줄에 SANDBOX로 표시하고, 저장해도 마을 자원은 줄지 않는다(docs/specs/_archive/m5-editor.md §7).
     /// </summary>
     public static class EditorSandbox

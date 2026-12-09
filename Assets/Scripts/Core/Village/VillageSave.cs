@@ -26,7 +26,7 @@ namespace DBV.Core.Village
     }
 
     /// <summary>
-    /// 마을 저장 파일(docs/specs/village-economy.md §4.2). 로컬 파일이지만 손상과 손 편집을 가정하고 읽을 때 검사한다.
+    /// 마을 저장 파일(docs/specs/_archive/village-economy.md §4.2). 로컬 파일이지만 손상과 손 편집을 가정하고 읽을 때 검사한다.
     /// 모르는 필드는 무시한다 [임시]. 미래 시각의 lastCollectUtc는 오류가 아니다(시계가 따라잡을 때까지 생산 0).
     /// </summary>
     public static class VillageSave

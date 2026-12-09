@@ -170,7 +170,7 @@ namespace DBV.Unity
             if (_autoStart)
             {
                 var rng = new SplitMixRandom((ulong)DateTime.UtcNow.Ticks);
-                // 실행 경로는 마을 원장을 쓴다(docs/specs/village-economy.md §4.6). 씬마다 파일에서 새로 읽는다.
+                // 실행 경로는 마을 원장을 쓴다(docs/specs/_archive/village-economy.md §4.6). 씬마다 파일에서 새로 읽는다.
                 VillageGame village = VillageGame.Load(FileVillageStore.CreateDefault(), DebugClock.Create());
                 Initialize(DungeonEditor.NewDungeon(rng, "local", "Player"), FileDungeonStorage.CreateDefault(),
                     new InputSystemEditorPointer(), village, FilePresetStorage.CreateDefault());
@@ -227,7 +227,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 마을 원장으로 시작한다(docs/specs/village-economy.md §4.6). 던전 저장 비용이 마을 자원에서 나가고,
+        /// 마을 원장으로 시작한다(docs/specs/_archive/village-economy.md §4.6). 던전 저장 비용이 마을 자원에서 나가고,
         /// 저장에 성공하면 마을 파일도 바로 저장한다. 다시 부르면 처음 상태로 돌아간다.
         /// </summary>
         public void Initialize(DungeonEditor editor, IDungeonStorage storage, IEditorPointer pointer, VillageGame village,

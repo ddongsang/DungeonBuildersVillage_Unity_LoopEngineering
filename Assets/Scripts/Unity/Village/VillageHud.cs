@@ -9,7 +9,7 @@ using CoreResources = DBV.Core.Economy.Resources;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 마을 경제 HUD (docs/specs/village-economy.md §4.5): 오른쪽 패널에 자원, 미수령과 수령 버튼, 건물 줄(이름, 레벨, 생산, 다음 비용, 버튼).
+    /// 마을 경제 HUD (docs/specs/_archive/village-economy.md §4.5): 오른쪽 패널에 자원, 미수령과 수령 버튼, 건물 줄(이름, 레벨, 생산, 다음 비용, 버튼).
     /// 규칙은 없다. 무엇을 보일지는 Refresh에 넘긴 VillageModel(Core)이 정한다. 위치는 화면 오른쪽 고정 [임시].
     /// </summary>
     public sealed class VillageHud

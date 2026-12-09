@@ -70,7 +70,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 게임 건물 자리마다 미건설 빈 터와 레벨 표시를 만든다(docs/specs/village-economy.md §4.5). 빈 터는 SetLevel 전까지 꺼져 있다.
+        /// 게임 건물 자리마다 미건설 빈 터와 레벨 표시를 만든다(docs/specs/_archive/village-economy.md §4.5). 빈 터는 SetLevel 전까지 꺼져 있다.
         /// </summary>
         private void AddBuildingSlot(BuildingType type, GameObject building, VillagePlacement p)
         {

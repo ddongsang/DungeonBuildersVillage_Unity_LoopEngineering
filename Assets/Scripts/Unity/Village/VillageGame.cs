@@ -5,7 +5,7 @@ using CoreResources = DBV.Core.Economy.Resources;
 
 namespace DBV.Unity
 {
-    /// <summary>마을을 읽은 결과(docs/specs/village-economy.md §4.4).</summary>
+    /// <summary>마을을 읽은 결과(docs/specs/_archive/village-economy.md §4.4).</summary>
     public enum VillageLoadOutcome
     {
         /// <summary>저장 파일을 그대로 이어서 쓴다.</summary>

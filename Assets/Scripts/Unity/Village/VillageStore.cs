@@ -14,7 +14,7 @@ namespace DBV.Unity
         Failed
     }
 
-    /// <summary>마을 저장 파일 하나의 읽기/쓰기 경계(docs/specs/village-economy.md §4.4). 입출력 오류는 예외 대신 결과값으로 돌려준다.</summary>
+    /// <summary>마을 저장 파일 하나의 읽기/쓰기 경계(docs/specs/_archive/village-economy.md §4.4). 입출력 오류는 예외 대신 결과값으로 돌려준다.</summary>
     public interface IVillageStore
     {
         /// <summary>파일이 있으면 내용을 읽고 Ok. 없으면 Missing, 있는데 읽지 못하면 Failed(둘 다 text = null).</summary>

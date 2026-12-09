@@ -20,7 +20,7 @@ namespace DBV.Unity
             { "village.building.quarry", "채석장" },
             { "village.delete.message", "이 가져온 던전을 삭제할까요?\n{0}\n되돌릴 수 없습니다." },
 
-            // 마을 경제 (docs/specs/village-economy.md §4.5)
+            // 마을 경제 (docs/specs/_archive/village-economy.md §4.5)
             { "village.resources", "목재 {0}    석재 {1}    골드 {2}" },
             { "village.pending", "쌓인 생산: 목재 +{0}  석재 +{1}" },
             { "village.collect", "수령" },

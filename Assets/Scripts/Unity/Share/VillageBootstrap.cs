@@ -10,7 +10,7 @@ namespace DBV.Unity
 {
     /// <summary>
     /// 마을 씬 진입점 (docs/specs/_archive/m6-2-share-ui.md §4.3, §4.6, docs/specs/_archive/village-3d.md, docs/specs/_archive/village-terrain.md). 버튼 두 개(Build Dungeon, Imported Dungeons)와 상태 문구,
-    /// 3D 마을 뷰(VillageView, 보기만)와 경제 HUD(VillageHud, docs/specs/village-economy.md)를 갖고 가져온 던전 팝업을 연다. 규칙은 ShareImportActions/SceneFlow/VillageModel이 갖고
+    /// 3D 마을 뷰(VillageView, 보기만)와 경제 HUD(VillageHud, docs/specs/_archive/village-economy.md)를 갖고 가져온 던전 팝업을 연다. 규칙은 ShareImportActions/SceneFlow/VillageModel이 갖고
     /// 이 클래스는 화면과 입력만 맡는다. 경제 상태는 VillageGame이 읽고 저장한다.
     /// 씬에는 이 컴포넌트를 붙인 빈 오브젝트 하나(_autoStart 켬)만 있으면 된다.
     /// </summary>
@@ -39,7 +39,7 @@ namespace DBV.Unity
         /// <summary>미수령 표시를 다시 계산하는 간격(초) [임시].</summary>
         public const float EconomyRefreshSeconds = 0.5f;
 
-        /// <summary>개발용 시간 건너뛰기 버튼의 시간 단위(Unity Editor에서만, docs/specs/village-economy.md §4.7) [임시].</summary>
+        /// <summary>개발용 시간 건너뛰기 버튼의 시간 단위(Unity Editor에서만, docs/specs/_archive/village-economy.md §4.7) [임시].</summary>
         public static readonly int[] TimeSkipHours = { 1, 8 };
 
         private OffsetClock _offsetClock;
@@ -249,7 +249,7 @@ namespace DBV.Unity
             }
         }
 
-        // ---- 경제 (docs/specs/village-economy.md §4.5) ----
+        // ---- 경제 (docs/specs/_archive/village-economy.md §4.5) ----
 
         /// <summary>쌓인 생산을 수령한다. 받은 것이 없으면 아무 일도 없다.</summary>
         public void Collect()
@@ -287,7 +287,7 @@ namespace DBV.Unity
             RefreshEconomy();
         }
 
-        // ---- 개발용 시간 건너뛰기 (docs/specs/village-economy.md §4.7) ----
+        // ---- 개발용 시간 건너뛰기 (docs/specs/_archive/village-economy.md §4.7) ----
 
         /// <summary>시간 건너뛰기 버튼이 보이는가(Unity Editor이고 시계가 OffsetClock일 때만).</summary>
         public bool HasTimeSkip

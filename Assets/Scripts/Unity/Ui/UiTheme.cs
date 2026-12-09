@@ -46,7 +46,7 @@ namespace DBV.Unity
         public static readonly Vector2 ButtonDialog = new Vector2(120f, 30f);
         public static readonly Vector2 ButtonToggle = new Vector2(90f, 28f);
 
-        // ---- 마을 경제 HUD (docs/specs/village-economy.md §4.5) ----
+        // ---- 마을 경제 HUD (docs/specs/_archive/village-economy.md §4.5) ----
         public static readonly Vector2 VillageResourceBar = new Vector2(520f, 34f);
         public static readonly Vector2 VillageCollectButton = new Vector2(96f, 30f);
         public static readonly Vector2 VillageBuildingRow = new Vector2(300f, 56f);
