@@ -2,7 +2,7 @@ using DBV.Core.Dungeon.Edit;
 
 namespace DBV.Core.Dungeon.Share
 {
-    /// <summary>공유 한도와 형식 상수. 전부 [임시] (docs/specs/m6-share.md §7). 확정 전이므로 이 파일에서만 바꾼다.</summary>
+    /// <summary>공유 한도와 형식 상수. 전부 [임시] (docs/specs/_archive/m6-share.md §7). 확정 전이므로 이 파일에서만 바꾼다.</summary>
     public static class ShareLimits
     {
         public const int SchemaVersion = 1;

@@ -312,7 +312,7 @@ namespace DBV.Unity
                 return EditResult.Fail(EditError.InvalidParam);
             }
 
-            // Ctrl을 누른 채 놓으면 이번 한 번은 엔티티를 놓은 뒤에도 도구가 유지된다(docs/specs/entity-placement.md §4.1, §4.6).
+            // Ctrl을 누른 채 놓으면 이번 한 번은 엔티티를 놓은 뒤에도 도구가 유지된다(docs/specs/_archive/entity-placement.md §4.1, §4.6).
             EditResult r = Tools.Click(CurrentRoomId, x, y, Pointer != null && Pointer.RepeatHeld);
             Message = r.Ok ? string.Empty : UiText.Format("editor.msg.edit_failed", r.Error);
             if (r.Ok && r.AutoLinkedId != null)
@@ -362,7 +362,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 회전 키(R)와 회전 버튼이 부른다(docs/specs/entity-placement.md §4.5). 엔티티 놓기 도구가 방향을 가질 수 있는 종류면
+        /// 회전 키(R)와 회전 버튼이 부른다(docs/specs/_archive/entity-placement.md §4.5). 엔티티 놓기 도구가 방향을 가질 수 있는 종류면
         /// 놓을 방향을 돌리고, 아니면 선택된 엔티티를 돌린다.
         /// </summary>
         public EditResult Rotate()
@@ -1745,7 +1745,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 커서 칸에 놓일 엔티티의 미리보기를 맞춘다(docs/specs/entity-placement.md §4.7). 엔티티 도구이고 포인터가 칸을 가리킬 때만 보이며,
+        /// 커서 칸에 놓일 엔티티의 미리보기를 맞춘다(docs/specs/_archive/entity-placement.md §4.7). 엔티티 도구이고 포인터가 칸을 가리킬 때만 보이며,
         /// 놓을 수 없는 칸이면 빨간 틴트로 보인다. 프레임마다 불러도 가볍다(뷰가 같은 키면 위치만 옮긴다).
         /// </summary>
         private void RefreshPreview()

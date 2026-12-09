@@ -2,7 +2,7 @@
 
 > 상태: 구현됨(①②단계 완료, 사람 점검 완료) · 마지막 업데이트: 2026-12-07
 > 대화 모드 작업이다. 사용자가 이 문서를 읽고 GO를 줘야 시작한다. 순서: ① 셰이더 가져오기(에이전트 복사) + 그래프 수정(사용자, §4.2 빌드 시트) → ② 코드(재질 생성 메뉴, 카탈로그, 미리보기 재질 교체, 시험) → 사람 점검. 단계마다 사용자 확인.
-> 출처: `docs/specs/entity-placement.md` §2 범위 밖, §4.7의 알려진 한계("반투명이 아니라서 놓인 것과 구별하기 어렵다"). 방법은 2026-12-07 대화에서 FantasyManager_Unity의 `SG_DitherFade`를 가져와 Shader Graph 창에서 `_BaseColor`를 더하는 방식(가)으로 정했다. 손으로 쓴 HLSL(나)은 기각.
+> 출처: `docs/specs/_archive/entity-placement.md` §2 범위 밖, §4.7의 알려진 한계("반투명이 아니라서 놓인 것과 구별하기 어렵다"). 방법은 2026-12-07 대화에서 FantasyManager_Unity의 `SG_DitherFade`를 가져와 Shader Graph 창에서 `_BaseColor`를 더하는 방식(가)으로 정했다. 손으로 쓴 HLSL(나)은 기각.
 
 ## 0. 루프 준비 점검
 - [x] (a) 열린 결정이 없거나, [임시] 값 하나로 격리돼 있다 (§7, §8)
@@ -18,7 +18,7 @@
 - **범위 밖**: 미리보기 이외의 반투명(가림 페이드, 방 비활성 표시, 마을 건물 등), 서서히 나타나고 사라지는 연출, 진짜 투명(Transparent) 재질, 플레이 화면, 바닥/벽 등 엔티티 이외 도구의 미리보기(지금 없음, 새로 만들지 않는다), 셰이더 그래프의 다른 수정.
 
 ## 3. 기준 문서
-- `docs/specs/entity-placement.md` §4.7(미리보기 구조, 빨간 틴트), §9(재질 에셋은 수정하지 않는다)
+- `docs/specs/_archive/entity-placement.md` §4.7(미리보기 구조, 빨간 틴트), §9(재질 에셋은 수정하지 않는다)
 - FantasyManager_Unity `docs/decisions.md` 2026-12-01 "가림 반투명 = 디더 Shader Graph, 가릴 때만 머티리얼 교체"(투명 대신 디더를 쓴 이유: 깊이, 겹친 메시, 그림자)
 - `CLAUDE.md` 아키텍처 규칙 5(`ArtManifest` ID), Git/Unity 파일 규칙(`.meta`, YAML 직접 편집 금지)
 

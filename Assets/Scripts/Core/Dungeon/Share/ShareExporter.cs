@@ -6,7 +6,7 @@ using DBV.Core.Dungeon.Solver;
 namespace DBV.Core.Dungeon.Share
 {
     /// <summary>
-    /// 내보내기 게이트 (docs/specs/m6-share.md §4.3). 저장소(Saved)는 읽기만 하고, 읽은 내용을 저장 때와 같은 기존 규칙으로 다시 검증한다
+    /// 내보내기 게이트 (docs/specs/_archive/m6-share.md §4.3). 저장소(Saved)는 읽기만 하고, 읽은 내용을 저장 때와 같은 기존 규칙으로 다시 검증한다
     /// (파일이 바뀌었을 수 있다). 첫 실패에서 돌아온다. 휴면 여부는 보지 않는다.
     /// </summary>
     public static class ShareExporter

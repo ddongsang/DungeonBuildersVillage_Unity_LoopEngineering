@@ -264,7 +264,7 @@ namespace DBV.Unity
             Place(ref _pending, ArtManifest.MarkerPending, "pending", visible, roomId, x, y);
         }
 
-        /// <summary>선택된 엔티티 칸의 표식(docs/specs/entity-facing.md §4.5). 에디터 뷰에만 있다.</summary>
+        /// <summary>선택된 엔티티 칸의 표식(docs/specs/_archive/entity-facing.md §4.5). 에디터 뷰에만 있다.</summary>
         public void SetSelected(bool visible, string roomId, int x, int y)
         {
             Place(ref _selected, ArtManifest.MarkerSelection, "selected", visible, roomId, x, y);
@@ -275,7 +275,7 @@ namespace DBV.Unity
             get { return _selected != null && _selected.activeSelf; }
         }
 
-        /// <summary>놓을 수 없는 칸의 미리보기에 곱하는 색(빨간 틴트, docs/specs/entity-placement.md §4.7).</summary>
+        /// <summary>놓을 수 없는 칸의 미리보기에 곱하는 색(빨간 틴트, docs/specs/_archive/entity-placement.md §4.7).</summary>
         public static readonly Color BlockedPreviewTint = UiTheme.PreviewBlocked;
 
         /// <summary>

@@ -5,7 +5,7 @@ using DBV.Core.Dungeon.Edit;
 
 namespace DBV.Core.Dungeon.Share
 {
-    /// <summary>봉투 만들기와 읽기, 내용 해시(docs/specs/m6-share.md §4.1, §4.7).</summary>
+    /// <summary>봉투 만들기와 읽기, 내용 해시(docs/specs/_archive/m6-share.md §4.1, §4.7).</summary>
     public static class ShareEnvelope
     {
         /// <summary>{ schemaVersion, dungeon, proof } JSON. 던전과 증명은 정규화된 쓰기 결과를 쓴다.</summary>

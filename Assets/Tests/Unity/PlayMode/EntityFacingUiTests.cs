@@ -11,7 +11,7 @@ using CoreResources = DBV.Core.Economy.Resources;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/entity-facing.md §4.5, §4.6, §6(Unity): 엔티티 선택, 선택 표식, 회전 버튼과 R 키, 상태 줄, 방 뷰 다시 만들기.
+    /// docs/specs/_archive/entity-facing.md §4.5, §4.6, §6(Unity): 엔티티 선택, 선택 표식, 회전 버튼과 R 키, 상태 줄, 방 뷰 다시 만들기.
     /// 가짜 포인터와 메모리 저장소를 쓴다.
     /// </summary>
     public class EntityFacingUiTests

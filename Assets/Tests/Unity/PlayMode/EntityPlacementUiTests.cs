@@ -11,7 +11,7 @@ using CoreResources = DBV.Core.Economy.Resources;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/entity-placement.md §4.1~4.8, §6(Unity): 한 번 놓기, 연속 버튼/Ctrl, Esc 두 단계, 커서 미리보기(빨간 틴트), 놓을 방향 R.
+    /// docs/specs/_archive/entity-placement.md §4.1~4.8, §6(Unity): 한 번 놓기, 연속 버튼/Ctrl, Esc 두 단계, 커서 미리보기(빨간 틴트), 놓을 방향 R.
     /// 가짜 포인터와 메모리 저장소를 쓴다.
     /// </summary>
     public class EntityPlacementUiTests

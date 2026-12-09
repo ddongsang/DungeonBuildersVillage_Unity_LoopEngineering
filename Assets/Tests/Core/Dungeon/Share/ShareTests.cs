@@ -16,7 +16,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Share
 {
-    /// <summary>docs/specs/m6-share.md §5, §6: 공유 포맷, 내보내기/가져오기 게이트, 신뢰하지 않는 입력 방어.</summary>
+    /// <summary>docs/specs/_archive/m6-share.md §5, §6: 공유 포맷, 내보내기/가져오기 게이트, 신뢰하지 않는 입력 방어.</summary>
     public class ShareTests
     {
         private static readonly string SolverRoot = ResolveRoot();

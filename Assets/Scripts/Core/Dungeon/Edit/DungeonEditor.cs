@@ -751,7 +751,7 @@ namespace DBV.Core.Dungeon.Edit
         }
 
         /// <summary>
-        /// PlaceEntity가 놓기 전에 하는 검사를 상태 변경 없이 돌린다(docs/specs/entity-placement.md §4.4).
+        /// PlaceEntity가 놓기 전에 하는 검사를 상태 변경 없이 돌린다(docs/specs/_archive/entity-placement.md §4.4).
         /// None이면 놓을 수 있다. 미리보기가 "놓을 수 없는 칸"을 판정할 때도 쓴다. 검사 규칙은 이 함수 한 곳에만 둔다.
         /// </summary>
         public EditError CheckPlaceEntity(string roomId, EntityType type, int x, int y)
@@ -797,7 +797,7 @@ namespace DBV.Core.Dungeon.Edit
         }
 
         /// <summary>
-        /// 놓을 방향을 지정해 놓는다(docs/specs/entity-placement.md §4.4). facing이 null이면 칸의 자동 규칙 값을 저장한다.
+        /// 놓을 방향을 지정해 놓는다(docs/specs/_archive/entity-placement.md §4.4). facing이 null이면 칸의 자동 규칙 값을 저장한다.
         /// 값이 있으면 방향을 가질 수 있는 type이어야 하고(UnsupportedType) 0/90/180/270이어야 한다(InvalidParam).
         /// </summary>
         public EditResult PlaceEntity(string roomId, EntityType type, int x, int y, int? facing)
@@ -835,7 +835,7 @@ namespace DBV.Core.Dungeon.Edit
             var entity = new EntityData { Id = id, Type = type, Pos = new GridPos(x, y) };
             if (EntityFacing.IsAllowed(type))
             {
-                // 놓는 순간의 자동 규칙 값을 저장한다. 이후 이웃 벽을 고쳐도 방향은 변하지 않는다(docs/specs/entity-facing.md §4.4).
+                // 놓는 순간의 자동 규칙 값을 저장한다. 이후 이웃 벽을 고쳐도 방향은 변하지 않는다(docs/specs/_archive/entity-facing.md §4.4).
                 entity.Facing = facing.HasValue ? facing.Value : EntityFacing.Auto(room, x, y);
             }
 
@@ -1057,7 +1057,7 @@ namespace DBV.Core.Dungeon.Edit
         }
 
         /// <summary>
-        /// 판 모양 엔티티를 90도 돌린다(docs/specs/entity-facing.md §4.4). 현재 방향(저장된 값, 없으면 자동 규칙)에 90을 더하고
+        /// 판 모양 엔티티를 90도 돌린다(docs/specs/_archive/entity-facing.md §4.4). 현재 방향(저장된 값, 없으면 자동 규칙)에 90을 더하고
         /// 모델이 같아 보이는 주기(<see cref="EntityFacing.Period"/>)로 접는다. 결과는 항상 저장된 값이다.
         /// 없는 id는 UnknownEntity, 방향을 가질 수 없는 type은 UnsupportedType.
         /// </summary>
@@ -1085,7 +1085,7 @@ namespace DBV.Core.Dungeon.Edit
 
         /// <summary>엔티티가 그려질 방향(도). 저장된 값이 없으면 자동 규칙 값. 없는 id이거나 방향을 가질 수 없는 type이면 false.</summary>
         /// <summary>
-        /// 이 칸에 놓았을 때 자동 규칙이 주는 방향(docs/specs/entity-placement.md §4.3). 방이 없으면 false.
+        /// 이 칸에 놓았을 때 자동 규칙이 주는 방향(docs/specs/_archive/entity-placement.md §4.3). 방이 없으면 false.
         /// 상태를 바꾸지 않는다.
         /// </summary>
         public bool TryGetAutoFacing(string roomId, int x, int y, out int degrees)

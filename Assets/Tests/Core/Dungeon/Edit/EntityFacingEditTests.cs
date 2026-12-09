@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Edit
 {
-    /// <summary>docs/specs/entity-facing.md 2단계(편집): 놓을 때 초기값, RotateEntity, 선택 상태와 Select 도구.</summary>
+    /// <summary>docs/specs/_archive/entity-facing.md 2단계(편집): 놓을 때 초기값, RotateEntity, 선택 상태와 Select 도구.</summary>
     public class EntityFacingEditTests
     {
         /// <summary>(5,3) 위아래가 벽이라 자동 규칙이 90이 되는 방.</summary>
@@ -234,7 +234,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
         {
             DungeonEditor e = EditUtil.New();
             EditorToolController t = Tools(e);
-            t.RepeatPlacement = true; // 도구를 유지해 연속으로 놓는 경우를 확인한다(docs/specs/entity-placement.md §4.1)
+            t.RepeatPlacement = true; // 도구를 유지해 연속으로 놓는 경우를 확인한다(docs/specs/_archive/entity-placement.md §4.1)
             t.Select(new ToolSelection(ToolKind.Entity, EntityType.DoorLocked));
             EditResult r = t.Click("r1", 5, 3);
             EditUtil.AssertOk(r);

@@ -28,7 +28,7 @@ namespace DBV.Core.Dungeon.Share
         /// <summary>공유 코드(DBV1:...).</summary>
         public string Code;
 
-        /// <summary>던전 내용 해시 전체 64자(docs/specs/m6-share.md §4.7).</summary>
+        /// <summary>던전 내용 해시 전체 64자(docs/specs/_archive/m6-share.md §4.7).</summary>
         public string ContentHash;
 
         public bool Ok

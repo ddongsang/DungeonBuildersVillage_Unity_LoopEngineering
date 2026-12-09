@@ -67,7 +67,7 @@ namespace DBV.Core.Dungeon
 
         /// <summary>
         /// 공유 봉투 { "schemaVersion", "dungeon", "proof" }를 던전 JSON 문자열과 증명 JSON 문자열로 쪼갠다
-        /// (docs/specs/m6-share.md §4.1). 같은 엄격한 읽기 규칙(깊이, 중복 키, 알 수 없는 필드)을 쓴다.
+        /// (docs/specs/_archive/m6-share.md §4.1). 같은 엄격한 읽기 규칙(깊이, 중복 키, 알 수 없는 필드)을 쓴다.
         /// 안쪽 내용의 의미 읽기는 호출한 쪽이 DungeonReader.TryRead/ClearProofJson으로 다시 한다(규칙 복제 없음).
         /// </summary>
         public static bool TryReadEnvelope(string json, int maxBytes, int supportedVersion, out string dungeonJson, out string proofJson, out List<ReadError> errors)

@@ -1,7 +1,7 @@
 # M6.2 공유 Unity UI와 마을 씬 — 구현 명세
 
 > 상태: 구현됨 · 마지막 업데이트: 2026-11-27
-> 앞 단계: `docs/specs/m6-share.md`(Core 게이트, 구현됨). 이 명세는 그 Core를 Unity 화면에 연결한다. 공유 규칙은 새로 만들지 않는다.
+> 앞 단계: `docs/specs/_archive/m6-share.md`(Core 게이트, 구현됨). 이 명세는 그 Core를 Unity 화면에 연결한다. 공유 규칙은 새로 만들지 않는다.
 > 개정(2026-11-27): 마을 씬(씬 전환 + 입장 버튼만)을 이 명세에 포함, 탐험은 PlayScene으로, 가져오기/내보내기는 백그라운드 실행으로 확정.
 
 ## 0. 루프 준비 점검
@@ -19,7 +19,7 @@
 - **범위 밖**: 마을 화면의 내용물(자원 표시, 건물, 생산 표시; 마을 씬은 버튼 두 개뿐), 서버와 업로드, 탐험 기록·랭크·보상(M7), 가져온 던전 수정과 재저장(M6 확정 4), 네이티브 파일 선택 창과 드래그앤드롭(§8-1), 모바일 공유 시트, 한글 폰트(라벨은 영문 [임시], `m5-editor.md` §7 결정 유지), 던전 이름 입력 UI, 씬 전환 연출.
 
 ## 3. 기준 문서
-- `docs/specs/m6-share.md` §4.2~§4.7(게이트, 저장 종류, 오류 코드), `docs/design/GDD.md` §8 M6
+- `docs/specs/_archive/m6-share.md` §4.2~§4.7(게이트, 저장 종류, 오류 코드), `docs/design/GDD.md` §8 M6
 - `docs/specs/_archive/m5-3-room-preset.md` §4.7(팝업, 확인 대화창, Esc 순서 선례)
 - 기존 코드: `ShareExporter.Export`, `ShareImporter.Import`, `ImportResult`, `StorageKind.Imported`, `FileDungeonStorage`(`imported` 폴더), `EditorBootstrap`(`PickKey`, `Save`, `DialogOpen`), `EditorUi`, `PresetPopup`/`ConfirmDialog`/`UiKit`, `PlayBootstrap.Initialize`, `UnityClock`, `Assets/Scenes/EditorScene.unity`, `PlayScene.unity`
 

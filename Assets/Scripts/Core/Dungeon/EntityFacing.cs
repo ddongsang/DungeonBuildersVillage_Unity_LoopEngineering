@@ -1,7 +1,7 @@
 namespace DBV.Core.Dungeon
 {
     /// <summary>
-    /// 엔티티 방향(facing) 규칙 (docs/specs/entity-facing.md). 화면 전용 값이라 솔버, 비용, 증명에는 쓰이지 않는다.
+    /// 엔티티 방향(facing) 규칙 (docs/specs/_archive/entity-facing.md). 화면 전용 값이라 솔버, 비용, 증명에는 쓰이지 않는다.
     /// 값은 도(0/90/180/270)이고 판 모양 모델의 회전(yaw)과 같다. 0은 판이 x축으로 넓다.
     /// </summary>
     public static class EntityFacing

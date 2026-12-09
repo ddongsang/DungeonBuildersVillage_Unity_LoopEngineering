@@ -11,7 +11,7 @@ namespace DBV.Core.Dungeon.Edit
         /// <summary>작업 중인 초안(비용과 증명 없음).</summary>
         Draft,
 
-        /// <summary>남이 만든 것을 가져온 던전(docs/specs/m6-share.md). Saved와 섞이지 않고 증명을 함께 저장한다.</summary>
+        /// <summary>남이 만든 것을 가져온 던전(docs/specs/_archive/m6-share.md). Saved와 섞이지 않고 증명을 함께 저장한다.</summary>
         Imported
     }
 

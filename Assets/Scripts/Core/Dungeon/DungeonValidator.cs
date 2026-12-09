@@ -391,7 +391,7 @@ namespace DBV.Core.Dungeon
             }
         }
 
-        // docs/specs/entity-facing.md §4.2
+        // docs/specs/_archive/entity-facing.md §4.2
         private static void ValidateFacing(List<ValidationError> errors, EntityData entity, string path)
         {
             if (!entity.Facing.HasValue)

@@ -146,7 +146,7 @@ namespace DBV.Unity
         /// <summary>연속 놓기 버튼이 눌린(켜진) 상태로 칠해져 있는가.</summary>
         public bool RepeatButtonActive { get; private set; }
 
-        /// <summary>연속 놓기 버튼을 켜짐/꺼짐 색으로 칠한다(docs/specs/entity-placement.md §4.6).</summary>
+        /// <summary>연속 놓기 버튼을 켜짐/꺼짐 색으로 칠한다(docs/specs/_archive/entity-placement.md §4.6).</summary>
         public void SetRepeatActive(bool active)
         {
             RepeatButtonActive = active;

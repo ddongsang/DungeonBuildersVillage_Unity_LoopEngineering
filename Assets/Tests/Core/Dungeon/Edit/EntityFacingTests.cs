@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Edit
 {
-    /// <summary>docs/specs/entity-facing.md 1단계(데이터): 스키마, 읽기/검증/쓰기, 자동 규칙, 복제, 불변식.</summary>
+    /// <summary>docs/specs/_archive/entity-facing.md 1단계(데이터): 스키마, 읽기/검증/쓰기, 자동 규칙, 복제, 불변식.</summary>
     public class EntityFacingTests
     {
         private const string AllEntities = "02_all_entities.json";

@@ -5,7 +5,7 @@ using DBV.Core.Dungeon.Edit;
 namespace DBV.Core.Dungeon.Share
 {
     /// <summary>
-    /// 가져오기 게이트 (docs/specs/m6-share.md §4.4). 입력은 전혀 신뢰하지 않는다. 순서대로 검사하고 첫 실패에서 저장소를 건드리지 않고 돌아온다.
+    /// 가져오기 게이트 (docs/specs/_archive/m6-share.md §4.4). 입력은 전혀 신뢰하지 않는다. 순서대로 검사하고 첫 실패에서 저장소를 건드리지 않고 돌아온다.
     /// 자원(Ledger)은 쓰지도 주지도 않는다. 어떤 입력에도 예외를 밖으로 내지 않는다.
     /// </summary>
     public static class ShareImporter

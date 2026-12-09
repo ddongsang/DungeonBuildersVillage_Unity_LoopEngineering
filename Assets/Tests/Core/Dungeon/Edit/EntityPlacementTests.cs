@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Edit
 {
-    /// <summary>docs/specs/entity-placement.md §4.1~4.4, §6(Core): 한 번 놓기, 연속 모드, 취소, 놓을 방향, CheckPlaceEntity.</summary>
+    /// <summary>docs/specs/_archive/entity-placement.md §4.1~4.4, §6(Core): 한 번 놓기, 연속 모드, 취소, 놓을 방향, CheckPlaceEntity.</summary>
     public class EntityPlacementTests
     {
         private static EditorToolController Tools(DungeonEditor e)

@@ -72,7 +72,7 @@ namespace DBV.Core.Dungeon.Edit
         private string _selectedEntity;
 
         /// <summary>
-        /// 선택된 엔티티 id(docs/specs/entity-facing.md §4.5). 엔티티가 지워졌거나 undo로 사라졌으면 null이다(읽을 때 확인한다).
+        /// 선택된 엔티티 id(docs/specs/_archive/entity-facing.md §4.5). 엔티티가 지워졌거나 undo로 사라졌으면 null이다(읽을 때 확인한다).
         /// 도구를 바꿔도 유지된다. 활성 방 안의 선택만 쓰려면 <see cref="SelectedEntityIn"/>.
         /// </summary>
         public string SelectedEntityId
@@ -117,7 +117,7 @@ namespace DBV.Core.Dungeon.Edit
         }
 
         /// <summary>
-        /// 연속 놓기 모드(docs/specs/entity-placement.md §4.1). 켜져 있으면 엔티티를 놓은 뒤에도 Entity 도구가 유지된다.
+        /// 연속 놓기 모드(docs/specs/_archive/entity-placement.md §4.1). 켜져 있으면 엔티티를 놓은 뒤에도 Entity 도구가 유지된다.
         /// 도구를 바꿔도 유지된다. [임시] 기본값은 꺼짐.
         /// </summary>
         public bool RepeatPlacement { get; set; }
