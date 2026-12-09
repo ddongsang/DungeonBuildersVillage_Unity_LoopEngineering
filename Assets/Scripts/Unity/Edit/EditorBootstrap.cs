@@ -19,7 +19,7 @@ namespace DBV.Unity
     /// <summary>
     /// 던전 에디터 진입점 (docs/specs/_archive/m5-editor.md §4.5). 편집 규칙, 비용, 저장 게이트는 전부 Core가 답하고,
     /// 이 클래스는 포인터 입력을 칸 클릭으로 바꾸고 결과를 화면과 상태 문구에 반영만 한다.
-    /// 마을과 연결하기 전까지 샌드박스 원장(EditorSandbox)을 쓴다.
+    /// 실행 경로는 마을 원장(VillageGame)을 쓰고, 시험은 샌드박스 잔액(EditorSandbox 등)으로 시작할 수 있다.
     /// </summary>
     public sealed class EditorBootstrap : MonoBehaviour
     {
@@ -170,8 +170,10 @@ namespace DBV.Unity
             if (_autoStart)
             {
                 var rng = new SplitMixRandom((ulong)DateTime.UtcNow.Ticks);
+                // 실행 경로는 마을 원장을 쓴다(docs/specs/village-economy.md §4.6). 씬마다 파일에서 새로 읽는다.
+                VillageGame village = VillageGame.Load(FileVillageStore.CreateDefault(), new UnityClock());
                 Initialize(DungeonEditor.NewDungeon(rng, "local", "Player"), FileDungeonStorage.CreateDefault(),
-                    new InputSystemEditorPointer(), EditorSandbox.StartingBalance, FilePresetStorage.CreateDefault());
+                    new InputSystemEditorPointer(), village, FilePresetStorage.CreateDefault());
             }
         }
 
@@ -216,9 +218,45 @@ namespace DBV.Unity
             }
         }
 
-        /// <summary>편집기, 저장소, 포인터, 샌드박스 잔액으로 시작한다. 다시 부르면 처음 상태로 돌아간다.</summary>
+        /// <summary>편집기, 저장소, 포인터, 샌드박스 잔액으로 시작한다(시험용: 마을 자원과 상관없다). 다시 부르면 처음 상태로 돌아간다.</summary>
         public void Initialize(DungeonEditor editor, IDungeonStorage storage, IEditorPointer pointer, DBV.Core.Economy.Resources startingBalance,
             IPresetStorage presetStorage = null)
+        {
+            var clock = new UnityClock();
+            Begin(editor, storage, pointer, clock, new Ledger(clock, startingBalance), null, presetStorage);
+        }
+
+        /// <summary>
+        /// 마을 원장으로 시작한다(docs/specs/village-economy.md §4.6). 던전 저장 비용이 마을 자원에서 나가고,
+        /// 저장에 성공하면 마을 파일도 바로 저장한다. 다시 부르면 처음 상태로 돌아간다.
+        /// </summary>
+        public void Initialize(DungeonEditor editor, IDungeonStorage storage, IEditorPointer pointer, VillageGame village,
+            IPresetStorage presetStorage = null)
+        {
+            if (village == null)
+            {
+                throw new ArgumentNullException("village");
+            }
+
+            Begin(editor, storage, pointer, village.Clock, village.Ledger, village, presetStorage);
+            if (village.Outcome == VillageLoadOutcome.SaveDisabled)
+            {
+                Message = UiText.Get("village.save.disabled");
+            }
+            else if (village.Outcome == VillageLoadOutcome.Recovered)
+            {
+                Message = UiText.Format("village.save.recovered", village.AsideName);
+            }
+
+            _statusDirty = true;
+            Refresh();
+        }
+
+        /// <summary>마을과 연결된 경우의 마을(시험용 샌드박스로 시작했으면 null).</summary>
+        public VillageGame Village { get; private set; }
+
+        private void Begin(DungeonEditor editor, IDungeonStorage storage, IEditorPointer pointer, IClock clock, ILedger ledger,
+            VillageGame village, IPresetStorage presetStorage)
         {
             if (editor == null)
             {
@@ -235,8 +273,9 @@ namespace DBV.Unity
                 EndTestPlay();
             }
 
-            Clock = new UnityClock();
-            Ledger = new Ledger(Clock, startingBalance);
+            Clock = clock;
+            Ledger = ledger;
+            Village = village;
             Storage = storage;
             Pointer = pointer;
             EnsureShare();
@@ -927,6 +966,11 @@ namespace DBV.Unity
             {
                 Message = UiText.Format("editor.msg.saved", r.Quote.Charge);
                 RefreshBaseline();
+                // 차감은 원장에서 이미 끝났다. 마을 파일에 못 쓰면 다음 실행에서 차감이 사라지므로 알린다(되돌리지는 않는다).
+                if (Village != null && !Village.Save())
+                {
+                    Message = UiText.Format("editor.msg.saved_village_failed", r.Quote.Charge);
+                }
             }
             else
             {
@@ -1734,7 +1778,15 @@ namespace DBV.Unity
             ProofIsValid = Proof != null && ClearProofVerifier.Verify(d, Proof).Valid;
 
             _status.Length = 0;
-            _status.Append(UiText.Get("editor.status.sandbox")).Append("  ").Append(Ledger.Balances).Append('\n');
+            if (Village != null)
+            {
+                DBV.Core.Economy.Resources b = Ledger.Balances;
+                _status.Append(UiText.Format("village.resources", b.Wood, b.Stone, b.Gold)).Append('\n');
+            }
+            else
+            {
+                _status.Append(UiText.Get("editor.status.sandbox")).Append("  ").Append(Ledger.Balances).Append('\n');
+            }
             _status.Append(UiText.Format("editor.status.room", CurrentRoomId, _roomW, _roomH, Editor.Revision,
                 UiText.Get(PanTool ? "editor.btn.pan" : EditorUi.ToolLabelKey(Tools.Selection.Kind))));
             if (!PanTool && Tools.Selection.Kind == ToolKind.Entity)

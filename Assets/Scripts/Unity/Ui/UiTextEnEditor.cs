@@ -99,6 +99,7 @@ namespace DBV.Unity
             { "editor.msg.open_failed", "Open failed: {0}" },
             { "editor.msg.saved", "Saved. Charged {0}" },
             { "editor.msg.save_failed", "Save failed: {0}" },
+            { "editor.msg.saved_village_failed", "Dungeon saved, but the village could not be saved. Charged {0}" },
             { "editor.msg.preset_pick", "Pick a + slot to add a room, or a room to overwrite (Esc cancels)" },
             { "editor.msg.overwrite_confirm", "Overwrite room {0} with the selected preset?" },
             { "editor.msg.overwrite", "Overwrite" },

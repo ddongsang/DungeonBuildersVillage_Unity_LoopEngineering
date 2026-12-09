@@ -99,6 +99,7 @@ namespace DBV.Unity
             { "editor.msg.open_failed", "열기 실패: {0}" },
             { "editor.msg.saved", "저장했습니다. 청구액 {0}" },
             { "editor.msg.save_failed", "저장 실패: {0}" },
+            { "editor.msg.saved_village_failed", "던전은 저장했지만 마을 자원을 저장하지 못했습니다. 청구액 {0}" },
             { "editor.msg.preset_pick", "+ 칸을 골라 방을 추가하거나, 덮어쓸 방을 고르세요 (Esc로 취소)" },
             { "editor.msg.overwrite_confirm", "방 {0}을(를) 선택한 프리셋으로 덮어쓸까요?" },
             { "editor.msg.overwrite", "덮어쓰기" },

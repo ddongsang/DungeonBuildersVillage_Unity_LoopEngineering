@@ -30,6 +30,9 @@ namespace DBV.Unity
         private readonly IVillageStore _store;
         private readonly bool _saveDisabled;
 
+        /// <summary>원장과 모델이 쓰는 시계. 에디터도 같은 시계로 원장을 다룬다(명세 §4.6).</summary>
+        public IClock Clock { get; }
+
         public Ledger Ledger { get; }
         public VillageModel Model { get; }
         public VillageLoadOutcome Outcome { get; }
@@ -43,10 +46,11 @@ namespace DBV.Unity
         /// <summary>마지막 저장이 실패했으면 true(저장이 꺼진 상태 포함).</summary>
         public bool LastSaveFailed { get; private set; }
 
-        private VillageGame(IVillageStore store, Ledger ledger, VillageModel model, VillageLoadOutcome outcome,
+        private VillageGame(IVillageStore store, IClock clock, Ledger ledger, VillageModel model, VillageLoadOutcome outcome,
             string asideName, VillageSaveError readError)
         {
             _store = store;
+            Clock = clock;
             Ledger = ledger;
             Model = model;
             Outcome = outcome;
@@ -78,7 +82,7 @@ namespace DBV.Unity
             if (error == VillageSaveError.None)
             {
                 var ledger = new Ledger(clock, balances);
-                return new VillageGame(store, ledger, VillageModel.Restore(ledger, clock, snapshot), VillageLoadOutcome.Loaded, null,
+                return new VillageGame(store, clock, ledger, VillageModel.Restore(ledger, clock, snapshot), VillageLoadOutcome.Loaded, null,
                     VillageSaveError.None);
             }
 
@@ -96,7 +100,7 @@ namespace DBV.Unity
         private static VillageGame New(IVillageStore store, IClock clock, VillageLoadOutcome outcome, string aside, VillageSaveError error)
         {
             var ledger = new Ledger(clock, EconomyTable.StartBalances);
-            return new VillageGame(store, ledger, new VillageModel(ledger, clock), outcome, aside, error);
+            return new VillageGame(store, clock, ledger, new VillageModel(ledger, clock), outcome, aside, error);
         }
 
         public CoreResources Balances
