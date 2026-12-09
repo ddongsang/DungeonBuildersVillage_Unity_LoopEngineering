@@ -191,5 +191,56 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual("미건설", v.View.LevelLabelText(BuildingType.Quarry));
             Assert.AreEqual("건설", v.Hud.LevelUpButtonText(BuildingType.Quarry));
         }
+
+        // ---- 개발용 시간 건너뛰기 (§4.7) ----
+
+        [Test]
+        public void TimeSkip_ShowsOnlyWithAnOffsetClock()
+        {
+            Assert.IsFalse(Boot(new ManualClock(T0), new MemoryVillageStore()).HasTimeSkip, "일반 시계에는 버튼이 없다");
+            Assert.IsTrue(Boot(new OffsetClock(new ManualClock(T0), TimeSpan.Zero), new MemoryVillageStore()).HasTimeSkip);
+            Assert.IsFalse(Boot(new ManualClock(T0), new MemoryVillageStore()).HasTimeSkip, "다시 시작하면 시계에 맞춰 숨는다");
+        }
+
+        [Test]
+        public void TimeSkip_ProducesLikeRealTime_AndStopsAtTheOfflineCap()
+        {
+            var clock = new OffsetClock(new ManualClock(T0), TimeSpan.Zero);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+
+            v.SkipTime(1);
+            Assert.AreEqual(TimeSpan.FromHours(1), clock.Offset);
+            Assert.AreEqual(new CoreResources(75, 0, 0), v.Game.Pending(), "벌목장 L1은 시간당 75");
+            StringAssert.Contains("Wood +75", v.Hud.PendingText);
+            StringAssert.Contains("Skipped 1h (total +1h)", v.StatusText);
+
+            for (int i = 0; i < 4; i++)
+            {
+                v.SkipTime(8);
+            }
+
+            Assert.AreEqual(TimeSpan.FromHours(33), clock.Offset);
+            Assert.AreEqual(new CoreResources(75 * 24, 0, 0), v.Game.Pending(), "오프라인 상한 24시간까지만 쌓인다");
+        }
+
+        [Test]
+        public void TimeSkip_KeepsStateAcrossARestart_WithTheSameOffset()
+        {
+            var inner = new ManualClock(T0);
+            var store = new MemoryVillageStore();
+            var clock = new OffsetClock(inner, TimeSpan.Zero);
+            VillageBootstrap v = Boot(clock, store);
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            v.SkipTime(8);
+            v.Hud.InvokeCollect();
+            CoreResources afterCollect = v.Game.Balances;
+            Assert.AreEqual(new CoreResources(30 + 600, 0, 0), afterCollect);
+
+            // 씬을 옮기면 저장된 오프셋으로 새 시계를 만든다(DebugClock과 같은 동작).
+            VillageBootstrap again = Boot(new OffsetClock(inner, clock.Offset), store);
+            Assert.AreEqual(afterCollect, again.Game.Balances);
+            Assert.IsTrue(again.Game.Pending().IsZero, "같은 오프셋이면 방금 수령한 뒤라 쌓인 것이 없다");
+        }
     }
 }

@@ -53,5 +53,6 @@ namespace DBV.Unity
         public static readonly Vector2 VillageRowButton = new Vector2(96f, 30f);
         public const float VillagePanelTop = 60f;
         public const float VillageRowGap = 6f;
+        public static readonly Vector2 VillageDebugButton = new Vector2(64f, 28f); // 개발용 시간 건너뛰기 버튼(Unity Editor에서만)
     }
 }

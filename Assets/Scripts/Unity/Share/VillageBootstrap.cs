@@ -39,6 +39,12 @@ namespace DBV.Unity
         /// <summary>미수령 표시를 다시 계산하는 간격(초) [임시].</summary>
         public const float EconomyRefreshSeconds = 0.5f;
 
+        /// <summary>개발용 시간 건너뛰기 버튼의 시간 단위(Unity Editor에서만, docs/specs/village-economy.md §4.7) [임시].</summary>
+        public static readonly int[] TimeSkipHours = { 1, 8 };
+
+        private OffsetClock _offsetClock;
+        private Button[] _skipButtons;
+
         private VillageGame _game;
         private VillageHud _hud;
         private float _nextEconomyRefresh;
@@ -125,7 +131,7 @@ namespace DBV.Unity
         {
             UiLanguageSetting.LoadIntoUiText();
             Initialize(FileDungeonStorage.CreateDefault(), new SystemClipboard(), FileShareFiles.CreateDefault(), new ThreadPoolJobRunner(),
-                new UnitySceneLoader(), new UnityClock(), FileVillageStore.CreateDefault());
+                new UnitySceneLoader(), DebugClock.Create(), FileVillageStore.CreateDefault());
         }
 
         /// <summary>
@@ -136,6 +142,7 @@ namespace DBV.Unity
             IVillageStore villageStore = null)
         {
             _game = VillageGame.Load(villageStore ?? new MemoryVillageStore(), clock);
+            _offsetClock = clock as OffsetClock;
             if (_jobs != null)
             {
                 _jobs.Cancel();
@@ -162,6 +169,8 @@ namespace DBV.Unity
             {
                 BuildCanvas();
             }
+
+            ShowTimeSkip();
 
             _initialized = true;
             string notice = JoinNotice(SceneArgs.TakeNotice(), LoadNotice(_game));
@@ -276,6 +285,54 @@ namespace DBV.Unity
             }
 
             RefreshEconomy();
+        }
+
+        // ---- 개발용 시간 건너뛰기 (docs/specs/village-economy.md §4.7) ----
+
+        /// <summary>시간 건너뛰기 버튼이 보이는가(Unity Editor이고 시계가 OffsetClock일 때만).</summary>
+        public bool HasTimeSkip
+        {
+            get { return _skipButtons != null && _offsetClock != null && _skipButtons[0].gameObject.activeSelf; }
+        }
+
+        /// <summary>시계를 hours만큼 앞으로 보내고 경제 표시를 바로 갱신한다. OffsetClock이 아니면 아무 일도 없다.</summary>
+        public void SkipTime(int hours)
+        {
+            if (!_initialized || _offsetClock == null || DialogOpen || hours <= 0)
+            {
+                return;
+            }
+
+            _offsetClock.Skip(System.TimeSpan.FromHours(hours));
+            Report(UiText.Format("village.debug.skipped", hours, (int)_offsetClock.Offset.TotalHours));
+            RefreshEconomy();
+        }
+
+        private void BuildTimeSkip(Transform parent, Font font)
+        {
+#if UNITY_EDITOR
+            _skipButtons = new Button[TimeSkipHours.Length];
+            for (int i = 0; i < TimeSkipHours.Length; i++)
+            {
+                int hours = TimeSkipHours[i];
+                _skipButtons[i] = UiKit.Button("TimeSkip" + hours, parent, font, UiText.Format("village.debug.skip", hours),
+                    UiTheme.VillageDebugButton, UiTheme.Button, () => SkipTime(hours));
+                PlaceTopLeft((RectTransform)_skipButtons[i].transform, 16f + i * (UiTheme.VillageDebugButton.x + 8f), -120f);
+            }
+#endif
+        }
+
+        private void ShowTimeSkip()
+        {
+            if (_skipButtons == null)
+            {
+                return;
+            }
+
+            foreach (Button b in _skipButtons)
+            {
+                b.gameObject.SetActive(_offsetClock != null);
+            }
         }
 
         /// <summary>자원, 미수령, 건물 줄, 건물 외형을 다시 그린다(0.5초마다, 동작 직후, 시험에서 시간을 흘린 뒤).</summary>
@@ -520,6 +577,8 @@ namespace DBV.Unity
             _importedButton = UiKit.Button("ImportedDungeons", canvasGo.transform, font, UiText.Get("village.imported"), UiTheme.ButtonMain,
                 UiTheme.Button, TogglePopup);
             PlaceTopLeft((RectTransform)_importedButton.transform, 16f, -68f);
+
+            BuildTimeSkip(canvasGo.transform, font);
 
             _languageButton = UiKit.Button("Language", canvasGo.transform, font, UiText.Get("lang.switch"), UiTheme.ButtonToggle,
                 UiTheme.Button, ToggleLanguage);

@@ -40,6 +40,8 @@ namespace DBV.Unity
             { "village.save.failed", "마을을 저장하지 못했습니다" },
             { "village.save.recovered", "저장 파일이 손상되어 새 마을로 시작합니다(옛 파일은 {0}에 보관)." },
             { "village.save.disabled", "저장 파일을 읽지 못해 이번에는 진행 상황을 저장하지 않습니다." },
+            { "village.debug.skip", "+{0}h" },
+            { "village.debug.skipped", "[개발] {0}시간 건너뜀 (누적 +{1}h)" },
 
             // 가져온 던전 팝업
             { "popup.tab.imported", "가져옴" },

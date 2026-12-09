@@ -40,6 +40,8 @@ namespace DBV.Unity
             { "village.save.failed", "Could not save the village" },
             { "village.save.recovered", "The save file was damaged. Starting a new village (old file kept as {0})." },
             { "village.save.disabled", "Could not read the save file. Progress will not be saved this time." },
+            { "village.debug.skip", "+{0}h" },
+            { "village.debug.skipped", "[Dev] Skipped {0}h (total +{1}h)" },
 
             // 가져온 던전 팝업
             { "popup.tab.imported", "Imported" },

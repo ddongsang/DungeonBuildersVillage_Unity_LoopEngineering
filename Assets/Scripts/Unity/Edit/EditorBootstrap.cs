@@ -171,7 +171,7 @@ namespace DBV.Unity
             {
                 var rng = new SplitMixRandom((ulong)DateTime.UtcNow.Ticks);
                 // 실행 경로는 마을 원장을 쓴다(docs/specs/village-economy.md §4.6). 씬마다 파일에서 새로 읽는다.
-                VillageGame village = VillageGame.Load(FileVillageStore.CreateDefault(), new UnityClock());
+                VillageGame village = VillageGame.Load(FileVillageStore.CreateDefault(), DebugClock.Create());
                 Initialize(DungeonEditor.NewDungeon(rng, "local", "Player"), FileDungeonStorage.CreateDefault(),
                     new InputSystemEditorPointer(), village, FilePresetStorage.CreateDefault());
             }
