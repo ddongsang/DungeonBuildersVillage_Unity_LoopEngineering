@@ -20,6 +20,27 @@ namespace DBV.Unity
             { "village.building.quarry", "채석장" },
             { "village.delete.message", "이 가져온 던전을 삭제할까요?\n{0}\n되돌릴 수 없습니다." },
 
+            // 마을 경제 (docs/specs/village-economy.md §4.5)
+            { "village.resources", "목재 {0}    석재 {1}    골드 {2}" },
+            { "village.pending", "쌓인 생산: 목재 +{0}  석재 +{1}" },
+            { "village.collect", "수령" },
+            { "village.collected", "수령: 목재 +{0}, 석재 +{1}" },
+            { "village.level", "Lv {0}" },
+            { "village.unbuilt", "미건설" },
+            { "village.rate.wood", "목재 +{0}/시간" },
+            { "village.rate.stone", "석재 +{0}/시간" },
+            { "village.cost", "다음: 목재 {0}" },
+            { "village.cost.max", "최대 레벨" },
+            { "village.row", "{0}  {1}\n{2}   {3}" },
+            { "village.action.build", "건설" },
+            { "village.action.upgrade", "업그레이드" },
+            { "village.action.max", "최대" },
+            { "village.built", "{0} 건설 완료" },
+            { "village.upgraded", "{0} Lv {1}로 올렸습니다" },
+            { "village.save.failed", "마을을 저장하지 못했습니다" },
+            { "village.save.recovered", "저장 파일이 손상되어 새 마을로 시작합니다(옛 파일은 {0}에 보관)." },
+            { "village.save.disabled", "저장 파일을 읽지 못해 이번에는 진행 상황을 저장하지 않습니다." },
+
             // 가져온 던전 팝업
             { "popup.tab.imported", "가져옴" },
             { "popup.tab.inbox", "받은 편지함" },

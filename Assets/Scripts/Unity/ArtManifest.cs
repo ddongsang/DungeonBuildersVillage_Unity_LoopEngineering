@@ -49,6 +49,8 @@ namespace DBV.Unity
         public const string VillageHome = "village.home";
         public const string VillageStockWood = "village.stock_wood";
         public const string VillageStockStone = "village.stock_stone";
+        /// <summary>아직 짓지 않은 건물 자리(docs/specs/village-economy.md §4.5) [임시].</summary>
+        public const string VillagePlot = "village.plot";
 
         // 마을 배경 장식(docs/specs/_archive/village-terrain.md §4.3). 보기 전용이다.
         public const string BgCastle = "village.bg.castle";
@@ -131,6 +133,8 @@ namespace DBV.Unity
                 { VillageHome, new PlaceholderSpec(cube, new Color(0.92f, 0.85f, 0.65f), new Vector3(0.9f, 0.8f, 0.9f), 0.4f) },
                 { VillageStockWood, new PlaceholderSpec(cube, new Color(0.7f, 0.5f, 0.28f), new Vector3(0.5f, 0.3f, 0.5f), 0.15f) },
                 { VillageStockStone, new PlaceholderSpec(cube, new Color(0.7f, 0.72f, 0.76f), new Vector3(0.5f, 0.3f, 0.5f), 0.15f) },
+                // 미건설 빈 터 [임시]: 납작한 흙색 판(docs/specs/village-economy.md §4.5).
+                { VillagePlot, new PlaceholderSpec(cube, new Color(0.55f, 0.42f, 0.28f), new Vector3(1.3f, 0.08f, 1.3f), 0.04f) },
             };
             AddVillageBackground(d);
             // 지형과 배경을 담은 프리팹(docs/specs/_archive/village-terrain.md §4.1). 카탈로그에 없으면 VillageView가 데이터로 직접 만든다.

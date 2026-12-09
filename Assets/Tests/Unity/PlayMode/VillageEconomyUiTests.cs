@@ -1,0 +1,195 @@
+using System;
+using System.IO;
+using DBV.Core.Common;
+using DBV.Core.Dungeon.Edit;
+using DBV.Core.Dungeon.Share;
+using DBV.Core.Village;
+using DBV.Unity;
+using NUnit.Framework;
+using UnityEngine;
+using CoreResources = DBV.Core.Economy.Resources;
+using Object = UnityEngine.Object;
+
+namespace DBV.Unity.PlayTests
+{
+    /// <summary>
+    /// docs/specs/village-economy.md §4.5, §5 조건 7(마을): 자원 표시, 수령, 건설/업그레이드, 미건설 외형, 다시 시작해도 남는 상태, 손상 파일 알림.
+    /// 시계는 ManualClock, 마을 저장소는 메모리(한 시험만 임시 폴더 파일)다. 문구는 영문으로 고정해서 확인한다.
+    /// </summary>
+    public class VillageEconomyUiTests
+    {
+        private static readonly DateTime T0 = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        private sealed class NoClipboard : IClipboard
+        {
+            public string GetText() { return string.Empty; }
+            public void SetText(string text) { }
+        }
+
+        private sealed class NoLoader : ISceneLoader
+        {
+            public void Load(SceneId scene) { }
+        }
+
+        private GameObject _root;
+        private string _tempDir;
+        private UiLanguage _language;
+
+        [SetUp]
+        public void SetUp()
+        {
+            SceneArgs.Reset();
+            _language = UiText.Current;
+            UiText.Current = UiLanguage.En;
+            _tempDir = Path.Combine(Path.GetTempPath(), "dbv_village_econ_" + Guid.NewGuid().ToString("N"));
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_root != null)
+            {
+                ViewObjects.Dispose(_root);
+                _root = null;
+            }
+
+            if (Directory.Exists(_tempDir))
+            {
+                Directory.Delete(_tempDir, true);
+            }
+
+            UiText.Current = _language;
+            UiLanguageSetting.Save(_language);
+            SceneArgs.Reset();
+        }
+
+        private VillageBootstrap Boot(IClock clock, IVillageStore store)
+        {
+            if (_root != null)
+            {
+                ViewObjects.Dispose(_root);
+            }
+
+            _root = new GameObject("TestVillageEconomy");
+            VillageBootstrap village = _root.AddComponent<VillageBootstrap>();
+            village.Initialize(new MemoryDungeonStorage(), new NoClipboard(), new FileShareFiles(Path.Combine(_tempDir, "share")),
+                new ImmediateJobRunner(), new NoLoader(), clock, store);
+            return village;
+        }
+
+        [Test]
+        public void NewVillage_ShowsStartingWood_AndEmptyPlots()
+        {
+            VillageBootstrap v = Boot(new ManualClock(T0), new MemoryVillageStore());
+            Assert.AreEqual(VillageLoadOutcome.Created, v.Game.Outcome);
+            StringAssert.Contains("Wood 50", v.Hud.ResourceText);
+            Assert.IsFalse(v.Hud.CollectInteractable, "쌓인 것이 없으면 수령 버튼이 꺼진다");
+
+            foreach (BuildingType type in new[] { BuildingType.LumberYard, BuildingType.Quarry })
+            {
+                Assert.IsTrue(v.View.IsPlotShown(type), type.ToString());
+                Assert.IsFalse(v.View.IsBuildingShown(type), type.ToString());
+                Assert.AreEqual("Not built", v.View.LevelLabelText(type));
+                Assert.AreEqual("Build", v.Hud.LevelUpButtonText(type));
+                Assert.IsTrue(v.Hud.LevelUpInteractable(type), "Wood 50이면 둘 다 지을 수 있다");
+            }
+        }
+
+        [Test]
+        public void Build_Wait_Collect_Upgrade_ThenRestartKeepsState()
+        {
+            var clock = new ManualClock(T0);
+            var store = new MemoryVillageStore();
+            VillageBootstrap v = Boot(clock, store);
+
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard); // 50 - 20 = 30
+            Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
+            Assert.IsTrue(v.View.IsBuildingShown(BuildingType.LumberYard));
+            Assert.IsFalse(v.View.IsPlotShown(BuildingType.LumberYard));
+            Assert.AreEqual("Lv 1", v.View.LevelLabelText(BuildingType.LumberYard));
+            Assert.AreEqual("Upgrade", v.Hud.LevelUpButtonText(BuildingType.LumberYard));
+            StringAssert.Contains("Lumber Yard built", v.StatusText);
+
+            clock.Advance(TimeSpan.FromHours(2));
+            v.RefreshEconomy();
+            StringAssert.Contains("Wood +150", v.Hud.PendingText);
+            Assert.IsTrue(v.Hud.CollectInteractable);
+
+            v.Hud.InvokeCollect();
+            Assert.AreEqual(new CoreResources(180, 0, 0), v.Game.Balances);
+            StringAssert.Contains("Wood 180", v.Hud.ResourceText);
+            Assert.IsFalse(v.Hud.CollectInteractable);
+
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard); // 180 - 36 = 144
+            Assert.AreEqual(2, v.Game.Model.Level(BuildingType.LumberYard));
+            StringAssert.Contains("Lv 2", v.Hud.RowText(BuildingType.LumberYard));
+
+            VillageBootstrap again = Boot(clock, store);
+            Assert.AreEqual(VillageLoadOutcome.Loaded, again.Game.Outcome);
+            Assert.AreEqual(2, again.Game.Model.Level(BuildingType.LumberYard));
+            Assert.AreEqual(new CoreResources(144, 0, 0), again.Game.Balances);
+            Assert.AreEqual("Lv 2", again.View.LevelLabelText(BuildingType.LumberYard));
+            Assert.IsTrue(again.View.IsPlotShown(BuildingType.Quarry));
+        }
+
+        [Test]
+        public void UpgradeButton_CountsPendingProduction()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            v.LevelUp(BuildingType.LumberYard); // 30
+            v.LevelUp(BuildingType.Quarry);     // 0
+            Assert.IsFalse(v.Hud.LevelUpInteractable(BuildingType.LumberYard));
+
+            clock.Advance(TimeSpan.FromMinutes(29)); // 미수령 Wood 36
+            v.RefreshEconomy();
+            Assert.IsTrue(v.Hud.LevelUpInteractable(BuildingType.LumberYard), "수령 전이라도 업그레이드가 먼저 수령하므로 켠다");
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            Assert.AreEqual(2, v.Game.Model.Level(BuildingType.LumberYard));
+        }
+
+        [Test]
+        public void NotAffordable_ClickDoesNothing()
+        {
+            VillageBootstrap v = Boot(new ManualClock(T0), new MemoryVillageStore());
+            v.LevelUp(BuildingType.Quarry); // 20
+            v.Hud.InvokeLevelUp(BuildingType.Quarry); // 54 필요
+            Assert.AreEqual(1, v.Game.Model.Level(BuildingType.Quarry));
+            Assert.AreEqual(new CoreResources(20, 0, 0), v.Game.Balances);
+        }
+
+        [Test]
+        public void DamagedSaveFile_ShowsABanner_AndKeepsTheOldFile()
+        {
+            var store = new MemoryVillageStore { Text = "{ broken" };
+            VillageBootstrap v = Boot(new ManualClock(T0), store);
+            Assert.AreEqual(VillageLoadOutcome.Recovered, v.Game.Outcome);
+            StringAssert.Contains("damaged", v.BannerText);
+            StringAssert.Contains(FileVillageStore.AsideName(T0), v.BannerText);
+            Assert.AreEqual("{ broken", store.Aside);
+        }
+
+        [Test]
+        public void FileStore_SurvivesARestart()
+        {
+            var clock = new ManualClock(T0);
+            string root = Path.Combine(_tempDir, "village");
+            VillageBootstrap v = Boot(clock, new FileVillageStore(root));
+            v.LevelUp(BuildingType.Quarry);
+            Assert.IsTrue(File.Exists(Path.Combine(root, FileVillageStore.FileName)));
+
+            VillageBootstrap again = Boot(clock, new FileVillageStore(root));
+            Assert.AreEqual(1, again.Game.Model.Level(BuildingType.Quarry));
+            Assert.IsTrue(again.View.IsBuildingShown(BuildingType.Quarry));
+        }
+
+        [Test]
+        public void LevelLabels_FollowTheLanguage()
+        {
+            VillageBootstrap v = Boot(new ManualClock(T0), new MemoryVillageStore());
+            v.ToggleLanguage();
+            Assert.AreEqual("미건설", v.View.LevelLabelText(BuildingType.Quarry));
+            Assert.AreEqual("건설", v.Hud.LevelUpButtonText(BuildingType.Quarry));
+        }
+    }
+}

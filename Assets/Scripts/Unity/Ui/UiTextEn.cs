@@ -20,6 +20,27 @@ namespace DBV.Unity
             { "village.building.quarry", "Quarry" },
             { "village.delete.message", "Delete this imported dungeon?\n{0}\nThis cannot be undone." },
 
+            // 마을 경제 (docs/specs/village-economy.md §4.5)
+            { "village.resources", "Wood {0}    Stone {1}    Gold {2}" },
+            { "village.pending", "Ready: Wood +{0}  Stone +{1}" },
+            { "village.collect", "Collect" },
+            { "village.collected", "Collected: Wood +{0}, Stone +{1}" },
+            { "village.level", "Lv {0}" },
+            { "village.unbuilt", "Not built" },
+            { "village.rate.wood", "Wood +{0}/h" },
+            { "village.rate.stone", "Stone +{0}/h" },
+            { "village.cost", "Next: Wood {0}" },
+            { "village.cost.max", "Max level" },
+            { "village.row", "{0}  {1}\n{2}   {3}" },
+            { "village.action.build", "Build" },
+            { "village.action.upgrade", "Upgrade" },
+            { "village.action.max", "Max" },
+            { "village.built", "{0} built" },
+            { "village.upgraded", "{0} reached Lv {1}" },
+            { "village.save.failed", "Could not save the village" },
+            { "village.save.recovered", "The save file was damaged. Starting a new village (old file kept as {0})." },
+            { "village.save.disabled", "Could not read the save file. Progress will not be saved this time." },
+
             // 가져온 던전 팝업
             { "popup.tab.imported", "Imported" },
             { "popup.tab.inbox", "Inbox" },

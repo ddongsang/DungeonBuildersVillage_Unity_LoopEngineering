@@ -173,6 +173,16 @@ namespace DBV.Core.Village
             return model;
         }
 
+        /// <summary>
+        /// 지금 TryLevelUp이 성공하는지(docs/specs/village-economy.md §4.5). TryLevelUp은 먼저 Collect하므로 잔액 + 미수령으로 판정한다.
+        /// 최대 레벨이면 false. 상태와 원장을 바꾸지 않는다.
+        /// </summary>
+        public bool CanLevelUp(BuildingType type)
+        {
+            if (IsMaxLevel(type)) return false;
+            return (_ledger.Balances + PendingProduction()).Covers(NextLevelCost(type));
+        }
+
         /// <summary>건설(레벨 0 에서 1) 또는 업그레이드. 먼저 Collect한 뒤 비용을 낸다. 부족하거나 최대 레벨이면 false.</summary>
         public bool TryLevelUp(BuildingType type)
         {

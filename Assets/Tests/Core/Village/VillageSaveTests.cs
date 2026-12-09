@@ -62,6 +62,41 @@ namespace DBV.Core.Tests.Village
             Assert.AreEqual(Resources.Zero, v.PendingProduction());
         }
 
+        // ---- 레벨업 가능 판정 (§4.5) ----
+
+        [Test]
+        public void CanLevelUp_CountsPending_AndMatchesTryLevelUp()
+        {
+            var clock = new ManualClock(T0);
+            Ledger ledger;
+            VillageModel v = NewVillage(clock, out ledger);
+            Assert.IsTrue(v.TryLevelUp(BuildingType.LumberYard)); // 50 - 20 = 30
+            Assert.IsTrue(v.CanLevelUp(BuildingType.Quarry));     // 30 >= 30
+            Assert.IsTrue(v.TryLevelUp(BuildingType.Quarry));     // 0
+            Assert.IsFalse(v.CanLevelUp(BuildingType.LumberYard), "Wood 0 < 36");
+
+            // L1 벌목장 75/h: 36을 모으려면 28.8분. 29분 뒤에는 잔액 0이어도 미수령으로 낼 수 있다.
+            clock.Advance(TimeSpan.FromMinutes(28));
+            Assert.IsFalse(v.CanLevelUp(BuildingType.LumberYard));
+            clock.Advance(TimeSpan.FromMinutes(1));
+            int txBefore = ledger.Transactions.Count;
+            Assert.IsTrue(v.CanLevelUp(BuildingType.LumberYard));
+            Assert.AreEqual(txBefore, ledger.Transactions.Count, "판정은 원장을 바꾸지 않는다");
+            Assert.AreEqual(0, ledger.Balance(ResourceType.Wood));
+            Assert.IsTrue(v.TryLevelUp(BuildingType.LumberYard));
+        }
+
+        [Test]
+        public void CanLevelUp_FalseAtMaxLevel()
+        {
+            var clock = new ManualClock(T0);
+            var ledger = new Ledger(clock, new Resources(1000000, 0, 0));
+            var snap = new VillageSnapshot(new[] { EconomyTable.MaxBuildingLevel, 0 }, new long[2], T0);
+            var v = VillageModel.Restore(ledger, clock, snap);
+            Assert.IsFalse(v.CanLevelUp(BuildingType.LumberYard));
+            Assert.IsTrue(v.CanLevelUp(BuildingType.Quarry));
+        }
+
         // ---- 스냅샷/복원과 저장 왕복 (조건 2) ----
 
         [Test]

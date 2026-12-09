@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DBV.Core.Village;
 using UnityEngine;
 
 namespace DBV.Unity
@@ -18,11 +19,17 @@ namespace DBV.Unity
 
         private const float LabelHeight = 5f;         // [임시]
         private const float LabelScale = 3f;          // [임시] 카메라가 멀어 글자를 키운다.
+        private const float LevelLabelHeight = 3.6f;  // [임시] 이름표 바로 아래
+        private const float LevelLabelScale = 2.2f;   // [임시]
 
         private readonly Transform _root;
         private readonly Dictionary<string, TextMesh> _labels = new Dictionary<string, TextMesh>();
+        private readonly Dictionary<BuildingType, GameObject> _buildings = new Dictionary<BuildingType, GameObject>();
+        private readonly Dictionary<BuildingType, GameObject> _plots = new Dictionary<BuildingType, GameObject>();
+        private readonly Dictionary<BuildingType, TextMesh> _levelLabels = new Dictionary<BuildingType, TextMesh>();
+        private readonly Dictionary<BuildingType, int> _levels = new Dictionary<BuildingType, int>();
 
-        /// <summary>만든 오브젝트의 수(이름표, 조명 제외). 배경 프리팹은 하나로 센다.</summary>
+        /// <summary>만든 오브젝트의 수(이름표, 조명, 미건설 빈 터 제외). 배경 프리팹은 하나로 센다.</summary>
         public int ObjectCount { get; private set; }
 
         public VillageView(Transform parent)
@@ -42,8 +49,15 @@ namespace DBV.Unity
 
             foreach (VillagePlacement p in VillageLayout.Game)
             {
-                VillageBackdrop.Place(ArtManifest.Create(p.ArtId, p.ArtId, _root, p.World), p);
+                GameObject made = ArtManifest.Create(p.ArtId, p.ArtId, _root, p.World);
+                VillageBackdrop.Place(made, p);
                 ObjectCount++;
+                BuildingType type;
+                if (TryBuilding(p.ArtId, out type))
+                {
+                    AddBuildingSlot(type, made, p);
+                }
+
                 string key = LabelKey(p.ArtId);
                 if (key != null)
                 {
@@ -53,6 +67,79 @@ namespace DBV.Unity
                     _labels[p.ArtId] = label.GetComponent<TextMesh>();
                 }
             }
+        }
+
+        /// <summary>
+        /// 게임 건물 자리마다 미건설 빈 터와 레벨 표시를 만든다(docs/specs/village-economy.md §4.5). 빈 터는 SetLevel 전까지 꺼져 있다.
+        /// </summary>
+        private void AddBuildingSlot(BuildingType type, GameObject building, VillagePlacement p)
+        {
+            _buildings[type] = building;
+            GameObject plot = ArtManifest.Create(ArtManifest.VillagePlot, ArtManifest.VillagePlot + " " + p.ArtId, _root, p.World);
+            VillageBackdrop.Place(plot, p);
+            plot.SetActive(false);
+            _plots[type] = plot;
+
+            GameObject label = WorldLabels.Make(_root, string.Empty, false, p.World, LevelLabelHeight);
+            label.name = "level " + p.ArtId;
+            label.transform.rotation = Quaternion.Euler(PitchDegrees, 0f, 0f);
+            label.transform.localScale = Vector3.one * LevelLabelScale;
+            _levelLabels[type] = label.GetComponent<TextMesh>();
+            _levels[type] = -1;
+        }
+
+        private static bool TryBuilding(string artId, out BuildingType type)
+        {
+            switch (artId)
+            {
+                case ArtManifest.VillageLumberYard:
+                    type = BuildingType.LumberYard;
+                    return true;
+                case ArtManifest.VillageQuarry:
+                    type = BuildingType.Quarry;
+                    return true;
+                default:
+                    type = BuildingType.LumberYard;
+                    return false;
+            }
+        }
+
+        /// <summary>건물 레벨을 화면에 반영한다. 레벨 0이면 모델 대신 빈 터를 보이고, 레벨 표시를 바꾼다. 같은 값이면 아무것도 하지 않는다.</summary>
+        public void SetLevel(BuildingType type, int level)
+        {
+            int shown;
+            if (!_levels.TryGetValue(type, out shown) || shown == level)
+            {
+                return;
+            }
+
+            _levels[type] = level;
+            _buildings[type].SetActive(level > 0);
+            _plots[type].SetActive(level == 0);
+            _levelLabels[type].text = LevelText(level);
+        }
+
+        private static string LevelText(int level)
+        {
+            return level > 0 ? UiText.Format("village.level", level) : UiText.Get("village.unbuilt");
+        }
+
+        /// <summary>건물의 레벨 표시 문구. 아직 SetLevel을 부르지 않았으면 빈 문자열, 게임 건물이 아니면 null.</summary>
+        public string LevelLabelText(BuildingType type)
+        {
+            TextMesh label;
+            return _levelLabels.TryGetValue(type, out label) ? label.text : null;
+        }
+
+        /// <summary>건물 모델이 보이면 true(레벨 1 이상), 빈 터가 보이면 false.</summary>
+        public bool IsBuildingShown(BuildingType type)
+        {
+            return _buildings[type].activeSelf;
+        }
+
+        public bool IsPlotShown(BuildingType type)
+        {
+            return _plots[type].activeSelf;
         }
 
         private static string LabelKey(string artId)
@@ -80,6 +167,17 @@ namespace DBV.Unity
                 pair.Value.font = font;
                 pair.Value.text = UiText.Get(LabelKey(pair.Key));
                 pair.Value.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            }
+
+            foreach (KeyValuePair<BuildingType, TextMesh> pair in _levelLabels)
+            {
+                pair.Value.font = font;
+                pair.Value.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+                int level = _levels[pair.Key];
+                if (level >= 0)
+                {
+                    pair.Value.text = LevelText(level);
+                }
             }
         }
 

@@ -1,14 +1,17 @@
 using DBV.Core.Common;
 using DBV.Core.Dungeon.Edit;
+using DBV.Core.Village;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using CoreResources = DBV.Core.Economy.Resources;
 
 namespace DBV.Unity
 {
     /// <summary>
     /// 마을 씬 진입점 (docs/specs/_archive/m6-2-share-ui.md §4.3, §4.6, docs/specs/_archive/village-3d.md, docs/specs/_archive/village-terrain.md). 버튼 두 개(Build Dungeon, Imported Dungeons)와 상태 문구,
-    /// 3D 마을 뷰(VillageView, 보기만)를 갖고 가져온 던전 팝업을 연다. 규칙은 ShareImportActions/SceneFlow가 갖고 이 클래스는 화면과 입력만 맡는다. 경제(자원, 레벨)는 연결하지 않았다.
+    /// 3D 마을 뷰(VillageView, 보기만)와 경제 HUD(VillageHud, docs/specs/village-economy.md)를 갖고 가져온 던전 팝업을 연다. 규칙은 ShareImportActions/SceneFlow/VillageModel이 갖고
+    /// 이 클래스는 화면과 입력만 맡는다. 경제 상태는 VillageGame이 읽고 저장한다.
     /// 씬에는 이 컴포넌트를 붙인 빈 오브젝트 하나(_autoStart 켬)만 있으면 된다.
     /// </summary>
     public sealed class VillageBootstrap : MonoBehaviour
@@ -32,6 +35,25 @@ namespace DBV.Unity
 
         /// <summary>마을을 비추는 카메라.</summary>
         public Camera WorldCamera { get; private set; }
+
+        /// <summary>미수령 표시를 다시 계산하는 간격(초) [임시].</summary>
+        public const float EconomyRefreshSeconds = 0.5f;
+
+        private VillageGame _game;
+        private VillageHud _hud;
+        private float _nextEconomyRefresh;
+
+        /// <summary>마을 경제(원장, 마을 모델, 저장소). Initialize 전에는 null.</summary>
+        public VillageGame Game
+        {
+            get { return _game; }
+        }
+
+        /// <summary>경제 HUD. BuildUi가 꺼져 있으면 null.</summary>
+        public VillageHud Hud
+        {
+            get { return _hud; }
+        }
 
         private IDungeonStorage _storage;
         private IShareFiles _files;
@@ -103,12 +125,17 @@ namespace DBV.Unity
         {
             UiLanguageSetting.LoadIntoUiText();
             Initialize(FileDungeonStorage.CreateDefault(), new SystemClipboard(), FileShareFiles.CreateDefault(), new ThreadPoolJobRunner(),
-                new UnitySceneLoader(), new UnityClock());
+                new UnitySceneLoader(), new UnityClock(), FileVillageStore.CreateDefault());
         }
 
-        /// <summary>경계를 주입해서 시작한다(테스트는 가짜를 넣는다). 다시 부르면 처음 상태로 돌아간다.</summary>
-        public void Initialize(IDungeonStorage storage, IClipboard clipboard, IShareFiles files, IJobRunner runner, ISceneLoader loader, IClock clock)
+        /// <summary>
+        /// 경계를 주입해서 시작한다(테스트는 가짜를 넣는다). 다시 부르면 처음 상태로 돌아간다.
+        /// 마을 저장소를 주지 않으면 메모리 저장소를 쓴다(시험이 실제 저장 파일을 건드리지 않도록).
+        /// </summary>
+        public void Initialize(IDungeonStorage storage, IClipboard clipboard, IShareFiles files, IJobRunner runner, ISceneLoader loader, IClock clock,
+            IVillageStore villageStore = null)
         {
+            _game = VillageGame.Load(villageStore ?? new MemoryVillageStore(), clock);
             if (_jobs != null)
             {
                 _jobs.Cancel();
@@ -137,11 +164,30 @@ namespace DBV.Unity
             }
 
             _initialized = true;
-            string notice = SceneArgs.TakeNotice();
+            string notice = JoinNotice(SceneArgs.TakeNotice(), LoadNotice(_game));
             Message = notice ?? string.Empty;
             BannerText = notice ?? string.Empty;
             _bannerUntil = Time.unscaledTime + BannerSeconds;
+            _nextEconomyRefresh = Time.unscaledTime + EconomyRefreshSeconds;
+            RefreshEconomy();
             RefreshUi();
+        }
+
+        /// <summary>저장 파일을 읽은 결과 중 사람에게 알릴 것(손상 복구, 저장 꺼짐). 없으면 null.</summary>
+        private static string LoadNotice(VillageGame game)
+        {
+            switch (game.Outcome)
+            {
+                case VillageLoadOutcome.Recovered: return UiText.Format("village.save.recovered", game.AsideName);
+                case VillageLoadOutcome.SaveDisabled: return UiText.Get("village.save.disabled");
+                default: return game.LastSaveFailed ? UiText.Get("village.save.failed") : null;
+            }
+        }
+
+        private static string JoinNotice(string a, string b)
+        {
+            if (string.IsNullOrEmpty(a)) return string.IsNullOrEmpty(b) ? null : b;
+            return string.IsNullOrEmpty(b) ? a : a + "\n" + b;
         }
 
         private void OnDestroy()
@@ -181,10 +227,74 @@ namespace DBV.Unity
                 FrameCamera();
             }
 
+            if (Time.unscaledTime >= _nextEconomyRefresh)
+            {
+                _nextEconomyRefresh = Time.unscaledTime + EconomyRefreshSeconds;
+                RefreshEconomy();
+            }
+
             if (Busy != _lastBusy)
             {
                 _lastBusy = Busy;
                 RefreshUi();
+            }
+        }
+
+        // ---- 경제 (docs/specs/village-economy.md §4.5) ----
+
+        /// <summary>쌓인 생산을 수령한다. 받은 것이 없으면 아무 일도 없다.</summary>
+        public void Collect()
+        {
+            if (!_initialized || DialogOpen)
+            {
+                return;
+            }
+
+            CoreResources got = _game.Collect();
+            if (!got.IsZero)
+            {
+                Report(_game.LastSaveFailed ? UiText.Get("village.save.failed") : UiText.Format("village.collected", got.Wood, got.Stone));
+            }
+
+            RefreshEconomy();
+        }
+
+        /// <summary>건물을 짓거나 올린다(Core가 먼저 수령한다). 살 수 없으면 아무 일도 없다.</summary>
+        public void LevelUp(BuildingType type)
+        {
+            if (!_initialized || DialogOpen)
+            {
+                return;
+            }
+
+            if (_game.TryLevelUp(type))
+            {
+                int level = _game.Model.Level(type);
+                string name = VillageHud.BuildingName(type);
+                string done = level == 1 ? UiText.Format("village.built", name) : UiText.Format("village.upgraded", name, level);
+                Report(_game.LastSaveFailed ? UiText.Get("village.save.failed") : done);
+            }
+
+            RefreshEconomy();
+        }
+
+        /// <summary>자원, 미수령, 건물 줄, 건물 외형을 다시 그린다(0.5초마다, 동작 직후, 시험에서 시간을 흘린 뒤).</summary>
+        public void RefreshEconomy()
+        {
+            if (_game == null)
+            {
+                return;
+            }
+
+            if (_view != null)
+            {
+                _view.SetLevel(BuildingType.LumberYard, _game.Model.Level(BuildingType.LumberYard));
+                _view.SetLevel(BuildingType.Quarry, _game.Model.Level(BuildingType.Quarry));
+            }
+
+            if (_hud != null)
+            {
+                _hud.Refresh(_game.Model, _game.Balances, _game.Pending());
             }
         }
 
@@ -301,6 +411,7 @@ namespace DBV.Unity
             UiKit.SetButtonText(_languageButton, UiText.Get("lang.switch"));
             _popup.ApplyLanguage(font);
             _dialog.ApplyLanguage(font);
+            RefreshEconomy();
             RefreshUi();
         }
 
@@ -433,6 +544,7 @@ namespace DBV.Unity
             _bannerLabel.rectTransform.sizeDelta = new Vector2(800f, 60f);
 
             _popup = new SharePopup(this, canvasGo.transform, font);
+            _hud = new VillageHud(canvasGo.transform, font, Collect, LevelUp);
             _dialog = new ConfirmDialog(canvasGo.transform, font);
         }
 
