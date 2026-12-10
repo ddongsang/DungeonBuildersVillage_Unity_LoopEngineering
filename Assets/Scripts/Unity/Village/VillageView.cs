@@ -22,7 +22,18 @@ namespace DBV.Unity
         private const float LevelLabelHeight = 3.6f;  // [임시] 이름표 바로 아래
         private const float LevelLabelScale = 2.2f;   // [임시]
 
+        // 미수령 아이콘 (docs/specs/village-feedback.md §4.2) [임시]
+        private const float PendingIconHeight = 7.6f;
+        private const float PendingLabelHeight = 6.4f;
+        private const float PendingLabelScale = 2.2f;
+        private const float BobAmplitude = 0.3f;
+        private const float BobHertz = 2f;
+
         private readonly Transform _root;
+        private readonly Dictionary<BuildingType, GameObject> _pendingIcons = new Dictionary<BuildingType, GameObject>();
+        private readonly Dictionary<BuildingType, TextMesh> _pendingLabels = new Dictionary<BuildingType, TextMesh>();
+        private readonly Dictionary<BuildingType, float> _pendingBaseY = new Dictionary<BuildingType, float>();
+        private readonly Dictionary<BuildingType, long> _pendingAmounts = new Dictionary<BuildingType, long>();
         private readonly Dictionary<string, TextMesh> _labels = new Dictionary<string, TextMesh>();
         private readonly Dictionary<BuildingType, GameObject> _buildings = new Dictionary<BuildingType, GameObject>();
         private readonly Dictionary<BuildingType, GameObject> _plots = new Dictionary<BuildingType, GameObject>();
@@ -86,6 +97,76 @@ namespace DBV.Unity
             label.transform.localScale = Vector3.one * LevelLabelScale;
             _levelLabels[type] = label.GetComponent<TextMesh>();
             _levels[type] = -1;
+
+            string iconId = type == BuildingType.LumberYard ? ArtManifest.VillagePendingWood : ArtManifest.VillagePendingStone;
+            GameObject icon = ArtManifest.Create(iconId, iconId + " " + p.ArtId, _root, p.World + new Vector3(0f, PendingIconHeight, 0f));
+            icon.SetActive(false);
+            _pendingIcons[type] = icon;
+            _pendingBaseY[type] = icon.transform.localPosition.y;
+            _pendingAmounts[type] = 0;
+
+            GameObject amount = WorldLabels.Make(_root, string.Empty, false, p.World, PendingLabelHeight);
+            amount.name = "pending " + p.ArtId;
+            amount.transform.rotation = Quaternion.Euler(PitchDegrees, 0f, 0f);
+            amount.transform.localScale = Vector3.one * PendingLabelScale;
+            amount.SetActive(false);
+            _pendingLabels[type] = amount.GetComponent<TextMesh>();
+        }
+
+        /// <summary>건물 위 미수령 아이콘의 양을 정한다. 양이 1 이상이고 건물이 지어졌을 때(레벨 1 이상)만 보인다. 게임 건물이 아니면 아무 일도 없다.</summary>
+        public void SetPending(BuildingType type, long amount)
+        {
+            long shown;
+            if (!_pendingAmounts.TryGetValue(type, out shown))
+            {
+                return;
+            }
+
+            if (shown != amount)
+            {
+                _pendingAmounts[type] = amount;
+                _pendingLabels[type].text = UiText.Format("village.pending.icon", amount);
+            }
+
+            UpdatePendingVisible(type);
+        }
+
+        private void UpdatePendingVisible(BuildingType type)
+        {
+            int level;
+            bool show = _pendingAmounts[type] > 0 && _levels.TryGetValue(type, out level) && level > 0;
+            if (_pendingIcons[type].activeSelf != show)
+            {
+                _pendingIcons[type].SetActive(show);
+                _pendingLabels[type].gameObject.SetActive(show);
+            }
+        }
+
+        /// <summary>아이콘 흔들림. 매 프레임 부른다(할당 없음).</summary>
+        public void Tick(float time)
+        {
+            float bob = Mathf.Sin(time * BobHertz * Mathf.PI * 2f) * BobAmplitude;
+            foreach (KeyValuePair<BuildingType, GameObject> pair in _pendingIcons)
+            {
+                if (pair.Value.activeSelf)
+                {
+                    Vector3 pos = pair.Value.transform.localPosition;
+                    pos.y = _pendingBaseY[pair.Key] + bob;
+                    pair.Value.transform.localPosition = pos;
+                }
+            }
+        }
+
+        public bool PendingIconShown(BuildingType type)
+        {
+            GameObject icon;
+            return _pendingIcons.TryGetValue(type, out icon) && icon.activeSelf;
+        }
+
+        public string PendingIconText(BuildingType type)
+        {
+            TextMesh label;
+            return _pendingLabels.TryGetValue(type, out label) ? label.text : null;
         }
 
         private static bool TryBuilding(string artId, out BuildingType type)
@@ -117,6 +198,7 @@ namespace DBV.Unity
             _buildings[type].SetActive(level > 0);
             _plots[type].SetActive(level == 0);
             _levelLabels[type].text = LevelText(level);
+            UpdatePendingVisible(type);
         }
 
         private static string LevelText(int level)
@@ -178,6 +260,13 @@ namespace DBV.Unity
                 {
                     pair.Value.text = LevelText(level);
                 }
+            }
+
+            foreach (KeyValuePair<BuildingType, TextMesh> pair in _pendingLabels)
+            {
+                pair.Value.font = font;
+                pair.Value.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+                pair.Value.text = UiText.Format("village.pending.icon", _pendingAmounts[pair.Key]);
             }
         }
 

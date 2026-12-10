@@ -25,6 +25,7 @@ namespace DBV.Unity
             { "village.pending", "쌓인 생산: 목재 +{0}  석재 +{1}" },
             { "village.collect", "수령" },
             { "village.collected", "수령: 목재 +{0}, 석재 +{1}" },
+            { "village.pending.icon", "+{0}" },
             { "village.level", "Lv {0}" },
             { "village.unbuilt", "미건설" },
             { "village.rate.wood", "목재 +{0}/시간" },

@@ -51,6 +51,9 @@ namespace DBV.Unity
         public const string VillageStockStone = "village.stock_stone";
         /// <summary>아직 짓지 않은 건물 자리(docs/specs/_archive/village-economy.md §4.5) [임시].</summary>
         public const string VillagePlot = "village.plot";
+        /// <summary>건물 위 미수령 아이콘(docs/specs/village-feedback.md §4.2) [임시: 구 placeholder, ASSET_REQUESTS.md 참고].</summary>
+        public const string VillagePendingWood = "village.pending.wood";
+        public const string VillagePendingStone = "village.pending.stone";
 
         // 마을 배경 장식(docs/specs/_archive/village-terrain.md §4.3). 보기 전용이다.
         public const string BgCastle = "village.bg.castle";
@@ -135,6 +138,9 @@ namespace DBV.Unity
                 { VillageStockStone, new PlaceholderSpec(cube, new Color(0.7f, 0.72f, 0.76f), new Vector3(0.5f, 0.3f, 0.5f), 0.15f) },
                 // 미건설 빈 터 [임시]: 납작한 흙색 판(docs/specs/_archive/village-economy.md §4.5).
                 { VillagePlot, new PlaceholderSpec(cube, new Color(0.55f, 0.42f, 0.28f), new Vector3(1.3f, 0.08f, 1.3f), 0.04f) },
+                // 미수령 아이콘 [임시]: 목재는 갈색 구, 석재는 회색 구(docs/specs/village-feedback.md §4.2).
+                { VillagePendingWood, new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.72f, 0.45f, 0.18f), new Vector3(1.2f, 1.2f, 1.2f), 0.6f) },
+                { VillagePendingStone, new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.62f, 0.64f, 0.7f), new Vector3(1.2f, 1.2f, 1.2f), 0.6f) },
             };
             AddVillageBackground(d);
             // 지형과 배경을 담은 프리팹(docs/specs/_archive/village-terrain.md §4.1). 카탈로그에 없으면 VillageView가 데이터로 직접 만든다.

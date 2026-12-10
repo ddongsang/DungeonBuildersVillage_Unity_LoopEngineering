@@ -242,5 +242,57 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(afterCollect, again.Game.Balances);
             Assert.IsTrue(again.Game.Pending().IsZero, "같은 오프셋이면 방금 수령한 뒤라 쌓인 것이 없다");
         }
+
+        // ---- docs/specs/village-feedback.md §4.2, §6 (1~3, 10) ----
+
+        [Test]
+        public void PendingIcon_ShowsOnlyForABuiltBuildingWithPendingOutput()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            Assert.IsFalse(v.View.PendingIconShown(BuildingType.LumberYard), "쌓인 것이 없으면 아이콘이 없다");
+            Assert.IsFalse(v.View.PendingIconShown(BuildingType.Quarry));
+
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            clock.Advance(TimeSpan.FromHours(1));
+            v.RefreshEconomy();
+            Assert.IsTrue(v.View.PendingIconShown(BuildingType.LumberYard));
+            Assert.AreEqual("+" + v.Game.Pending().Wood, v.View.PendingIconText(BuildingType.LumberYard));
+            Assert.IsFalse(v.View.PendingIconShown(BuildingType.Quarry), "미건설 채석장에는 아이콘이 없다");
+
+            v.Hud.InvokeCollect();
+            Assert.IsFalse(v.View.PendingIconShown(BuildingType.LumberYard), "수령하면 바로 사라진다");
+        }
+
+        [Test]
+        public void PendingIcon_IsPerBuilding_UsingItsOwnResource()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            v.Hud.InvokeLevelUp(BuildingType.Quarry);
+            clock.Advance(TimeSpan.FromHours(1));
+            v.RefreshEconomy();
+            CoreResources pending = v.Game.Pending();
+            Assert.AreEqual("+" + pending.Wood, v.View.PendingIconText(BuildingType.LumberYard));
+            Assert.AreEqual("+" + pending.Stone, v.View.PendingIconText(BuildingType.Quarry));
+            Assert.IsTrue(v.View.PendingIconShown(BuildingType.Quarry));
+        }
+
+        [Test]
+        public void PendingIcon_SurvivesALanguageChange()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            clock.Advance(TimeSpan.FromHours(1));
+            v.RefreshEconomy();
+            string before = v.View.PendingIconText(BuildingType.LumberYard);
+
+            UiText.Current = UiLanguage.Ko;
+            v.View.ApplyLanguage();
+            Assert.AreEqual(before, v.View.PendingIconText(BuildingType.LumberYard));
+            Assert.IsTrue(v.View.PendingIconShown(BuildingType.LumberYard));
+        }
     }
 }

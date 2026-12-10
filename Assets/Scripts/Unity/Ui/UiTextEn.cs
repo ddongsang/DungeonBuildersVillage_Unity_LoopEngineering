@@ -25,6 +25,7 @@ namespace DBV.Unity
             { "village.pending", "Ready: Wood +{0}  Stone +{1}" },
             { "village.collect", "Collect" },
             { "village.collected", "Collected: Wood +{0}, Stone +{1}" },
+            { "village.pending.icon", "+{0}" },
             { "village.level", "Lv {0}" },
             { "village.unbuilt", "Not built" },
             { "village.rate.wood", "Wood +{0}/h" },

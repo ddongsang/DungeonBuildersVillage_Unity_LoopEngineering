@@ -236,6 +236,11 @@ namespace DBV.Unity
                 FrameCamera();
             }
 
+            if (_view != null)
+            {
+                _view.Tick(Time.unscaledTime);
+            }
+
             if (Time.unscaledTime >= _nextEconomyRefresh)
             {
                 _nextEconomyRefresh = Time.unscaledTime + EconomyRefreshSeconds;
@@ -343,15 +348,18 @@ namespace DBV.Unity
                 return;
             }
 
+            CoreResources pending = _game.Pending();
             if (_view != null)
             {
                 _view.SetLevel(BuildingType.LumberYard, _game.Model.Level(BuildingType.LumberYard));
                 _view.SetLevel(BuildingType.Quarry, _game.Model.Level(BuildingType.Quarry));
+                _view.SetPending(BuildingType.LumberYard, pending.Wood);
+                _view.SetPending(BuildingType.Quarry, pending.Stone);
             }
 
             if (_hud != null)
             {
-                _hud.Refresh(_game.Model, _game.Balances, _game.Pending());
+                _hud.Refresh(_game.Model, _game.Balances, pending);
             }
         }
 
