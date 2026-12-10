@@ -37,4 +37,5 @@
 | marker.cursor | 에디터 커서(포인터가 가리키는 칸) | 바닥 데칼 | 단순 | P2 | requested (M5 플레이스홀더: 흰 원판) |
 | marker.pending | 에디터 2단계 클릭 도구의 대기 표식 | 바닥 데칼 | 단순 | P2 | requested (M5 플레이스홀더: 분홍 원판) |
 | marker.selection | 에디터에서 선택한 엔티티 칸 표식 | 바닥 데칼 또는 테두리 | 단순 | P3 | requested (엔티티 방향 기능 플레이스홀더: 노란 원판) |
+| village.pending.wood / village.pending.stone | 마을 건물 위 미수령 아이콘(목재/석재, 약 64px 이하 또는 작은 3D 모델) | 투명 PNG 또는 작은 모델 | 로우폴리 3D 마을과 어울리는 단순한 것 | P2 | requested (village-feedback ①: 갈색/회색 구 placeholder). 후보였던 Free Medieval Fantasy UI Pack은 "파일 그대로 재배포 금지"라 공개 저장소 커밋 방식이 정해질 때까지 보류 |
 | font.ui | 에디터 UI 한글 폰트(지금은 영문 라벨, 내장 LegacyRuntime 폰트 사용) | TTF/OTF | 가독성 우선 | P2 | integrated (M6.3: Barlow Condensed / Noto Sans KR, `UiFonts`) |

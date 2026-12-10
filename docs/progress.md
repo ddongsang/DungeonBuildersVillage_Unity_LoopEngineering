@@ -4,25 +4,24 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-마을 경제 연결(명세 `docs/specs/_archive/village-economy.md`, 2026-12-09 보관) ①~④ 완료. 다음은 마을 연출 명세(건물 위 미수령 아이콘, 결과 표시, 건설 시간은 GDD/ECONOMY 결정 후)다.
+마을 연출 명세(`docs/specs/village-feedback.md`) ① 미수령 아이콘 완료. 다음은 ② 월드 클릭 수령(Q1 전체 수령, Q2 빈 터 클릭 시 건설 시도), 그다음 ③ 떠오르는 결과 글자다. 건설 시간은 GDD/ECONOMY 결정 뒤로 미룬다.
 
 ## Recently done
+- 2026-12-10: 마을 연출 ① 건물 위 미수령 아이콘(대화 모드, 명세 `docs/specs/village-feedback.md`, Q1=전체 수령, Q2=빈 터 클릭 시 건설 시도 결정). 건물이 지어져 있고 쌓인 양이 1 이상일 때만 아이콘과 `+N`이 뜨고 위아래로 흔들린다. 양은 `PendingProduction`의 해당 자원 값이라 Core와 저장 형식은 변경 없음. 아이콘은 갈색/회색 구 placeholder(`village.pending.wood/stone`, `ASSET_REQUESTS.md`). 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 137/137(새 시험 3개). 사람 점검: 이상 없음.
 - 2026-12-09: 마을 경제 연결 ④ 시간 건너뛰기(대화 모드). `OffsetClock`(바깥 시계 + 오프셋, 앞으로만)과 `DebugClock.Create()`(Unity Editor에서는 PlayerPrefs `dbv.debug.clockOffsetMinutes`의 오프셋, 빌드에서는 `UnityClock`)를 마을과 에디터 실행 경로가 쓴다. 시계가 `OffsetClock`일 때만 마을 왼쪽 위에 `+1h`/`+8h` 버튼(`[임시]`). 되돌리기 없음(되돌리면 생산이 멈춤). 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 134/134. 사람 점검: 잘 동작함.
 - 2026-12-09: 마을 경제 연결 ③ 에디터 원장 교체(대화 모드). 실행 경로(`Awake`)는 `VillageGame.Load(FileVillageStore)`로 새 `Initialize(..., VillageGame, ...)`를 불러 마을의 원장과 시계를 쓰고, 던전 저장이 성공하면 `village.Save()`(마을 파일 쓰기만 실패하면 차감은 두고 메시지로 알림 `[임시]`). 상태 줄 첫 줄은 마을 자원. 시험용 `Initialize(..., startingBalance)`와 `샌드박스` 표시는 그대로라 기존 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1088/1088, PlayMode 131/131(새 시험 6개). 사람 점검: 던전 생성과 자원 감소 확인.
 - 2026-12-09: 마을 경제 연결 ② 마을 화면(대화 모드). `VillageStore`(파일/메모리, `.tmp` 후 교체, 손상 파일 `village.bad-<시각>.json`로 옮김), `VillageGame`(상태가 바뀌면 바로 저장, 읽기·옮기기 실패면 이번 실행은 저장 안 함), `VillageHud`(오른쪽 패널: 자원, 미수령과 `수령`, 건물 줄), 건물 아래 레벨 표시(`Lv n`/`미건설`, 명세 §4.5 구현 때 변경), 레벨 0은 `village.plot` 빈 터. Core `CanLevelUp`은 잔액+미수령으로 판정. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1088/1088, PlayMode 125/125. 사람 점검: 잘 동작함(결과 메시지가 왼쪽 아래 상태 줄이라 눈에 안 띔은 후속 연출 명세에서 다룸).
 - 2026-12-08: 마을 경제 연결 ① Core(대화 모드, 명세 `docs/specs/_archive/village-economy.md`, Q1~Q4 권장안 승인). `VillageModel.PendingProduction`(부수 효과 없음, `Collect`와 같은 `Compute`를 씀), `Snapshot`/`Restore`(범위 밖이면 `ArgumentException`), `VillageSnapshot`, `VillageSave.Write/TryRead`(schemaVersion 1, 오류 `Malformed`/`UnsupportedVersion`/`OutOfRange`/`BadTime`, 모르는 필드 무시 `[임시]`). 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 868/868, EditMode 1075/1075, 순수성과 Village→Dungeon 점검 0건.
-- 2026-12-07: 반투명 커서 미리보기(대화 모드, 명세 `docs/specs/_archive/preview-dither.md`). FM의 `SG_DitherFade`를 가져와 사용자가 Shader Graph 창에서 `_BaseColor`를 더했다. 메뉴 `DBV/Art/Build Preview Materials`가 아틀라스별 디더 재질 4개(dungeon/skeleton/hexagon/plain)를 만들어 `ArtCatalog`에 등록하고, 미리보기를 만들 때만 `ArtManifest.ApplyPreviewLook`이 같은 텍스처의 디더 재질로 바꿔 끼우고 그림자를 끈다(빨간 틴트 유지). 진하기 `ArtCatalog.PreviewFade` 0.6 `[임시]`(0.4는 너무 옅음). 검증: `test-core.ps1` 837/837, EditMode 1044/1044, PlayMode 118/118. 사람 점검 확인(그림자는 시험 P1로 확인).
-- 2026-12-06: 포트폴리오 공개 준비(대화 모드). 커밋 작성자·커미터를 noreply 주소로 통일했고, 재배포가 금지된 외부 에셋의 파일과 언급을 이력 전체에서 지워 던전 아트를 KayKit만 쓰게 했다(바닥/벽/구덩이/목표/폭탄 아이템, 값은 `[임시]`). 이력 재작성으로 커밋 해시가 바뀌어 문서의 해시를 교체했다. 루트 `README.md`와 열람용 `LICENSE`(모든 권리 보유, 출시 가능성 때문에 오픈소스 라이선스 없음)를 추가하고 `test-core.ps1` 안내 문구를 .NET 10으로 정정했다. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, 새 `clone`에서 이력 재검색 0건. 푸시는 사용자가 `--force-with-lease`로 했다.
-- 2026-12-04: 마을 지형과 배경(대화 모드, 명세 `docs/specs/_archive/village-terrain.md`). 계단식 육각 지형, 배경 마을, 원근 카메라, 그림자(URP 그림자 거리 100). 지형·배경은 `Assets/Art/Village/VillageBackdrop.prefab`(사람이 편집), 게임 건물·자원 더미·이름표는 코드. 아트에 KayKit Forest Nature(CC0) 추가. 검증: `test-core.ps1` 837/837, EditMode 1038/1038, PlayMode 117/117, Core 변경 없음. 사람 점검: 잘 동작함(점검에서 단 아래 하늘색 틈을 고침).
 
 ## Next up
-- [ ] 마을 연출 명세(③④ 다음, 2026-12-09 순서 합의): 건물 위 미수령 아이콘과 건물 눌러 수령(화면만), 동작 결과를 누른 자리 근처에 표시. 건설 시간 + 진행 바 + 완료 아이콘은 `GDD.md`/`ECONOMY.md`에 `[임시]`로 먼저 정한 뒤(건설 시간, 오프라인 진행, 동시 건설 수) 넣는다. 저장 형식 `schemaVersion` 2와 경제 시뮬 재검증이 따른다
+- [ ] 마을 연출 ② 월드 클릭 수령(건물 누르면 전체 수령, 빈 터 누르면 건설 시도, 레벨 1 이상 클릭은 업그레이드 안 함) → ③ 떠오르는 결과 글자(명세 §4.3~4.4). 건설 시간 + 진행 바 + 완료 아이콘은 `GDD.md`/`ECONOMY.md`에 `[임시]`로 먼저 정한 뒤(건설 시간, 오프라인 진행, 동시 건설 수) 별도 명세로 넣는다. 저장 형식 `schemaVersion` 2와 경제 시뮬 재검증이 따른다
 - [ ] 던전 운영(유지비, Gold 수입, 휴면) 별도 명세. 마을 경제 연결에서 범위 밖으로 둠(Q1)
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목)
 - [ ] 허용 목록 보강은 2026-11-27에 사용자가 적용함(`-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`). `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1`은 프롬프트 없이 통과(757/757)했으나 `defaultMode: auto`라 규칙 덕인지는 미확정. 첫 무인 루프에서 프롬프트가 안 뜨는지 확인하면 이 항목을 닫는다
 
 ## Blocked / Open questions
+- 아이콘 그림 후보 `D:\Download\Free_Medieval_Fantasy_UI_Pack.zip`(Kibyra)은 "파일 그대로 재배포 금지" 조항이 있다. 공개 저장소에 PNG를 커밋하면 문제가 되므로 방식을 정해야 한다(`.gitignore`로 로컬만 쓰기, 제작자에게 문의, 다른 CC0 아이콘). 지금은 placeholder.
 - 영문 Barlow Condensed 자간이 좁다(사용자 의견, 일단 유지). 영문도 Noto로 바꿀지, 자간 효과를 만들지는 ①b 이후 결정.
 - 루프 중 5시간 한도 도달 후 자동 재개가 이 환경에서 동작하는지 미검증(FM에서는 동작했다고 함).
 - 낭비 봇의 무한 누적(최대 레벨 이후)은 던전 확장 싱크가 들어올 때까지 검증하지 않음(`decisions.md` 2026-11-19). 방 추가만으로는 싱크가 못 된다(방 30개 한도).
@@ -33,6 +32,7 @@
 - `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
+- 미수령 아이콘 구조: `VillageView.SetPending(type, amount)`가 레벨과 양을 같이 보고 보임을 정한다(`SetLevel`도 다시 판정). `Tick(time)`은 `VillageBootstrap.Update`가 부른다. 아이콘은 `ObjectCount`에 세지 않는다. 시험 훅은 `PendingIconShown/PendingIconText`다.
 - 에디터 시작은 두 갈래다: 실행은 `Initialize(..., VillageGame)`(마을 원장, `Village` 속성 있음), 시험은 `Initialize(..., Resources)`(샌드박스, `Village == null`). 새 에디터 시험이 마을 차감을 봐야 하면 `MemoryVillageStore`에 `VillageSave.Write`로 잔액을 넣어 시작한다(`EditorVillageLedgerTests.SeededStore`).
 - 마을 저장 구조: Core는 `VillageSave`(JSON, 줄바꿈 `\n` 고정, 시각은 `yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'`)와 `VillageSnapshot`(레벨/carry/마지막 수령 시각, 잔액 제외)이다. 원장은 저장된 잔액을 초기 잔액으로 다시 만들고 거래 기록은 저장하지 않는다(보존 점검은 세션 안에서만 성립). 건물을 늘리면 `VillageSave.BuildingKeys`와 `VillageModel.BuildingCount`를 같이 바꾼다.
 - 미리보기 재질 구조: `ArtCatalog._previewMaterials`(같은 `_BaseMap`으로 대응), 생성은 메뉴 `DBV/Art/Build Preview Materials`. 재질 값은 셰이더 기본값이 아니라 메뉴가 쓴 값이라, `PreviewFade`를 바꾸면 메뉴를 다시 실행해야 한다(`PreviewMaterialTests` E3가 확인). 엔티티 모델에 새 아틀라스가 생기면 메뉴의 `Table`에 행을 더한다(E2가 막는다). 미리보기를 다시 만들 때 옛 것은 `Destroy`라 같은 프레임에 남아 있다(장면을 훑는 시험은 한 프레임 넘긴다).
