@@ -4,17 +4,17 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-마을 연출 명세(`docs/specs/village-feedback.md`) ① 미수령 아이콘, ② 건물 눌러 수령 완료. 다음은 ③ 떠오르는 결과 글자다. 건설 시간은 GDD/ECONOMY 결정 뒤로 미룬다.
+마을 연출 명세(`docs/specs/village-feedback.md`) ①②③ 모두 구현 완료. 다음은 명세 상태를 구현됨으로 바꾸고 보관하는 것이다. 건설 시간은 GDD/ECONOMY 결정 뒤로 미룬다.
 
 ## Recently done
+- 2026-12-11: 마을 연출 ③ 떠오르는 결과 글자(대화 모드, 명세 `docs/specs/village-feedback.md` §4.4). 수령하면 받은 자원의 건물 위에 `+N`, 건설/업그레이드하면 그 건물 위에 문구가 떠올라 사라진다. 저장 실패 경고는 두 건물 사이에 2배 오래 뜬다(`FloaterWarn`). 시작 높이 8.6, 상승 2.5, 수명 1.5초, 글자 크기 3, 최대 8개(넘으면 가장 오래된 것부터 지움)는 모두 `[임시]`. `VillageFloaters` 신설, `VillageView.Root`, `UiTheme.FloaterGain/FloaterWarn` 추가. Core와 저장 형식 변경 없음. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 145/145(새 시험 3개). 사람 점검: 이상 없음.
 - 2026-12-11: 마을 연출 ② 건물 눌러 수령(대화 모드, 명세 `docs/specs/village-feedback.md` §4.3). 지어진 건물을 누르면 전체 수령(`Collect`), 빈 터를 누르면 건설 시도(`LevelUp`), 지어진 건물은 업그레이드하지 않는다. 판정은 콜라이더 없이 레이와 건물 높이만큼의 세로 기둥(반지름 3 `[임시]`) 사이 거리다. 처음에는 지면 평면 판정이라 꼭대기가 안 눌렸고, 기둥 높이를 건물마다 모델 렌더러 경계에서 한 번 재도록 고쳤다(여유 0.3 `[임시]`). UI 위 클릭과 `DialogOpen` 중 클릭은 무시한다. Core와 저장 형식 변경 없음. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 142/142(새 시험 5개). 사람 점검: 빈 터 건설과 건물 꼭대기 수령 확인(높이 보정 뒤 최종 확인 대기).
 - 2026-12-10: 마을 연출 ① 건물 위 미수령 아이콘(대화 모드, 명세 `docs/specs/village-feedback.md`, Q1=전체 수령, Q2=빈 터 클릭 시 건설 시도 결정). 건물이 지어져 있고 쌓인 양이 1 이상일 때만 아이콘과 `+N`이 뜨고 위아래로 흔들린다. 양은 `PendingProduction`의 해당 자원 값이라 Core와 저장 형식은 변경 없음. 아이콘은 갈색/회색 구 placeholder(`village.pending.wood/stone`, `ASSET_REQUESTS.md`). 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 137/137(새 시험 3개). 사람 점검: 이상 없음.
 - 2026-12-09: 마을 경제 연결 ④ 시간 건너뛰기(대화 모드). `OffsetClock`(바깥 시계 + 오프셋, 앞으로만)과 `DebugClock.Create()`(Unity Editor에서는 PlayerPrefs `dbv.debug.clockOffsetMinutes`의 오프셋, 빌드에서는 `UnityClock`)를 마을과 에디터 실행 경로가 쓴다. 시계가 `OffsetClock`일 때만 마을 왼쪽 위에 `+1h`/`+8h` 버튼(`[임시]`). 되돌리기 없음(되돌리면 생산이 멈춤). 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 134/134. 사람 점검: 잘 동작함.
 - 2026-12-09: 마을 경제 연결 ③ 에디터 원장 교체(대화 모드). 실행 경로(`Awake`)는 `VillageGame.Load(FileVillageStore)`로 새 `Initialize(..., VillageGame, ...)`를 불러 마을의 원장과 시계를 쓰고, 던전 저장이 성공하면 `village.Save()`(마을 파일 쓰기만 실패하면 차감은 두고 메시지로 알림 `[임시]`). 상태 줄 첫 줄은 마을 자원. 시험용 `Initialize(..., startingBalance)`와 `샌드박스` 표시는 그대로라 기존 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1088/1088, PlayMode 131/131(새 시험 6개). 사람 점검: 던전 생성과 자원 감소 확인.
-- 2026-12-09: 마을 경제 연결 ② 마을 화면(대화 모드). `VillageStore`(파일/메모리, `.tmp` 후 교체, 손상 파일 `village.bad-<시각>.json`로 옮김), `VillageGame`(상태가 바뀌면 바로 저장, 읽기·옮기기 실패면 이번 실행은 저장 안 함), `VillageHud`(오른쪽 패널: 자원, 미수령과 `수령`, 건물 줄), 건물 아래 레벨 표시(`Lv n`/`미건설`, 명세 §4.5 구현 때 변경), 레벨 0은 `village.plot` 빈 터. Core `CanLevelUp`은 잔액+미수령으로 판정. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1088/1088, PlayMode 125/125. 사람 점검: 잘 동작함(결과 메시지가 왼쪽 아래 상태 줄이라 눈에 안 띔은 후속 연출 명세에서 다룸).
 
 ## Next up
-- [ ] 마을 연출 ③ 떠오르는 결과 글자(명세 §4.4). 건설 시간 + 진행 바 + 완료 아이콘은 `GDD.md`/`ECONOMY.md`에 `[임시]`로 먼저 정한 뒤(건설 시간, 오프라인 진행, 동시 건설 수) 별도 명세로 넣는다. 저장 형식 `schemaVersion` 2와 경제 시뮬 재검증이 따른다
+- [ ] 마을 연출 명세 보관(`archive-spec`, 상태와 §10 구현 커밋 기록). 건설 시간 + 진행 바 + 완료 아이콘은 `GDD.md`/`ECONOMY.md`에 `[임시]`로 먼저 정한 뒤(건설 시간, 오프라인 진행, 동시 건설 수) 별도 명세로 넣는다. 저장 형식 `schemaVersion` 2와 경제 시뮬 재검증이 따른다
 - [ ] 던전 운영(유지비, Gold 수입, 휴면) 별도 명세. 마을 경제 연결에서 범위 밖으로 둠(Q1)
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목)
@@ -32,6 +32,7 @@
 - `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
+- 떠오르는 글자 구조: `VillageBootstrap.BuildVillage`가 `VillageFloaters`를 만들고 `Update`에서 `Tick`을 부른다. 진입점은 `Pop`/`PopGain`/`PopSaveFailure`, 시험 훅은 `Count`/`TextAt`. 저장 실패 경로는 자동 시험이 없다.
 - 월드 클릭 구조: `VillageBootstrap.PollWorldClick`(마우스/터치, UI 위면 무시) → `ClickWorld(screenPos)` → `VillageView.PickBuilding(Ray)`. 시험 훅은 `BuildingCenter`, `BuildingPickHeight`. 기둥 높이는 `MeasureHeight`가 건물을 만들 때 렌더러 경계로 한 번 잰다. `DialogOpen` 중 클릭 무시는 코드 가드만 있고 자동 시험이 없다.
 - 미수령 아이콘 구조: `VillageView.SetPending(type, amount)`가 레벨과 양을 같이 보고 보임을 정한다(`SetLevel`도 다시 판정). `Tick(time)`은 `VillageBootstrap.Update`가 부른다. 아이콘은 `ObjectCount`에 세지 않는다. 시험 훅은 `PendingIconShown/PendingIconText`다.
 - 에디터 시작은 두 갈래다: 실행은 `Initialize(..., VillageGame)`(마을 원장, `Village` 속성 있음), 시험은 `Initialize(..., Resources)`(샌드박스, `Village == null`). 새 에디터 시험이 마을 차감을 봐야 하면 `MemoryVillageStore`에 `VillageSave.Write`로 잔액을 넣어 시작한다(`EditorVillageLedgerTests.SeededStore`).
@@ -56,7 +57,6 @@
 - M5 구조: 편집/예산/증명/저장 게이트는 `Core/Dungeon/Edit`. 증명은 던전 해시 없이 저장 때마다 재생으로 판정한다. Unity 테스트 플레이는 `PlayBootstrap.ClearedProof`(클리어 이동까지의 기록, 같은 틱에 시작된 다음 이동은 뺌)를 쓰고, `DungeonSession.History` 전체를 `ClearProof.FromSession`으로 만들면 키를 계속 누를 때 `TrailingMoves`로 거부될 수 있다. 저장소 키는 `[A-Za-z0-9_-]{1,64}`만 통과, Unity는 마을 연결 전까지 샌드박스 원장(Wood/Stone 5000 [임시], 방 30개 저장 가능)을 쓴다. Unity 파일에 `Resources`를 쓰려면 `UnityEngine.Resources`와 겹치므로 `using CoreResources = DBV.Core.Economy.Resources;`를 쓴다. Unity 코드를 새로 쓸 때 `DungeonSolver|PuzzleModel|DungeonValidator|DungeonCosts|TryDebit|.Credit(` 문자열은 주석에도 쓰지 않는다(조건 13 점검 패턴).
 - M4 구조: 플레이 규칙은 `Core/Dungeon/Play/DungeonSession`(`PuzzleModel` 감쌈), 실시간은 `PlayerMotion`(정수 틱, `TicksPerCell`=10 [임시]). Unity는 `PlayBootstrap`이 `FixedUpdate`로 틱하고 도착 이벤트 때만 화면을 바꾼다(`ViewState`가 화면에 반영한 상태를 따로 보관). 모든 시각 요소는 `ArtManifest` ID. PlayMode 테스트는 `AutoTick=false` + `Tick(held)`. `PuzzleModel`은 `InternalsVisibleTo("DBV.Core.Tests")`로 테스트에 공개돼 있다.
 - PlayMode 테스트 asmdef는 `includePlatforms: []`여야 `-Platform PlayMode`가 테스트를 찾는다(Editor 전용이면 `total=0`인데 종료 코드 0이라 `total`을 확인할 것). 그러면 그 테스트는 EditMode 실행에서 빠진다.
-- `.claude/settings.json` 규칙 때문에 `Edit(/scripts/**)`로 고쳤다(앞의 `/`가 루트 고정). `Edit` 패턴이 `Assets/Scripts`까지 매치되는지 새 `deny` 추가 때 확인.
 - `.claude/settings.json`의 `Edit` 패턴은 Windows에서 대소문자를 구분하지 않고 어느 깊이에서든 매치된다(`scripts/**`가 `Assets/Scripts/**`까지 막았음). 루트 폴더만 막으려면 `/scripts/**`처럼 앞에 `/`를 붙인다. 새 `deny`를 넣을 때 `Assets` 하위와 겹치는지 확인한다. 새 `Assets/Scripts` 쓰기는 M4 루프에서 처음 시험된다.
 - Core 테스트는 dotnet `net10.0`에서 돈다. Core는 `LangVersion 9.0` 유지. 최종 API 호환 확인은 Unity 테스트.
 - 루프 세션 상태는 `Logs/loop/session.json` (`CLAUDE.md`의 "Loop session guard" 참고).
