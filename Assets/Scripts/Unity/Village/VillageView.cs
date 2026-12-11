@@ -46,6 +46,12 @@ namespace DBV.Unity
         private readonly Dictionary<BuildingType, TextMesh> _levelLabels = new Dictionary<BuildingType, TextMesh>();
         private readonly Dictionary<BuildingType, int> _levels = new Dictionary<BuildingType, int>();
 
+        /// <summary>마을 오브젝트를 모은 루트(떠오르는 글자 등이 이 아래에 붙는다).</summary>
+        public Transform Root
+        {
+            get { return _root; }
+        }
+
         /// <summary>만든 오브젝트의 수(이름표, 조명, 미건설 빈 터 제외). 배경 프리팹은 하나로 센다.</summary>
         public int ObjectCount { get; private set; }
 

@@ -26,7 +26,14 @@ namespace DBV.Unity
         public bool BuildWorld = true;
 
         private VillageView _view;
+        private VillageFloaters _floaters;
         private float _framedAspect;
+
+        /// <summary>떠오르는 결과 글자(docs/specs/village-feedback.md §4.4). BuildWorld가 꺼져 있으면 null.</summary>
+        public VillageFloaters Floaters
+        {
+            get { return _floaters; }
+        }
 
         /// <summary>마을 3D 뷰. BuildWorld가 꺼져 있으면 null.</summary>
         public VillageView View
@@ -98,6 +105,9 @@ namespace DBV.Unity
 
         /// <summary>마을에 들어올 때 받은 알림(탐험 결과 등)을 화면 위쪽에 크게 보여 주는 시간(초).</summary>
         public const float BannerSeconds = 5f;
+
+        /// <summary>떠오르는 글자가 시작하는 높이(건물 바닥 기준, 미수령 아이콘 위) [임시].</summary>
+        private const float FloaterStartHeight = 8.6f;
 
         /// <summary>지금 배너에 떠 있는 문구. 시간이 지나면 빈 문자열.</summary>
         public string BannerText { get; private set; } = string.Empty;
@@ -242,6 +252,7 @@ namespace DBV.Unity
             if (_view != null)
             {
                 _view.Tick(Time.unscaledTime);
+                _floaters.Tick(Time.unscaledTime);
             }
 
             if (Time.unscaledTime >= _nextEconomyRefresh)
@@ -271,6 +282,9 @@ namespace DBV.Unity
             if (!got.IsZero)
             {
                 Report(_game.LastSaveFailed ? UiText.Get("village.save.failed") : UiText.Format("village.collected", got.Wood, got.Stone));
+                PopGain(BuildingType.LumberYard, got.Wood);
+                PopGain(BuildingType.Quarry, got.Stone);
+                PopSaveFailure();
             }
 
             RefreshEconomy();
@@ -290,9 +304,46 @@ namespace DBV.Unity
                 string name = VillageHud.BuildingName(type);
                 string done = level == 1 ? UiText.Format("village.built", name) : UiText.Format("village.upgraded", name, level);
                 Report(_game.LastSaveFailed ? UiText.Get("village.save.failed") : done);
+                Pop(type, done, UiTheme.FloaterGain, 1f);
+                PopSaveFailure();
             }
 
             RefreshEconomy();
+        }
+
+        // ---- 떠오르는 글자 (docs/specs/village-feedback.md §4.4) ----
+
+        private Vector3 PopOrigin(BuildingType type)
+        {
+            return _view.BuildingCenter(type) + new Vector3(0f, FloaterStartHeight, 0f);
+        }
+
+        private void Pop(BuildingType type, string text, Color color, float lifeScale)
+        {
+            if (_floaters != null)
+            {
+                _floaters.Spawn(PopOrigin(type), text, color, Time.unscaledTime, lifeScale);
+            }
+        }
+
+        private void PopGain(BuildingType type, long amount)
+        {
+            if (amount > 0)
+            {
+                Pop(type, UiText.Format("village.pending.icon", amount), UiTheme.FloaterGain, 1f);
+            }
+        }
+
+        /// <summary>마을 파일 쓰기가 실패했으면 두 건물 사이 위에 경고를 오래 띄운다.</summary>
+        private void PopSaveFailure()
+        {
+            if (_floaters == null || !_game.LastSaveFailed)
+            {
+                return;
+            }
+
+            Vector3 mid = (PopOrigin(BuildingType.LumberYard) + PopOrigin(BuildingType.Quarry)) * 0.5f;
+            _floaters.Spawn(mid, UiText.Get("village.save.failed"), UiTheme.FloaterWarn, Time.unscaledTime, 2f);
         }
 
         // ---- 건물 눌러 동작 (docs/specs/village-feedback.md §4.3) ----
@@ -617,6 +668,7 @@ namespace DBV.Unity
             if (_view == null)
             {
                 _view = new VillageView(transform);
+                _floaters = new VillageFloaters(_view.Root);
             }
 
             _view.ApplyLanguage();

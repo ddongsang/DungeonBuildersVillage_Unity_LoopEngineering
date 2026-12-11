@@ -365,6 +365,50 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(new CoreResources(30, 0, 0), v.Game.Balances);
         }
 
+        // ---- docs/specs/village-feedback.md §4.4, §6 (8, 9) ----
+
+        [Test]
+        public void Floaters_PopOnCollectAndBuild_AndFadeAway()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            Assert.AreEqual(0, v.Floaters.Count);
+
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            Assert.AreEqual(1, v.Floaters.Count);
+            StringAssert.Contains("Lumber Yard built", v.Floaters.TextAt(0));
+
+            clock.Advance(TimeSpan.FromHours(1));
+            long wood = v.Game.Pending().Wood;
+            v.Hud.InvokeCollect();
+            Assert.AreEqual(2, v.Floaters.Count, "수령한 건물 위에만 글자가 뜬다(석재는 0이라 없음)");
+            Assert.AreEqual("+" + wood, v.Floaters.TextAt(1));
+
+            v.Floaters.Tick(Time.unscaledTime + VillageFloaters.FloatSeconds + 1f);
+            Assert.AreEqual(0, v.Floaters.Count, "수명이 지나면 지워진다");
+        }
+
+        [Test]
+        public void Floaters_NothingPops_WhenNothingWasCollected()
+        {
+            VillageBootstrap v = Boot(new ManualClock(T0), new MemoryVillageStore());
+            v.Hud.InvokeCollect();
+            Assert.AreEqual(0, v.Floaters.Count);
+        }
+
+        [Test]
+        public void Floaters_NeverExceedTheMaximum_OldestGoesFirst()
+        {
+            VillageBootstrap v = Boot(new ManualClock(T0), new MemoryVillageStore());
+            for (int i = 0; i < VillageFloaters.MaxCount + 1; i++)
+            {
+                v.Floaters.Spawn(Vector3.zero, "n" + i, Color.white, Time.unscaledTime);
+            }
+
+            Assert.AreEqual(VillageFloaters.MaxCount, v.Floaters.Count);
+            Assert.AreEqual("n1", v.Floaters.TextAt(0), "가장 오래된 n0이 지워졌다");
+        }
+
         [Test]
         public void PendingIcon_SurvivesALanguageChange()
         {
