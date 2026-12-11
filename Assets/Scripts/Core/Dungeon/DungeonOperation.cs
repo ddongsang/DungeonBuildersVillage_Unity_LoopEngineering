@@ -18,11 +18,16 @@ namespace DBV.Core.Dungeon
     {
         private readonly ILedger _ledger;
         private readonly IClock _clock;
-        private readonly Resources _upkeepPerHour;
-        private readonly Resources _incomePerHour;
+        private Resources _upkeepPerHour;
+        private Resources _incomePerHour;
         private DateTime _lastSettle;
         private DateTime _dormantSince;
         private TimeSpan _dormantAccumulated = TimeSpan.Zero;
+
+        // 진행 중인 정산 구간: 경과한 완전한 시간 중 상한(24시간) 이내만 처리 대기 중이다.
+        private DateTime _windowStart;
+        private long _windowHours;
+        private long _windowDone;
 
         public OperationState State { get; private set; }
         public DateTime LastSettle => _lastSettle;
@@ -40,33 +45,79 @@ namespace DBV.Core.Dungeon
             State = OperationState.Active;
         }
 
+        /// <summary>경과한 시간을 모두 정산한다(상한 24시간, 초과분은 버림). 처리 결과는 TrySettleHour를 반복한 것과 같다.</summary>
         public void Settle()
         {
-            if (State == OperationState.Dormant) return;
-
-            DateTime now = _clock.UtcNow;
-            if (now <= _lastSettle) return;
-
-            long elapsedHours = (now - _lastSettle).Ticks / TimeSpan.TicksPerHour;
-            if (elapsedHours <= 0) return;
-
-            long hours = Math.Min(elapsedHours, EconomyTable.OfflineCapHours);
-            DateTime windowStart = _lastSettle;
-            _lastSettle = _lastSettle.AddTicks(elapsedHours * TimeSpan.TicksPerHour);
-
-            for (long i = 0; i < hours; i++)
+            while (TrySettleHour())
             {
-                if (_ledger.TryDebit(_upkeepPerHour, Reasons.DungeonUpkeep))
-                {
-                    _ledger.Credit(_incomePerHour, Reasons.DungeonIncome);
-                }
-                else
-                {
-                    State = OperationState.Dormant;
-                    _dormantSince = windowStart.AddTicks(i * TimeSpan.TicksPerHour);
-                    return;
-                }
             }
+        }
+
+        /// <summary>
+        /// 정산할 완전한 1시간이 남아 있으면 그 1시간을 정산하고 true. 없으면 false(휴면 포함).
+        /// 구간을 처음 열 때 마지막 정산 시각을 경과한 전체 시간만큼 앞으로 보낸다(상한을 넘는 시간은 버려진다).
+        /// 못 내면 그 시간부터 휴면에 들고 남은 시간은 처리하지 않는다.
+        /// </summary>
+        public bool TrySettleHour()
+        {
+            DateTime hourStart;
+            if (!TryPeekHour(out hourStart)) return false;
+
+            if (_ledger.TryDebit(_upkeepPerHour, Reasons.DungeonUpkeep))
+            {
+                _ledger.Credit(_incomePerHour, Reasons.DungeonIncome);
+                _windowDone++;
+            }
+            else
+            {
+                State = OperationState.Dormant;
+                _dormantSince = hourStart;
+                _windowHours = 0;
+                _windowDone = 0;
+            }
+
+            return true;
+        }
+
+        /// <summary>다음에 처리할 1시간의 시작 시각을 돌려준다(정산하지 않는다). 필요하면 정산 구간을 연다.</summary>
+        internal bool TryPeekHour(out DateTime hourStart)
+        {
+            hourStart = default(DateTime);
+            if (State == OperationState.Dormant) return false;
+
+            if (_windowDone >= _windowHours)
+            {
+                _windowHours = 0;
+                _windowDone = 0;
+
+                DateTime now = _clock.UtcNow;
+                if (now <= _lastSettle) return false;
+
+                long elapsedHours = (now - _lastSettle).Ticks / TimeSpan.TicksPerHour;
+                if (elapsedHours <= 0) return false;
+
+                _windowStart = _lastSettle;
+                _windowHours = Math.Min(elapsedHours, EconomyTable.OfflineCapHours);
+                _lastSettle = _lastSettle.AddTicks(elapsedHours * TimeSpan.TicksPerHour);
+            }
+
+            hourStart = _windowStart.AddTicks(_windowDone * TimeSpan.TicksPerHour);
+            return true;
+        }
+
+        /// <summary>처리 중인 정산 구간이 남아 있는가(요율 변경 금지 조건).</summary>
+        internal bool HasPendingWindow
+        {
+            get { return State == OperationState.Active && _windowDone < _windowHours; }
+        }
+
+        /// <summary>요율을 바꾼다. 정산이 끝난 직후에만 부를 수 있다(지난 시간을 새 요율로 소급하지 않기 위해).</summary>
+        internal void SetRates(Resources upkeepPerHour, Resources incomePerHour)
+        {
+            if (upkeepPerHour.HasNegative || incomePerHour.HasNegative) throw new ArgumentException("rates must not be negative");
+            if (HasPendingWindow) throw new InvalidOperationException("settle pending hours before changing rates");
+            _upkeepPerHour = upkeepPerHour;
+            _incomePerHour = incomePerHour;
         }
 
         /// <summary>휴면 상태에서 1시간분 유지비를 내면 재개한다. 이미 Active이면 true.</summary>

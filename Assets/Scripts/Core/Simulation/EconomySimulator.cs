@@ -104,7 +104,7 @@ namespace DBV.Core.Simulation
                     }
                     else if (!run.DungeonCompleted)
                     {
-                        if (TryOptimalPurchases(village, ledger))
+                        if (TryOptimalPurchases(village, ledger, _costs.Build))
                         {
                             run.DungeonCompleted = true;
                             run.CompletedAtMinute = minute;
@@ -144,15 +144,15 @@ namespace DBV.Core.Simulation
             }
         }
 
-        /// <summary>최적 봇 규칙 1~4. 던전을 완성하면 true.</summary>
-        private bool TryOptimalPurchases(VillageModel village, ILedger ledger)
+        /// <summary>최적 봇 규칙 1~4(목표 던전의 건설 비용 기준). 던전을 완성하면 true. 다중 던전 봇도 같이 쓴다.</summary>
+        internal static bool TryOptimalPurchases(VillageModel village, ILedger ledger, Resources buildCost)
         {
             if (village.Level(BuildingType.LumberYard) == 0) village.TryLevelUp(BuildingType.LumberYard);
             if (village.Level(BuildingType.Quarry) == 0) village.TryLevelUp(BuildingType.Quarry);
 
-            if (ledger.TryDebit(_costs.Build, Reasons.DungeonBuild)) return true;
+            if (ledger.TryDebit(buildCost, Reasons.DungeonBuild)) return true;
 
-            while (TryUpgradeTowardDungeon(village, ledger))
+            while (TryUpgradeTowardDungeon(village, ledger, buildCost))
             {
             }
 
@@ -160,11 +160,11 @@ namespace DBV.Core.Simulation
         }
 
         /// <summary>규칙 4: 부족 시간이 더 긴 자원의 건물을, 투자 회수 시간이 그 부족 시간보다 짧을 때만 업그레이드.</summary>
-        private bool TryUpgradeTowardDungeon(VillageModel village, ILedger ledger)
+        private static bool TryUpgradeTowardDungeon(VillageModel village, ILedger ledger, Resources buildCost)
         {
             Resources balance = ledger.Balances;
-            long deficitW = Math.Max(0, _costs.Build.Wood - balance.Wood);
-            long deficitS = Math.Max(0, _costs.Build.Stone - balance.Stone);
+            long deficitW = Math.Max(0, buildCost.Wood - balance.Wood);
+            long deficitS = Math.Max(0, buildCost.Stone - balance.Stone);
             long rateW = village.CurrentProductionPerHour(BuildingType.LumberYard);
             long rateS = village.CurrentProductionPerHour(BuildingType.Quarry);
             if (rateW == 0 || rateS == 0) return false;
@@ -189,7 +189,7 @@ namespace DBV.Core.Simulation
             return village.TryLevelUp(target);
         }
 
-        private static void BuyEverything(VillageModel village)
+        internal static void BuyEverything(VillageModel village)
         {
             bool bought = true;
             while (bought)

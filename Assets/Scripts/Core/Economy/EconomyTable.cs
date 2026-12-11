@@ -85,6 +85,7 @@ namespace DBV.Core.Economy
         public const int SimulationHorizonHours = 72;
         public const int IdleBotVisitIntervalHours = 24;
         public const int WastefulBotVisitIntervalHours = 1;
+        public const int MultiSimulationHorizonHours = 168; // [임시] 다중 던전 봇의 시뮬레이션 길이(docs/specs/multi-dungeon-economy.md Q4)
 
         /// <summary>첫 던전 구성(ECONOMY.md 3절): (요소 이름, 개수). 방 5개는 RoomKey.</summary>
         public static readonly KeyValuePair<string, int>[] FirstDungeon =
@@ -103,5 +104,11 @@ namespace DBV.Core.Economy
         public const double OptimalCompletionMaxHours = 6.0;
         public const double IdleDormantRatioMax = 0.20;      // 미만
         public const double ConsumptionRatioMin = 0.30;      // 이상
+
+        // ---- 다중 던전(ECONOMY.md 3절, 5절 [임시]) ----
+        public const int MaxDungeons = 3;                              // 저장해 운영할 수 있는 던전 수
+        public const double MultiOptimalHoursPerDungeonMin = 2.0;      // N번째 던전 완성: N x 이 값 이상
+        public const double MultiOptimalHoursPerDungeonMax = 6.0;      // N번째 던전 완성: N x 이 값 이하
+        public const double MultiIdleDormantRatioMax = 0.20;           // 미만
     }
 }
