@@ -4,17 +4,17 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-마을 연출 명세(`docs/specs/village-feedback.md`) ①②③ 모두 구현 완료. 다음은 명세 상태를 구현됨으로 바꾸고 보관하는 것이다. 건설 시간은 GDD/ECONOMY 결정 뒤로 미룬다.
+마을 연출 명세(`docs/specs/_archive/village-feedback.md`) ①②③ 구현 완료, 보관함. 다음 후보는 건설 시간(GDD/ECONOMY 결정 먼저)과 던전 운영 명세다.
 
 ## Recently done
-- 2026-12-11: 마을 연출 ③ 떠오르는 결과 글자(대화 모드, 명세 `docs/specs/village-feedback.md` §4.4). 수령하면 받은 자원의 건물 위에 `+N`, 건설/업그레이드하면 그 건물 위에 문구가 떠올라 사라진다. 저장 실패 경고는 두 건물 사이에 2배 오래 뜬다(`FloaterWarn`). 시작 높이 8.6, 상승 2.5, 수명 1.5초, 글자 크기 3, 최대 8개(넘으면 가장 오래된 것부터 지움)는 모두 `[임시]`. `VillageFloaters` 신설, `VillageView.Root`, `UiTheme.FloaterGain/FloaterWarn` 추가. Core와 저장 형식 변경 없음. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 145/145(새 시험 3개). 사람 점검: 이상 없음.
-- 2026-12-11: 마을 연출 ② 건물 눌러 수령(대화 모드, 명세 `docs/specs/village-feedback.md` §4.3). 지어진 건물을 누르면 전체 수령(`Collect`), 빈 터를 누르면 건설 시도(`LevelUp`), 지어진 건물은 업그레이드하지 않는다. 판정은 콜라이더 없이 레이와 건물 높이만큼의 세로 기둥(반지름 3 `[임시]`) 사이 거리다. 처음에는 지면 평면 판정이라 꼭대기가 안 눌렸고, 기둥 높이를 건물마다 모델 렌더러 경계에서 한 번 재도록 고쳤다(여유 0.3 `[임시]`). UI 위 클릭과 `DialogOpen` 중 클릭은 무시한다. Core와 저장 형식 변경 없음. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 142/142(새 시험 5개). 사람 점검: 빈 터 건설과 건물 꼭대기 수령 확인(높이 보정 뒤 최종 확인 대기).
-- 2026-12-10: 마을 연출 ① 건물 위 미수령 아이콘(대화 모드, 명세 `docs/specs/village-feedback.md`, Q1=전체 수령, Q2=빈 터 클릭 시 건설 시도 결정). 건물이 지어져 있고 쌓인 양이 1 이상일 때만 아이콘과 `+N`이 뜨고 위아래로 흔들린다. 양은 `PendingProduction`의 해당 자원 값이라 Core와 저장 형식은 변경 없음. 아이콘은 갈색/회색 구 placeholder(`village.pending.wood/stone`, `ASSET_REQUESTS.md`). 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 137/137(새 시험 3개). 사람 점검: 이상 없음.
+- 2026-12-11: 마을 연출 ③ 떠오르는 결과 글자(대화 모드, 명세 `docs/specs/_archive/village-feedback.md` §4.4). 수령하면 받은 자원의 건물 위에 `+N`, 건설/업그레이드하면 그 건물 위에 문구가 떠올라 사라진다. 저장 실패 경고는 두 건물 사이에 2배 오래 뜬다(`FloaterWarn`). 시작 높이 8.6, 상승 2.5, 수명 1.5초, 글자 크기 3, 최대 8개(넘으면 가장 오래된 것부터 지움)는 모두 `[임시]`. `VillageFloaters` 신설, `VillageView.Root`, `UiTheme.FloaterGain/FloaterWarn` 추가. Core와 저장 형식 변경 없음. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 145/145(새 시험 3개). 사람 점검: 이상 없음.
+- 2026-12-11: 마을 연출 ② 건물 눌러 수령(대화 모드, 명세 `docs/specs/_archive/village-feedback.md` §4.3). 지어진 건물을 누르면 전체 수령(`Collect`), 빈 터를 누르면 건설 시도(`LevelUp`), 지어진 건물은 업그레이드하지 않는다. 판정은 콜라이더 없이 레이와 건물 높이만큼의 세로 기둥(반지름 3 `[임시]`) 사이 거리다. 처음에는 지면 평면 판정이라 꼭대기가 안 눌렸고, 기둥 높이를 건물마다 모델 렌더러 경계에서 한 번 재도록 고쳤다(여유 0.3 `[임시]`). UI 위 클릭과 `DialogOpen` 중 클릭은 무시한다. Core와 저장 형식 변경 없음. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 142/142(새 시험 5개). 사람 점검: 빈 터 건설과 건물 꼭대기 수령 확인(높이 보정 뒤 최종 확인 대기).
+- 2026-12-10: 마을 연출 ① 건물 위 미수령 아이콘(대화 모드, 명세 `docs/specs/_archive/village-feedback.md`, Q1=전체 수령, Q2=빈 터 클릭 시 건설 시도 결정). 건물이 지어져 있고 쌓인 양이 1 이상일 때만 아이콘과 `+N`이 뜨고 위아래로 흔들린다. 양은 `PendingProduction`의 해당 자원 값이라 Core와 저장 형식은 변경 없음. 아이콘은 갈색/회색 구 placeholder(`village.pending.wood/stone`, `ASSET_REQUESTS.md`). 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 137/137(새 시험 3개). 사람 점검: 이상 없음.
 - 2026-12-09: 마을 경제 연결 ④ 시간 건너뛰기(대화 모드). `OffsetClock`(바깥 시계 + 오프셋, 앞으로만)과 `DebugClock.Create()`(Unity Editor에서는 PlayerPrefs `dbv.debug.clockOffsetMinutes`의 오프셋, 빌드에서는 `UnityClock`)를 마을과 에디터 실행 경로가 쓴다. 시계가 `OffsetClock`일 때만 마을 왼쪽 위에 `+1h`/`+8h` 버튼(`[임시]`). 되돌리기 없음(되돌리면 생산이 멈춤). 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 134/134. 사람 점검: 잘 동작함.
 - 2026-12-09: 마을 경제 연결 ③ 에디터 원장 교체(대화 모드). 실행 경로(`Awake`)는 `VillageGame.Load(FileVillageStore)`로 새 `Initialize(..., VillageGame, ...)`를 불러 마을의 원장과 시계를 쓰고, 던전 저장이 성공하면 `village.Save()`(마을 파일 쓰기만 실패하면 차감은 두고 메시지로 알림 `[임시]`). 상태 줄 첫 줄은 마을 자원. 시험용 `Initialize(..., startingBalance)`와 `샌드박스` 표시는 그대로라 기존 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1088/1088, PlayMode 131/131(새 시험 6개). 사람 점검: 던전 생성과 자원 감소 확인.
 
 ## Next up
-- [ ] 마을 연출 명세 보관(`archive-spec`, 상태와 §10 구현 커밋 기록). 건설 시간 + 진행 바 + 완료 아이콘은 `GDD.md`/`ECONOMY.md`에 `[임시]`로 먼저 정한 뒤(건설 시간, 오프라인 진행, 동시 건설 수) 별도 명세로 넣는다. 저장 형식 `schemaVersion` 2와 경제 시뮬 재검증이 따른다
+- [ ] 건설 시간 + 진행 바 + 완료 아이콘은 `GDD.md`/`ECONOMY.md`에 `[임시]`로 먼저 정한 뒤(건설 시간, 오프라인 진행, 동시 건설 수) 별도 명세로 넣는다. 저장 형식 `schemaVersion` 2와 경제 시뮬 재검증이 따른다
 - [ ] 던전 운영(유지비, Gold 수입, 휴면) 별도 명세. 마을 경제 연결에서 범위 밖으로 둠(Q1)
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목)

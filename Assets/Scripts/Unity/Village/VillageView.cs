@@ -22,7 +22,7 @@ namespace DBV.Unity
         private const float LevelLabelHeight = 3.6f;  // [임시] 이름표 바로 아래
         private const float LevelLabelScale = 2.2f;   // [임시]
 
-        // 미수령 아이콘 (docs/specs/village-feedback.md §4.2) [임시]
+        // 미수령 아이콘 (docs/specs/_archive/village-feedback.md §4.2) [임시]
         private const float PendingIconHeight = 7.6f;
         private const float PendingLabelHeight = 6.4f;
         private const float PendingLabelScale = 2.2f;
@@ -200,7 +200,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 화면 레이가 어느 게임 건물 자리를 가리키는지 찾는다(docs/specs/village-feedback.md §4.3). 콜라이더 없이,
+        /// 화면 레이가 어느 게임 건물 자리를 가리키는지 찾는다(docs/specs/_archive/village-feedback.md §4.3). 콜라이더 없이,
         /// 레이와 건물 지면 높이 평면의 교점이 건물 중심에서 PickRadius(XZ) 안인지 본다. 여럿이면 가까운 것. 없으면 false.
         /// </summary>
         public bool PickBuilding(Ray ray, out BuildingType type)

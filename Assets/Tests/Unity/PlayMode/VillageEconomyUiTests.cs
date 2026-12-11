@@ -243,7 +243,7 @@ namespace DBV.Unity.PlayTests
             Assert.IsTrue(again.Game.Pending().IsZero, "같은 오프셋이면 방금 수령한 뒤라 쌓인 것이 없다");
         }
 
-        // ---- docs/specs/village-feedback.md §4.2, §6 (1~3, 10) ----
+        // ---- docs/specs/_archive/village-feedback.md §4.2, §6 (1~3, 10) ----
 
         [Test]
         public void PendingIcon_ShowsOnlyForABuiltBuildingWithPendingOutput()
@@ -279,7 +279,7 @@ namespace DBV.Unity.PlayTests
             Assert.IsTrue(v.View.PendingIconShown(BuildingType.Quarry));
         }
 
-        // ---- docs/specs/village-feedback.md §4.3, §6 (4, 5, 7) ----
+        // ---- docs/specs/_archive/village-feedback.md §4.3, §6 (4, 5, 7) ----
 
         private static Vector2 ScreenOf(VillageBootstrap v, BuildingType type)
         {
@@ -365,7 +365,7 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(new CoreResources(30, 0, 0), v.Game.Balances);
         }
 
-        // ---- docs/specs/village-feedback.md §4.4, §6 (8, 9) ----
+        // ---- docs/specs/_archive/village-feedback.md §4.4, §6 (8, 9) ----
 
         [Test]
         public void Floaters_PopOnCollectAndBuild_AndFadeAway()

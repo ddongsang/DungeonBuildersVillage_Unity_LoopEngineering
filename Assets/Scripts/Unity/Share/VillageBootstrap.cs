@@ -29,7 +29,7 @@ namespace DBV.Unity
         private VillageFloaters _floaters;
         private float _framedAspect;
 
-        /// <summary>떠오르는 결과 글자(docs/specs/village-feedback.md §4.4). BuildWorld가 꺼져 있으면 null.</summary>
+        /// <summary>떠오르는 결과 글자(docs/specs/_archive/village-feedback.md §4.4). BuildWorld가 꺼져 있으면 null.</summary>
         public VillageFloaters Floaters
         {
             get { return _floaters; }
@@ -311,7 +311,7 @@ namespace DBV.Unity
             RefreshEconomy();
         }
 
-        // ---- 떠오르는 글자 (docs/specs/village-feedback.md §4.4) ----
+        // ---- 떠오르는 글자 (docs/specs/_archive/village-feedback.md §4.4) ----
 
         private Vector3 PopOrigin(BuildingType type)
         {
@@ -346,7 +346,7 @@ namespace DBV.Unity
             _floaters.Spawn(mid, UiText.Get("village.save.failed"), UiTheme.FloaterWarn, Time.unscaledTime, 2f);
         }
 
-        // ---- 건물 눌러 동작 (docs/specs/village-feedback.md §4.3) ----
+        // ---- 건물 눌러 동작 (docs/specs/_archive/village-feedback.md §4.3) ----
 
         /// <summary>
         /// 화면 좌표를 눌렀을 때의 동작. 지어진 건물은 전체 수령, 빈 터는 건설 시도(살 수 없으면 아무 일도 없다).

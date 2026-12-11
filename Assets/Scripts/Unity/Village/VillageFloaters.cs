@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 마을의 떠오르는 결과 글자 (docs/specs/village-feedback.md §4.4). 월드 좌표에서 글자를 만들어 위로 올라가며 사라지고 파괴한다.
+    /// 마을의 떠오르는 결과 글자 (docs/specs/_archive/village-feedback.md §4.4). 월드 좌표에서 글자를 만들어 위로 올라가며 사라지고 파괴한다.
     /// 규칙은 없다. 무엇을 띄울지는 호출한 쪽이 정한다. 시간은 호출한 쪽이 넘기므로(Time.unscaledTime) 시험에서 흘릴 수 있다.
     /// </summary>
     public sealed class VillageFloaters
