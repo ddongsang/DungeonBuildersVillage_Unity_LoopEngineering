@@ -4,20 +4,20 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-마을 연출 명세(`docs/specs/_archive/village-feedback.md`) ①②③ 구현 완료, 보관함. 다음 후보는 건설 시간(GDD/ECONOMY 결정 먼저)과 던전 운영 명세다.
+던전 운영 명세 `docs/specs/dungeon-operation.md`(마을 연결: 운영 상태 저장 v2, 우선순위 정산, 내 던전 팝업, 휴면 재개, 던전 개수 한도 저장 게이트) 구현이 다음이다. 선행 명세(다중 던전 경제 검증)는 구현됐다. 건설 시간은 그 뒤 후보다.
 
 ## Recently done
+- 2026-12-11: 다중 던전 경제 검증 ①②③(대화 모드, 명세 `docs/specs/multi-dungeon-economy.md`). 던전을 여러 개 운영하기로 결정(만들어 놓고 운영 못 하는 던전은 건설비 낭비)하고, 한 원장을 다투는 던전들을 시각 순서, 같은 시각이면 우선순위 순서로 한 시간씩 번갈아 정산하는 `DungeonOperations`와 `DungeonOperation.TrySettleHour`를 만들었다(`Settle`은 그 반복이고 기존 시험 기대값 변경 없음). 시뮬레이터는 구매 규칙을 목표 건설 비용 인자로 공용화하고(기존 3봇 리포트가 수정 전과 바이트 단위로 같음 확인) 다중 던전 봇 2종과 N=1..5 측정 리포트를 더했다. 사람이 정한 값: 던전 개수 한도 3, 허용 범위(최적 봇 N번째 완성 2×N~6×N시간, 방치 봇 휴면 20% 미만, 소비 비율은 INFO). `EconomyTable`에 `MaxDungeons`와 범위 상수, `MultiSimulationHorizonHours`(168) 추가. 검증: `test-core.ps1` 900/900, EditMode 1123/1123(PlayMode는 Unity 코드를 안 건드려 안 돌림). 사람 점검: 측정 리포트로 결정.
 - 2026-12-11: 마을 연출 ③ 떠오르는 결과 글자(대화 모드, 명세 `docs/specs/_archive/village-feedback.md` §4.4). 수령하면 받은 자원의 건물 위에 `+N`, 건설/업그레이드하면 그 건물 위에 문구가 떠올라 사라진다. 저장 실패 경고는 두 건물 사이에 2배 오래 뜬다(`FloaterWarn`). 시작 높이 8.6, 상승 2.5, 수명 1.5초, 글자 크기 3, 최대 8개(넘으면 가장 오래된 것부터 지움)는 모두 `[임시]`. `VillageFloaters` 신설, `VillageView.Root`, `UiTheme.FloaterGain/FloaterWarn` 추가. Core와 저장 형식 변경 없음. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 145/145(새 시험 3개). 사람 점검: 이상 없음.
 - 2026-12-11: 마을 연출 ② 건물 눌러 수령(대화 모드, 명세 `docs/specs/_archive/village-feedback.md` §4.3). 지어진 건물을 누르면 전체 수령(`Collect`), 빈 터를 누르면 건설 시도(`LevelUp`), 지어진 건물은 업그레이드하지 않는다. 판정은 콜라이더 없이 레이와 건물 높이만큼의 세로 기둥(반지름 3 `[임시]`) 사이 거리다. 처음에는 지면 평면 판정이라 꼭대기가 안 눌렸고, 기둥 높이를 건물마다 모델 렌더러 경계에서 한 번 재도록 고쳤다(여유 0.3 `[임시]`). UI 위 클릭과 `DialogOpen` 중 클릭은 무시한다. Core와 저장 형식 변경 없음. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 142/142(새 시험 5개). 사람 점검: 빈 터 건설과 건물 꼭대기 수령 확인(높이 보정 뒤 최종 확인 대기).
 - 2026-12-10: 마을 연출 ① 건물 위 미수령 아이콘(대화 모드, 명세 `docs/specs/_archive/village-feedback.md`, Q1=전체 수령, Q2=빈 터 클릭 시 건설 시도 결정). 건물이 지어져 있고 쌓인 양이 1 이상일 때만 아이콘과 `+N`이 뜨고 위아래로 흔들린다. 양은 `PendingProduction`의 해당 자원 값이라 Core와 저장 형식은 변경 없음. 아이콘은 갈색/회색 구 placeholder(`village.pending.wood/stone`, `ASSET_REQUESTS.md`). 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 137/137(새 시험 3개). 사람 점검: 이상 없음.
 - 2026-12-09: 마을 경제 연결 ④ 시간 건너뛰기(대화 모드). `OffsetClock`(바깥 시계 + 오프셋, 앞으로만)과 `DebugClock.Create()`(Unity Editor에서는 PlayerPrefs `dbv.debug.clockOffsetMinutes`의 오프셋, 빌드에서는 `UnityClock`)를 마을과 에디터 실행 경로가 쓴다. 시계가 `OffsetClock`일 때만 마을 왼쪽 위에 `+1h`/`+8h` 버튼(`[임시]`). 되돌리기 없음(되돌리면 생산이 멈춤). 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 134/134. 사람 점검: 잘 동작함.
-- 2026-12-09: 마을 경제 연결 ③ 에디터 원장 교체(대화 모드). 실행 경로(`Awake`)는 `VillageGame.Load(FileVillageStore)`로 새 `Initialize(..., VillageGame, ...)`를 불러 마을의 원장과 시계를 쓰고, 던전 저장이 성공하면 `village.Save()`(마을 파일 쓰기만 실패하면 차감은 두고 메시지로 알림 `[임시]`). 상태 줄 첫 줄은 마을 자원. 시험용 `Initialize(..., startingBalance)`와 `샌드박스` 표시는 그대로라 기존 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1088/1088, PlayMode 131/131(새 시험 6개). 사람 점검: 던전 생성과 자원 감소 확인.
 
 ## Next up
 - [ ] 건설 시간 + 진행 바 + 완료 아이콘은 `GDD.md`/`ECONOMY.md`에 `[임시]`로 먼저 정한 뒤(건설 시간, 오프라인 진행, 동시 건설 수) 별도 명세로 넣는다. 저장 형식 `schemaVersion` 2와 경제 시뮬 재검증이 따른다
-- [ ] 던전 운영(유지비, Gold 수입, 휴면) 별도 명세. 마을 경제 연결에서 범위 밖으로 둠(Q1)
+- [ ] 던전 운영 연결(`docs/specs/dungeon-operation.md`): 선행 명세 구현됨. 우선순위 UI(▲/▼), `village.json` schemaVersion 2(`VillageSave.Write` 골든 문자열 기대값이 바뀜), 에디터 저장 직전 정산, 새 던전 저장의 `MaxDungeons` 거부(`SaveError.TooManyDungeons`). 단계 ①→②→③을 사람 점검하며 진행
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
-- [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목)
+- [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목. 다중 던전 소비 비율 판정이 INFO인 것도 이 싱크가 들어오면 다시 판정한다)
 - [ ] 허용 목록 보강은 2026-11-27에 사용자가 적용함(`-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`). `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1`은 프롬프트 없이 통과(757/757)했으나 `defaultMode: auto`라 규칙 덕인지는 미확정. 첫 무인 루프에서 프롬프트가 안 뜨는지 확인하면 이 항목을 닫는다
 
 ## Blocked / Open questions
@@ -32,6 +32,7 @@
 - `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
+- 다중 던전 구조: 정산은 `DungeonOperations.SettleAll`(키는 던전 키, `Order`가 우선순위). 시뮬레이터는 `MultiDungeonSimulator.Run(kind, n)`/`RunAtLimit()`/`Judge`. 구매 규칙은 `EconomySimulator.TryOptimalPurchases(village, ledger, buildCost)`를 두 시뮬레이터가 같이 쓴다. 방치 다중 봇은 첫 접속(24시간)에 던전 여러 개를 한꺼번에 짓는 모양이라 실제 플레이와 다르다. 최적 다중 봇의 휴면은 다음 던전을 위해 유지비를 남겨 두지 않는 봇 습관에서 나온다. `SetRates`는 정산을 다 끝낸 직후에만 부를 수 있다(남은 시간이 있으면 예외).
 - 떠오르는 글자 구조: `VillageBootstrap.BuildVillage`가 `VillageFloaters`를 만들고 `Update`에서 `Tick`을 부른다. 진입점은 `Pop`/`PopGain`/`PopSaveFailure`, 시험 훅은 `Count`/`TextAt`. 저장 실패 경로는 자동 시험이 없다.
 - 월드 클릭 구조: `VillageBootstrap.PollWorldClick`(마우스/터치, UI 위면 무시) → `ClickWorld(screenPos)` → `VillageView.PickBuilding(Ray)`. 시험 훅은 `BuildingCenter`, `BuildingPickHeight`. 기둥 높이는 `MeasureHeight`가 건물을 만들 때 렌더러 경계로 한 번 잰다. `DialogOpen` 중 클릭 무시는 코드 가드만 있고 자동 시험이 없다.
 - 미수령 아이콘 구조: `VillageView.SetPending(type, amount)`가 레벨과 양을 같이 보고 보임을 정한다(`SetLevel`도 다시 판정). `Tick(time)`은 `VillageBootstrap.Update`가 부른다. 아이콘은 `ObjectCount`에 세지 않는다. 시험 훅은 `PendingIconShown/PendingIconText`다.
