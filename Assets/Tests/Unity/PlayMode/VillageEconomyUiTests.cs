@@ -279,6 +279,92 @@ namespace DBV.Unity.PlayTests
             Assert.IsTrue(v.View.PendingIconShown(BuildingType.Quarry));
         }
 
+        // ---- docs/specs/village-feedback.md §4.3, §6 (4, 5, 7) ----
+
+        private static Vector2 ScreenOf(VillageBootstrap v, BuildingType type)
+        {
+            Vector3 p = v.WorldCamera.WorldToScreenPoint(v.View.BuildingCenter(type));
+            return new Vector2(p.x, p.y);
+        }
+
+        [Test]
+        public void ClickBuilding_CollectsEverything_SameAsTheCollectButton()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            clock.Advance(TimeSpan.FromHours(2));
+            v.RefreshEconomy();
+            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)));
+            CoreResources byClick = v.Game.Balances;
+            Assert.AreEqual(new CoreResources(180, 0, 0), byClick);
+            Assert.IsTrue(v.Game.Pending().IsZero);
+            Assert.IsFalse(v.View.PendingIconShown(BuildingType.LumberYard));
+
+            var clock2 = new ManualClock(T0);
+            VillageBootstrap w = Boot(clock2, new MemoryVillageStore());
+            w.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            clock2.Advance(TimeSpan.FromHours(2));
+            w.Hud.InvokeCollect();
+            Assert.AreEqual(w.Game.Balances, byClick);
+        }
+
+        [Test]
+        public void ClickBuildingTop_AlsoCounts()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            clock.Advance(TimeSpan.FromHours(2));
+            float height = v.View.BuildingPickHeight(BuildingType.LumberYard);
+            Assert.Greater(height, 1f);
+            Vector3 top = v.View.BuildingCenter(BuildingType.LumberYard) + new Vector3(0f, height * 0.9f, 0f);
+            Vector3 p = v.WorldCamera.WorldToScreenPoint(top);
+            Assert.IsTrue(v.ClickWorld(new Vector2(p.x, p.y)), "건물 꼭대기를 눌러도 수령된다");
+            Assert.AreEqual(new CoreResources(180, 0, 0), v.Game.Balances);
+        }
+
+        [Test]
+        public void ClickWellAboveTheBuilding_DoesNothing_AndEachBuildingHasItsOwnHeight()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            v.Hud.InvokeLevelUp(BuildingType.Quarry);
+            clock.Advance(TimeSpan.FromHours(2));
+            float height = v.View.BuildingPickHeight(BuildingType.Quarry);
+            Vector3 above = v.View.BuildingCenter(BuildingType.Quarry) + new Vector3(0f, height + 4f, 0f);
+            Vector3 p = v.WorldCamera.WorldToScreenPoint(above);
+            CoreResources before = v.Game.Balances;
+            Assert.IsFalse(v.ClickWorld(new Vector2(p.x, p.y)), "건물보다 한참 위는 건물이 아니다");
+            Assert.AreEqual(before, v.Game.Balances);
+        }
+
+        [Test]
+        public void ClickEmptySpace_DoesNothing()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            clock.Advance(TimeSpan.FromHours(1));
+            CoreResources before = v.Game.Balances;
+            Assert.IsFalse(v.ClickWorld(new Vector2(1f, 1f)));
+            Assert.AreEqual(before, v.Game.Balances);
+            Assert.IsFalse(v.Game.Pending().IsZero, "허공을 눌러도 수령되지 않는다");
+        }
+
+        [Test]
+        public void ClickPlot_TriesToBuild_ButClickingABuiltBuildingNeverUpgrades()
+        {
+            VillageBootstrap v = Boot(new ManualClock(T0), new MemoryVillageStore());
+            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)), "빈 터를 눌러 건설");
+            Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
+            Assert.AreEqual(new CoreResources(30, 0, 0), v.Game.Balances);
+
+            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)), "지어진 건물은 수령만");
+            Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
+            Assert.AreEqual(new CoreResources(30, 0, 0), v.Game.Balances);
+        }
+
         [Test]
         public void PendingIcon_SurvivesALanguageChange()
         {

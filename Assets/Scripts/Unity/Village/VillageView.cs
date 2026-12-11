@@ -29,7 +29,13 @@ namespace DBV.Unity
         private const float BobAmplitude = 0.3f;
         private const float BobHertz = 2f;
 
+        private const float PickRadius = 3f;          // [임시] 건물을 누른 것으로 치는 기둥 반지름
+        private const float PickHeight = 5f;          // [임시] 모델 높이를 못 잴 때의 기둥 높이
+        private const float PickHeightMargin = 0.3f;  // [임시] 잰 모델 높이에 더하는 여유
+
         private readonly Transform _root;
+        private readonly Dictionary<BuildingType, Vector3> _centers = new Dictionary<BuildingType, Vector3>();
+        private readonly Dictionary<BuildingType, float> _pickHeights = new Dictionary<BuildingType, float>();
         private readonly Dictionary<BuildingType, GameObject> _pendingIcons = new Dictionary<BuildingType, GameObject>();
         private readonly Dictionary<BuildingType, TextMesh> _pendingLabels = new Dictionary<BuildingType, TextMesh>();
         private readonly Dictionary<BuildingType, float> _pendingBaseY = new Dictionary<BuildingType, float>();
@@ -86,6 +92,8 @@ namespace DBV.Unity
         private void AddBuildingSlot(BuildingType type, GameObject building, VillagePlacement p)
         {
             _buildings[type] = building;
+            _centers[type] = p.World;
+            _pickHeights[type] = MeasureHeight(building, p.World.y);
             GameObject plot = ArtManifest.Create(ArtManifest.VillagePlot, ArtManifest.VillagePlot + " " + p.ArtId, _root, p.World);
             VillageBackdrop.Place(plot, p);
             plot.SetActive(false);
@@ -183,6 +191,79 @@ namespace DBV.Unity
                     type = BuildingType.LumberYard;
                     return false;
             }
+        }
+
+        /// <summary>
+        /// 화면 레이가 어느 게임 건물 자리를 가리키는지 찾는다(docs/specs/village-feedback.md §4.3). 콜라이더 없이,
+        /// 레이와 건물 지면 높이 평면의 교점이 건물 중심에서 PickRadius(XZ) 안인지 본다. 여럿이면 가까운 것. 없으면 false.
+        /// </summary>
+        public bool PickBuilding(Ray ray, out BuildingType type)
+        {
+            type = BuildingType.LumberYard;
+            bool found = false;
+            float best = PickRadius * PickRadius;
+            foreach (KeyValuePair<BuildingType, Vector3> pair in _centers)
+            {
+                float d2 = SquaredDistanceToColumn(ray, pair.Value, _pickHeights[pair.Key]);
+                if (d2 <= best)
+                {
+                    best = d2;
+                    type = pair.Key;
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        /// <summary>건물 모델의 실제 높이(지면 기준). 건물을 만든 직후 한 번만 잰다. 렌더러가 없으면 PickHeight.</summary>
+        private static float MeasureHeight(GameObject building, float groundY)
+        {
+            Renderer[] renderers = building.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0)
+            {
+                return PickHeight;
+            }
+
+            float top = float.MinValue;
+            foreach (Renderer r in renderers)
+            {
+                top = Mathf.Max(top, r.bounds.max.y);
+            }
+
+            return Mathf.Max(1f, top - groundY + PickHeightMargin);
+        }
+
+        /// <summary>건물을 누르는 기둥의 높이(시험 훅).</summary>
+        public float BuildingPickHeight(BuildingType type)
+        {
+            float height;
+            return _pickHeights.TryGetValue(type, out height) ? height : 0f;
+        }
+
+        /// <summary>레이(반직선)와 세로 선분(base에서 위로 height) 사이 거리의 제곱. 꼭대기를 눌러도 건물로 치려고 지면 한 점이 아니라 기둥으로 잰다.</summary>
+        private static float SquaredDistanceToColumn(Ray ray, Vector3 baseCenter, float height)
+        {
+            Vector3 u = ray.direction.normalized;
+            Vector3 v = new Vector3(0f, height, 0f);
+            Vector3 w0 = ray.origin - baseCenter;
+            float b = Vector3.Dot(u, v);
+            float c = Vector3.Dot(v, v);
+            float d = Vector3.Dot(u, w0);
+            float e = Vector3.Dot(v, w0);
+            float denom = c - b * b;                       // u는 길이 1이라 a = 1
+            float t = denom > 1e-6f ? Mathf.Clamp01((e - b * d) / denom) : 0f;
+            float s = Mathf.Max(0f, b * t - d);
+            Vector3 onRay = ray.origin + u * s;
+            Vector3 onColumn = baseCenter + v * t;
+            return (onRay - onColumn).sqrMagnitude;
+        }
+
+        /// <summary>건물 자리의 월드 중심(시험이 화면 좌표를 만들 때 쓴다). 게임 건물이 아니면 Vector3.zero.</summary>
+        public Vector3 BuildingCenter(BuildingType type)
+        {
+            Vector3 center;
+            return _centers.TryGetValue(type, out center) ? center : Vector3.zero;
         }
 
         /// <summary>건물 레벨을 화면에 반영한다. 레벨 0이면 모델 대신 빈 터를 보이고, 레벨 표시를 바꾼다. 같은 값이면 아무것도 하지 않는다.</summary>

@@ -2,6 +2,7 @@ using DBV.Core.Common;
 using DBV.Core.Dungeon.Edit;
 using DBV.Core.Village;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using CoreResources = DBV.Core.Economy.Resources;
@@ -225,6 +226,8 @@ namespace DBV.Unity
                 HandleEscape();
             }
 
+            PollWorldClick();
+
             if (BannerText.Length > 0 && Time.unscaledTime >= _bannerUntil)
             {
                 BannerText = string.Empty;
@@ -290,6 +293,63 @@ namespace DBV.Unity
             }
 
             RefreshEconomy();
+        }
+
+        // ---- 건물 눌러 동작 (docs/specs/village-feedback.md §4.3) ----
+
+        /// <summary>
+        /// 화면 좌표를 눌렀을 때의 동작. 지어진 건물은 전체 수령, 빈 터는 건설 시도(살 수 없으면 아무 일도 없다).
+        /// 레벨 1 이상 건물을 눌러도 업그레이드는 하지 않는다. 건물을 눌렀으면 true.
+        /// </summary>
+        public bool ClickWorld(Vector2 screenPosition)
+        {
+            if (!_initialized || DialogOpen || _view == null || WorldCamera == null)
+            {
+                return false;
+            }
+
+            BuildingType type;
+            if (!_view.PickBuilding(WorldCamera.ScreenPointToRay(screenPosition), out type))
+            {
+                return false;
+            }
+
+            if (_game.Model.Level(type) == 0)
+            {
+                LevelUp(type);
+            }
+            else
+            {
+                Collect();
+            }
+
+            return true;
+        }
+
+        private void PollWorldClick()
+        {
+            Vector2 position;
+            Mouse mouse = Mouse.current;
+            Touchscreen touch = Touchscreen.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+            {
+                position = mouse.position.ReadValue();
+            }
+            else if (touch != null && touch.primaryTouch.press.wasPressedThisFrame)
+            {
+                position = touch.primaryTouch.position.ReadValue();
+            }
+            else
+            {
+                return;
+            }
+
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            {
+                return;
+            }
+
+            ClickWorld(position);
         }
 
         // ---- 개발용 시간 건너뛰기 (docs/specs/_archive/village-economy.md §4.7) ----
