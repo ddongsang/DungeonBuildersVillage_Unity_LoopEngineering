@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 마을의 내 던전 팝업 (docs/specs/dungeon-operation.md §4.7). 우선순위 순서의 목록: 순서 버튼, 상태, 시간당 유지비/수입,
+    /// 마을의 내 던전 팝업 (docs/specs/_archive/dungeon-operation.md §4.7). 우선순위 순서의 목록: 순서 버튼, 상태, 시간당 유지비/수입,
     /// 휴면이면 재개 버튼, 탐험 버튼. 규칙은 갖지 않고, 버튼은 VillageBootstrap의 공개 메서드만 부른다.
     /// </summary>
     public sealed class MyDungeonsPopup

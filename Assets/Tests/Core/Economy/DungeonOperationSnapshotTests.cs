@@ -7,7 +7,7 @@ using DBV.Core.Economy;
 
 namespace DBV.Core.Tests.Economy
 {
-    /// <summary>운영 상태 스냅샷, 복원, 순서 바꾸기(docs/specs/dungeon-operation.md §4.5).</summary>
+    /// <summary>운영 상태 스냅샷, 복원, 순서 바꾸기(docs/specs/_archive/dungeon-operation.md §4.5).</summary>
     [TestFixture]
     public class DungeonOperationSnapshotTests
     {

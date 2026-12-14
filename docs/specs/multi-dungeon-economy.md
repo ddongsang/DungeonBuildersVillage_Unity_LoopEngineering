@@ -1,7 +1,7 @@
 # 다중 던전 경제 검증 — 구현 명세
 
 > 상태: 구현됨(①②③, 커밋 전, 사람 점검 대기) · 마지막 업데이트: 2026-12-11 (Q1~Q4 결정: 한도 3, 허용 범위는 `ECONOMY.md` §3, §5)
-> 대화 모드로 단계별 진행한다(①→②→사람 결정→③). `docs/specs/dungeon-operation.md`의 선행 명세다.
+> 대화 모드로 단계별 진행한다(①→②→사람 결정→③). `docs/specs/_archive/dungeon-operation.md`의 선행 명세다.
 
 ## 0. 루프 준비 점검 (모두 체크되어야 무인 루프에 넘긴다)
 - [x] (a) 열린 결정이 없거나, [임시] 값 하나로 격리돼 있다 (§7, §8)
@@ -26,7 +26,7 @@
 
 ## 3. 기준 문서
 - `docs/design/ECONOMY.md` §3(던전 비용, 유지비 정산, 수입), §4(불변식), §5(허용 범위), §6(시뮬레이터 요구)
-- `docs/specs/dungeon-operation.md` §4.2(시간 번갈아 정산, 우선순위)
+- `docs/specs/_archive/dungeon-operation.md` §4.2(시간 번갈아 정산, 우선순위)
 - `docs/specs/_archive/m3-economy.md`, `docs/decisions.md` 2026-11-19(낭비 봇 무한 누적), 2026-11-17(오프라인 상한)
 - 코드: `Core/Simulation/EconomySimulator.cs`, `Core/Dungeon/DungeonOperation.cs`
 

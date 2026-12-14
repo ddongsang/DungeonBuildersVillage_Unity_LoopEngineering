@@ -576,7 +576,7 @@ namespace DBV.Unity
             RefreshUi();
         }
 
-        // ---- 내 던전 (docs/specs/dungeon-operation.md §4.7) ----
+        // ---- 내 던전 (docs/specs/_archive/dungeon-operation.md §4.7) ----
 
         public void ToggleMyDungeons()
         {

@@ -3,7 +3,7 @@ using System;
 namespace DBV.Core.Common
 {
     /// <summary>
-    /// 던전 하나의 운영 상태를 저장하기 위한 값(docs/specs/dungeon-operation.md §4.5~4.6). 요율은 던전 데이터에서 다시 계산하므로 담지 않는다.
+    /// 던전 하나의 운영 상태를 저장하기 위한 값(docs/specs/_archive/dungeon-operation.md §4.5~4.6). 요율은 던전 데이터에서 다시 계산하므로 담지 않는다.
     /// 휴면 누적은 초 단위로 버림한다(표시용이라 정산 결과에는 영향이 없다).
     /// </summary>
     public sealed class OperationSnapshot

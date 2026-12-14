@@ -28,7 +28,7 @@ namespace DBV.Core.Village
     }
 
     /// <summary>
-    /// 마을 저장 파일(docs/specs/_archive/village-economy.md §4.2, 버전 2는 docs/specs/dungeon-operation.md §4.6).
+    /// 마을 저장 파일(docs/specs/_archive/village-economy.md §4.2, 버전 2는 docs/specs/_archive/dungeon-operation.md §4.6).
     /// 로컬 파일이지만 손상과 손 편집을 가정하고 읽을 때 검사한다. 모르는 필드는 무시한다 [임시].
     /// 미래 시각의 lastCollectUtc는 오류가 아니다(시계가 따라잡을 때까지 생산 0).
     /// 던전 운영 상태는 우선순위 순서의 (키, 상태) 목록으로 다룬다. 버전 1 파일은 운영 중인 던전이 없는 것으로 읽는다.

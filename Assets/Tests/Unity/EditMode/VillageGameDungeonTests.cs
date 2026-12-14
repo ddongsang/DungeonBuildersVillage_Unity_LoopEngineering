@@ -10,7 +10,7 @@ using NUnit.Framework;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/dungeon-operation.md §4: 마을이 저장한 던전을 운영하고 정산하고 저장한다.</summary>
+    /// <summary>docs/specs/_archive/dungeon-operation.md §4: 마을이 저장한 던전을 운영하고 정산하고 저장한다.</summary>
     public class VillageGameDungeonTests
     {
         private static readonly DateTime T0 = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);

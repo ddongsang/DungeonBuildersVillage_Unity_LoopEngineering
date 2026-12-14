@@ -25,7 +25,7 @@ namespace DBV.Unity
         SaveDisabled
     }
 
-    /// <summary>내 던전 목록 한 줄에 보여 줄 값(docs/specs/dungeon-operation.md §4.7).</summary>
+    /// <summary>내 던전 목록 한 줄에 보여 줄 값(docs/specs/_archive/dungeon-operation.md §4.7).</summary>
     public struct MyDungeon
     {
         public string Key;
@@ -41,7 +41,7 @@ namespace DBV.Unity
     /// <summary>
     /// 원장 + VillageModel + 던전 운영 + 저장소 묶음. 규칙은 Core가 갖고, 이 클래스는 읽기/쓰기와 정산 시점만 정한다
     /// (상태가 바뀌면 바로 저장). 씬마다 새로 Load한다(씬 사이 정적 상태 없음).
-    /// 던전 운영(docs/specs/dungeon-operation.md §4)은 던전 저장소를 준 경우에만 한다. 주지 않으면 파일의 운영 상태를 그대로 보존한다.
+    /// 던전 운영(docs/specs/_archive/dungeon-operation.md §4)은 던전 저장소를 준 경우에만 한다. 주지 않으면 파일의 운영 상태를 그대로 보존한다.
     /// </summary>
     public sealed class VillageGame
     {

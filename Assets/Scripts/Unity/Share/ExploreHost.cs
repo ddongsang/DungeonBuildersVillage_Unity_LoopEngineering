@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 던전 탐험 (docs/specs/_archive/m6-2-share-ui.md §4.3, 내 던전은 docs/specs/dungeon-operation.md §4.7).
+    /// 던전 탐험 (docs/specs/_archive/m6-2-share-ui.md §4.3, 내 던전은 docs/specs/_archive/dungeon-operation.md §4.7).
     /// PlayScene에서 PlayBootstrap으로 가져온 던전이나 내 저장본을 시작하고,
     /// 클리어/Exit 버튼/Esc 중 하나면 마을로 돌아간다. 아무것도 저장하지 않는다(증명, 자원, 기록은 M7).
     /// 규칙은 PlayBootstrap(Core 세션)이 갖고 이 클래스는 시작과 종료만 맡는다.

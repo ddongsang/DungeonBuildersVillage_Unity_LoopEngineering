@@ -46,7 +46,7 @@ namespace DBV.Core.Tests.Dungeon.Edit
             return DungeonSaver.SaveCleared(e.Snapshot(), proof, l, s, EditUtil.Clock());
         }
 
-        // ---- 던전 개수 한도 (docs/specs/dungeon-operation.md §2) ----
+        // ---- 던전 개수 한도 (docs/specs/_archive/dungeon-operation.md §2) ----
 
         [Test]
         public void Save_RejectsANewDungeonOverTheLimit_WithoutCharging_ButAllowsResave()

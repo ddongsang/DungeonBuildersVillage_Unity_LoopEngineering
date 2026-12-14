@@ -961,7 +961,7 @@ namespace DBV.Unity
         /// <summary>클리어 후 저장. 검사와 차감은 전부 DungeonSaver가 한다.</summary>
         public SaveResult Save()
         {
-            // 지난 시간은 이전 요율로 먼저 정산한다. 그다음에 건설비를 받는다(docs/specs/dungeon-operation.md §4.3).
+            // 지난 시간은 이전 요율로 먼저 정산한다. 그다음에 건설비를 받는다(docs/specs/_archive/dungeon-operation.md §4.3).
             if (Village != null)
             {
                 Village.SettleDungeons();

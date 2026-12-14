@@ -4,10 +4,10 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-던전 운영 명세 `docs/specs/dungeon-operation.md` 구현 끝(①②③). 사람 점검(조건 13)이 다음이다.
+던전 운영 명세 `docs/specs/_archive/dungeon-operation.md` 는 구현과 사람 점검이 끝나 아카이브했다. 다음 작업은 아래 Next up에서 고른다.
 
 ## Recently done
-- 2026-12-14: 던전 운영 마을 연결 ①②③(대화 모드). 저장한 던전이 유지비를 내고 Gold를 벌며, 못 내면 휴면한다. `village.json` schemaVersion 2(v1 읽기 유지), 새 던전 저장의 `MaxDungeons` 거부, `내 던전` 팝업(우선순위 ▲/▼, 재개, 휴면 중 탐험 불가). 사람 결정: 정산은 자동 수령을 하지 않는다(직접 수령이 재접속 이유). 기대값 변경: `VillageSave.Write` 골든 문자열과 버전 거부 시험(schemaVersion 2). 검증: `test-core.ps1` 919/919, EditMode 1152/1152, PlayMode 147/147. 사람 점검: 아직.
+- 2026-12-14: 던전 운영 마을 연결 ①②③(대화 모드). 저장한 던전이 유지비를 내고 Gold를 벌며, 못 내면 휴면한다. `village.json` schemaVersion 2(v1 읽기 유지), 새 던전 저장의 `MaxDungeons` 거부, `내 던전` 팝업(우선순위 ▲/▼, 재개, 휴면 중 탐험 불가). 사람 결정: 정산은 자동 수령을 하지 않는다(직접 수령이 재접속 이유). 기대값 변경: `VillageSave.Write` 골든 문자열과 버전 거부 시험(schemaVersion 2). 검증: `test-core.ps1` 919/919, EditMode 1152/1152, PlayMode 147/147. 사람 점검: 이상 없음.
 - 2026-12-11: 다중 던전 경제 검증 ①②③(대화 모드, 명세 `docs/specs/multi-dungeon-economy.md`). 던전을 여러 개 운영하기로 결정(만들어 놓고 운영 못 하는 던전은 건설비 낭비)하고, 한 원장을 다투는 던전들을 시각 순서, 같은 시각이면 우선순위 순서로 한 시간씩 번갈아 정산하는 `DungeonOperations`와 `DungeonOperation.TrySettleHour`를 만들었다(`Settle`은 그 반복이고 기존 시험 기대값 변경 없음). 시뮬레이터는 구매 규칙을 목표 건설 비용 인자로 공용화하고(기존 3봇 리포트가 수정 전과 바이트 단위로 같음 확인) 다중 던전 봇 2종과 N=1..5 측정 리포트를 더했다. 사람이 정한 값: 던전 개수 한도 3, 허용 범위(최적 봇 N번째 완성 2×N~6×N시간, 방치 봇 휴면 20% 미만, 소비 비율은 INFO). `EconomyTable`에 `MaxDungeons`와 범위 상수, `MultiSimulationHorizonHours`(168) 추가. 검증: `test-core.ps1` 900/900, EditMode 1123/1123(PlayMode는 Unity 코드를 안 건드려 안 돌림). 사람 점검: 측정 리포트로 결정.
 - 2026-12-11: 마을 연출 ③ 떠오르는 결과 글자(대화 모드, 명세 `docs/specs/_archive/village-feedback.md` §4.4). 수령하면 받은 자원의 건물 위에 `+N`, 건설/업그레이드하면 그 건물 위에 문구가 떠올라 사라진다. 저장 실패 경고는 두 건물 사이에 2배 오래 뜬다(`FloaterWarn`). 시작 높이 8.6, 상승 2.5, 수명 1.5초, 글자 크기 3, 최대 8개(넘으면 가장 오래된 것부터 지움)는 모두 `[임시]`. `VillageFloaters` 신설, `VillageView.Root`, `UiTheme.FloaterGain/FloaterWarn` 추가. Core와 저장 형식 변경 없음. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 145/145(새 시험 3개). 사람 점검: 이상 없음.
 - 2026-12-11: 마을 연출 ② 건물 눌러 수령(대화 모드, 명세 `docs/specs/_archive/village-feedback.md` §4.3). 지어진 건물을 누르면 전체 수령(`Collect`), 빈 터를 누르면 건설 시도(`LevelUp`), 지어진 건물은 업그레이드하지 않는다. 판정은 콜라이더 없이 레이와 건물 높이만큼의 세로 기둥(반지름 3 `[임시]`) 사이 거리다. 처음에는 지면 평면 판정이라 꼭대기가 안 눌렸고, 기둥 높이를 건물마다 모델 렌더러 경계에서 한 번 재도록 고쳤다(여유 0.3 `[임시]`). UI 위 클릭과 `DialogOpen` 중 클릭은 무시한다. Core와 저장 형식 변경 없음. 기존 시험 기대값 변경 없음. 검증: `test-core.ps1` 870/870, EditMode 1093/1093, PlayMode 142/142(새 시험 5개). 사람 점검: 빈 터 건설과 건물 꼭대기 수령 확인(높이 보정 뒤 최종 확인 대기).
@@ -16,7 +16,6 @@
 
 ## Next up
 - [ ] 건설 시간 + 진행 바 + 완료 아이콘은 `GDD.md`/`ECONOMY.md`에 `[임시]`로 먼저 정한 뒤(건설 시간, 오프라인 진행, 동시 건설 수) 별도 명세로 넣는다. 저장 형식 `schemaVersion` 2와 경제 시뮬 재검증이 따른다
-- [ ] 던전 운영 사람 점검: `+8h`로 유지비와 Gold 변화, 휴면, 재개, 재시작 후 유지, `내 던전` 팝업 배치. 통과하면 명세 §10에 커밋을 적고 아카이브
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목. 다중 던전 소비 비율 판정이 INFO인 것도 이 싱크가 들어오면 다시 판정한다)

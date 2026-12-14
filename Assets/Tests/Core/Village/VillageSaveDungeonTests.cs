@@ -7,7 +7,7 @@ using DBV.Core.Village;
 
 namespace DBV.Core.Tests.Village
 {
-    /// <summary>저장 파일 버전 2의 던전 운영 상태(docs/specs/dungeon-operation.md §4.6, §6).</summary>
+    /// <summary>저장 파일 버전 2의 던전 운영 상태(docs/specs/_archive/dungeon-operation.md §4.6, §6).</summary>
     [TestFixture]
     public class VillageSaveDungeonTests
     {
