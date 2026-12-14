@@ -46,13 +46,62 @@ namespace DBV.Core.Dungeon
         /// <summary>던전을 우선순위 맨 뒤에 더한다. 운영은 지금(lastSettle = 지금)부터 시작한다.</summary>
         public DungeonOperation Add(string key, Resources upkeepPerHour, Resources incomePerHour)
         {
+            CheckNewKey(key);
+            return Append(key, new DungeonOperation(_ledger, _clock, upkeepPerHour, incomePerHour));
+        }
+
+        /// <summary>저장한 상태의 던전을 우선순위 맨 뒤에 더한다(저장한 순서대로 부르면 순서가 복원된다).</summary>
+        public DungeonOperation Add(string key, Resources upkeepPerHour, Resources incomePerHour, OperationSnapshot snapshot)
+        {
+            CheckNewKey(key);
+            return Append(key, DungeonOperation.Restore(_ledger, _clock, upkeepPerHour, incomePerHour, snapshot));
+        }
+
+        private void CheckNewKey(string key)
+        {
             if (string.IsNullOrEmpty(key)) throw new ArgumentException("key must not be empty", nameof(key));
             if (_byKey.ContainsKey(key)) throw new ArgumentException("duplicate key: " + key, nameof(key));
+        }
 
-            var op = new DungeonOperation(_ledger, _clock, upkeepPerHour, incomePerHour);
+        private DungeonOperation Append(string key, DungeonOperation op)
+        {
             _byKey.Add(key, op);
             _order.Add(key);
             return op;
+        }
+
+        /// <summary>우선순위를 한 칸 올린다. 없는 키이거나 이미 맨 앞이면 false.</summary>
+        public bool MoveUp(string key)
+        {
+            return Move(key, -1);
+        }
+
+        /// <summary>우선순위를 한 칸 내린다. 없는 키이거나 이미 맨 뒤면 false.</summary>
+        public bool MoveDown(string key)
+        {
+            return Move(key, 1);
+        }
+
+        private bool Move(string key, int delta)
+        {
+            int from = key == null ? -1 : _order.IndexOf(key);
+            int to = from + delta;
+            if (from < 0 || to < 0 || to >= _order.Count) return false;
+            _order[from] = _order[to];
+            _order[to] = key;
+            return true;
+        }
+
+        /// <summary>우선순위 순서의 (키, 상태) 목록. 마을 저장 파일에 그대로 쓴다.</summary>
+        public List<KeyValuePair<string, OperationSnapshot>> Snapshot()
+        {
+            var list = new List<KeyValuePair<string, OperationSnapshot>>(_order.Count);
+            foreach (string key in _order)
+            {
+                list.Add(new KeyValuePair<string, OperationSnapshot>(key, _byKey[key].Snapshot()));
+            }
+
+            return list;
         }
 
         public bool Remove(string key)

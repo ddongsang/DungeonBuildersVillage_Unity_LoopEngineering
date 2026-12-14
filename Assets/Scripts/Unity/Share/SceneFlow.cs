@@ -22,11 +22,18 @@ namespace DBV.Unity
     {
         private static string _exploreKey;
         private static string _notice;
+        private static StorageKind _exploreKind = StorageKind.Imported;
 
-        /// <summary>탐험할 가져온 던전 키. 없으면 null.</summary>
+        /// <summary>탐험할 던전 키. 없으면 null.</summary>
         public static string PendingExploreKey
         {
             get { return _exploreKey; }
+        }
+
+        /// <summary>탐험할 던전이 있는 저장 구역(가져온 던전 또는 내 저장본).</summary>
+        public static StorageKind PendingExploreKind
+        {
+            get { return _exploreKind; }
         }
 
         public static string Notice
@@ -34,9 +41,10 @@ namespace DBV.Unity
             get { return _notice; }
         }
 
-        public static void SetExploreKey(string key)
+        public static void SetExploreKey(string key, StorageKind kind = StorageKind.Imported)
         {
             _exploreKey = key;
+            _exploreKind = kind;
         }
 
         public static void SetNotice(string notice)
@@ -63,6 +71,7 @@ namespace DBV.Unity
         public static void Reset()
         {
             _exploreKey = null;
+            _exploreKind = StorageKind.Imported;
             _notice = null;
         }
     }
@@ -89,15 +98,15 @@ namespace DBV.Unity
             _loader.Load(SceneId.Village);
         }
 
-        /// <summary>가져온 던전을 탐험한다. 키 형식이 틀리면 이동하지 않고 false.</summary>
-        public bool Explore(string key)
+        /// <summary>가져온 던전(또는 kind가 Saved면 내 던전)을 탐험한다. 키 형식이 틀리면 이동하지 않고 false.</summary>
+        public bool Explore(string key, StorageKind kind = StorageKind.Imported)
         {
             if (!StorageKey.IsValid(key))
             {
                 return false;
             }
 
-            SceneArgs.SetExploreKey(key);
+            SceneArgs.SetExploreKey(key, kind);
             _loader.Load(SceneId.Play);
             return true;
         }

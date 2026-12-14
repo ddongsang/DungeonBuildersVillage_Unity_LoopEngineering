@@ -171,8 +171,9 @@ namespace DBV.Unity
             {
                 var rng = new SplitMixRandom((ulong)DateTime.UtcNow.Ticks);
                 // 실행 경로는 마을 원장을 쓴다(docs/specs/_archive/village-economy.md §4.6). 씬마다 파일에서 새로 읽는다.
-                VillageGame village = VillageGame.Load(FileVillageStore.CreateDefault(), DebugClock.Create());
-                Initialize(DungeonEditor.NewDungeon(rng, "local", "Player"), FileDungeonStorage.CreateDefault(),
+                FileDungeonStorage storage = FileDungeonStorage.CreateDefault();
+                VillageGame village = VillageGame.Load(FileVillageStore.CreateDefault(), DebugClock.Create(), storage);
+                Initialize(DungeonEditor.NewDungeon(rng, "local", "Player"), storage,
                     new InputSystemEditorPointer(), village, FilePresetStorage.CreateDefault());
             }
         }
@@ -960,12 +961,23 @@ namespace DBV.Unity
         /// <summary>클리어 후 저장. 검사와 차감은 전부 DungeonSaver가 한다.</summary>
         public SaveResult Save()
         {
+            // 지난 시간은 이전 요율로 먼저 정산한다. 그다음에 건설비를 받는다(docs/specs/dungeon-operation.md §4.3).
+            if (Village != null)
+            {
+                Village.SettleDungeons();
+            }
+
             SaveResult r = DungeonSaver.SaveCleared(Editor.Snapshot(), Proof, Ledger, Storage, Clock);
             LastSave = r;
             if (r.Ok)
             {
                 Message = UiText.Format("editor.msg.saved", r.Quote.Charge);
                 RefreshBaseline();
+                if (Village != null)
+                {
+                    Village.ApplySavedDungeon(Editor.Snapshot().Id);
+                }
+
                 // 차감은 원장에서 이미 끝났다. 마을 파일에 못 쓰면 다음 실행에서 차감이 사라지므로 알린다(되돌리지는 않는다).
                 if (Village != null && !Village.Save())
                 {
@@ -1859,6 +1871,8 @@ namespace DBV.Unity
                     return UiText.Format("editor.save.insufficient", r.Quote.Charge);
                 case SaveError.StorageFailed:
                     return UiText.Get("editor.save.storage_failed");
+                case SaveError.TooManyDungeons:
+                    return UiText.Format("editor.save.too_many", DBV.Core.Economy.EconomyTable.MaxDungeons);
                 default:
                     return r.Error.ToString();
             }

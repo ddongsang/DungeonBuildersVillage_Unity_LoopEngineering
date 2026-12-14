@@ -47,6 +47,9 @@ namespace DBV.Unity
         /// <summary>미수령 표시를 다시 계산하는 간격(초) [임시].</summary>
         public const float EconomyRefreshSeconds = 0.5f;
 
+        /// <summary>마을 화면이 열려 있는 동안 던전을 정산하는 간격(초) [임시].</summary>
+        public const float DungeonSettleSeconds = 60f;
+
         /// <summary>개발용 시간 건너뛰기 버튼의 시간 단위(Unity Editor에서만, docs/specs/_archive/village-economy.md §4.7) [임시].</summary>
         public static readonly int[] TimeSkipHours = { 1, 8 };
 
@@ -56,6 +59,7 @@ namespace DBV.Unity
         private VillageGame _game;
         private VillageHud _hud;
         private float _nextEconomyRefresh;
+        private float _nextDungeonSettle;
 
         /// <summary>마을 경제(원장, 마을 모델, 저장소). Initialize 전에는 null.</summary>
         public VillageGame Game
@@ -82,6 +86,9 @@ namespace DBV.Unity
         private Button _buildButton;
         private Button _importedButton;
         private Button _languageButton;
+        private Button _mineButton;
+        private MyDungeonsPopup _minePopup;
+        private int _shownDormant;
         private Transform _canvasRoot;
         private bool _lastBusy;
         private bool _initialized;
@@ -114,6 +121,13 @@ namespace DBV.Unity
 
         private Text _bannerLabel;
         private float _bannerUntil;
+
+        public MyDungeonsPopup MinePopup
+        {
+            get { return _minePopup; }
+        }
+
+        public bool MineOpen { get; private set; }
 
         public int Tab { get; private set; }
 
@@ -152,7 +166,7 @@ namespace DBV.Unity
         public void Initialize(IDungeonStorage storage, IClipboard clipboard, IShareFiles files, IJobRunner runner, ISceneLoader loader, IClock clock,
             IVillageStore villageStore = null)
         {
-            _game = VillageGame.Load(villageStore ?? new MemoryVillageStore(), clock);
+            _game = VillageGame.Load(villageStore ?? new MemoryVillageStore(), clock, storage);
             _offsetClock = clock as OffsetClock;
             if (_jobs != null)
             {
@@ -167,6 +181,7 @@ namespace DBV.Unity
             _actions = new ShareImportActions(storage, clock, clipboard, files, _jobs, _catalog, _flow);
             Tab = SharePopup.TabImported;
             PopupOpen = false;
+            MineOpen = false;
             _lastBusy = false;
             _catalog.Refresh(_storage);
 
@@ -185,10 +200,17 @@ namespace DBV.Unity
 
             _initialized = true;
             string notice = JoinNotice(SceneArgs.TakeNotice(), LoadNotice(_game));
+            _shownDormant = _game.DormantCount();
+            if (_shownDormant > 0)
+            {
+                notice = JoinNotice(notice, DormantNotice(_shownDormant));
+            }
+
             Message = notice ?? string.Empty;
             BannerText = notice ?? string.Empty;
             _bannerUntil = Time.unscaledTime + BannerSeconds;
             _nextEconomyRefresh = Time.unscaledTime + EconomyRefreshSeconds;
+            _nextDungeonSettle = Time.unscaledTime + DungeonSettleSeconds;
             RefreshEconomy();
             RefreshUi();
         }
@@ -208,6 +230,35 @@ namespace DBV.Unity
         {
             if (string.IsNullOrEmpty(a)) return string.IsNullOrEmpty(b) ? null : b;
             return string.IsNullOrEmpty(b) ? a : a + "\n" + b;
+        }
+
+        private static string DormantNotice(int count)
+        {
+            return UiText.Format("village.dormant", count);
+        }
+
+        /// <summary>휴면 던전 수가 바뀌면 버튼 문구를 갱신하고, 늘었으면 배너로 알린다.</summary>
+        private void CheckDormant()
+        {
+            int count = _game.DormantCount();
+            if (count == _shownDormant)
+            {
+                return;
+            }
+
+            if (count > _shownDormant)
+            {
+                BannerText = DormantNotice(count);
+                _bannerUntil = Time.unscaledTime + BannerSeconds;
+            }
+
+            _shownDormant = count;
+            RefreshUi();
+        }
+
+        private string MineButtonText()
+        {
+            return _shownDormant > 0 ? UiText.Format("village.mine.dormant", _shownDormant) : UiText.Get("village.mine");
         }
 
         private void OnDestroy()
@@ -253,6 +304,12 @@ namespace DBV.Unity
             {
                 _view.Tick(Time.unscaledTime);
                 _floaters.Tick(Time.unscaledTime);
+            }
+
+            if (Time.unscaledTime >= _nextDungeonSettle)
+            {
+                _nextDungeonSettle = Time.unscaledTime + DungeonSettleSeconds;
+                SettleDungeons();
             }
 
             if (Time.unscaledTime >= _nextEconomyRefresh)
@@ -308,6 +365,18 @@ namespace DBV.Unity
                 PopSaveFailure();
             }
 
+            RefreshEconomy();
+        }
+
+        /// <summary>정산할 시간이 찬 던전이 있으면 정산하고 경제 표시를 갱신한다.</summary>
+        public void SettleDungeons()
+        {
+            if (!_initialized || !_game.SettleDungeons())
+            {
+                return;
+            }
+
+            PopSaveFailure();
             RefreshEconomy();
         }
 
@@ -421,6 +490,7 @@ namespace DBV.Unity
 
             _offsetClock.Skip(System.TimeSpan.FromHours(hours));
             Report(UiText.Format("village.debug.skipped", hours, (int)_offsetClock.Offset.TotalHours));
+            SettleDungeons();
             RefreshEconomy();
         }
 
@@ -433,7 +503,7 @@ namespace DBV.Unity
                 int hours = TimeSkipHours[i];
                 _skipButtons[i] = UiKit.Button("TimeSkip" + hours, parent, font, UiText.Format("village.debug.skip", hours),
                     UiTheme.VillageDebugButton, UiTheme.Button, () => SkipTime(hours));
-                PlaceTopLeft((RectTransform)_skipButtons[i].transform, 16f + i * (UiTheme.VillageDebugButton.x + 8f), -120f);
+                PlaceTopLeft((RectTransform)_skipButtons[i].transform, 16f + i * (UiTheme.VillageDebugButton.x + 8f), -172f);
             }
 #endif
         }
@@ -472,6 +542,8 @@ namespace DBV.Unity
             {
                 _hud.Refresh(_game.Model, _game.Balances, pending);
             }
+
+            CheckDormant();
         }
 
         // ---- 동작 ----
@@ -497,10 +569,77 @@ namespace DBV.Unity
             PopupOpen = !PopupOpen;
             if (PopupOpen)
             {
+                MineOpen = false;
                 _catalog.Refresh(_storage);
             }
 
             RefreshUi();
+        }
+
+        // ---- 내 던전 (docs/specs/dungeon-operation.md §4.7) ----
+
+        public void ToggleMyDungeons()
+        {
+            if (!_initialized || DialogOpen)
+            {
+                return;
+            }
+
+            MineOpen = !MineOpen;
+            if (MineOpen)
+            {
+                PopupOpen = false;
+                SettleDungeons();
+            }
+
+            RefreshUi();
+        }
+
+        public bool MoveDungeon(string key, bool up)
+        {
+            if (!_initialized || DialogOpen || !_game.MoveDungeon(key, up))
+            {
+                return false;
+            }
+
+            PopSaveFailure();
+            RefreshEconomy();
+            RefreshUi();
+            return true;
+        }
+
+        public bool ResumeDungeon(string key)
+        {
+            if (!_initialized || DialogOpen)
+            {
+                return false;
+            }
+
+            bool resumed = _game.TryResumeDungeon(key);
+            string text = !resumed ? UiText.Get("mydungeons.resume_failed")
+                : _game.LastSaveFailed ? UiText.Get("village.save.failed") : UiText.Get("mydungeons.resumed");
+            RefreshEconomy();
+            Report(text);
+            return resumed;
+        }
+
+        /// <summary>내 던전을 탐험하러 간다. 휴면이면 가지 않는다. 증명, 자원, 기록은 바뀌지 않는다.</summary>
+        public bool ExploreMine(string key)
+        {
+            if (!_initialized || DialogOpen)
+            {
+                return false;
+            }
+
+            SettleDungeons();
+            if (!_game.CanExploreDungeon(key))
+            {
+                Report(UiText.Get("mydungeons.cannot_explore"));
+                return false;
+            }
+
+            _jobs.Cancel();
+            return _flow.Explore(key, StorageKind.Saved);
         }
 
         public void SetTab(int tab)
@@ -585,6 +724,8 @@ namespace DBV.Unity
             UiKit.SetButtonText(_buildButton, UiText.Get("village.build"));
             UiKit.SetButtonText(_importedButton, UiText.Get("village.imported"));
             UiKit.SetButtonText(_languageButton, UiText.Get("lang.switch"));
+            UiKit.SetButtonText(_mineButton, MineButtonText());
+            _minePopup.ApplyLanguage(font);
             _popup.ApplyLanguage(font);
             _dialog.ApplyLanguage(font);
             RefreshEconomy();
@@ -600,9 +741,10 @@ namespace DBV.Unity
                 return;
             }
 
-            if (PopupOpen)
+            if (PopupOpen || MineOpen)
             {
                 PopupOpen = false;
+                MineOpen = false;
                 RefreshUi();
             }
         }
@@ -630,6 +772,13 @@ namespace DBV.Unity
             if (_popup == null)
             {
                 return;
+            }
+
+            UiKit.SetButtonText(_mineButton, MineButtonText());
+            _minePopup.SetVisible(MineOpen);
+            if (MineOpen)
+            {
+                _minePopup.Rebuild(_game.ListDungeons());
             }
 
             _popup.SetVisible(PopupOpen);
@@ -698,6 +847,10 @@ namespace DBV.Unity
                 UiTheme.Button, TogglePopup);
             PlaceTopLeft((RectTransform)_importedButton.transform, 16f, -68f);
 
+            _mineButton = UiKit.Button("MyDungeons", canvasGo.transform, font, UiText.Get("village.mine"), UiTheme.ButtonMain,
+                UiTheme.Button, ToggleMyDungeons);
+            PlaceTopLeft((RectTransform)_mineButton.transform, 16f, -120f);
+
             BuildTimeSkip(canvasGo.transform, font);
 
             _languageButton = UiKit.Button("Language", canvasGo.transform, font, UiText.Get("lang.switch"), UiTheme.ButtonToggle,
@@ -723,6 +876,7 @@ namespace DBV.Unity
             _bannerLabel.rectTransform.sizeDelta = new Vector2(800f, 60f);
 
             _popup = new SharePopup(this, canvasGo.transform, font);
+            _minePopup = new MyDungeonsPopup(this, canvasGo.transform, font);
             _hud = new VillageHud(canvasGo.transform, font, Collect, LevelUp);
             _dialog = new ConfirmDialog(canvasGo.transform, font);
         }

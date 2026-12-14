@@ -130,6 +130,7 @@ namespace DBV.Unity
             { "editor.save.not_cleared", "clear it yourself first (proof: {0})" },
             { "editor.save.insufficient", "not enough resources (need {0})" },
             { "editor.save.storage_failed", "could not write the file" },
+            { "editor.save.too_many", "you can keep at most {0} dungeons" },
 
             // 프리셋 팝업
             { "preset.tab.builtin", "Built-in" },

@@ -111,12 +111,12 @@ namespace DBV.Unity.PlayTests
             return b;
         }
 
-        private VillageBootstrap BootVillage(IClock clock, IVillageStore store)
+        private VillageBootstrap BootVillage(IClock clock, IVillageStore store, IDungeonStorage dungeons = null)
         {
             var root = new GameObject("TestVillageAfterEditor");
             _roots.Add(root);
             VillageBootstrap v = root.AddComponent<VillageBootstrap>();
-            v.Initialize(new MemoryDungeonStorage(), new NoClipboard(), new FileShareFiles(Path.Combine(_tempDir, "share")),
+            v.Initialize(dungeons ?? new MemoryDungeonStorage(), new NoClipboard(), new FileShareFiles(Path.Combine(_tempDir, "share")),
                 new ImmediateJobRunner(), new NoLoader(), clock, store);
             return v;
         }
@@ -190,6 +190,94 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(1, reloaded.Model.Level(BuildingType.LumberYard), "건물 레벨은 그대로");
             Assert.AreEqual(T0, reloaded.Model.Snapshot().LastCollectUtc, "에디터 저장은 마지막 수령 시각을 바꾸지 않는다(미수령 생산이 남는다)");
             Assert.IsFalse(reloaded.Pending().IsZero, "에디터에 있던 30분의 생산이 쌓여 있다");
+        }
+
+        [UnityTest]
+        public IEnumerator SavedDungeon_IsOperated_GoesDormant_AndResumesAcrossRestarts()
+        {
+            var clock = new ManualClock(T0);
+            // 건설비(Wood 55, Stone 35)를 내면 Stone 4가 남아 2시간만 버틴다.
+            MemoryVillageStore store = SeededStore(clock, new CoreResources(100, 39, 0));
+            var storage = new MemoryDungeonStorage();
+            EditorBootstrap b = BootEditor(VillageGame.Load(store, clock, storage), storage);
+            yield return null;
+            yield return ClearOnce(b);
+            SaveResult r = b.Save();
+            Assert.IsTrue(r.Ok, r.Error.ToString());
+            string key = storage.List(StorageKind.Saved)[0];
+            Assert.AreEqual(4, b.Ledger.Balances.Stone);
+
+            clock.Advance(TimeSpan.FromHours(1));
+            VillageBootstrap v = BootVillage(clock, store, storage);
+            Assert.AreEqual(2, v.Game.Balances.Stone, "마을을 열면 유지비가 나간다");
+            Assert.AreEqual(r.Quote.IncomePerHour.Gold, v.Game.Balances.Gold);
+
+            // 마을 화면이 열려 있는 동안의 정산
+            clock.Advance(TimeSpan.FromHours(3));
+            v.SettleDungeons();
+            Assert.AreEqual(OperationState.Dormant, v.Game.Operations.Get(key).State);
+            Assert.AreEqual(0, v.Game.Balances.Stone);
+
+            Assert.IsTrue(v.Game.TryLevelUp(BuildingType.Quarry));
+            clock.Advance(TimeSpan.FromHours(1));
+            v.Collect();
+            Assert.IsTrue(v.Game.TryResumeDungeon(key));
+
+            VillageGame reloaded = VillageGame.Load(store, clock, storage);
+            Assert.AreEqual(OperationState.Active, reloaded.Operations.Get(key).State);
+            Assert.AreEqual(v.Game.Balances, reloaded.Balances);
+        }
+
+        [UnityTest]
+        public IEnumerator MyDungeonsPopup_ShowsState_BlocksDormantExplore_AndResumes()
+        {
+            var clock = new ManualClock(T0);
+            MemoryVillageStore store = SeededStore(clock, new CoreResources(100, 39, 0));
+            var storage = new MemoryDungeonStorage();
+            EditorBootstrap b = BootEditor(VillageGame.Load(store, clock, storage), storage);
+            yield return null;
+            yield return ClearOnce(b);
+            Assert.IsTrue(b.Save().Ok);
+            string key = storage.List(StorageKind.Saved)[0];
+            // 같은 던전을 하나 더 두어 순서 버튼을 확인한다.
+            string json;
+            string proof;
+            Assert.IsTrue(storage.TryRead(StorageKind.Saved, key, out json, out proof));
+            Assert.IsTrue(storage.TryWrite(StorageKind.Saved, "zz", json, proof));
+
+            VillageBootstrap v = BootVillage(clock, store, storage);
+            v.ToggleMyDungeons();
+            Assert.IsTrue(v.MineOpen);
+            CollectionAssert.AreEqual(new[] { key, "zz" }, v.MinePopup.RowKeys);
+            Assert.IsFalse(v.MinePopup.InvokeUp(key), "맨 위는 올릴 수 없다");
+            Assert.IsTrue(v.MinePopup.InvokeDown(key));
+            CollectionAssert.AreEqual(new[] { "zz", key }, v.MinePopup.RowKeys);
+            Assert.IsTrue(v.MinePopup.InvokeUp(key));
+
+            // Stone 4는 두 던전의 1시간분뿐이다.
+            clock.Advance(TimeSpan.FromHours(3));
+            v.SettleDungeons();
+            Assert.AreEqual(2, v.Game.DormantCount());
+            StringAssert.Contains("2", v.BannerText);
+            StringAssert.Contains("Dormant", v.MinePopup.RowText(key));
+            Assert.IsFalse(v.MinePopup.InvokeExplore(key), "휴면 던전은 탐험 버튼이 꺼진다");
+            Assert.IsFalse(v.ExploreMine(key));
+            Assert.IsNull(SceneArgs.PendingExploreKey);
+            Assert.IsFalse(v.ResumeDungeon(key), "Stone이 없다");
+
+            v.Game.Ledger.Credit(new CoreResources(0, 2, 0), "test");
+            Assert.IsTrue(v.MinePopup.InvokeResume(key));
+            Assert.AreEqual(1, v.Game.DormantCount());
+            Assert.IsTrue(v.MinePopup.InvokeExplore(key));
+            Assert.AreEqual(StorageKind.Saved, SceneArgs.PendingExploreKind);
+            Assert.AreEqual(key, SceneArgs.TakeExploreKey());
+
+            var playGo = new GameObject("TestPlayMine");
+            _roots.Add(playGo);
+            PlayBootstrap play = playGo.AddComponent<PlayBootstrap>();
+            play.AutoTick = false;
+            ExploreHost host = playGo.AddComponent<ExploreHost>();
+            Assert.IsTrue(host.Begin(storage, new SceneFlow(new NoLoader()), play, key, false, StorageKind.Saved));
         }
 
         [UnityTest]

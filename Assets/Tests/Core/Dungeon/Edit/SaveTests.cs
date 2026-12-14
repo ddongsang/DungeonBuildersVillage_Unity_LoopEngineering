@@ -46,6 +46,33 @@ namespace DBV.Core.Tests.Dungeon.Edit
             return DungeonSaver.SaveCleared(e.Snapshot(), proof, l, s, EditUtil.Clock());
         }
 
+        // ---- 던전 개수 한도 (docs/specs/dungeon-operation.md §2) ----
+
+        [Test]
+        public void Save_RejectsANewDungeonOverTheLimit_WithoutCharging_ButAllowsResave()
+        {
+            Ledger ledger = NewLedger(Rich);
+            var storage = new MemoryDungeonStorage();
+            DungeonData data = EditUtil.New().Snapshot();
+            ClearProof proof = ProofFor(EditUtil.New());
+            for (int i = 0; i < EconomyTable.MaxDungeons; i++)
+            {
+                data.Id = "d" + i;
+                Assert.IsTrue(DungeonSaver.SaveCleared(data, proof, ledger, storage, EditUtil.Clock()).Ok);
+            }
+
+            Resources before = ledger.Balances;
+            data.Id = "extra";
+            SaveResult r = DungeonSaver.SaveCleared(data, proof, ledger, storage, EditUtil.Clock());
+            Assert.AreEqual(SaveError.TooManyDungeons, r.Error);
+            Assert.AreEqual(before, ledger.Balances);
+            Assert.AreEqual(EconomyTable.MaxDungeons, storage.List(StorageKind.Saved).Count);
+
+            data.Id = "d0";
+            Assert.IsTrue(DungeonSaver.SaveCleared(data, proof, ledger, storage, EditUtil.Clock()).Ok);
+            AssertConserved(ledger);
+        }
+
         // ---- 예산 ----
 
         [Test]

@@ -45,6 +45,34 @@ namespace DBV.Core.Dungeon
             State = OperationState.Active;
         }
 
+        /// <summary>저장한 상태에서 다시 만든다. 요율은 부르는 쪽이 던전 데이터에서 계산해 넘긴다.</summary>
+        public static DungeonOperation Restore(ILedger ledger, IClock clock, Resources upkeepPerHour, Resources incomePerHour,
+            OperationSnapshot snapshot)
+        {
+            if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+            if (!snapshot.IsValid()) throw new ArgumentException("invalid operation snapshot", nameof(snapshot));
+
+            var op = new DungeonOperation(ledger, clock, upkeepPerHour, incomePerHour);
+            op._lastSettle = snapshot.LastSettleUtc;
+            op._dormantAccumulated = TimeSpan.FromTicks(snapshot.DormantSeconds * TimeSpan.TicksPerSecond);
+            if (snapshot.Dormant)
+            {
+                op.State = OperationState.Dormant;
+                op._dormantSince = snapshot.DormantSinceUtc.Value;
+            }
+
+            return op;
+        }
+
+        /// <summary>지금 상태. 정산 중인 시간이 남아 있으면(그 시간이 사라지므로) InvalidOperationException.</summary>
+        public OperationSnapshot Snapshot()
+        {
+            if (HasPendingWindow) throw new InvalidOperationException("settle pending hours before taking a snapshot");
+            bool dormant = State == OperationState.Dormant;
+            return new OperationSnapshot(dormant, _lastSettle, dormant ? _dormantSince : (DateTime?)null,
+                _dormantAccumulated.Ticks / TimeSpan.TicksPerSecond);
+        }
+
         /// <summary>경과한 시간을 모두 정산한다(상한 24시간, 초과분은 버림). 처리 결과는 TrySettleHour를 반복한 것과 같다.</summary>
         public void Settle()
         {

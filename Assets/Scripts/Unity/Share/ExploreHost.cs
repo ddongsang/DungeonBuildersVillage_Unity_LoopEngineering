@@ -7,7 +7,8 @@ using UnityEngine.UI;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 가져온 던전 탐험 (docs/specs/_archive/m6-2-share-ui.md §4.3). PlayScene에서 PlayBootstrap으로 가져온 던전을 시작하고,
+    /// 던전 탐험 (docs/specs/_archive/m6-2-share-ui.md §4.3, 내 던전은 docs/specs/dungeon-operation.md §4.7).
+    /// PlayScene에서 PlayBootstrap으로 가져온 던전이나 내 저장본을 시작하고,
     /// 클리어/Exit 버튼/Esc 중 하나면 마을로 돌아간다. 아무것도 저장하지 않는다(증명, 자원, 기록은 M7).
     /// 규칙은 PlayBootstrap(Core 세션)이 갖고 이 클래스는 시작과 종료만 맡는다.
     /// </summary>
@@ -40,10 +41,11 @@ namespace DBV.Unity
         private Transform _canvasRoot;
 
         /// <summary>
-        /// 가져온 던전을 읽어 플레이를 시작한다. 키가 틀렸거나 파일을 읽을 수 없거나 검증을 통과하지 못하면(디스크 파일도 믿지 않는다)
+        /// 던전을 읽어 플레이를 시작한다. 키가 틀렸거나 파일을 읽을 수 없거나 검증을 통과하지 못하면(디스크 파일도 믿지 않는다)
         /// 시작하지 않고 알림과 함께 마을로 돌아간다. play가 null이면 씬의 PlayBootstrap을 찾고, 없으면 만든다.
         /// </summary>
-        public bool Begin(IDungeonStorage storage, SceneFlow flow, PlayBootstrap play, string key, bool buildUi)
+        public bool Begin(IDungeonStorage storage, SceneFlow flow, PlayBootstrap play, string key, bool buildUi,
+            StorageKind kind = StorageKind.Imported)
         {
             _flow = flow;
             if (buildUi)
@@ -53,7 +55,7 @@ namespace DBV.Unity
 
             string dungeonJson = null;
             string proofJson;
-            bool ok = StorageKey.IsValid(key) && storage.TryRead(StorageKind.Imported, key, out dungeonJson, out proofJson);
+            bool ok = StorageKey.IsValid(key) && storage.TryRead(kind, key, out dungeonJson, out proofJson);
             if (ok)
             {
                 // Initialize가 오류를 로그로 남기지 않도록 먼저 검증한다.
@@ -213,9 +215,10 @@ namespace DBV.Unity
                 return;
             }
 
+            StorageKind kind = SceneArgs.PendingExploreKind;
             string key = SceneArgs.TakeExploreKey();
             var go = new GameObject("ExploreHost");
-            go.AddComponent<ExploreHost>().Begin(FileDungeonStorage.CreateDefault(), new SceneFlow(new UnitySceneLoader()), null, key, true);
+            go.AddComponent<ExploreHost>().Begin(FileDungeonStorage.CreateDefault(), new SceneFlow(new UnitySceneLoader()), null, key, true, kind);
         }
     }
 }

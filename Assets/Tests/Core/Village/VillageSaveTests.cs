@@ -151,7 +151,7 @@ namespace DBV.Core.Tests.Village
             VillageModel v = NewVillage(clock, out ledger);
             const string golden =
                 "{\n" +
-                "  \"schemaVersion\": 1,\n" +
+                "  \"schemaVersion\": 2,\n" +
                 "  \"balances\": {\n" +
                 "    \"wood\": 50,\n" +
                 "    \"stone\": 0,\n" +
@@ -167,7 +167,9 @@ namespace DBV.Core.Tests.Village
                 "      \"carry\": 0\n" +
                 "    }\n" +
                 "  },\n" +
-                "  \"lastCollectUtc\": \"2026-01-01T00:00:00Z\"\n" +
+                "  \"lastCollectUtc\": \"2026-01-01T00:00:00Z\",\n" +
+                "  \"dungeonOrder\": [],\n" +
+                "  \"dungeons\": {}\n" +
                 "}\n";
             Assert.AreEqual(golden, Normalize(VillageSave.Write(ledger.Balances, v.Snapshot())));
         }
@@ -299,7 +301,7 @@ namespace DBV.Core.Tests.Village
         }
 
         [Test]
-        public void Bad_Version2() { AssertRejected(Valid(version: "2"), VillageSaveError.UnsupportedVersion); }
+        public void Bad_Version3() { AssertRejected(Valid(version: "3"), VillageSaveError.UnsupportedVersion); }
 
         [Test]
         public void Bad_VersionString() { AssertRejected(Valid(version: "\"1\""), VillageSaveError.Malformed); }

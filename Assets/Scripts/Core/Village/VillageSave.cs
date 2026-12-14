@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Numerics;
+using DBV.Core.Common;
 using DBV.Core.Economy;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -18,20 +20,26 @@ namespace DBV.Core.Village
         /// <summary>schemaVersion이 지원하는 값이 아니다.</summary>
         UnsupportedVersion,
 
-        /// <summary>레벨, carry, 잔액이 허용 범위 밖이다.</summary>
+        /// <summary>레벨, carry, 잔액, 휴면 누적이 허용 범위 밖이다.</summary>
         OutOfRange,
 
-        /// <summary>lastCollectUtc를 UTC 시각으로 읽을 수 없다.</summary>
+        /// <summary>시각을 UTC 시각으로 읽을 수 없다.</summary>
         BadTime
     }
 
     /// <summary>
-    /// 마을 저장 파일(docs/specs/_archive/village-economy.md §4.2). 로컬 파일이지만 손상과 손 편집을 가정하고 읽을 때 검사한다.
-    /// 모르는 필드는 무시한다 [임시]. 미래 시각의 lastCollectUtc는 오류가 아니다(시계가 따라잡을 때까지 생산 0).
+    /// 마을 저장 파일(docs/specs/_archive/village-economy.md §4.2, 버전 2는 docs/specs/dungeon-operation.md §4.6).
+    /// 로컬 파일이지만 손상과 손 편집을 가정하고 읽을 때 검사한다. 모르는 필드는 무시한다 [임시].
+    /// 미래 시각의 lastCollectUtc는 오류가 아니다(시계가 따라잡을 때까지 생산 0).
+    /// 던전 운영 상태는 우선순위 순서의 (키, 상태) 목록으로 다룬다. 버전 1 파일은 운영 중인 던전이 없는 것으로 읽는다.
     /// </summary>
     public static class VillageSave
     {
-        public const int SchemaVersion = 1;
+        public const int SchemaVersion = 2;
+
+        private const int OldestSchemaVersion = 1;
+        private const string ActiveState = "active";
+        private const string DormantState = "dormant";
 
         /// <summary>이보다 긴 문자열은 읽지 않는다(Malformed).</summary>
         public const int MaxLength = 64 * 1024;
@@ -41,9 +49,37 @@ namespace DBV.Core.Village
 
         private static readonly string[] BuildingKeys = { "lumberYard", "quarry" }; // BuildingType 순서
 
+        /// <summary>운영 중인 던전이 없는 저장 문자열.</summary>
         public static string Write(Resources balances, VillageSnapshot snapshot)
         {
+            return Write(balances, snapshot, new List<KeyValuePair<string, OperationSnapshot>>());
+        }
+
+        /// <param name="dungeons">우선순위 순서(앞이 먼저)의 (키, 상태). 키는 형식에 맞고 겹치지 않아야 한다.</param>
+        public static string Write(Resources balances, VillageSnapshot snapshot,
+            IReadOnlyList<KeyValuePair<string, OperationSnapshot>> dungeons)
+        {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+            if (dungeons == null) throw new ArgumentNullException(nameof(dungeons));
+
+            var order = new JArray();
+            var operations = new JObject();
+            foreach (KeyValuePair<string, OperationSnapshot> entry in dungeons)
+            {
+                if (!KeyRule.IsValid(entry.Key)) throw new ArgumentException("invalid dungeon key", nameof(dungeons));
+                if (operations.Property(entry.Key) != null) throw new ArgumentException("duplicate dungeon key: " + entry.Key, nameof(dungeons));
+                OperationSnapshot op = entry.Value;
+                if (op == null || !op.IsValid()) throw new ArgumentException("invalid dungeon state: " + entry.Key, nameof(dungeons));
+
+                order.Add(entry.Key);
+                operations[entry.Key] = new JObject
+                {
+                    ["state"] = op.Dormant ? DormantState : ActiveState,
+                    ["lastSettleUtc"] = FormatTime(op.LastSettleUtc),
+                    ["dormantSinceUtc"] = op.DormantSinceUtc.HasValue ? (JToken)FormatTime(op.DormantSinceUtc.Value) : JValue.CreateNull(),
+                    ["dormantSeconds"] = op.DormantSeconds
+                };
+            }
 
             var buildings = new JObject();
             for (int i = 0; i < VillageModel.BuildingCount; i++)
@@ -66,7 +102,9 @@ namespace DBV.Core.Village
                     ["gold"] = balances.Gold
                 },
                 ["buildings"] = buildings,
-                ["lastCollectUtc"] = snapshot.LastCollectUtc.ToString(TimeFormat, CultureInfo.InvariantCulture)
+                ["lastCollectUtc"] = FormatTime(snapshot.LastCollectUtc),
+                ["dungeonOrder"] = order,
+                ["dungeons"] = operations
             };
 
             var text = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -78,10 +116,20 @@ namespace DBV.Core.Village
             return text.ToString() + "\n";
         }
 
+        /// <summary>던전 운영 상태가 필요 없는 읽기. 검사는 똑같이 한다.</summary>
         public static VillageSaveError TryRead(string json, out Resources balances, out VillageSnapshot snapshot)
+        {
+            List<KeyValuePair<string, OperationSnapshot>> ignored;
+            return TryRead(json, out balances, out snapshot, out ignored);
+        }
+
+        /// <summary>실패하면 balances는 0, snapshot은 null, dungeons는 빈 목록이다.</summary>
+        public static VillageSaveError TryRead(string json, out Resources balances, out VillageSnapshot snapshot,
+            out List<KeyValuePair<string, OperationSnapshot>> dungeons)
         {
             balances = Resources.Zero;
             snapshot = null;
+            dungeons = new List<KeyValuePair<string, OperationSnapshot>>();
             if (string.IsNullOrEmpty(json) || json.Length > MaxLength) return VillageSaveError.Malformed;
 
             JObject root;
@@ -104,7 +152,7 @@ namespace DBV.Core.Village
             long version;
             VillageSaveError error = ReadInteger(root, "schemaVersion", out version);
             if (error != VillageSaveError.None) return error;
-            if (version != SchemaVersion) return VillageSaveError.UnsupportedVersion;
+            if (version < OldestSchemaVersion || version > SchemaVersion) return VillageSaveError.UnsupportedVersion;
 
             JObject balanceNode = root["balances"] as JObject;
             JObject buildingNode = root["buildings"] as JObject;
@@ -128,22 +176,94 @@ namespace DBV.Core.Village
                 levels[i] = (int)level;
             }
 
-            JToken timeNode = root["lastCollectUtc"];
-            if (timeNode == null || timeNode.Type != JTokenType.String) return VillageSaveError.Malformed;
             DateTime lastCollect;
-            if (!DateTime.TryParseExact((string)timeNode, TimeFormat, CultureInfo.InvariantCulture,
-                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out lastCollect))
-            {
-                return VillageSaveError.BadTime;
-            }
+            if ((error = ReadTime(root, "lastCollectUtc", out lastCollect)) != VillageSaveError.None) return error;
 
             var read = new Resources(wood, stone, gold);
             var snap = new VillageSnapshot(levels, carry, lastCollect);
             if (read.HasNegative || !snap.IsValid()) return VillageSaveError.OutOfRange;
 
+            var operations = new List<KeyValuePair<string, OperationSnapshot>>();
+            if (version >= SchemaVersion && (error = ReadDungeons(root, operations)) != VillageSaveError.None) return error;
+
             balances = read;
             snapshot = snap;
+            dungeons = operations;
             return VillageSaveError.None;
+        }
+
+        /// <summary>dungeonOrder의 키 집합과 dungeons의 키 집합이 정확히 같아야 한다.</summary>
+        private static VillageSaveError ReadDungeons(JObject root, List<KeyValuePair<string, OperationSnapshot>> into)
+        {
+            JArray order = root["dungeonOrder"] as JArray;
+            JObject operations = root["dungeons"] as JObject;
+            if (order == null || operations == null || order.Count != operations.Count) return VillageSaveError.Malformed;
+
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (JToken item in order)
+            {
+                if (item.Type != JTokenType.String) return VillageSaveError.Malformed;
+                string key = (string)item;
+                if (!KeyRule.IsValid(key) || !seen.Add(key)) return VillageSaveError.Malformed;
+
+                JProperty property = operations.Property(key);
+                JObject node = property == null ? null : property.Value as JObject;
+                if (node == null) return VillageSaveError.Malformed;
+
+                OperationSnapshot state;
+                VillageSaveError error = ReadOperation(node, out state);
+                if (error != VillageSaveError.None) return error;
+                into.Add(new KeyValuePair<string, OperationSnapshot>(key, state));
+            }
+
+            return VillageSaveError.None;
+        }
+
+        private static VillageSaveError ReadOperation(JObject node, out OperationSnapshot state)
+        {
+            state = null;
+            JToken stateNode = node["state"];
+            if (stateNode == null || stateNode.Type != JTokenType.String) return VillageSaveError.Malformed;
+            string name = (string)stateNode;
+            if (name != ActiveState && name != DormantState) return VillageSaveError.Malformed;
+            bool dormant = name == DormantState;
+
+            VillageSaveError error;
+            DateTime lastSettle;
+            if ((error = ReadTime(node, "lastSettleUtc", out lastSettle)) != VillageSaveError.None) return error;
+
+            DateTime? dormantSince = null;
+            if (dormant) // Active이면 dormantSinceUtc는 의미가 없어 읽지 않는다
+            {
+                DateTime since;
+                if ((error = ReadTime(node, "dormantSinceUtc", out since)) != VillageSaveError.None) return error;
+                dormantSince = since;
+            }
+
+            long seconds;
+            if ((error = ReadInteger(node, "dormantSeconds", out seconds)) != VillageSaveError.None) return error;
+
+            var read = new OperationSnapshot(dormant, lastSettle, dormantSince, seconds);
+            if (!read.IsValid()) return VillageSaveError.OutOfRange;
+            state = read;
+            return VillageSaveError.None;
+        }
+
+        private static string FormatTime(DateTime utc)
+        {
+            return utc.ToString(TimeFormat, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>시각 필드 하나. 없거나 문자열이 아니면 Malformed, 형식이 틀리면 BadTime.</summary>
+        private static VillageSaveError ReadTime(JObject parent, string name, out DateTime value)
+        {
+            value = default(DateTime);
+            JToken node = parent[name];
+            if (node == null || node.Type != JTokenType.String) return VillageSaveError.Malformed;
+            return DateTime.TryParseExact((string)node, TimeFormat, CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out value)
+                ? VillageSaveError.None
+                : VillageSaveError.BadTime;
         }
 
         /// <summary>정수 필드 하나. 없거나 정수가 아니면 Malformed, long 범위를 넘으면 OutOfRange.</summary>

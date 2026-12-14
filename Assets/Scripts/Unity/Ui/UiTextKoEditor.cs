@@ -130,6 +130,7 @@ namespace DBV.Unity
             { "editor.save.not_cleared", "먼저 직접 클리어하세요 (증명: {0})" },
             { "editor.save.insufficient", "자원이 부족합니다 (필요 {0})" },
             { "editor.save.storage_failed", "파일을 쓸 수 없습니다" },
+            { "editor.save.too_many", "던전은 {0}개까지만 저장할 수 있습니다" },
 
             // 프리셋 팝업
             { "preset.tab.builtin", "기본" },

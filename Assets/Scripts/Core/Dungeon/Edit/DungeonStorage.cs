@@ -21,25 +21,11 @@ namespace DBV.Core.Dungeon.Edit
     /// </summary>
     public static class StorageKey
     {
-        public const int MaxLength = 64;
+        public const int MaxLength = DBV.Core.Common.KeyRule.MaxLength;
 
         public static bool IsValid(string key)
         {
-            if (key == null || key.Length < 1 || key.Length > MaxLength)
-            {
-                return false;
-            }
-
-            foreach (char c in key)
-            {
-                bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
-                if (!ok)
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return DBV.Core.Common.KeyRule.IsValid(key);
         }
     }
 
