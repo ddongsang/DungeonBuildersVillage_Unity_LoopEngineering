@@ -1,6 +1,6 @@
 # 마을 건설 시간 — 구현 명세
 
-> 상태: 초안 · 마지막 업데이트: 2026-12-15
+> 상태: 초안(1~2단계 구현은 작업 트리, 3단계 대기) · 마지막 업데이트: 2026-12-15
 > 기획은 `docs/design/GDD.md` §3/§6, `docs/design/ECONOMY.md` §2 "건설 시간", 결정은 `docs/decisions.md` 2026-12-15. 이 명세는 구현 방법만 다룬다.
 
 ## 0. 루프 준비 점검
@@ -13,7 +13,7 @@
 
 ## 2. 범위
 - **포함**: Core 건설 상태(`VillageModel`), 건설 시간 표(`EconomyTable`), 저장 형식 v3(v1, v2 읽기 유지), 시뮬레이터 봇 변경과 재측정, `VillageGame` 연결, 마을 HUD와 월드(진행 바, 완료 아이콘, 누르면 완료 + 수령, 완료 알림), 시험.
-- **범위 밖**: 던전 건설(즉시 그대로), 시간 단축(Gold 등), 건설 취소/환불, 동시 건설 2개 이상(상수만 둔다), 건설 중 전용 모델 아트(placeholder), 푸시 알림, 건설 시간 표의 최종 조정(측정 뒤 사람이 정한다).
+- **범위 밖**: 던전 건설(즉시 그대로), 시간 단축(Gold 등), 건설 취소/환불, 동시 건설 3개 이상(건물이 2종뿐이라 의미 없음), 건설 중 전용 모델 아트(placeholder), 푸시 알림, 건설 시간 표의 최종 조정(측정 뒤 사람이 정한다).
 
 ## 3. 기준 문서
 `design/ECONOMY.md` §2(건설 시간 규칙 6가지), `design/GDD.md` §3/§6, `specs/_archive/village-economy.md`(마을 모델/저장), `specs/_archive/village-feedback.md`(아이콘, 클릭, 떠오르는 글자), `specs/multi-dungeon-economy.md`(시뮬레이터), `decisions.md` 2026-12-14(자동 수령 없음), 2026-12-15.
@@ -29,7 +29,7 @@
 
 ### 4.1 건설 시간 표 (`EconomyTable`)
 - `BuildSeconds`: `long[]`, 길이 = `MaxBuildingLevel`(10). 인덱스 L-1 = 레벨 L로 올리는 시간(초). 값은 `ECONOMY.md` §2 표 그대로: 60, 300, 900, 1800, 3600, 7200, 14400, 28800, 43200, 86400. 두 건물이 같은 표를 쓴다.
-- `MaxConcurrentBuilds = 1`.
+- `MaxConcurrentBuilds = 2`(2026-12-15 결정, `docs/PROPOSALS.md` P-V-2 선택지 (a)). 건물이 2종이라 두 건물이 동시에 건설될 수 있다는 뜻이다. **한 건물은 동시에 하나만 건설한다**(건설 중이거나 완료 대기인 건물은 다시 시작할 수 없다).
 - 둘 다 `[임시]`, 사람이 소유한다. 시험이 `ECONOMY.md` 표와 같은지 지킨다(§6).
 - `VillageModel.BuildSeconds(type, targetLevel)`: 표 조회, 범위 밖이면 `ArgumentOutOfRangeException`(`LevelCost`와 같은 규칙).
 - 시험과 도구용으로 `BuildTimeTable`(길이 10의 초 배열을 감싼 작은 클래스)을 두고 `VillageModel` 생성자의 선택 인자로 받는다. 기본값은 `EconomyTable.BuildSeconds`. `BuildTimeTable.Instant`(모두 0)는 시험 전용이고, 게임 코드(`Assets/Scripts`)는 쓰지 않는다(시험이 막는다, §6).
@@ -38,7 +38,7 @@
 - 건물마다 `DateTime? _buildEnd`(종료 시각, 없으면 건설 안 함). 레벨은 **완료 때만** 오른다.
 - `enum BuildPhase { None, Building, Ready }`. `Phase(type)`: `_buildEnd`가 없으면 None, 있고 `clock.UtcNow < _buildEnd`면 Building, 아니면 Ready. 종료 시각과 같은 순간은 Ready.
 - 조회: `BuildEndUtc(type)`, `BuildRemaining(type)`(Building이면 종료까지, 아니면 0), `BuildProgress(type)`(시작 = 종료 - 그 레벨의 건설 시간, 0~1로 자름. 시계가 시작보다 거꾸로 가도 0), `IsBuildSlotBusy`(Building 또는 Ready인 건물이 `MaxConcurrentBuilds` 이상).
-- `CanStartBuild(type)`: 최대 레벨 아님, 슬롯이 비어 있음(어느 건물도 Building/Ready 아님), `(잔액 + 미수령)`이 다음 레벨 비용을 덮음. 상태와 원장을 바꾸지 않는다.
+- `CanStartBuild(type)`: 최대 레벨 아님, 슬롯이 비어 있음(Building 또는 Ready인 건물 수가 `MaxConcurrentBuilds` 미만), 그 건물 자신이 Building/Ready가 아님, `(잔액 + 미수령)`이 다음 레벨 비용을 덮음. 상태와 원장을 바꾸지 않는다.
 - `TryStartBuild(type)`: 위 조건을 만족하지 못하면 false이고 아무 것도 바꾸지 않는다(`Collect`도 하지 않는다). 만족하면 먼저 `Collect()`, 비용을 `TryDebit`(이유 `VillageBuild`/`VillageUpgrade`는 레벨 0 여부로 지금과 같게), `_buildEnd = now + BuildSeconds`. 레벨은 그대로다.
 - `CanCompleteBuild(type)`: `Phase == Ready`.
 - `TryCompleteBuild(type)`: Ready가 아니면 false(아무 것도 안 바꿈). Ready면 **먼저 `Collect()`**(쌓인 양은 이전 레벨 기준으로 확정되어 입금), 그다음 `_levels++`, `_buildEnd = null`. 돌려주는 수령량은 `out Resources collected`.
@@ -49,7 +49,7 @@
 ### 4.3 저장 (`VillageSnapshot`, `VillageSave`)
 - `VillageSnapshot`에 건물별 `DateTime? BuildEndUtc(type)`를 더한다. 기존 생성자는 건설 없음으로 남기고, 새 생성자 `(levels, carry, lastCollectUtc, buildEnds)`를 더한다. `IsValid`: 종료 시각이 있는 건물의 레벨이 `MaxBuildingLevel` 미만, 종료 시각이 있는 건물 수가 `MaxConcurrentBuilds` 이하.
 - `VillageSave.SchemaVersion = 3`, 가장 오래된 지원 버전은 1 그대로. 건물 노드에 `"buildEndUtc"`(시각 문자열 또는 `null`)를 더한다. **v3는 필드가 필수**(없으면 `Malformed`), v1, v2는 필드가 없고 건설 없음으로 읽는다. 시각 형식은 기존 `TimeFormat`.
-- 읽기 오류: 시각 문자열 형식이 틀리면 `BadTime`, 위 `IsValid` 위반(최대 레벨 건물의 건설, 동시 건설 초과)은 `OutOfRange`.
+- 읽기 오류: 시각 문자열 형식이 틀리면 `BadTime`, 위 `IsValid` 위반(최대 레벨 건물의 건설, 동시 건설 한도 초과(한도 2이면 건물이 2종뿐이라 나올 수 없음))은 `OutOfRange`.
 - 건설 종료 시각이 아주 먼 미래여도 오류가 아니다(`lastCollectUtc`가 미래인 경우와 같은 취급: 시계가 따라잡을 때까지 그 건물이 멈출 뿐이다).
 - `Write`는 항상 v3로 쓴다. 던전 운영 부분은 변경 없음. `VillageModel.Restore`는 종료 시각을 복원한다.
 
@@ -95,7 +95,7 @@
 **Core 시험 (새 파일 `Assets/Tests/Core/Village/BuildTimeTests.cs` 등, 순수 NUnit)** — `ManualClock`, `Ledger`, 기본 표
 - T1 표: 길이 == `MaxBuildingLevel`, `ECONOMY.md` §2 값과 같다(60, 300, …, 86400), 모두 양수, 단조 증가(같거나 큼).
 - T2 시작: 비용만큼 차감, 레벨 그대로, `Phase == Building`, 종료 = 시작 + 표 값. 원장 이유가 건설(레벨 0)/업그레이드.
-- T3 시작 거부(잔액 부족, 최대 레벨, 슬롯 점유 중 Building, 슬롯 점유 중 Ready): false, 잔액과 상태 불변, `Collect` 없음.
+- T3 시작 거부(잔액 부족, 최대 레벨, 같은 건물이 Building, 같은 건물이 Ready(중복 시작 금지, 종료 시각과 비용 불변)): false, 잔액과 상태 불변, `Collect` 없음.
 - T4 Building 중 `TryCompleteBuild` false. 종료 시각 직전은 Building, 같은 순간은 Ready.
 - T5 완료: 먼저 이전 레벨 기준으로 수령, 그다음 레벨 +1, 슬롯 해제, 수령량이 돌아온다. 완료 직후 다른 건물을 시작할 수 있다.
 - T6 생산: 건설 중과 완료 대기 중에는 이전 레벨 생산률, 레벨 0 건물은 0. 완료 후 새 레벨 생산률.
@@ -122,7 +122,7 @@
 | 값 | 현재 | 코드상 위치 |
 |---|---|---|
 | 건설 시간 표 | 60, 300, 900, 1800, 3600, 7200, 14400, 28800, 43200, 86400초 | `EconomyTable.BuildSeconds` |
-| 동시 건설 수 | 1 | `EconomyTable.MaxConcurrentBuilds` |
+| 동시 건설 수 | 2 | `EconomyTable.MaxConcurrentBuilds` |
 | 진행 바 크기와 높이, 완료 아이콘 높이와 흔들림 | 구현 때 정하고 이 표에 기록 | `UiTheme` / `VillageView` 상수 |
 | 완료 알림 배너 시간 | 기존 `BannerText` 5초 | `VillageBootstrap` |
 | 진행 시작 시각 | 종료 시각 - 그 레벨의 표 값(저장은 종료 시각만) | `VillageModel.BuildProgress` |
