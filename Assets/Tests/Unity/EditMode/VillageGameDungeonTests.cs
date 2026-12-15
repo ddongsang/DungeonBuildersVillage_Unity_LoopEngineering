@@ -40,7 +40,7 @@ namespace DBV.Unity.EditTests
         /// <summary>건물이 없고 잔액이 balances인 마을 파일.</summary>
         private void Seed(Resources balances)
         {
-            var model = new VillageModel(new Ledger(_clock, balances), _clock);
+            var model = new VillageModel(new Ledger(_clock, balances), _clock, BuildTimeTable.Instant);
             _store.Text = VillageSave.Write(balances, model.Snapshot());
         }
 

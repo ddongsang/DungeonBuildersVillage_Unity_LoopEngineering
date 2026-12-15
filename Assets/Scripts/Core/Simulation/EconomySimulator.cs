@@ -40,7 +40,8 @@ namespace DBV.Core.Simulation
         public int EndMinute;
         public int LumberYardLevel;
         public int QuarryLevel;
-        public bool Conserved;               // Ledger 보존 법칙 점검 결과
+        public int BuildsStarted;            // 시작한 건설/업그레이드 수(원장의 건설/업그레이드 차감 횟수). 완료 수는 두 레벨의 합
+        public bool Conserved;              // Ledger 보존 법칙 점검 결과
         public bool DeadlockFree;            // 건물이 하나라도 있는 모든 행동 시점에서 교착이 없었는가
         public List<CurvePoint> Curve = new List<CurvePoint>();
     }
@@ -87,6 +88,7 @@ namespace DBV.Core.Simulation
                 if (ShouldAct(kind, minute))
                 {
                     village.Collect();
+                    CompleteReady(village);
                     if (operation != null)
                     {
                         operation.Settle();
@@ -144,18 +146,28 @@ namespace DBV.Core.Simulation
             }
         }
 
-        /// <summary>최적 봇 규칙 1~4(목표 던전의 건설 비용 기준). 던전을 완성하면 true. 다중 던전 봇도 같이 쓴다.</summary>
+        /// <summary>봇이 행동할 때 완료 대기(Ready)인 건물을 모두 완료한다(수령 포함, docs/specs/village-build-time.md §4.4).</summary>
+        internal static void CompleteReady(VillageModel village)
+        {
+            for (int i = 0; i < VillageModel.BuildingCount; i++)
+            {
+                Resources ignored;
+                village.TryCompleteBuild((BuildingType)i, out ignored);
+            }
+        }
+
+        /// <summary>
+        /// 최적 봇 규칙 1~4(목표 던전의 건설 비용 기준). 던전을 완성하면 true. 다중 던전 봇도 같이 쓴다.
+        /// 건설 슬롯이 하나라 한 번의 행동에 마을 건설은 최대 하나만 시작한다.
+        /// </summary>
         internal static bool TryOptimalPurchases(VillageModel village, ILedger ledger, Resources buildCost)
         {
-            if (village.Level(BuildingType.LumberYard) == 0) village.TryLevelUp(BuildingType.LumberYard);
-            if (village.Level(BuildingType.Quarry) == 0) village.TryLevelUp(BuildingType.Quarry);
+            if (village.Level(BuildingType.LumberYard) == 0) village.TryStartBuild(BuildingType.LumberYard);
+            if (village.Level(BuildingType.Quarry) == 0) village.TryStartBuild(BuildingType.Quarry);
 
             if (ledger.TryDebit(buildCost, Reasons.DungeonBuild)) return true;
 
-            while (TryUpgradeTowardDungeon(village, ledger, buildCost))
-            {
-            }
-
+            TryUpgradeTowardDungeon(village, ledger, buildCost);
             return false;
         }
 
@@ -186,23 +198,26 @@ namespace DBV.Core.Simulation
 
             // 비용 / 생산 증가분 < 부족분 / 생산
             if (costScalar * rate >= deficit * delta) return false;
-            return village.TryLevelUp(target);
+            return village.TryStartBuild(target);
         }
 
+        /// <summary>
+        /// 살 수 있는 마을 건설을 시작한다. 슬롯이 하나라 한 번에 하나다: 레벨이 낮은 건물을 먼저 시도한다(같으면 벌목장).
+        /// 늘 벌목장만 올리면 석재가 굶는 봇이 되어 버리므로 순서를 정한다(docs/specs/village-build-time.md §4.4).
+        /// </summary>
         internal static void BuyEverything(VillageModel village)
         {
-            bool bought = true;
-            while (bought)
-            {
-                bought = village.TryLevelUp(BuildingType.LumberYard);
-                bought = village.TryLevelUp(BuildingType.Quarry) || bought;
-            }
+            bool lumberFirst = village.Level(BuildingType.LumberYard) <= village.Level(BuildingType.Quarry);
+            BuildingType first = lumberFirst ? BuildingType.LumberYard : BuildingType.Quarry;
+            BuildingType second = lumberFirst ? BuildingType.Quarry : BuildingType.LumberYard;
+            if (!village.TryStartBuild(first)) village.TryStartBuild(second);
         }
 
         private static void Summarize(BotRun run, Ledger ledger, DungeonOperation operation)
         {
             long produced = 0;
             long spent = 0;
+            int started = 0;
             IReadOnlyList<LedgerTransaction> tx = ledger.Transactions;
             for (int i = 0; i < tx.Count; i++)
             {
@@ -214,9 +229,11 @@ namespace DBV.Core.Simulation
                 else if (t.Kind == TransactionKind.Debit)
                 {
                     spent += t.Amount.Wood + t.Amount.Stone;
+                    if (t.Reason == Reasons.VillageBuild || t.Reason == Reasons.VillageUpgrade) started++;
                 }
             }
 
+            run.BuildsStarted = started;
             run.WoodStoneProduced = produced;
             run.WoodStoneSpent = spent;
             run.ConsumptionRatio = produced == 0 ? 0.0 : (double)spent / produced;
@@ -270,12 +287,12 @@ namespace DBV.Core.Simulation
                     });
                 }
 
-                // 낭비 봇은 판정에서 제외하고 값만 남긴다(ECONOMY.md 5절, 던전 확장 싱크 도입 전까지).
+                // 최적 봇만 판정한다. 낭비 봇은 던전 확장 싱크 도입 전까지, 방치 봇은 건설 시간 아래에서 접속당 건물당 하나만 올릴 수 있어서(P-V-2, 2026-12-15 결정) 값만 남긴다.
                 checks.Add(new RangeCheck
                 {
                     Name = run.Kind.ToString().ToLowerInvariant() + ".consumption_ratio",
                     Passed = run.ConsumptionRatio >= EconomyTable.ConsumptionRatioMin,
-                    Judged = run.Kind != BotKind.Wasteful,
+                    Judged = run.Kind == BotKind.Optimal,
                     Detail = Fmt(run.ConsumptionRatio)
                 });
             }
@@ -318,7 +335,7 @@ namespace DBV.Core.Simulation
             }
 
             sb.Append("# summary\n");
-            sb.Append("bot,completed,completed_minute,dormant_ratio,consumption_ratio,produced_ws,spent_ws,lumber_level,quarry_level\n");
+            sb.Append("bot,completed,completed_minute,dormant_ratio,consumption_ratio,produced_ws,spent_ws,lumber_level,quarry_level,builds_started\n");
             foreach (BotRun run in runs)
             {
                 sb.Append(run.Kind).Append(',')
@@ -329,7 +346,8 @@ namespace DBV.Core.Simulation
                   .Append(run.WoodStoneProduced).Append(',')
                   .Append(run.WoodStoneSpent).Append(',')
                   .Append(run.LumberYardLevel).Append(',')
-                  .Append(run.QuarryLevel).Append('\n');
+                  .Append(run.QuarryLevel).Append(',')
+                  .Append(run.BuildsStarted).Append('\n');
             }
 
             sb.Append("# range checks\n");

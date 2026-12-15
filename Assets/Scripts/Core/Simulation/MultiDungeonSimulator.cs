@@ -71,6 +71,7 @@ namespace DBV.Core.Simulation
                 if (ShouldAct(kind, minute))
                 {
                     village.Collect();
+                    EconomySimulator.CompleteReady(village);
                     ops.SettleAll();
                     ResumeAll(ops);
 

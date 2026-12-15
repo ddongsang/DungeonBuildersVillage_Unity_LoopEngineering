@@ -175,7 +175,7 @@ namespace DBV.Core.Tests.Economy
         {
             var clock = new ManualClock(T0);
             var ledger = new Ledger(clock, EconomyTable.StartBalances);
-            var v = new VillageModel(ledger, clock);
+            var v = new VillageModel(ledger, clock, BuildTimeTable.Instant);
             Assert.IsTrue(v.TryLevelUp(BuildingType.LumberYard));
             Assert.AreEqual(30, ledger.Balance(ResourceType.Wood));
             Assert.IsTrue(v.TryLevelUp(BuildingType.Quarry));
@@ -189,7 +189,7 @@ namespace DBV.Core.Tests.Economy
         {
             var clock = new ManualClock(T0);
             var ledger = new Ledger(clock, new Resources(long.MaxValue / 4, 0, 0));
-            var v = new VillageModel(ledger, clock);
+            var v = new VillageModel(ledger, clock, BuildTimeTable.Instant);
             for (int i = 0; i < 15; i++) v.TryLevelUp(BuildingType.LumberYard);
             Assert.AreEqual(EconomyTable.MaxBuildingLevel, v.Level(BuildingType.LumberYard));
             Assert.IsFalse(v.TryLevelUp(BuildingType.LumberYard));
@@ -200,7 +200,7 @@ namespace DBV.Core.Tests.Economy
         {
             var clock = new ManualClock(T0);
             var ledger = new Ledger(clock, EconomyTable.StartBalances);
-            var v = new VillageModel(ledger, clock);
+            var v = new VillageModel(ledger, clock, BuildTimeTable.Instant);
             v.TryLevelUp(BuildingType.LumberYard);
             clock.Advance(TimeSpan.FromHours(1));
             Resources got = v.Collect();
@@ -224,7 +224,7 @@ namespace DBV.Core.Tests.Economy
         {
             var clock = new ManualClock(T0);
             var ledger = new Ledger(clock, new Resources(50, 0, 0));
-            var v = new VillageModel(ledger, clock);
+            var v = new VillageModel(ledger, clock, BuildTimeTable.Instant);
             v.TryLevelUp(BuildingType.LumberYard);
             v.TryLevelUp(BuildingType.Quarry);
             Resources before = ledger.Balances;
@@ -246,7 +246,7 @@ namespace DBV.Core.Tests.Economy
         {
             var clock = new ManualClock(T0);
             var ledger = new Ledger(clock, new Resources(50, 0, 0));
-            var v = new VillageModel(ledger, clock);
+            var v = new VillageModel(ledger, clock, BuildTimeTable.Instant);
             v.TryLevelUp(BuildingType.LumberYard);
             clock.Advance(TimeSpan.FromHours(100));
             Resources got = v.Collect();
@@ -261,7 +261,7 @@ namespace DBV.Core.Tests.Economy
         {
             var clock = new RewindableClock(T0);
             var ledger = new Ledger(clock, new Resources(50, 0, 0));
-            var v = new VillageModel(ledger, clock);
+            var v = new VillageModel(ledger, clock, BuildTimeTable.Instant);
             v.TryLevelUp(BuildingType.LumberYard);
             clock.UtcNow = T0.AddHours(2);
             Assert.AreEqual(150, v.Collect().Wood);
@@ -289,7 +289,7 @@ namespace DBV.Core.Tests.Economy
         {
             var clock = new ManualClock(T0);
             var ledger = new Ledger(clock, new Resources(50, 0, 0));
-            var v = new VillageModel(ledger, clock);
+            var v = new VillageModel(ledger, clock, BuildTimeTable.Instant);
             v.TryLevelUp(BuildingType.LumberYard);
             clock.Advance(TimeSpan.FromHours(1)); // +75, balance 105
             Assert.IsTrue(v.TryLevelUp(BuildingType.LumberYard)); // cost 36
@@ -312,7 +312,7 @@ namespace DBV.Core.Tests.Economy
             {
                 var clock = new ManualClock(T0);
                 var ledger = new Ledger(clock, EconomyTable.StartBalances);
-                var v = new VillageModel(ledger, clock);
+                var v = new VillageModel(ledger, clock, BuildTimeTable.Instant);
                 Assert.IsTrue(v.CanEventuallyAfford() || true);
                 foreach (BuildingType b in order)
                 {
@@ -328,7 +328,7 @@ namespace DBV.Core.Tests.Economy
             // 목재 생산 없이 목재 비용만 남은 가상 상태를 감지하는지(검출기 자체 점검): 석재 생산만 있고 목재 0
             var clock = new ManualClock(T0);
             var ledger = new Ledger(clock, new Resources(30, 0, 0));
-            var v = new VillageModel(ledger, clock);
+            var v = new VillageModel(ledger, clock, BuildTimeTable.Instant);
             Assert.IsTrue(v.TryLevelUp(BuildingType.Quarry)); // Wood 0, lumber 없음
             Assert.IsFalse(v.CanEventuallyAfford());
         }
@@ -527,7 +527,11 @@ namespace DBV.Core.Tests.Economy
 
             var lowIdle = new BotRun { Kind = BotKind.Idle, DungeonCompleted = true, DormantRatio = 0.0, ConsumptionRatio = 0.29 };
             var okIdle = new BotRun { Kind = BotKind.Idle, DungeonCompleted = true, DormantRatio = 0.0, ConsumptionRatio = 0.3 };
-            Assert.IsFalse(EconomySimulator.AllJudgedPassed(EconomySimulator.Judge(new[] { lowIdle })));
+            // 방치 봇 소비 비율은 정보 표시다(건설 시간 도입, docs/PROPOSALS.md P-V-2). 낮아도 판정은 실패하지 않는다.
+            Assert.IsTrue(EconomySimulator.AllJudgedPassed(EconomySimulator.Judge(new[] { lowIdle })));
+            Assert.IsFalse(EconomySimulator.Judge(new[] { lowIdle }).Find(c => c.Name == "idle.consumption_ratio").Judged);
+            var lowOptimal = new BotRun { Kind = BotKind.Optimal, DungeonCompleted = true, CompletedAtMinute = 240, ConsumptionRatio = 0.29 };
+            Assert.IsFalse(EconomySimulator.AllJudgedPassed(EconomySimulator.Judge(new[] { lowOptimal })), "최적 봇 소비 비율은 여전히 판정한다");
             Assert.IsTrue(EconomySimulator.AllJudgedPassed(EconomySimulator.Judge(new[] { okIdle })));
         }
 
@@ -552,8 +556,8 @@ namespace DBV.Core.Tests.Economy
         {
             BotRun idle = new EconomySimulator().Run(BotKind.Idle);
             Assert.IsTrue(idle.DungeonCompleted);
-            Assert.Greater(idle.LumberYardLevel, 1);
-            Assert.Greater(idle.QuarryLevel, 1);
+            // 건설 시간 아래에서 방치 봇은 접속마다 건물당 하나만 올린다: 던전 완성 뒤에도 건설을 계속 시작한다(첫 건설 둘 + 던전 전 업그레이드 이후 최소 1회 더).
+            Assert.GreaterOrEqual(idle.BuildsStarted, 3);
         }
 
         // 허용 범위 판정 (ECONOMY.md 5절, 명세 5-7, 5-8): 판정 대상이 전부 범위 안

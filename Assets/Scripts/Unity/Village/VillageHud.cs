@@ -116,7 +116,7 @@ namespace DBV.Unity
 
                 string action = max ? "village.action.max" : level == 0 ? "village.action.build" : "village.action.upgrade";
                 UiKit.SetButtonText(_rowButton[type], UiText.Get(action));
-                _rowButton[type].interactable = model.CanLevelUp(type);
+                _rowButton[type].interactable = model.CanStartBuild(type);
             }
         }
 

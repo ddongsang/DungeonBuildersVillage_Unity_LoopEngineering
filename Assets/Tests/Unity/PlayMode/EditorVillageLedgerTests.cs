@@ -94,8 +94,9 @@ namespace DBV.Unity.PlayTests
         private static MemoryVillageStore SeededStore(IClock clock, CoreResources balances)
         {
             var ledger = new Ledger(clock, balances + new CoreResources(20, 0, 0));
-            var model = new VillageModel(ledger, clock);
-            Assert.IsTrue(model.TryLevelUp(BuildingType.LumberYard));
+            var model = new VillageModel(ledger, clock, BuildTimeTable.Instant);
+            CoreResources ignored;
+            Assert.IsTrue(model.TryStartBuild(BuildingType.LumberYard) && model.TryCompleteBuild(BuildingType.LumberYard, out ignored));
             Assert.AreEqual(balances, ledger.Balances);
             return new MemoryVillageStore { Text = VillageSave.Write(ledger.Balances, model.Snapshot()) };
         }

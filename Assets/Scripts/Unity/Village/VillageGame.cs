@@ -117,7 +117,7 @@ namespace DBV.Unity
             if (error == VillageSaveError.None)
             {
                 var ledger = new Ledger(clock, balances);
-                var game = new VillageGame(store, clock, ledger, VillageModel.Restore(ledger, clock, snapshot), VillageLoadOutcome.Loaded, null,
+                var game = new VillageGame(store, clock, ledger, VillageModel.Restore(ledger, clock, snapshot, InstantBuild), VillageLoadOutcome.Loaded, null,
                     VillageSaveError.None);
                 if (game.StartDungeons(dungeons, operations))
                 {
@@ -140,7 +140,7 @@ namespace DBV.Unity
             VillageSaveError error)
         {
             var ledger = new Ledger(clock, EconomyTable.StartBalances);
-            var game = new VillageGame(store, clock, ledger, new VillageModel(ledger, clock), outcome, aside, error);
+            var game = new VillageGame(store, clock, ledger, new VillageModel(ledger, clock, InstantBuild), outcome, aside, error);
             game.StartDungeons(dungeons, new List<KeyValuePair<string, OperationSnapshot>>());
             if (outcome != VillageLoadOutcome.SaveDisabled)
             {
@@ -173,11 +173,18 @@ namespace DBV.Unity
             return got;
         }
 
+        // [임시] 3단계에서 제거(docs/specs/village-build-time.md §4.5): 화면이 건설 시간을 다루기 전까지 건설을 즉시 완료로 보이게 하는 임시 다리.
+        private static BuildTimeTable InstantBuild
+        {
+            get { return BuildTimeTable.Instant; }
+        }
+
         /// <summary>밀린 유지비를 먼저 정산하고 건설/업그레이드한다(Core가 먼저 수령한다). 상태가 바뀌면 저장한다.</summary>
         public bool TryLevelUp(BuildingType type)
         {
             bool settled = SettleDue();
-            bool done = Model.TryLevelUp(type);
+            CoreResources ignored;
+            bool done = Model.TryStartBuild(type) && Model.TryCompleteBuild(type, out ignored);
             if (done || settled)
             {
                 Save();

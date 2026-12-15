@@ -15,7 +15,7 @@ namespace DBV.Core.Tests.Village
         private static VillageModel NewVillage(ManualClock clock, out Ledger ledger)
         {
             ledger = new Ledger(clock, EconomyTable.StartBalances);
-            return new VillageModel(ledger, clock);
+            return new VillageModel(ledger, clock, BuildTimeTable.Instant);
         }
 
         private static string Normalize(string s)
@@ -52,7 +52,7 @@ namespace DBV.Core.Tests.Village
         {
             var clock = new RewindableClockForVillage(T0);
             var ledger = new Ledger(clock, EconomyTable.StartBalances);
-            var v = new VillageModel(ledger, clock);
+            var v = new VillageModel(ledger, clock, BuildTimeTable.Instant);
             Assert.IsTrue(v.TryLevelUp(BuildingType.LumberYard));
 
             clock.UtcNow = T0.AddHours(EconomyTable.OfflineCapHours * 3);
@@ -65,36 +65,36 @@ namespace DBV.Core.Tests.Village
         // ---- 레벨업 가능 판정 (§4.5) ----
 
         [Test]
-        public void CanLevelUp_CountsPending_AndMatchesTryLevelUp()
+        public void CanStartBuild_CountsPending_AndMatchesTryStartBuild()
         {
             var clock = new ManualClock(T0);
             Ledger ledger;
             VillageModel v = NewVillage(clock, out ledger);
             Assert.IsTrue(v.TryLevelUp(BuildingType.LumberYard)); // 50 - 20 = 30
-            Assert.IsTrue(v.CanLevelUp(BuildingType.Quarry));     // 30 >= 30
+            Assert.IsTrue(v.CanStartBuild(BuildingType.Quarry));     // 30 >= 30
             Assert.IsTrue(v.TryLevelUp(BuildingType.Quarry));     // 0
-            Assert.IsFalse(v.CanLevelUp(BuildingType.LumberYard), "Wood 0 < 36");
+            Assert.IsFalse(v.CanStartBuild(BuildingType.LumberYard), "Wood 0 < 36");
 
             // L1 벌목장 75/h: 36을 모으려면 28.8분. 29분 뒤에는 잔액 0이어도 미수령으로 낼 수 있다.
             clock.Advance(TimeSpan.FromMinutes(28));
-            Assert.IsFalse(v.CanLevelUp(BuildingType.LumberYard));
+            Assert.IsFalse(v.CanStartBuild(BuildingType.LumberYard));
             clock.Advance(TimeSpan.FromMinutes(1));
             int txBefore = ledger.Transactions.Count;
-            Assert.IsTrue(v.CanLevelUp(BuildingType.LumberYard));
+            Assert.IsTrue(v.CanStartBuild(BuildingType.LumberYard));
             Assert.AreEqual(txBefore, ledger.Transactions.Count, "판정은 원장을 바꾸지 않는다");
             Assert.AreEqual(0, ledger.Balance(ResourceType.Wood));
             Assert.IsTrue(v.TryLevelUp(BuildingType.LumberYard));
         }
 
         [Test]
-        public void CanLevelUp_FalseAtMaxLevel()
+        public void CanStartBuild_FalseAtMaxLevel()
         {
             var clock = new ManualClock(T0);
             var ledger = new Ledger(clock, new Resources(1000000, 0, 0));
             var snap = new VillageSnapshot(new[] { EconomyTable.MaxBuildingLevel, 0 }, new long[2], T0);
-            var v = VillageModel.Restore(ledger, clock, snap);
-            Assert.IsFalse(v.CanLevelUp(BuildingType.LumberYard));
-            Assert.IsTrue(v.CanLevelUp(BuildingType.Quarry));
+            var v = VillageModel.Restore(ledger, clock, snap, BuildTimeTable.Instant);
+            Assert.IsFalse(v.CanStartBuild(BuildingType.LumberYard));
+            Assert.IsTrue(v.CanStartBuild(BuildingType.Quarry));
         }
 
         // ---- 스냅샷/복원과 저장 왕복 (조건 2) ----
@@ -117,7 +117,7 @@ namespace DBV.Core.Tests.Village
             Assert.AreEqual(VillageSaveError.None, VillageSave.TryRead(json, out balances, out read));
             Assert.AreEqual(ledger.Balances, balances);
 
-            var restored = VillageModel.Restore(new Ledger(clock, balances), clock, read);
+            var restored = VillageModel.Restore(new Ledger(clock, balances), clock, read, BuildTimeTable.Instant);
             VillageSnapshot again = restored.Snapshot();
             for (int i = 0; i < VillageModel.BuildingCount; i++)
             {
@@ -151,7 +151,7 @@ namespace DBV.Core.Tests.Village
             VillageModel v = NewVillage(clock, out ledger);
             const string golden =
                 "{\n" +
-                "  \"schemaVersion\": 2,\n" +
+                "  \"schemaVersion\": 3,\n" +
                 "  \"balances\": {\n" +
                 "    \"wood\": 50,\n" +
                 "    \"stone\": 0,\n" +
@@ -160,11 +160,13 @@ namespace DBV.Core.Tests.Village
                 "  \"buildings\": {\n" +
                 "    \"lumberYard\": {\n" +
                 "      \"level\": 0,\n" +
-                "      \"carry\": 0\n" +
+                "      \"carry\": 0,\n" +
+                "      \"buildEndUtc\": null\n" +
                 "    },\n" +
                 "    \"quarry\": {\n" +
                 "      \"level\": 0,\n" +
-                "      \"carry\": 0\n" +
+                "      \"carry\": 0,\n" +
+                "      \"buildEndUtc\": null\n" +
                 "    }\n" +
                 "  },\n" +
                 "  \"lastCollectUtc\": \"2026-01-01T00:00:00Z\",\n" +
@@ -181,8 +183,8 @@ namespace DBV.Core.Tests.Village
             var ledger = new Ledger(clock, Resources.Zero);
             var badLevel = new VillageSnapshot(new[] { EconomyTable.MaxBuildingLevel + 1, 0 }, new long[2], T0);
             var badCarry = new VillageSnapshot(new[] { 1, 0 }, new[] { EconomyTable.SecondsPerHour, 0L }, T0);
-            Assert.Throws<ArgumentException>(() => VillageModel.Restore(ledger, clock, badLevel));
-            Assert.Throws<ArgumentException>(() => VillageModel.Restore(ledger, clock, badCarry));
+            Assert.Throws<ArgumentException>(() => VillageModel.Restore(ledger, clock, badLevel, BuildTimeTable.Instant));
+            Assert.Throws<ArgumentException>(() => VillageModel.Restore(ledger, clock, badCarry, BuildTimeTable.Instant));
         }
 
         [Test]
@@ -226,7 +228,7 @@ namespace DBV.Core.Tests.Village
                 VillageSnapshot snap;
                 Assert.AreEqual(VillageSaveError.None, VillageSave.TryRead(json, out balances, out snap));
                 ledgerB = new Ledger(clockB, balances);
-                current = VillageModel.Restore(ledgerB, clockB, snap);
+                current = VillageModel.Restore(ledgerB, clockB, snap, BuildTimeTable.Instant);
             }
 
             Assert.AreEqual(single, ledgerB.Balances - start);
@@ -239,7 +241,7 @@ namespace DBV.Core.Tests.Village
             var clock = new ManualClock(T0);
             var ledger = new Ledger(clock, new Resources(500, 0, 0));
             var snap = new VillageSnapshot(new[] { 2, 1 }, new long[] { 100, 3599 }, T0);
-            var v = VillageModel.Restore(ledger, clock, snap);
+            var v = VillageModel.Restore(ledger, clock, snap, BuildTimeTable.Instant);
             clock.Advance(TimeSpan.FromHours(3));
             v.Collect();
             Assert.IsTrue(v.TryLevelUp(BuildingType.Quarry));
@@ -301,7 +303,7 @@ namespace DBV.Core.Tests.Village
         }
 
         [Test]
-        public void Bad_Version3() { AssertRejected(Valid(version: "3"), VillageSaveError.UnsupportedVersion); }
+        public void Bad_Version4() { AssertRejected(Valid(version: "4"), VillageSaveError.UnsupportedVersion); }
 
         [Test]
         public void Bad_VersionString() { AssertRejected(Valid(version: "\"1\""), VillageSaveError.Malformed); }

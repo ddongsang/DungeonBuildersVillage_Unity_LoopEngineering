@@ -35,9 +35,11 @@ namespace DBV.Core.Village
     /// </summary>
     public static class VillageSave
     {
-        public const int SchemaVersion = 2;
+        public const int SchemaVersion = 3;
 
         private const int OldestSchemaVersion = 1;
+        private const int DungeonSchemaVersion = 2;   // 던전 운영 상태가 들어온 버전
+        private const int BuildTimeSchemaVersion = 3; // 건설 종료 시각(buildEndUtc)이 들어온 버전
         private const string ActiveState = "active";
         private const string DormantState = "dormant";
 
@@ -85,10 +87,12 @@ namespace DBV.Core.Village
             for (int i = 0; i < VillageModel.BuildingCount; i++)
             {
                 var type = (BuildingType)i;
+                DateTime? buildEnd = snapshot.BuildEndUtc(type);
                 buildings[BuildingKeys[i]] = new JObject
                 {
                     ["level"] = snapshot.Level(type),
-                    ["carry"] = snapshot.Carry(type)
+                    ["carry"] = snapshot.Carry(type),
+                    ["buildEndUtc"] = buildEnd.HasValue ? (JToken)FormatTime(buildEnd.Value) : JValue.CreateNull()
                 };
             }
 
@@ -165,6 +169,7 @@ namespace DBV.Core.Village
 
             var levels = new int[VillageModel.BuildingCount];
             var carry = new long[VillageModel.BuildingCount];
+            var buildEnds = new DateTime?[VillageModel.BuildingCount];
             for (int i = 0; i < VillageModel.BuildingCount; i++)
             {
                 JObject b = buildingNode[BuildingKeys[i]] as JObject;
@@ -174,17 +179,18 @@ namespace DBV.Core.Village
                 if ((error = ReadInteger(b, "carry", out carry[i])) != VillageSaveError.None) return error;
                 if (level < 0 || level > EconomyTable.MaxBuildingLevel) return VillageSaveError.OutOfRange;
                 levels[i] = (int)level;
+                if (version >= BuildTimeSchemaVersion && (error = ReadOptionalTime(b, "buildEndUtc", out buildEnds[i])) != VillageSaveError.None) return error;
             }
 
             DateTime lastCollect;
             if ((error = ReadTime(root, "lastCollectUtc", out lastCollect)) != VillageSaveError.None) return error;
 
             var read = new Resources(wood, stone, gold);
-            var snap = new VillageSnapshot(levels, carry, lastCollect);
+            var snap = new VillageSnapshot(levels, carry, lastCollect, buildEnds);
             if (read.HasNegative || !snap.IsValid()) return VillageSaveError.OutOfRange;
 
             var operations = new List<KeyValuePair<string, OperationSnapshot>>();
-            if (version >= SchemaVersion && (error = ReadDungeons(root, operations)) != VillageSaveError.None) return error;
+            if (version >= DungeonSchemaVersion && (error = ReadDungeons(root, operations)) != VillageSaveError.None) return error;
 
             balances = read;
             snapshot = snap;
@@ -264,6 +270,19 @@ namespace DBV.Core.Village
                 DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out value)
                 ? VillageSaveError.None
                 : VillageSaveError.BadTime;
+        }
+
+        /// <summary>시각 또는 null인 필드 하나(필드는 있어야 한다). 없거나 문자열도 null도 아니면 Malformed, 형식이 틀리면 BadTime.</summary>
+        private static VillageSaveError ReadOptionalTime(JObject parent, string name, out DateTime? value)
+        {
+            value = null;
+            JToken node = parent[name];
+            if (node == null) return VillageSaveError.Malformed;
+            if (node.Type == JTokenType.Null) return VillageSaveError.None;
+            DateTime time;
+            VillageSaveError error = ReadTime(parent, name, out time);
+            if (error == VillageSaveError.None) value = time;
+            return error;
         }
 
         /// <summary>정수 필드 하나. 없거나 정수가 아니면 Malformed, long 범위를 넘으면 OutOfRange.</summary>

@@ -51,6 +51,12 @@ namespace DBV.Core.Economy
         /// <summary>건물 최대 레벨 = 레벨 표 길이. 표 길이가 두 건물에서 같아야 한다(테스트가 확인).</summary>
         public static int MaxBuildingLevel => LumberYardProductionPerHour.Length;
 
+        // 건설 시간(ECONOMY.md 2절 "건설 시간", [임시]). 인덱스 = 올리는 레벨 - 1, 단위 초. 두 건물이 같은 표를 쓴다.
+        public static readonly long[] BuildSeconds = { 60, 300, 900, 1800, 3600, 7200, 14400, 28800, 43200, 86400 };
+
+        /// <summary>동시에 건설(건설 중 또는 완료 대기)할 수 있는 건물 수 [임시].</summary>
+        public const int MaxConcurrentBuilds = 2;
+
         // ---- 던전 ----
         public const string RoomKey = "room";
         public static readonly Resources DungeonIncomePerRoomPerHour = new Resources(0, 0, 2); // [임시]
