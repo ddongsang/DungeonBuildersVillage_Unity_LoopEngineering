@@ -114,7 +114,9 @@ namespace DBV.Unity
             { "play.hud.bomb", "  폭탄" },
             { "play.hud.moves", "  이동 {0}" },
             { "play.hud.cleared", "클리어!  (R: 다시 시작)" },
-            { "play.hud.controls", "WASD / 방향키: 이동   F: 상호작용   R: 다시 시작" },
+            { "play.hud.controls", "WASD / 방향키: 이동   Space / J: 공격   F: 상호작용   R: 다시 시작" },
+            { "play.hud.hp", "체력 {0}/{1}" },
+            { "play.hud.dead", "쓰러졌다! 입구부터 다시 시작합니다..." },
             { "play.prompt.reset", "F: 블록 되돌리기" },
         };
 

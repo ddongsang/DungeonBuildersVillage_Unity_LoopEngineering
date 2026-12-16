@@ -561,11 +561,7 @@ namespace DBV.Core.Dungeon.Solver
                             break;
                         case EntityType.EnemyBasic:
                         case EntityType.Boss:
-                            if (mode == Mode.Arrival)
-                            {
-                                return false;
-                            }
-
+                            // 적은 링크 도착을 막지 않는다(combat-and-look.md §8-1): 걸어 들어갈 때처럼 처치한 것으로 본다.
                             SetGone(s, e);
                             break;
                         case EntityType.DoorLocked:
@@ -641,7 +637,8 @@ namespace DBV.Core.Dungeon.Solver
             {
                 foreach (int e in list)
                 {
-                    if (!IsGone(s, e))
+                    // 적은 블록 밀기를 막지 않는다(combat-and-look.md §8-1). 블록이 올라가도 적은 그대로 남는다.
+                    if (!IsGone(s, e) && _types[e] != EntityType.EnemyBasic && _types[e] != EntityType.Boss)
                     {
                         return false;
                     }

@@ -114,7 +114,9 @@ namespace DBV.Unity
             { "play.hud.bomb", "  Bomb" },
             { "play.hud.moves", "  Moves {0}" },
             { "play.hud.cleared", "CLEARED!  (R: restart)" },
-            { "play.hud.controls", "WASD / Arrows: move   F: interact   R: restart" },
+            { "play.hud.controls", "WASD / Arrows: move   Space / J: attack   F: interact   R: restart" },
+            { "play.hud.hp", "HP {0}/{1}" },
+            { "play.hud.dead", "You fell! Starting over from the entrance..." },
             { "play.prompt.reset", "F: Reset blocks" },
         };
 

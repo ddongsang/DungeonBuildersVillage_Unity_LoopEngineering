@@ -49,6 +49,7 @@ namespace DBV.Unity.PlayTests
             _root = new GameObject("TestBootstrap");
             PlayBootstrap b = _root.AddComponent<PlayBootstrap>();
             b.AutoTick = false;
+            b.Peaceful = true; // 이 시험들은 솔버 경로로 칸 규칙 흐름만 본다(보스 목표 던전이라 전투가 끼면 경로만으로 못 깬다).
             Assert.IsTrue(b.Initialize(text.text, null));
             return b;
         }

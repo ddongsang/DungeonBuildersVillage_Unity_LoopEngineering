@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Text;
+using DBV.Core.Common;
 using DBV.Core.Dungeon;
+using DBV.Core.Dungeon.Combat;
 using DBV.Core.Dungeon.Edit;
 using DBV.Core.Dungeon.Play;
 using DBV.Core.Dungeon.Solver;
@@ -9,8 +11,8 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 던전 1개를 플레이하는 진입점 (docs/specs/_archive/m4-unity-view.md §4.3). 규칙은 전부 DungeonSession/PlayerMotion(Core)이 답하고,
-    /// 이 클래스는 입력을 틱으로 바꾸고 결과를 화면에 반영만 한다.
+    /// 던전 1개를 플레이하는 진입점 (docs/specs/_archive/m4-unity-view.md §4.3, 자유 이동과 전투는 docs/specs/combat-and-look.md).
+    /// 규칙은 전부 DungeonSession/PlayerMotion/CombatSession(Core)이 답하고, 이 클래스는 입력을 틱으로 바꾸고 결과를 화면에 반영만 한다.
     /// </summary>
     public sealed class PlayBootstrap : MonoBehaviour
     {
@@ -20,9 +22,21 @@ namespace DBV.Unity
         /// <summary>끄면 FixedUpdate에서 자동으로 틱하지 않는다(테스트가 Tick을 직접 호출).</summary>
         public bool AutoTick = true;
 
+        /// <summary>
+        /// 전투를 멈추고 칸 규칙만 따른다(적은 움직이지 않고 보스 목표 칸도 막지 않는다). 퍼즐 흐름만 보는 시험과 시연용. 기본은 꺼짐.
+        /// Initialize 전에 정한다.
+        /// </summary>
+        public bool Peaceful;
+
+        /// <summary>[임시] 전투 난수 시드(보스 공격 고르기). 같은 입력이면 같은 전투가 된다.</summary>
+        public const ulong CombatSeed = 20261216;
+
         private IPlayerInput _input;
         private ViewState _viewState;
         private RoomView _roomView;
+        private CombatView _combatView;
+        private Renderer[] _playerRenderers;
+        private readonly HashSet<string> _enemyIds = new HashSet<string>();
         private GameObject _player;
         private string _hud = string.Empty;
         private GUIStyle _hudStyle;
@@ -31,6 +45,11 @@ namespace DBV.Unity
         public DungeonSession Session { get; private set; }
 
         public PlayerMotion Motion { get; private set; }
+
+        /// <summary>전투 계층(Peaceful이면 만들기는 하지만 틱하지 않는다).</summary>
+        public CombatSession Combat { get; private set; }
+
+        public CombatView CombatFx { get { return _combatView; } }
 
         public RoomView Room { get { return _roomView; } }
 
@@ -44,8 +63,8 @@ namespace DBV.Unity
         public bool ClearedShown { get; private set; }
 
         /// <summary>
-        /// 처음 클리어한 이동까지의 입력 기록(에디터의 테스트 플레이가 클리어 증명으로 쓴다). 클리어 전에는 null, Restart가 지운다.
-        /// 클리어 이동이 도착하는 틱에 키를 계속 누르고 있으면 다음 이동이 같은 틱에 시작되므로 그 이동은 뺀다.
+        /// 처음 클리어한 행동까지의 기록에서 왕복 구간을 잘라낸 증명(에디터의 테스트 플레이가 클리어 증명으로 쓴다).
+        /// 클리어 전에는 null, Restart와 사망 후 재시작이 지운다.
         /// </summary>
         public ClearProof ClearedProof { get; private set; }
 
@@ -94,6 +113,18 @@ namespace DBV.Unity
 
             Session = created.Session;
             Motion = new PlayerMotion(Session);
+            Combat = new CombatSession(Session, Motion, new SplitMixRandom(CombatSeed));
+            if (Peaceful)
+            {
+                Motion.ExtraBlocked = null;
+            }
+
+            _enemyIds.Clear();
+            foreach (CombatEnemy e in Combat.Enemies)
+            {
+                _enemyIds.Add(e.Id);
+            }
+
             Time.fixedDeltaTime = 1f / PlayTuning.TicksPerSecond;
             _viewState = new ViewState();
             _viewState.ResetFrom(Session);
@@ -120,9 +151,15 @@ namespace DBV.Unity
                 _roomView = new RoomView(transform);
             }
 
+            if (_combatView == null)
+            {
+                _combatView = new CombatView(transform);
+            }
+
             if (_player == null)
             {
                 _player = ArtManifest.Create(ArtManifest.Player, "Player", transform, Vector3.zero);
+                _playerRenderers = _player.GetComponentsInChildren<Renderer>(true);
             }
 
             ShowRoom(Session.RoomId);
@@ -161,12 +198,47 @@ namespace DBV.Unity
             }
 
             _roomView.AnimateWalls(dt);
+            if (!Peaceful)
+            {
+                _combatView.Sync(_roomView, Combat);
+            }
+
+            UpdatePlayerLook();
         }
+
+        /// <summary>플레이어의 방향과 무적 깜빡임(코드 효과, combat-and-look.md §4.5).</summary>
+        private void UpdatePlayerLook()
+        {
+            if (_player == null || Motion == null)
+            {
+                return;
+            }
+
+            int fx = Combat != null && Combat.Swinging ? Combat.SwingFaceX : Motion.FacingX;
+            int fy = Combat != null && Combat.Swinging ? Combat.SwingFaceY : Motion.FacingY;
+            _player.transform.localRotation = Quaternion.Euler(0f, CombatView.YawOf(fx, fy), 0f);
+            bool visible = Combat == null || Peaceful || !Combat.Invulnerable || (Combat.InvulnerableTicksLeft / 4) % 2 == 0;
+            if (Combat != null && Combat.PlayerDead)
+            {
+                visible = true;
+            }
+
+            for (int i = 0; i < _playerRenderers.Length; i++)
+            {
+                if (_playerRenderers[i] != null && _playerRenderers[i].enabled != visible)
+                {
+                    _playerRenderers[i].enabled = visible;
+                }
+            }
+        }
+
+        /// <summary>플레이어가 보이는가(무적 깜빡임, 시험용).</summary>
+        public bool PlayerVisible { get { return _playerRenderers == null || _playerRenderers.Length == 0 || _playerRenderers[0].enabled; } }
 
         /// <summary>F 안내를 보일 때인가: block_reset과 접촉 중이고(블록을 따라 들어가는 중이 아님) 아직 클리어 전이다.</summary>
         public bool InteractPromptVisible
         {
-            get { return Session != null && !Motion.IsFollowing && !ClearedShown && Session.CanInteract; }
+            get { return Session != null && !Motion.IsFollowing && !ClearedShown && !(Combat != null && Combat.PlayerDead) && Session.CanInteract; }
         }
 
         /// <summary>
@@ -175,7 +247,7 @@ namespace DBV.Unity
         /// </summary>
         public bool Interact()
         {
-            if (Session == null || Motion.IsFollowing)
+            if (Session == null || Motion.IsFollowing || (Combat != null && Combat.PlayerDead))
             {
                 return false;
             }
@@ -222,7 +294,7 @@ namespace DBV.Unity
 
             int x, y;
             _input.ReadMove(out x, out y);
-            Tick(x, y);
+            Tick(x, y, _input.ConsumeAttack());
         }
 
         /// <summary>한 방향을 누른 채로 한 틱(단순한 호출과 시험용). null이면 아무것도 누르지 않음.</summary>
@@ -243,8 +315,14 @@ namespace DBV.Unity
             Tick(x, y);
         }
 
-        /// <summary>주어진 입력(그리드 축마다 -1/0/1)으로 한 틱 진행한다(시험과 Tick()이 함께 쓴다).</summary>
+        /// <summary>주어진 이동 입력(그리드 축마다 -1/0/1)으로 공격 없이 한 틱.</summary>
         public void Tick(int inputX, int inputY)
+        {
+            Tick(inputX, inputY, false);
+        }
+
+        /// <summary>주어진 입력으로 한 틱 진행한다(시험과 Tick()이 함께 쓴다). 전투가 이동을 함께 돌린다.</summary>
+        public void Tick(int inputX, int inputY, bool attack)
         {
             if (Session == null)
             {
@@ -252,8 +330,38 @@ namespace DBV.Unity
             }
 
             int historyBefore = Session.History.Count;
-            List<MotionEvent> events = Motion.Tick(inputX, inputY);
-            ApplyMotionEvents(events, historyBefore);
+            if (Peaceful)
+            {
+                ApplyMotionEvents(Motion.Tick(inputX, inputY), historyBefore);
+                return;
+            }
+
+            List<CombatEvent> combat = Combat.Tick(inputX, inputY, attack);
+            for (int i = 0; i < combat.Count; i++)
+            {
+                if (combat[i].Type == CombatEventType.Restarted)
+                {
+                    ResetView();
+                    return;
+                }
+            }
+
+            ApplyMotionEvents(Motion.Events, historyBefore);
+            // 처치된 적은 전투 상태를 기준으로 화면에서 뺀다(이벤트가 아니라 상태와 맞춘다).
+            IReadOnlyList<CombatEnemy> enemies = Combat.Enemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                CombatEnemy e = enemies[i];
+                if (!e.Alive && _viewState.Gone.Add(e.Id))
+                {
+                    _roomView.OnEntityGone(e.Id);
+                }
+            }
+
+            if (combat.Count > 0)
+            {
+                RefreshHud();
+            }
         }
 
         /// <summary>
@@ -304,8 +412,13 @@ namespace DBV.Unity
                 return;
             }
 
-            Session.Restart();
-            Motion.Reset();
+            Combat.Restart();
+            ResetView();
+        }
+
+        /// <summary>던전을 처음부터 다시 그린다(재시작과 사망 후 재시작).</summary>
+        private void ResetView()
+        {
             _viewState.ResetFrom(Session);
             ClearedShown = false;
             ClearedProof = null;
@@ -341,6 +454,14 @@ namespace DBV.Unity
                 switch (e.Type)
                 {
                     case SessionEventType.EntityGone:
+                        if (_enemyIds.Contains(e.EntityId))
+                        {
+                            break; // 적의 생사는 전투 계층이 가진다(combat-and-look.md §4.3): 칸 규칙의 처치는 화면에서 무시한다.
+                        }
+
+                        _viewState.Gone.Add(e.EntityId);
+                        _roomView.OnEntityGone(e.EntityId);
+                        break;
                     case SessionEventType.SwitchPressed:
                     case SessionEventType.DoorOpened:
                         _viewState.Gone.Add(e.EntityId);
@@ -399,6 +520,7 @@ namespace DBV.Unity
                 if (room.Id == roomId)
                 {
                     _roomView.Build(d, room, _viewState);
+                    _combatView.Rebuild(room.Id);
                     bool here = Session.RoomId == room.Id;
                     _roomView.SetPlayerCell(here ? Motion.CenterCellX : -100, here ? Motion.CenterCellY : -100, true);
                     QuarterViewCamera.Apply(_camera, room.Size.W, room.Size.H);
@@ -435,6 +557,11 @@ namespace DBV.Unity
         private void RefreshHud()
         {
             _hudBuilder.Length = 0;
+            if (!Peaceful && Combat != null)
+            {
+                _hudBuilder.Append(UiText.Format("play.hud.hp", Combat.PlayerHp, Combat.PlayerMaxHp)).Append("   ");
+            }
+
             _hudBuilder.Append(UiText.Format("play.hud.keys", Session.SmallKeys));
             if (Session.HasBossKey)
             {
@@ -447,7 +574,11 @@ namespace DBV.Unity
             }
 
             _hudBuilder.Append(UiText.Format("play.hud.moves", Session.MoveCount));
-            if (ClearedShown)
+            if (Combat != null && Combat.PlayerDead)
+            {
+                _hudBuilder.Append('\n').Append(UiText.Get("play.hud.dead"));
+            }
+            else if (ClearedShown)
             {
                 _hudBuilder.Append('\n').Append(UiText.Get("play.hud.cleared"));
             }
