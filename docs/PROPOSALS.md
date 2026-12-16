@@ -28,3 +28,11 @@
 - **상황**: 명세 §4.5는 카메라 FXAA와 색 보정을 코드로 설정하라고 하는데, `DBV.Unity.asmdef`에 `Unity.RenderPipelines.Universal.Runtime`/`Core.Runtime` 참조가 없고 §9가 asmdef 변경을 막는다.
 - **선택지**: (a) asmdef에 URP 참조 두 개를 더한다(사람 승인 필요, 깔끔함). (b) 리플렉션으로 `UniversalAdditionalCameraData.antialiasing`과 런타임 `Volume`/`ColorAdjustments`를 설정하고, 타입을 못 찾으면 건너뛴다(asmdef 무변경, 다음 루프 기본 계획).
 - **필요한 것**: (a)를 원하면 다음 루프 전에 승인한다. 승인이 없으면 루프는 (b)로 진행하고 보고한다.
+
+## P-CL-3: 전투와 화면 재개 루프가 혼자 정한 것 (2026-12-17)
+
+- **몸 충돌 방식**: 적과 플레이어를 원(반지름 플레이어 0.3, 기본 적 0.3, 보스 0.4칸)으로 보고, 겹친 상태에서 더 가까워지는 이동만 거부한다. 적끼리는 겹칠 수 있다. 접촉 피해는 없다.
+- **동작 클립**: 대기 `Idle_A`, 걷기 `Walking_A`, 공격 `Melee_1H_Attack_Chop`(0.35초로 빠르게), 피격 `Hit_A`(0.3초), 쓰러짐 `Death_A`. 보스도 같은 클립이다. 쓰러진 적은 0.8초(`PlayBootstrap.EnemyFadeTicks`) 뒤 사라진다.
+- **UI 스프라이트 연결**: 버튼 `button_rectangle_depth_flat`, 패널 `input_rectangle`, 체력 막대 `slide_horizontal_grey`(+`_section_wide`). 9-slice 테두리와 모서리 축소 배율(버튼 4, 패널 3)은 [임시]. 색은 기존 `UiTheme` 그대로 곱했다(회색 그림 × 색).
+- **글자와 버튼 크기**: FontBody·FontStatus 16, FontSmall 14, 작은 버튼/탭/토글/대화창 버튼을 2~6px 키웠다.
+- **필요한 것**: 사람 점검에서 보기와 조작감을 확인하고, 바꿀 값은 `UiTheme`/`CharacterAnimator`/`CombatTuning` 한 곳이다.

@@ -4,17 +4,17 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-전투와 화면(`docs/specs/combat-and-look.md`, GDD M6.5) A·B·C 완료, D(모델·동작·빛)부터 남음. 같은 `/goal`을 다시 실행하면 D → E → F를 이어서 한다(완료 조건 5의 PlayMode, 6은 이미 통과하는 시험이 있고 7·8은 미판정).
+전투와 화면(`docs/specs/combat-and-look.md`, GDD M6.5) 완료 조건 1~8 충족. 남은 것: FXAA·색 보정(DBV.Unity asmdef에 URP 참조 추가가 필요, 사용자 승인됨, 루프에서는 권한 분류기에 막힘)과 사람 점검, 그다음 `archive-spec`.
 
 ## Recently done
+- 2026-12-17: 전투와 화면 마무리(루프 재개, Opus, 완료). 사용자 지시로 적과 플레이어 몸 충돌(`8e0ab00`, 겹쳐 가까워지는 이동 거부), D 캐릭터 동작과 그림자(`084263a`, Playables `CharacterAnimator`가 Rig_Medium 클립을 기사·스켈레톤에 연결, 쓰러진 적은 0.8초 뒤 사라짐), E UI 스킨(`5bad560`, Kenney 9-slice 스프라이트 `ui.*`, uGUI `PlayHud`, 본문 글자 16), F 빌드(`0b69cae`+`816b983`, `BuildMenu.BuildWindows`, `docs/TESTER_GUIDE.md`). 기대값 변경: 처치된 적은 쓰러짐 뒤 사라짐, `UiThemeTests` FontSmall 12→14, 칸 규칙 적 처치 시험은 적을 붙잡아 둠. 검증: `test-core.ps1` 968/968, Core 순수성 일치 0, EditMode 1207/1207, PlayMode 170/170, 배치모드 빌드 `Exiting with code 0` + `Builds/Windows/DungeonBuildersVillage.exe`.
 - 2026-12-17: 전투와 화면 A·B·C(루프, Opus, 마감 정지). A 자유 이동 `e1f0cc5`(정수 좌표 `PlayerMotion` 교체, 축별 충돌·되돌아갈 때 여유값 100·블록 밀기 13틱, `ClearProof.Compact`, `PathFollower`), B 전투 `92e8d76`+`13ada04`(`Core/Dungeon/Combat`, 보스 목표 칸 막기와 징표, §8-1 솔버 반영, 솔버 샘플 판정 변화 없음), C 방 컨셉 `43cd523`+`aa21df1`(`theme` 필드, 에디터 버튼, 컨셉별 타일·장식·빛, 석조 벽을 돌 블록으로, 카탈로그 78개). 기대값 변경: 칸 이동 시험을 자유 이동 시험으로 대체(§6), 비정상 샘플의 모르는 방 필드 `theme`→`mood`. 검증: `test-core.ps1` 966/966, EditMode 1204/1204, PlayMode 164/164. 5시간 한도로 멈춘 사이 마감(05:00)이 지나 D는 시작하지 않음.
 - 2026-12-16: 전투와 화면 준비(대화 모드). 명세 승인(자유 이동, 실시간 전투, 방 컨셉, 모델·UI, Windows 빌드), GDD M6.5 추가, 무료 아트 반입. 코드 변경 없음. 검증: EditMode 1173/1173(PlayMode는 코드 변경이 없어 돌리지 않음).
-- 2026-12-16: 건설 시간 3-③(대화 모드). 앱이 열려 있는 동안 건설이 끝나면 완료 알림 배너(`village.build.done_notice`), 시작 때 이미 완료된 건물은 알리지 않음. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 155/155. 사람 점검(§5-8): 통과.
-- 2026-12-16: 건설 시간 3-②(대화 모드). 진행 막대와 완료 아이콘(`village.ready`, placeholder), `VillageView.SetBuild`. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 153/153. 화면 사람 점검은 3-③에서.
 
 ## Next up
-- [ ] "전투와 화면" `/goal` 다시 실행: D(캐릭터 동작 연결 시도, 그림자·FXAA·색 보정), E(Kenney UI 스킨, 플레이 HUD uGUI, 글자 16 이상), F(`BuildMenu.BuildWindows`, `docs/TESTER_GUIDE.md`)
-- [ ] A~C 사람 점검: 조작감(속도 4칸/초, 모서리 보정, 블록 밀기 지연), 전투 난이도, 컨셉별 모양(에디터 "방 컨셉" 버튼 → 테스트 플레이)
+- [ ] FXAA·색 보정: DBV.Unity asmdef에 `Unity.RenderPipelines.Core.Runtime`/`Universal.Runtime` 참조 추가(사용자 승인 P-CL-2) 후 `PlayBootstrap.EnsureCameraAndLight`에서 카메라 안티앨리어싱과 런타임 Volume(ColorAdjustments)을 설정
+- [ ] 사람 점검(빌드 `Builds/Windows/DungeonBuildersVillage.exe` 또는 에디터): 조작감(속도 4칸/초, 모서리 보정, 블록 밀기 지연, 적 몸에 막힘), 전투 난이도, 캐릭터 동작 어색함, 컨셉별 모양, UI 스킨과 글자 크기. 통과하면 `archive-spec`으로 명세 보관
+- [ ] P-CL-1(루프가 정한 값)과 P-CL-2를 `decisions.md`로 옮길지 대화 모드에서 정리
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목. 다중 던전 소비 비율 판정이 INFO인 것도 이 싱크가 들어오면 다시 판정한다)
@@ -22,10 +22,10 @@
 
 ## Blocked / Open questions
 - 시뮬레이터는 "수령 → 정산", 게임은 "정산만" 순서다. 게임 순서로 재면 `multi.idle.dormant_ratio`가 0.27로 허용 범위(0.20 미만)를 넘는다. 지금 시험 통과는 게임이 범위를 지킨다는 뜻이 아니다. 플레이해 본 뒤 정하기로 함.
-- UI는 Kenney UI Pack(CC0)으로 정함. 자원 아이콘 그림은 아직 없음.
 - 영문 Barlow Condensed 자간이 좁다(사용자 의견, 일단 유지). 영문도 Noto로 바꿀지, 자간 효과를 만들지는 ①b 이후 결정.
 - 루프 중 5시간 한도 도달 후 자동 재개는 2026-12-17에도 일어나지 않았다(사용자가 07:11에 직접 물어 재개, 그 사이 마감 05:00이 지나 마감 정지). 밤 루프는 한도가 마감 전에 풀리는지 보고 시작하거나 마감을 늦춰 준다.
-- `PlayBootstrap.Peaceful`(전투 정지 시험 훅)과 DBV.Unity에 URP 참조가 없는 문제는 `docs/PROPOSALS.md` P-CL-1, P-CL-2.
+- `PlayBootstrap.Peaceful`(전투 정지 시험 훅)과 DBV.Unity에 URP 참조가 없는 문제는 `docs/PROPOSALS.md` P-CL-1, P-CL-2. asmdef 수정은 사용자가 승인했지만 루프 중 Bash 편집이 자동 모드 분류기에 막혔다(2026-12-17). 사용자 확인 창에서 허용하거나 대화 모드에서 한다.
+- 배치모드 빌드와 시험 실행은 `Assets/Settings/*.asset`과 `ProjectSettings/*.asset`을 Unity가 다시 저장한다. 명세상 바꾸지 않으므로 커밋하지 말고 `git checkout -- <파일>`로 되돌린다.
 - 낭비 봇의 무한 누적(최대 레벨 이후)은 던전 확장 싱크가 들어올 때까지 검증하지 않음(`decisions.md` 2026-11-19). 방 추가만으로는 싱크가 못 된다(방 30개 한도).
 - 솔버가 `Unknown`을 내고 증명이 유효한 가져오기 경로는 시험용 샘플이 없어 검증하지 못했다.
 - 아직 시험하지 못한 것: 에디터 열림 검사(코드 10), `deny` 규칙(`ask`에서 이전)과 `.meta` 편집 차단, 5시간 한도 자동 재개. 확인됨: 마감 정지(2026-12-17), 스킬 호출, 세션 가드, 자동 커밋, Unity 배치 테스트, 반복 사이 가드(2회), 커밋 전 마무리 훅(차단 확인).
