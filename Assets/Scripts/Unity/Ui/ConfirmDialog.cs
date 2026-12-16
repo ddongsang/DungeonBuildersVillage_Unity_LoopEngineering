@@ -38,6 +38,7 @@ namespace DBV.Unity
             box.sizeDelta = new Vector2(320f, 190f);
             Image boxBg = box.gameObject.AddComponent<Image>();
             boxBg.color = UiTheme.DialogBox;
+            UiKit.SkinPanel(boxBg);
 
             _message = UiKit.Label("Message", box, font, UiTheme.FontBody, TextAnchor.UpperCenter);
             _message.rectTransform.anchorMin = new Vector2(0f, 1f);

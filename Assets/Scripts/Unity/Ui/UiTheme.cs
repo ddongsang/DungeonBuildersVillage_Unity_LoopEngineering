@@ -38,18 +38,34 @@ namespace DBV.Unity
         public static readonly Color VillageSky = new Color(0.6f, 0.75f, 0.9f);
 
         // ---- 글자 크기 ----
-        public const int FontSmall = 12;
-        public const int FontStatus = 13;
-        public const int FontBody = 14;
+        // combat-and-look.md §4.6: 본문 글자는 16 이상. 버튼 글자(FontSmall)도 키웠다 [임시].
+        public const int FontSmall = 14;
+        public const int FontStatus = 16;
+        public const int FontBody = 16;
         public const int FontBanner = 32;
         public const int FontTitle = 36;
 
         // ---- 버튼 크기 ----
         public static readonly Vector2 ButtonMain = new Vector2(200f, 44f);
-        public static readonly Vector2 ButtonTab = new Vector2(110f, 26f);
-        public static readonly Vector2 ButtonSmall = new Vector2(64f, 22f);
-        public static readonly Vector2 ButtonDialog = new Vector2(120f, 30f);
-        public static readonly Vector2 ButtonToggle = new Vector2(90f, 28f);
+        public static readonly Vector2 ButtonTab = new Vector2(110f, 30f);
+        public static readonly Vector2 ButtonSmall = new Vector2(68f, 26f);
+        public static readonly Vector2 ButtonDialog = new Vector2(130f, 36f);
+        public static readonly Vector2 ButtonToggle = new Vector2(96f, 30f);
+
+        // ---- UI 스킨 (combat-and-look.md §4.6, Kenney UI Pack Grey Double) ----
+        /// <summary>버튼 9-slice 모서리를 줄이는 배율(Double 팩의 32px 모서리를 8px로).</summary>
+        public const float ButtonSliceScale = 4f;
+
+        /// <summary>패널 9-slice 모서리 배율.</summary>
+        public const float PanelSliceScale = 3f;
+
+        // ---- 플레이 HUD (combat-and-look.md §4.6) [임시] ----
+        public static readonly Vector2 PlayHudPanel = new Vector2(360f, 96f);
+        public static readonly Vector2 PlayHpBar = new Vector2(200f, 22f);
+        public static readonly Color PlayHpFill = new Color(0.85f, 0.25f, 0.25f, 1f);
+        public static readonly Color PlayHpBack = new Color(0.25f, 0.25f, 0.3f, 1f);
+        public static readonly Vector2 PlayOverlay = new Vector2(560f, 140f);
+        public const int FontOverlay = 32;
 
         // ---- 마을 경제 HUD (docs/specs/_archive/village-economy.md §4.5) ----
         public static readonly Vector2 VillageResourceBar = new Vector2(520f, 34f);

@@ -52,6 +52,7 @@ namespace DBV.Unity
             go.transform.SetParent(parent, false);
             Image img = go.AddComponent<Image>();
             img.color = color;
+            Skin(img, ArtManifest.UiButton, UiTheme.ButtonSliceScale);
             Button button = go.AddComponent<Button>();
             button.targetGraphic = img;
             button.onClick.AddListener(() => onClick());
@@ -64,6 +65,29 @@ namespace DBV.Unity
             }
 
             return button;
+        }
+
+        /// <summary>
+        /// 이미지에 Kenney UI 9-slice 스프라이트를 입힌다(combat-and-look.md §4.6). 색은 그대로 곱해진다(회색 그림 × UiTheme 색).
+        /// sliceScale은 모서리를 줄이는 배율(Double 팩이라 크다). 카탈로그에 스프라이트가 없으면 단색 사각형으로 둔다.
+        /// </summary>
+        public static void Skin(Image img, string spriteId, float sliceScale)
+        {
+            Sprite sprite = ArtManifest.UiSprite(spriteId);
+            if (img == null || sprite == null)
+            {
+                return;
+            }
+
+            img.sprite = sprite;
+            img.type = sprite.border == Vector4.zero ? Image.Type.Simple : Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = sliceScale;
+        }
+
+        /// <summary>팝업과 대화창 바탕(UiTheme.PanelBackground/DialogBox 색)에 패널 스프라이트를 입힌다.</summary>
+        public static void SkinPanel(Image img)
+        {
+            Skin(img, ArtManifest.UiPanel, UiTheme.PanelSliceScale);
         }
 
         public static void Stretch(RectTransform r)

@@ -439,6 +439,28 @@ namespace DBV.Unity
             return catalog != null && catalog.TryGetClip(id, out clip) ? clip : null;
         }
 
+        // ---- UI 스킨 (combat-and-look.md §4.6, Kenney UI Pack Grey) ----
+        public const string UiButton = "ui.button";
+        public const string UiButtonFlat = "ui.button_flat";
+        public const string UiPanel = "ui.panel";
+        public const string UiFrame = "ui.frame";
+        public const string UiBarBack = "ui.bar_back";
+        public const string UiBarFill = "ui.bar_fill";
+        public const string UiDivider = "ui.divider";
+        public const string UiIconCheck = "ui.icon_check";
+        public const string UiIconCross = "ui.icon_cross";
+
+        /// <summary>UI 스프라이트 ID 전부(카탈로그 누락 시험이 쓴다).</summary>
+        public static readonly string[] AllSpriteIds = { UiButton, UiButtonFlat, UiPanel, UiFrame, UiBarBack, UiBarFill, UiDivider, UiIconCheck, UiIconCross };
+
+        /// <summary>카탈로그의 UI 스프라이트. 없으면 null(그때는 단색 사각형으로 남는다).</summary>
+        public static Sprite UiSprite(string id)
+        {
+            Sprite sprite;
+            ArtCatalog catalog = Catalog;
+            return catalog != null && catalog.TryGetSprite(id, out sprite) ? sprite : null;
+        }
+
         /// <summary>Resources의 ArtCatalog 에셋(없으면 null). 처음 부를 때 한 번만 읽는다.</summary>
         public static ArtCatalog Catalog
         {

@@ -56,6 +56,7 @@ namespace DBV.Unity
             rect.sizeDelta = new Vector2(Width, Height);
             Image bg = _root.AddComponent<Image>();
             bg.color = UiTheme.PanelBackground;
+            UiKit.SkinPanel(bg);
 
             string[] names = { "Imported", "Inbox" };
             for (int i = 0; i < TabCount; i++)

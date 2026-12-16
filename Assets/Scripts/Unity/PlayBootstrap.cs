@@ -50,7 +50,7 @@ namespace DBV.Unity
         private readonly HashSet<string> _enemyIds = new HashSet<string>();
         private GameObject _player;
         private string _hud = string.Empty;
-        private GUIStyle _hudStyle;
+        private PlayHud _playHud;
         private readonly StringBuilder _hudBuilder = new StringBuilder();
 
         public DungeonSession Session { get; private set; }
@@ -168,6 +168,11 @@ namespace DBV.Unity
                 _combatView = new CombatView(transform);
             }
 
+            if (_playHud == null)
+            {
+                _playHud = new PlayHud(transform);
+            }
+
             if (_player == null)
             {
                 _player = ArtManifest.Create(ArtManifest.Player, "Player", transform, Vector3.zero);
@@ -217,6 +222,10 @@ namespace DBV.Unity
             }
 
             UpdatePlayerLook(dt);
+            if (_playHud != null)
+            {
+                _playHud.SetPrompt(InteractPromptVisible ? InteractPromptText : null);
+            }
         }
 
         /// <summary>플레이어의 방향과 무적 깜빡임(코드 효과, combat-and-look.md §4.5).</summary>
@@ -678,12 +687,8 @@ namespace DBV.Unity
 
         private void RefreshHud()
         {
+            // 상태 줄: 열쇠, 보스 열쇠, 폭탄, 이동 수
             _hudBuilder.Length = 0;
-            if (!Peaceful && Combat != null)
-            {
-                _hudBuilder.Append(UiText.Format("play.hud.hp", Combat.PlayerHp, Combat.PlayerMaxHp)).Append("   ");
-            }
-
             _hudBuilder.Append(UiText.Format("play.hud.keys", Session.SmallKeys));
             if (Session.HasBossKey)
             {
@@ -696,43 +701,34 @@ namespace DBV.Unity
             }
 
             _hudBuilder.Append(UiText.Format("play.hud.moves", Session.MoveCount));
-            if (Combat != null && Combat.PlayerDead)
+            string status = _hudBuilder.ToString();
+
+            bool showHp = !Peaceful && Combat != null;
+            string hpLabel = showHp ? UiText.Format("play.hud.hp", Combat.PlayerHp, Combat.PlayerMaxHp) : string.Empty;
+            bool dead = Combat != null && Combat.PlayerDead;
+            string overlay = dead ? UiText.Get("play.hud.dead") : (ClearedShown ? UiText.Get("play.hud.cleared") : null);
+            string controls = UiText.Get("play.hud.controls");
+
+            // 시험과 기록용 한 줄 요약(HudText): 체력, 상태, 그리고 사망/클리어 문구 또는 조작 안내.
+            _hudBuilder.Length = 0;
+            if (showHp)
             {
-                _hudBuilder.Append('\n').Append(UiText.Get("play.hud.dead"));
-            }
-            else if (ClearedShown)
-            {
-                _hudBuilder.Append('\n').Append(UiText.Get("play.hud.cleared"));
-            }
-            else
-            {
-                _hudBuilder.Append('\n').Append(UiText.Get("play.hud.controls"));
+                _hudBuilder.Append(hpLabel).Append(' ', 3);
             }
 
+            _hudBuilder.Append(status).Append('\n').Append(overlay ?? controls);
             _hud = _hudBuilder.ToString();
+
+            if (_playHud != null)
+            {
+                _playHud.Set(showHp ? Combat.PlayerHp : -1, showHp ? Combat.PlayerMaxHp : 0, hpLabel, status, controls, overlay, dead);
+            }
         }
 
         /// <summary>블록 리셋 접촉 안내 문구(현재 언어).</summary>
         public static string InteractPromptText { get { return UiText.Get("play.prompt.reset"); } }
 
-        private void OnGUI()
-        {
-            // GUI.skin은 OnGUI 안에서만 읽을 수 있어 여기서 한 번 만든다. 글꼴은 언어를 따라간다.
-            if (_hudStyle == null)
-            {
-                _hudStyle = new GUIStyle(GUI.skin.label) { fontSize = UiTheme.FontBody };
-            }
-
-            _hudStyle.font = UiFonts.Get();
-            if (_hud.Length > 0)
-            {
-                GUI.Label(new Rect(12f, 10f, 600f, 60f), _hud, _hudStyle);
-            }
-
-            if (InteractPromptVisible)
-            {
-                GUI.Label(new Rect(Screen.width * 0.5f - 80f, Screen.height - 60f, 160f, 30f), InteractPromptText, _hudStyle);
-            }
-        }
+        /// <summary>uGUI 플레이 HUD(시험용).</summary>
+        public PlayHud Hud { get { return _playHud; } }
     }
 }

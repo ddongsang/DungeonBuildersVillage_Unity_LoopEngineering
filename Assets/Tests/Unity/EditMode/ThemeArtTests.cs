@@ -56,7 +56,30 @@ namespace DBV.Unity.EditTests
                 }
             }
 
+            foreach (string id in ArtManifest.AllSpriteIds)
+            {
+                Sprite sprite;
+                if (!catalog.TryGetSprite(id, out sprite))
+                {
+                    missing.Add(id);
+                }
+            }
+
             Assert.AreEqual(0, missing.Count, "missing from the catalog: " + string.Join(", ", missing));
+        }
+
+        [Test]
+        public void UiSprites_AreNineSliced_AndBodyTextIsAtLeast16()
+        {
+            foreach (string id in new[] { ArtManifest.UiButton, ArtManifest.UiPanel, ArtManifest.UiBarBack, ArtManifest.UiBarFill })
+            {
+                Sprite sprite = ArtManifest.UiSprite(id);
+                Assert.IsNotNull(sprite, id);
+                Assert.AreNotEqual(Vector4.zero, sprite.border, id + " has 9-slice borders (menu DBV/Art/Import UI Sprites)");
+            }
+
+            Assert.GreaterOrEqual(UiTheme.FontBody, 16, "combat-and-look.md §4.6");
+            Assert.GreaterOrEqual(UiTheme.FontStatus, 16);
         }
 
         [Test]

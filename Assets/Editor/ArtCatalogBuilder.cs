@@ -183,6 +183,40 @@ namespace DBV.EditorTools
             return clips;
         }
 
+        private const string Ui = "Assets/Art/Kenney/UI/";
+
+        // UI 스킨(combat-and-look.md §4.6). 먼저 메뉴 DBV/Art/Import UI Sprites로 스프라이트 임포트를 맞춘다.
+        private static readonly string[,] SpriteTable =
+        {
+            { ArtManifest.UiButton, Ui + "button_rectangle_depth_flat.png" },
+            { ArtManifest.UiButtonFlat, Ui + "button_rectangle_flat.png" },
+            { ArtManifest.UiPanel, Ui + "input_rectangle.png" },
+            { ArtManifest.UiFrame, Ui + "button_rectangle_border.png" },
+            { ArtManifest.UiBarBack, Ui + "slide_horizontal_grey.png" },
+            { ArtManifest.UiBarFill, Ui + "slide_horizontal_grey_section_wide.png" },
+            { ArtManifest.UiDivider, Ui + "divider.png" },
+            { ArtManifest.UiIconCheck, Ui + "icon_checkmark.png" },
+            { ArtManifest.UiIconCross, Ui + "icon_cross.png" },
+        };
+
+        private static List<ArtCatalog.SpriteEntry> BuildSprites()
+        {
+            var sprites = new List<ArtCatalog.SpriteEntry>();
+            for (int i = 0; i < SpriteTable.GetLength(0); i++)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SpriteTable[i, 1]);
+                if (sprite == null)
+                {
+                    Debug.LogError("DBV: sprite not found for " + SpriteTable[i, 0] + ": " + SpriteTable[i, 1]);
+                    continue;
+                }
+
+                sprites.Add(new ArtCatalog.SpriteEntry { Id = SpriteTable[i, 0], Sprite = sprite });
+            }
+
+            return sprites;
+        }
+
         [MenuItem("DBV/Art/Build Catalog")]
         public static void Build()
         {
@@ -223,6 +257,7 @@ namespace DBV.EditorTools
 
             catalog.SetEntries(entries);
             catalog.SetClips(BuildClips());
+            catalog.SetSprites(BuildSprites());
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             Debug.Log("DBV: built " + AssetPath + " with " + entries.Count + " entries");

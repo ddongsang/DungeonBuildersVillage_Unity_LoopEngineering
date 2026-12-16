@@ -497,3 +497,22 @@ MonoBehaviour:
     Clip: {fileID: 2825485217256495706, guid: 6df3b1097a0c418408a7b4a2bbbfa9a7, type: 3}
   - Id: anim.death
     Clip: {fileID: -1923750366902163184, guid: 6df3b1097a0c418408a7b4a2bbbfa9a7, type: 3}
+  _sprites:
+  - Id: ui.button
+    Sprite: {fileID: 21300000, guid: 124eeb3bea9daa94fb9f9579100652e0, type: 3}
+  - Id: ui.button_flat
+    Sprite: {fileID: 21300000, guid: 5125f6944fa0a86489f140eac28f7b96, type: 3}
+  - Id: ui.panel
+    Sprite: {fileID: 21300000, guid: 93cec8c003cc47e4696eaeac1cf1c519, type: 3}
+  - Id: ui.frame
+    Sprite: {fileID: 21300000, guid: cd7b80cb7b3d39d49b7654183c10e20f, type: 3}
+  - Id: ui.bar_back
+    Sprite: {fileID: 21300000, guid: 2d0cbbbe478bc6d49b2facbcf484e191, type: 3}
+  - Id: ui.bar_fill
+    Sprite: {fileID: 21300000, guid: 6cbf167488dc94f42bfb034b85c1063c, type: 3}
+  - Id: ui.divider
+    Sprite: {fileID: 21300000, guid: 7504e5b88ec92fe4280df6db64521452, type: 3}
+  - Id: ui.icon_check
+    Sprite: {fileID: 21300000, guid: b0563deefda0665418cd1fd1cd6b2ed3, type: 3}
+  - Id: ui.icon_cross
+    Sprite: {fileID: 21300000, guid: 5b98d3cc30fe6174b93a5917d0956a51, type: 3}

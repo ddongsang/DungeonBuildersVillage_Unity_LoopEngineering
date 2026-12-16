@@ -46,6 +46,7 @@ namespace DBV.Unity
             rect.sizeDelta = new Vector2(Width, Height);
             Image bg = _root.AddComponent<Image>();
             bg.color = UiTheme.PanelBackground;
+            UiKit.SkinPanel(bg);
 
             _title = UiKit.Label("Title", _root.transform, font, UiTheme.FontBody, TextAnchor.MiddleLeft);
             _title.text = UiText.Get("mydungeons.title");

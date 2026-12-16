@@ -37,6 +37,7 @@ namespace DBV.Unity
             _panel.sizeDelta = new Vector2(row.x + 16f, height);
             Image background = _panel.gameObject.AddComponent<Image>();
             background.color = UiTheme.Dim;
+            UiKit.SkinPanel(background);
             background.raycastTarget = false;
 
             float y = -UiTheme.VillageRowGap;

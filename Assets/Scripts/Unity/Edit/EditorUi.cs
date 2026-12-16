@@ -50,6 +50,7 @@ namespace DBV.Unity
             _panel.anchoredPosition = new Vector2(8f, -8f);
             Image bg = panelGo.AddComponent<Image>();
             bg.color = UiTheme.Dim;
+            UiKit.SkinPanel(bg);
             GridLayoutGroup grid = panelGo.AddComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(CellW, CellH);
             grid.spacing = new Vector2(Gap, Gap);

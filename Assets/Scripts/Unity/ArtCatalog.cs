@@ -137,6 +137,36 @@ namespace DBV.Unity
             return false;
         }
 
+        /// <summary>UI 스프라이트(combat-and-look.md §4.6). ID는 ArtManifest의 ui.*.</summary>
+        [Serializable]
+        public sealed class SpriteEntry
+        {
+            public string Id;
+            public Sprite Sprite;
+        }
+
+        [SerializeField] private List<SpriteEntry> _sprites = new List<SpriteEntry>();
+
+        public bool TryGetSprite(string id, out Sprite sprite)
+        {
+            foreach (SpriteEntry e in _sprites)
+            {
+                if (e != null && e.Id == id && e.Sprite != null)
+                {
+                    sprite = e.Sprite;
+                    return true;
+                }
+            }
+
+            sprite = null;
+            return false;
+        }
+
+        public void SetSprites(IEnumerable<SpriteEntry> sprites)
+        {
+            _sprites = new List<SpriteEntry>(sprites);
+        }
+
         /// <summary>클립 목록을 통째로 바꾼다(Editor 빌더와 시험이 쓴다).</summary>
         public void SetClips(IEnumerable<ClipEntry> clips)
         {

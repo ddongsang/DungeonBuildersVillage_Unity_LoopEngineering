@@ -54,7 +54,7 @@ namespace DBV.Unity.EditTests
             Assert.AreEqual(new Color(0.25f, 0.3f, 0.42f, 1f), UiTheme.Button);
             Assert.AreEqual(new Color(0.08f, 0.09f, 0.13f, 0.96f), UiTheme.PanelBackground);
             Assert.AreEqual(new Color(0f, 0f, 0f, 0.55f), UiTheme.Dim);
-            Assert.AreEqual(12, UiTheme.FontSmall);
+            Assert.AreEqual(14, UiTheme.FontSmall); // combat-and-look.md §4.6 UI 스킨에서 키움
             Assert.AreEqual(new Vector2(200f, 44f), UiTheme.ButtonMain);
         }
     }
