@@ -168,7 +168,7 @@ namespace DBV.Core.Tests.Dungeon
         }
 
         [TestCase("read_UnknownField_top.json", "cost")]
-        [TestCase("read_UnknownField_room.json", "rooms[0].theme")]
+        [TestCase("read_UnknownField_room.json", "rooms[0].mood")]
         [TestCase("read_UnknownField_entity.json", "rooms[0].entities[0].hp")]
         [TestCase("read_UnknownField_params.json", "rooms[0].entities[0].params.color")]
         [TestCase("read_MissingField_name.json", "name")]

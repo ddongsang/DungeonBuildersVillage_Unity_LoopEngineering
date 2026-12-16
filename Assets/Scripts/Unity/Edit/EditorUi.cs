@@ -214,6 +214,7 @@ namespace DBV.Unity
             AddAction("editor.btn.move_room", _host.ToggleMoveRoomMode);
             AddAction("editor.btn.load_preset", _host.TogglePresetPopup);
             AddAction("editor.btn.save_preset", _host.SaveRoomAsPreset);
+            AddAction("editor.btn.theme", _host.CycleRoomTheme);
             AddAction("editor.btn.delete_room", _host.RemoveCurrentRoom);
             AddAction("editor.btn.undo", _host.Undo);
             AddAction("editor.btn.redo", _host.Redo);

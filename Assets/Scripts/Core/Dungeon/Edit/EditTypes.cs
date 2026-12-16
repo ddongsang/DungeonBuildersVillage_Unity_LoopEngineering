@@ -39,7 +39,10 @@ namespace DBV.Core.Dungeon.Edit
         RoomHasLinks,
 
         /// <summary>덮어쓸 방의 스위치가 다른 방 엔티티를 가리키거나, 다른 방의 스위치가 이 방 엔티티를 가리킨다.</summary>
-        RoomHasExternalTargets
+        RoomHasExternalTargets,
+
+        /// <summary>방 컨셉 값이 stone/forest/water가 아니다(combat-and-look.md §4.4).</summary>
+        InvalidTheme
     }
 
     /// <summary>편집 명령 결과. 실패하면 상태는 바뀌지 않는다. NewId는 AddRoom/PlaceEntity가 만든 id, AutoLinkedId는 PlaceEntity가 자동으로 짝지은 상대 id(없으면 null).</summary>
@@ -155,7 +158,8 @@ namespace DBV.Core.Dungeon.Edit
             {
                 Id = r.Id,
                 Size = r.Size,
-                Layout = r.Layout == null ? null : new LayoutData(r.Layout.X, r.Layout.Y)
+                Layout = r.Layout == null ? null : new LayoutData(r.Layout.X, r.Layout.Y),
+                Theme = r.Theme
             };
             if (r.Tiles != null)
             {

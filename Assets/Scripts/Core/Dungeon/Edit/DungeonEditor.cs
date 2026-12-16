@@ -367,6 +367,41 @@ namespace DBV.Core.Dungeon.Edit
             return Done();
         }
 
+        /// <summary>
+        /// 방 컨셉을 바꾼다(combat-and-look.md §4.4, 실행 취소 대상). 석조는 null로 저장한다(파일에 쓰지 않는 기본값).
+        /// 같은 컨셉이면 상태 변화 없는 성공. 모르는 값은 InvalidTheme.
+        /// </summary>
+        public EditResult SetRoomTheme(string roomId, string theme)
+        {
+            RoomData room = FindRoom(roomId);
+            if (room == null)
+            {
+                return EditResult.Fail(EditError.UnknownRoom);
+            }
+
+            if (!RoomTheme.IsKnown(theme))
+            {
+                return EditResult.Fail(EditError.InvalidTheme);
+            }
+
+            string stored = RoomTheme.ForFile(theme);
+            if (RoomTheme.Resolve(room.Theme) == theme)
+            {
+                return EditResult.Success();
+            }
+
+            Commit();
+            room.Theme = stored;
+            return Done();
+        }
+
+        /// <summary>방 컨셉(null이면 석조로 푼 값). 방이 없으면 null.</summary>
+        public string RoomThemeOf(string roomId)
+        {
+            RoomData room = FindRoom(roomId);
+            return room == null ? null : RoomTheme.Resolve(room.Theme);
+        }
+
         /// <summary>두 방의 슬롯을 맞바꾼다. 같은 방이면 상태 변화 없는 성공. 실행 취소는 한 단계.</summary>
         public EditResult SwapRoomLayouts(string roomIdA, string roomIdB)
         {
@@ -550,6 +585,7 @@ namespace DBV.Core.Dungeon.Edit
             List<EntityData> entities = BuildPresetEntities(preset);
             room.Size = preset.Room.Size;
             room.Tiles = new List<string>(preset.Room.Tiles);
+            room.Theme = preset.Room.Theme;
             room.Entities = entities;
             return Done(room.Id);
         }
@@ -645,6 +681,7 @@ namespace DBV.Core.Dungeon.Edit
                 Id = id,
                 Size = preset.Room.Size,
                 Layout = new LayoutData(slotX, slotY),
+                Theme = preset.Room.Theme,
                 Tiles = new List<string>(preset.Room.Tiles),
                 Entities = BuildPresetEntities(preset)
             });

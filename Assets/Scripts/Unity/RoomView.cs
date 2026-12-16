@@ -51,6 +51,7 @@ namespace DBV.Unity
 
         private readonly Transform _root;
         private readonly Transform _decor; // 라벨, 포털 링/기둥. ObjectCount에 세지 않는다.
+        private readonly Transform _scenery; // 방 컨셉 장식(combat-and-look.md §4.4). ObjectCount와 DecorCount에 세지 않는다.
         private readonly Dictionary<string, GameObject> _entities = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, EntityType> _types = new Dictionary<string, EntityType>();
         private readonly Dictionary<string, GameObject> _entityLabels = new Dictionary<string, GameObject>();
@@ -67,7 +68,15 @@ namespace DBV.Unity
             _root.SetParent(parent, false);
             _decor = new GameObject("Decor").transform;
             _decor.SetParent(_root, false);
+            _scenery = new GameObject("Scenery").transform;
+            _scenery.SetParent(_root, false);
         }
+
+        /// <summary>방 컨셉 장식 수(시험용).</summary>
+        public int SceneryCount { get { return _scenery.childCount; } }
+
+        /// <summary>지금 그린 방의 컨셉(null은 석조로 푼 값).</summary>
+        public string Theme { get; private set; }
 
         /// <summary>꾸밈 오브젝트(라벨, 포털 링/기둥) 수(테스트용). 사라진 문의 라벨처럼 비활성인 것은 세지 않는다.</summary>
         public int DecorCount
@@ -98,7 +107,7 @@ namespace DBV.Unity
                 for (int i = 0; i < _root.childCount; i++)
                 {
                     Transform child = _root.GetChild(i);
-                    if (child != _decor && child.gameObject.activeSelf)
+                    if (child != _decor && child != _scenery && child.gameObject.activeSelf)
                     {
                         count++;
                     }
@@ -157,6 +166,7 @@ namespace DBV.Unity
         {
             Clear();
             RoomId = room.Id;
+            Theme = RoomTheme.Resolve(room.Theme);
             _roomW = room.Size.W;
             _roomH = room.Size.H;
             for (int y = 0; y < room.Size.H; y++)
@@ -164,7 +174,7 @@ namespace DBV.Unity
                 for (int x = 0; x < room.Size.W; x++)
                 {
                     char c = room.Tiles[y][x];
-                    string id = ArtManifest.IdForTile(c);
+                    string id = ArtManifest.IdForTile(c, room.Theme, x, y);
                     if (id == null)
                     {
                         continue;
@@ -240,6 +250,17 @@ namespace DBV.Unity
             }
 
             BuildPortals(d, room, labels);
+            BuildScenery(d, room);
+        }
+
+        /// <summary>컨셉 장식(방 바깥의 키 큰 것, 바닥의 낮은 것). 자리는 RoomDecor가 좌표에서 결정적으로 정한다.</summary>
+        private void BuildScenery(DungeonData d, RoomData room)
+        {
+            foreach (RoomDecor.Spot spot in RoomDecor.Plan(d, room))
+            {
+                GameObject go = ArtManifest.Create(spot.Id, "scenery", _scenery, spot.Position);
+                ArtManifest.AddYaw(go, spot.Yaw);
+            }
         }
 
         /// <summary>
@@ -403,7 +424,7 @@ namespace DBV.Unity
             for (int i = _root.childCount - 1; i >= 0; i--)
             {
                 Transform child = _root.GetChild(i);
-                if (child == _decor)
+                if (child == _decor || child == _scenery)
                 {
                     continue;
                 }
@@ -415,6 +436,13 @@ namespace DBV.Unity
             for (int i = _decor.childCount - 1; i >= 0; i--)
             {
                 Transform child = _decor.GetChild(i);
+                child.SetParent(null);
+                ViewObjects.Dispose(child.gameObject);
+            }
+
+            for (int i = _scenery.childCount - 1; i >= 0; i--)
+            {
+                Transform child = _scenery.GetChild(i);
                 child.SetParent(null);
                 ViewObjects.Dispose(child.gameObject);
             }

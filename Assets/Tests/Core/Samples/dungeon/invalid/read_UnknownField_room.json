@@ -6,7 +6,7 @@
   "rooms": [
     {
       "id": "r1",
-      "theme": "fire",
+      "mood": "fire",
       "size": { "w": 3, "h": 3 },
       "tiles": [
         "###",

@@ -351,9 +351,15 @@ namespace DBV.Core.Dungeon
                 r.Layout = ReadLayout(layout, Join(path, "layout"), errors);
             }
 
+            JToken theme = Get(o, "theme", path, errors, false);
+            if (theme != null)
+            {
+                r.Theme = Str(theme, Join(path, "theme"), errors);
+            }
+
             r.Tiles = List(Get(o, "tiles", path, errors), Join(path, "tiles"), errors, ReadString);
             r.Entities = List(Get(o, "entities", path, errors), Join(path, "entities"), errors, ReadEntity);
-            Unknown(o, path, errors, "id", "size", "layout", "tiles", "entities");
+            Unknown(o, path, errors, "id", "size", "layout", "theme", "tiles", "entities");
             return r;
         }
 

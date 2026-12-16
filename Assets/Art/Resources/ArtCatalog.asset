@@ -14,9 +14,147 @@ MonoBehaviour:
   m_EditorClassIdentifier: DBV.Unity::DBV.Unity.ArtCatalog
   _entries:
   - Id: tile.wall
-    Prefab: {fileID: 919132149155446097, guid: debed659be289c44abdb67b57fa4766e, type: 3}
-    Scale: {x: 0.5, y: 6.667, z: 0.5}
-    Offset: {x: 0, y: 0.667, z: 0}
+    Prefab: {fileID: 919132149155446097, guid: 57b4fcd7a70fc984c94f00e10391e921, type: 3}
+    Scale: {x: 0.495, y: 0.495, z: 0.495}
+    Offset: {x: 0, y: 0.5, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: tile.floor.stone_b
+    Prefab: {fileID: 919132149155446097, guid: a38b0e0eee8c6ff4fa1ae5783816975e, type: 3}
+    Scale: {x: 0.5, y: 0.5, z: 0.5}
+    Offset: {x: 0, y: -0.025, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: tile.floor.stone_c
+    Prefab: {fileID: 919132149155446097, guid: f4e02bc60bddbb24a91a715a00737c14, type: 3}
+    Scale: {x: 0.5, y: 0.5, z: 0.5}
+    Offset: {x: 0, y: -0.025, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: tile.floor.forest
+    Prefab: {fileID: 919132149155446097, guid: 61876b3fa738d6141b65757c917c781d, type: 3}
+    Scale: {x: 0.5, y: 0.5, z: 0.5}
+    Offset: {x: 0, y: -0.5, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: tile.wall.forest
+    Prefab: {fileID: 919132149155446097, guid: b4b7a5e3d810bf4418d5ea92afaab00a, type: 3}
+    Scale: {x: 0.49, y: 0.49, z: 0.49}
+    Offset: {x: 0, y: 0.5, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: tile.pit.forest
+    Prefab: {fileID: 919132149155446097, guid: bd54db5b264d97649bb6af3989f3ae82, type: 3}
+    Scale: {x: 0.48, y: 0.48, z: 0.48}
+    Offset: {x: 0, y: -0.9, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: tile.floor.water
+    Prefab: {fileID: 919132149155446097, guid: 0ea274f0ec226cd49ad89af8acbe8c41, type: 3}
+    Scale: {x: 0.48, y: 0.48, z: 0.48}
+    Offset: {x: 0, y: -0.5, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: tile.wall.water
+    Prefab: {fileID: 919132149155446097, guid: a1d4e01a1eeb9db4ba93c02481e75941, type: 3}
+    Scale: {x: 0.488, y: 0.488, z: 0.488}
+    Offset: {x: 0, y: 0.5, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: tile.pit.water
+    Prefab: {fileID: 919132149155446097, guid: 7840363287f8d044ba1a6c7d38adc328, type: 3}
+    Scale: {x: 0.5, y: 0.5, z: 0.5}
+    Offset: {x: 0, y: -0.8, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.stone.barrel
+    Prefab: {fileID: 919132149155446097, guid: fa29ab5375f33a54fa58d1510b0f8e76, type: 3}
+    Scale: {x: 0.4, y: 0.4, z: 0.4}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.stone.banner
+    Prefab: {fileID: 919132149155446097, guid: 9a9aa83384422c64c9ab798b1450ca3b, type: 3}
+    Scale: {x: 0.3, y: 0.3, z: 0.3}
+    Offset: {x: 0, y: -0.16, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.stone.torch
+    Prefab: {fileID: 919132149155446097, guid: eeb7b9d39739a6447aaca69e69ce1976, type: 3}
+    Scale: {x: 0.6, y: 0.6, z: 0.6}
+    Offset: {x: 0, y: 0.23, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.stone.rubble
+    Prefab: {fileID: 919132149155446097, guid: 5f495a59928a534469eb560d0ac4b808, type: 3}
+    Scale: {x: 0.2, y: 0.2, z: 0.2}
+    Offset: {x: 0.4, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.stone.candle
+    Prefab: {fileID: 919132149155446097, guid: 67fdad91fa61df04cb9b648492d8b7b4, type: 3}
+    Scale: {x: 0.35, y: 0.35, z: 0.35}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.forest.tree
+    Prefab: {fileID: 919132149155446097, guid: e0b105dc02c22f4459e40e028f4c8b48, type: 3}
+    Scale: {x: 0.5, y: 0.5, z: 0.5}
+    Offset: {x: 0, y: 0.13, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.forest.rock
+    Prefab: {fileID: 919132149155446097, guid: 08d96e05b41d59b4baf5ae3db2b484df, type: 3}
+    Scale: {x: 0.8, y: 0.8, z: 0.8}
+    Offset: {x: 0, y: 0.37, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.forest.bush
+    Prefab: {fileID: 919132149155446097, guid: b46d357c41e32be4d916c54ef2e8ec69, type: 3}
+    Scale: {x: 1.2, y: 1.2, z: 1.2}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.forest.grass
+    Prefab: {fileID: 919132149155446097, guid: 0a074502ef5daf5479de55b8d2047488, type: 3}
+    Scale: {x: 0.6, y: 0.6, z: 0.6}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.forest.pebble
+    Prefab: {fileID: 919132149155446097, guid: 4043732af0328024085f61861fa0b03f, type: 3}
+    Scale: {x: 0.4, y: 0.4, z: 0.4}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.water.rock
+    Prefab: {fileID: 919132149155446097, guid: 4eb1eb29789db3947a0c01959819bae8, type: 3}
+    Scale: {x: 3, y: 3, z: 3}
+    Offset: {x: 0, y: 0, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.water.plant
+    Prefab: {fileID: 919132149155446097, guid: b2e4cc5b94f19d243861470a7213dea2, type: 3}
+    Scale: {x: 3, y: 3, z: 3}
+    Offset: {x: 0, y: 0.06, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.water.lily
+    Prefab: {fileID: 919132149155446097, guid: e8962b57e05fb004ead40a357bea4930, type: 3}
+    Scale: {x: 3, y: 3, z: 3}
+    Offset: {x: 0, y: 0.01, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: decor.water.plant_small
+    Prefab: {fileID: 919132149155446097, guid: a05d3e157847b564d8edf0c933c2d368, type: 3}
+    Scale: {x: 2, y: 2, z: 2}
+    Offset: {x: 0, y: 0.04, z: 0}
+    YawDegrees: 0
+    PivotAtBase: 1
+  - Id: marker.boss_token
+    Prefab: {fileID: 919132149155446097, guid: c291e44e8250667418f9dde21cc01944, type: 3}
+    Scale: {x: 0.35, y: 0.35, z: 0.35}
+    Offset: {x: 0, y: 0, z: 0}
     YawDegrees: 0
     PivotAtBase: 1
   - Id: tile.floor

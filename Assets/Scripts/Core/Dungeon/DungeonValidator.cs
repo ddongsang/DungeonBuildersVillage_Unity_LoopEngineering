@@ -269,6 +269,11 @@ namespace DBV.Core.Dungeon
                 return;
             }
 
+            if (room.Theme != null && !RoomTheme.IsKnown(room.Theme))
+            {
+                Add(errors, ValidationCode.InvalidTheme, path + ".theme", "theme must be stone, forest or water");
+            }
+
             if (CheckId(errors, room.Id, path + ".id"))
             {
                 if (roomSizes.ContainsKey(room.Id))

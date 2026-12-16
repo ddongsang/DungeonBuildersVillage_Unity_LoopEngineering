@@ -137,6 +137,29 @@ namespace DBV.Unity
                 { "entity.block_reset", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.55f, 0.1f), new Vector3(0.55f, 0.6f, 0.55f), 0.6f) },
                 { "entity.enemy_basic", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.85f, 0.25f, 0.25f), new Vector3(0.5f, 0.4f, 0.5f), 0.4f) },
                 { "entity.boss", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.6f, 0.1f, 0.5f), new Vector3(0.9f, 0.7f, 0.9f), 0.7f) },
+                // 방 컨셉(combat-and-look.md §4.4) [임시]: 아트가 없을 때의 색 상자.
+                { TileFloorStoneB, new PlaceholderSpec(cube, new Color(0.58f, 0.55f, 0.48f), new Vector3(1f, 0.1f, 1f), -0.05f) },
+                { TileFloorStoneC, new PlaceholderSpec(cube, new Color(0.56f, 0.6f, 0.48f), new Vector3(1f, 0.1f, 1f), -0.05f) },
+                { TileFloorForest, new PlaceholderSpec(cube, new Color(0.35f, 0.6f, 0.3f), new Vector3(1f, 0.1f, 1f), -0.05f) },
+                { TileWallForest, new PlaceholderSpec(cube, new Color(0.45f, 0.33f, 0.2f), new Vector3(1f, 1f, 1f), 0.5f) },
+                { TilePitForest, new PlaceholderSpec(cube, new Color(0.15f, 0.1f, 0.06f), new Vector3(1f, 0.1f, 1f), -0.35f) },
+                { TileFloorWater, new PlaceholderSpec(cube, new Color(0.76f, 0.7f, 0.5f), new Vector3(1f, 0.1f, 1f), -0.05f) },
+                { TileWallWater, new PlaceholderSpec(cube, new Color(0.25f, 0.3f, 0.38f), new Vector3(1f, 1f, 1f), 0.5f) },
+                { TilePitWater, new PlaceholderSpec(cube, new Color(0.15f, 0.35f, 0.7f), new Vector3(1f, 0.1f, 1f), -0.25f) },
+                { "decor.stone.barrel", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.5f, 0.32f, 0.18f), new Vector3(0.5f, 0.35f, 0.5f), 0.35f) },
+                { "decor.stone.banner", new PlaceholderSpec(cube, new Color(0.7f, 0.15f, 0.15f), new Vector3(0.5f, 1f, 0.08f), 0.5f) },
+                { "decor.stone.torch", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.6f, 0.2f), new Vector3(0.12f, 0.4f, 0.12f), 0.4f) },
+                { "decor.stone.rubble", new PlaceholderSpec(cube, new Color(0.45f, 0.43f, 0.42f), new Vector3(0.7f, 0.3f, 0.6f), 0.15f) },
+                { "decor.stone.candle", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.95f, 0.9f, 0.7f), new Vector3(0.08f, 0.1f, 0.08f), 0.1f) },
+                { "decor.forest.tree", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.3f, 0.5f, 0.25f), new Vector3(0.6f, 0.7f, 0.6f), 0.7f) },
+                { "decor.forest.rock", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.5f, 0.5f, 0.48f), new Vector3(0.6f, 0.4f, 0.6f), 0.2f) },
+                { "decor.forest.bush", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.25f, 0.55f, 0.22f), new Vector3(0.6f, 0.5f, 0.6f), 0.25f) },
+                { "decor.forest.grass", new PlaceholderSpec(cube, new Color(0.4f, 0.7f, 0.3f), new Vector3(0.2f, 0.15f, 0.2f), 0.075f) },
+                { "decor.forest.pebble", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.55f, 0.55f, 0.52f), new Vector3(0.18f, 0.1f, 0.18f), 0.05f) },
+                { "decor.water.rock", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.4f, 0.45f, 0.5f), new Vector3(0.7f, 0.3f, 0.7f), 0.15f) },
+                { "decor.water.plant", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.2f, 0.55f, 0.45f), new Vector3(0.25f, 0.4f, 0.25f), 0.4f) },
+                { "decor.water.lily", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.3f, 0.65f, 0.35f), new Vector3(0.4f, 0.01f, 0.4f), 0.02f) },
+                { "decor.water.plant_small", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.25f, 0.6f, 0.45f), new Vector3(0.12f, 0.12f, 0.12f), 0.12f) },
                 // 마을(docs/specs/_archive/village-3d.md §4.3) [임시]. 지면은 원기둥(두께 1, 층으로 쌓는다)이고 윗면이 y = 0이다.
                 { VillageGround, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(0.42f, 0.66f, 0.32f), new Vector3(1.96f, 0.5f, 1.96f), -0.5f) },
                 { VillageLumberYard, new PlaceholderSpec(cube, new Color(0.55f, 0.35f, 0.18f), new Vector3(1.2f, 1f, 1.2f), 0.5f) },
@@ -212,6 +235,92 @@ namespace DBV.Unity
         private static void Tree(Dictionary<string, PlaceholderSpec> d, string id, Color color, float width, float height)
         {
             d.Add(id, new PlaceholderSpec(PrimitiveType.Capsule, color, new Vector3(width, height * 0.5f, width), height * 0.5f));
+        }
+
+        // ---- 방 컨셉 (docs/specs/combat-and-look.md §4.4) ----
+
+        public const string TileFloorStoneB = "tile.floor.stone_b";
+        public const string TileFloorStoneC = "tile.floor.stone_c";
+        public const string TileFloorForest = "tile.floor.forest";
+        public const string TileWallForest = "tile.wall.forest";
+        public const string TilePitForest = "tile.pit.forest";
+        public const string TileFloorWater = "tile.floor.water";
+        public const string TileWallWater = "tile.wall.water";
+        public const string TilePitWater = "tile.pit.water";
+
+        /// <summary>컨셉 하나의 바닥/벽/구덩이/장식 ID와 빛. 장식은 키 큰 것(방 바깥)과 낮은 것(바닥)으로 나눈다.</summary>
+        public sealed class ThemeLook
+        {
+            public string Theme;
+            public string Floor;
+            /// <summary>바닥 변형(좌표에서 결정적으로 고른다). 없으면 빈 배열.</summary>
+            public string[] FloorVariants;
+            public string Wall;
+            public string Pit;
+            public string[] TallDecor;
+            public string[] LowDecor;
+            public Color Ambient;
+            public Color Background;
+            public Color LightColor;
+            public float LightIntensity;
+        }
+
+        private static readonly ThemeLook StoneLook = new ThemeLook
+        {
+            Theme = RoomTheme.Stone, Floor = TileFloor, FloorVariants = new[] { TileFloorStoneB, TileFloorStoneC }, Wall = TileWall, Pit = TilePit,
+            TallDecor = new[] { "decor.stone.barrel", "decor.stone.banner", "decor.stone.torch", "decor.stone.rubble" },
+            LowDecor = new[] { "decor.stone.candle" },
+            Ambient = new Color(0.42f, 0.4f, 0.4f), Background = new Color(0.08f, 0.08f, 0.1f),
+            LightColor = new Color(1f, 0.93f, 0.8f), LightIntensity = 1.1f
+        };
+
+        private static readonly ThemeLook ForestLook = new ThemeLook
+        {
+            Theme = RoomTheme.Forest, Floor = TileFloorForest, FloorVariants = new string[0], Wall = TileWallForest, Pit = TilePitForest,
+            TallDecor = new[] { "decor.forest.tree", "decor.forest.rock", "decor.forest.bush" },
+            LowDecor = new[] { "decor.forest.grass", "decor.forest.pebble" },
+            Ambient = new Color(0.42f, 0.52f, 0.38f), Background = new Color(0.1f, 0.17f, 0.1f),
+            LightColor = new Color(1f, 0.97f, 0.82f), LightIntensity = 1.2f
+        };
+
+        private static readonly ThemeLook WaterLook = new ThemeLook
+        {
+            Theme = RoomTheme.Water, Floor = TileFloorWater, FloorVariants = new string[0], Wall = TileWallWater, Pit = TilePitWater,
+            TallDecor = new[] { "decor.water.rock", "decor.water.plant" },
+            LowDecor = new[] { "decor.water.lily", "decor.water.plant_small" },
+            Ambient = new Color(0.28f, 0.42f, 0.62f), Background = new Color(0.04f, 0.1f, 0.2f),
+            LightColor = new Color(0.6f, 0.8f, 1f), LightIntensity = 0.95f
+        };
+
+        /// <summary>방 컨셉의 모양(null과 모르는 값은 석조).</summary>
+        public static ThemeLook LookFor(string theme)
+        {
+            switch (RoomTheme.Resolve(theme))
+            {
+                case RoomTheme.Forest: return ForestLook;
+                case RoomTheme.Water: return WaterLook;
+                default: return StoneLook;
+            }
+        }
+
+        /// <summary>컨셉과 칸 좌표를 본 타일 ID(바닥 변형은 좌표에서 결정적으로). 모르는 문자는 null.</summary>
+        public static string IdForTile(char tile, string theme, int x, int y)
+        {
+            ThemeLook look = LookFor(theme);
+            switch (tile)
+            {
+                case TileLegend.Floor:
+                    int h = RoomDecor.Hash(x, y, 7);
+                    if (look.FloorVariants.Length > 0 && h % 9 == 0)
+                    {
+                        return look.FloorVariants[(h / 9) % look.FloorVariants.Length];
+                    }
+
+                    return look.Floor;
+                case TileLegend.Wall: return look.Wall;
+                case TileLegend.Pit: return look.Pit;
+                default: return null;
+            }
         }
 
         public static IReadOnlyCollection<string> AllIds

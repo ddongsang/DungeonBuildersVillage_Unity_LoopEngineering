@@ -372,7 +372,7 @@ namespace DBV.Unity
                 for (int x = 0; x < room.Size.W; x++)
                 {
                     char c = room.Tiles[y][x];
-                    string id = ArtManifest.IdForTile(c);
+                    string id = ArtManifest.IdForTile(c, room.Theme, x, y);
                     if (id == null)
                     {
                         continue;
@@ -467,6 +467,7 @@ namespace DBV.Unity
         {
             var sb = new StringBuilder();
             sb.Append(place.SlotX).Append(',').Append(place.SlotY).Append('|').Append(room.Size.W).Append('x').Append(room.Size.H);
+            sb.Append('|').Append(RoomTheme.Resolve(room.Theme)); // 컨셉이 바뀌면 방 뷰를 다시 만든다
             foreach (string row in room.Tiles)
             {
                 sb.Append('|').Append(row);

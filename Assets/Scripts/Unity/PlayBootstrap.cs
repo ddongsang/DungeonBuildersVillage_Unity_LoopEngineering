@@ -36,6 +36,7 @@ namespace DBV.Unity
         private RoomView _roomView;
         private CombatView _combatView;
         private Renderer[] _playerRenderers;
+        private Light _light;
         private readonly HashSet<string> _enemyIds = new HashSet<string>();
         private GameObject _player;
         private string _hud = string.Empty;
@@ -524,6 +525,7 @@ namespace DBV.Unity
                     bool here = Session.RoomId == room.Id;
                     _roomView.SetPlayerCell(here ? Motion.CenterCellX : -100, here ? Motion.CenterCellY : -100, true);
                     QuarterViewCamera.Apply(_camera, room.Size.W, room.Size.H);
+                    ApplyThemeLight(room.Theme);
                     return;
                 }
             }
@@ -545,14 +547,40 @@ namespace DBV.Unity
                 _camera.backgroundColor = UiTheme.CameraBackground;
             }
 
-            if (Object.FindFirstObjectByType<Light>() == null)
+            _light = Object.FindFirstObjectByType<Light>();
+            if (_light == null)
             {
                 var lightGo = new GameObject("DBV Light");
                 lightGo.transform.SetParent(transform, false);
                 lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-                lightGo.AddComponent<Light>().type = LightType.Directional;
+                _light = lightGo.AddComponent<Light>();
+                _light.type = LightType.Directional;
             }
         }
+
+        /// <summary>방 컨셉의 주변광, 배경색, 방향광 색(combat-and-look.md §4.4). 방을 새로 그릴 때 한 번.</summary>
+        private void ApplyThemeLight(string theme)
+        {
+            ArtManifest.ThemeLook look = ArtManifest.LookFor(theme);
+            if (_camera != null)
+            {
+                _camera.clearFlags = CameraClearFlags.SolidColor;
+                _camera.backgroundColor = look.Background;
+            }
+
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = look.Ambient;
+            if (_light != null)
+            {
+                _light.color = look.LightColor;
+                _light.intensity = look.LightIntensity;
+            }
+
+            AppliedTheme = RoomTheme.Resolve(theme);
+        }
+
+        /// <summary>마지막으로 빛을 맞춘 방 컨셉(시험용).</summary>
+        public string AppliedTheme { get; private set; }
 
         private void RefreshHud()
         {

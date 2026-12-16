@@ -37,6 +37,7 @@ namespace DBV.EditorTools
         private const string Dun = "Assets/Art/KayKit/Dungeon/";
         private const string Chr = "Assets/Art/KayKit/Characters/";
         private const string Vil = "Assets/Art/KayKit/Village/";
+        private const string Blk = "Assets/Art/KayKit/Blocks/";
 
         private static Row R(string id, string path, float scale, float ox, float oy, float oz, bool pivotAtBase)
         {
@@ -54,7 +55,33 @@ namespace DBV.EditorTools
         private static readonly Row[] Table =
         {
             // 벽: 바닥 타일을 세로로 늘려 1칸 블록으로 쓴다(원본 y -0.1~0.05 → 0~1). 높이는 ArtManifest가 규칙대로 다시 맞춘다.
-            RS("tile.wall", Dun + "floor_tile_small.fbx", 0.5f, 6.667f, 0.5f, 0f, 0.667f, 0f, true),
+            // 석조 벽(combat-and-look.md §4.5): 늘린 바닥 타일 대신 돌 블록(BlockBits stone, 2.02 정육면체, 원점이 가운데)을 1칸에 맞춘다.
+            // 원점이 가운데라 오프셋 0.5를 높이 배율과 함께 곱해 바닥이 0에 오게 한다(ArtPrefabInstance.ApplyFactor).
+            R("tile.wall", Blk + "stone.fbx", 0.495f, 0f, 0.5f, 0f, true),
+            // 방 컨셉(combat-and-look.md §4.4). 치수는 Logs/cli/model-bounds-combat.txt(메뉴 DBV/Art/Measure Combat Art).
+            R("tile.floor.stone_b", Dun + "floor_tile_small_broken_A.fbx", 0.5f, 0f, -0.025f, 0f, true),
+            R("tile.floor.stone_c", Dun + "floor_tile_small_weeds_A.fbx", 0.5f, 0f, -0.025f, 0f, true),
+            R("tile.floor.forest", Blk + "grass.fbx", 0.5f, 0f, -0.5f, 0f, true),
+            R("tile.wall.forest", Blk + "dirt_with_grass.fbx", 0.49f, 0f, 0.5f, 0f, true),
+            R("tile.pit.forest", Blk + "dirt.fbx", 0.48f, 0f, -0.9f, 0f, true),
+            R("tile.floor.water", Blk + "sand_A.fbx", 0.48f, 0f, -0.5f, 0f, true),
+            R("tile.wall.water", Blk + "stone_dark.fbx", 0.488f, 0f, 0.5f, 0f, true),
+            R("tile.pit.water", Blk + "water.fbx", 0.5f, 0f, -0.8f, 0f, true),
+            R("decor.stone.barrel", Dun + "barrel_small_stack.fbx", 0.4f, 0f, 0f, 0f, true),
+            R("decor.stone.banner", Dun + "banner_red.fbx", 0.3f, 0f, -0.16f, 0f, true),
+            R("decor.stone.torch", Dun + "torch_mounted.fbx", 0.6f, 0f, 0.23f, 0f, true),
+            R("decor.stone.rubble", Dun + "rubble_half.fbx", 0.2f, 0.4f, 0f, 0f, true),
+            R("decor.stone.candle", Dun + "candle_triple.fbx", 0.35f, 0f, 0f, 0f, true),
+            R("decor.forest.tree", Vil + "Forest/Tree_Bare_1_A_Color1.fbx", 0.5f, 0f, 0.13f, 0f, true),
+            R("decor.forest.rock", Vil + "Forest/Rock_3_A_Color1.fbx", 0.8f, 0f, 0.37f, 0f, true),
+            R("decor.forest.bush", Vil + "Forest/Bush_2_A_Color1.fbx", 1.2f, 0f, 0f, 0f, true),
+            R("decor.forest.grass", Vil + "Forest/Grass_1_A_Color1.fbx", 0.6f, 0f, 0f, 0f, true),
+            R("decor.forest.pebble", Vil + "Forest/Rock_1_A_Color1.fbx", 0.4f, 0f, 0f, 0f, true),
+            R("decor.water.rock", Vil + "rock_single_A.fbx", 3f, 0f, 0f, 0f, true),
+            R("decor.water.plant", Vil + "waterplant_B.fbx", 3f, 0f, 0.06f, 0f, true),
+            R("decor.water.lily", Vil + "waterlily_B.fbx", 3f, 0f, 0.01f, 0f, true),
+            R("decor.water.plant_small", Vil + "waterplant_A.fbx", 2f, 0f, 0.04f, 0f, true),
+            R("marker.boss_token", Dun + "chest_gold.fbx", 0.35f, 0f, 0f, 0f, true),
             // 바닥: 2칸 폭 타일을 0.5배, 윗면이 y 0이 되도록 내린다.
             R("tile.floor", Dun + "floor_tile_small.fbx", 0.5f, 0f, -0.025f, 0f, true),
             // 구덩이: 열린 격자판(4x2)을 가로 0.25, 세로 0.5배로 1칸에 맞추고 윗면을 -0.3에 둔다.
