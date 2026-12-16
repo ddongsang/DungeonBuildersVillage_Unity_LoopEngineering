@@ -4,18 +4,17 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-전투와 화면(`docs/specs/combat-and-look.md`, GDD M6.5) 루프 시작 전. `LOOPS.md`의 "전투와 화면" `/goal`을 Opus로 실행한다.
+전투와 화면(`docs/specs/combat-and-look.md`, GDD M6.5) A·B·C 완료, D(모델·동작·빛)부터 남음. 같은 `/goal`을 다시 실행하면 D → E → F를 이어서 한다(완료 조건 5의 PlayMode, 6은 이미 통과하는 시험이 있고 7·8은 미판정).
 
 ## Recently done
+- 2026-12-17: 전투와 화면 A·B·C(루프, Opus, 마감 정지). A 자유 이동 `e1f0cc5`(정수 좌표 `PlayerMotion` 교체, 축별 충돌·되돌아갈 때 여유값 100·블록 밀기 13틱, `ClearProof.Compact`, `PathFollower`), B 전투 `92e8d76`+`13ada04`(`Core/Dungeon/Combat`, 보스 목표 칸 막기와 징표, §8-1 솔버 반영, 솔버 샘플 판정 변화 없음), C 방 컨셉 `43cd523`+`aa21df1`(`theme` 필드, 에디터 버튼, 컨셉별 타일·장식·빛, 석조 벽을 돌 블록으로, 카탈로그 78개). 기대값 변경: 칸 이동 시험을 자유 이동 시험으로 대체(§6), 비정상 샘플의 모르는 방 필드 `theme`→`mood`. 검증: `test-core.ps1` 966/966, EditMode 1204/1204, PlayMode 164/164. 5시간 한도로 멈춘 사이 마감(05:00)이 지나 D는 시작하지 않음.
 - 2026-12-16: 전투와 화면 준비(대화 모드). 명세 승인(자유 이동, 실시간 전투, 방 컨셉, 모델·UI, Windows 빌드), GDD M6.5 추가, 무료 아트 반입. 코드 변경 없음. 검증: EditMode 1173/1173(PlayMode는 코드 변경이 없어 돌리지 않음).
 - 2026-12-16: 건설 시간 3-③(대화 모드). 앱이 열려 있는 동안 건설이 끝나면 완료 알림 배너(`village.build.done_notice`), 시작 때 이미 완료된 건물은 알리지 않음. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 155/155. 사람 점검(§5-8): 통과.
 - 2026-12-16: 건설 시간 3-②(대화 모드). 진행 막대와 완료 아이콘(`village.ready`, placeholder), `VillageView.SetBuild`. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 153/153. 화면 사람 점검은 3-③에서.
-- 2026-12-16: 건설 시간 3-①(대화 모드). 임시 다리 제거, `VillageGame.TryStartBuild`/`CompleteBuild`, HUD 남은 시간·완료 상태, 월드 클릭 규칙(명세 §4.6). 기대값 변경: 저장 횟수 +1(시작과 완료가 각각 저장), 빈 터 클릭은 시작 후 다시 눌러 완료. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 151/151. 화면 사람 점검은 3-③에서.
-- 2026-12-15: 마을 건설 시간 1~2단계(명세 `docs/specs/_archive/village-build-time.md`, 기획 커밋 `39651e0`, 루프로 시작해 사람 결정으로 마무리). `EconomyTable.BuildSeconds`/`MaxConcurrentBuilds`(=2), `BuildTimeTable`(+`Instant` 시험 전용), `VillageModel`(`TryStartBuild`/`TryCompleteBuild`/`Phase`/`BuildProgress`, 같은 건물 중복 시작 금지, `TryLevelUp` 삭제), `VillageSnapshot`/`VillageSave` schemaVersion 3(`buildEndUtc`, v1·v2 읽기 유지), 시뮬레이터 봇이 건설 슬롯을 쓰도록 변경(리포트에 `builds_started` 열), Unity 임시 다리(`VillageGame`이 `Instant`를 넘기고 시작+완료를 연달아 부름, `VillageHud`는 `CanStartBuild`). 사람 결정(P-V-2 → `decisions.md`): 동시 건설 2개, 방치 봇 소비 비율은 INFO(`EconomySimulator.Judge`는 최적 봇만 판정). 측정: 최적 봇 첫 던전 3.93h, 방치 봇은 48h째 완성(소비 비율 0.1745), 다중 던전 마지막 던전 10.33h. 기대값 변경(이유: 건설 시간과 저장 v3, P-V-2): 저장 골든 문자열, `Bad_Version3`→`Bad_Version4`, 방치 봇 소비 비율 판정 시험(낮아도 통과, 최적 봇은 여전히 판정), `IdleBot_KeepsUpgradingAfterDungeon`(레벨 > 1 대신 건설 시작 3회 이상). 기존 시험은 `BuildTimeTable.Instant` 마을과 `VillageTestKit.TryLevelUp`으로 옮김(기대값 불변). Unity 시험 2곳은 생성자 인자와 시작+완료 호출만 변경. 검증: `test-core.ps1` 940/940(새 시험 21개), EditMode 1173/1173, PlayMode 147/147(결과 파일 방금).
-- 2026-12-14: 던전 운영 마을 연결 ①②③(대화 모드). 저장한 던전이 유지비를 내고 Gold를 벌며, 못 내면 휴면한다. `village.json` schemaVersion 2(v1 읽기 유지), 새 던전 저장의 `MaxDungeons` 거부, `내 던전` 팝업(우선순위 ▲/▼, 재개, 휴면 중 탐험 불가). 사람 결정: 정산은 자동 수령을 하지 않는다(직접 수령이 재접속 이유). 기대값 변경: `VillageSave.Write` 골든 문자열과 버전 거부 시험(schemaVersion 2). 검증: `test-core.ps1` 919/919, EditMode 1152/1152, PlayMode 147/147. 사람 점검: 이상 없음.
 
 ## Next up
-- [ ] "전투와 화면" 루프 실행 후 사람 점검(조작감, 난이도, 모델과 UI)
+- [ ] "전투와 화면" `/goal` 다시 실행: D(캐릭터 동작 연결 시도, 그림자·FXAA·색 보정), E(Kenney UI 스킨, 플레이 HUD uGUI, 글자 16 이상), F(`BuildMenu.BuildWindows`, `docs/TESTER_GUIDE.md`)
+- [ ] A~C 사람 점검: 조작감(속도 4칸/초, 모서리 보정, 블록 밀기 지연), 전투 난이도, 컨셉별 모양(에디터 "방 컨셉" 버튼 → 테스트 플레이)
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목. 다중 던전 소비 비율 판정이 INFO인 것도 이 싱크가 들어오면 다시 판정한다)
@@ -25,13 +24,13 @@
 - 시뮬레이터는 "수령 → 정산", 게임은 "정산만" 순서다. 게임 순서로 재면 `multi.idle.dormant_ratio`가 0.27로 허용 범위(0.20 미만)를 넘는다. 지금 시험 통과는 게임이 범위를 지킨다는 뜻이 아니다. 플레이해 본 뒤 정하기로 함.
 - UI는 Kenney UI Pack(CC0)으로 정함. 자원 아이콘 그림은 아직 없음.
 - 영문 Barlow Condensed 자간이 좁다(사용자 의견, 일단 유지). 영문도 Noto로 바꿀지, 자간 효과를 만들지는 ①b 이후 결정.
-- 루프 중 5시간 한도 도달 후 자동 재개가 이 환경에서 동작하는지 미검증(FM에서는 동작했다고 함).
+- 루프 중 5시간 한도 도달 후 자동 재개는 2026-12-17에도 일어나지 않았다(사용자가 07:11에 직접 물어 재개, 그 사이 마감 05:00이 지나 마감 정지). 밤 루프는 한도가 마감 전에 풀리는지 보고 시작하거나 마감을 늦춰 준다.
+- `PlayBootstrap.Peaceful`(전투 정지 시험 훅)과 DBV.Unity에 URP 참조가 없는 문제는 `docs/PROPOSALS.md` P-CL-1, P-CL-2.
 - 낭비 봇의 무한 누적(최대 레벨 이후)은 던전 확장 싱크가 들어올 때까지 검증하지 않음(`decisions.md` 2026-11-19). 방 추가만으로는 싱크가 못 된다(방 30개 한도).
 - 솔버가 `Unknown`을 내고 증명이 유효한 가져오기 경로는 시험용 샘플이 없어 검증하지 못했다.
-- 아직 시험하지 못한 것: 에디터 열림 검사(코드 10), `deny` 규칙(`ask`에서 이전)과 `.meta` 편집 차단, 마감 도달, 5시간 한도 재개. 확인됨: 스킬 호출, 세션 가드, 자동 커밋, Unity 배치 테스트, 반복 사이 가드(2회), 커밋 전 마무리 훅(차단 확인).
+- 아직 시험하지 못한 것: 에디터 열림 검사(코드 10), `deny` 규칙(`ask`에서 이전)과 `.meta` 편집 차단, 5시간 한도 자동 재개. 확인됨: 마감 정지(2026-12-17), 스킬 호출, 세션 가드, 자동 커밋, Unity 배치 테스트, 반복 사이 가드(2회), 커밋 전 마무리 훅(차단 확인).
 - M1 루프 중 `RoomGraph.cs` 쓰기가 "permission request aborted"로 1회 취소됨(`acceptEdits` 설정에도 발생. 세션 권한 모드 선택기가 프로젝트 `defaultMode`를 덮어쓰는 것으로 의심). `defaultMode`는 `auto`로 바꿨다. 다음 루프 전에 새 세션 선택기가 "자동"으로 시작하는지 확인하고, 아니면 `/goal` 전에 직접 바꾼다.
 - 던전 이름 입력은 UI 전반을 다룰 때 함께 정한다(`m5-editor.md` §7). UI 라벨 언어는 M6.3에서 한/영 둘 다로 결정됨.
-- `docs/PROPOSALS.md` 생성됨. `docs/BLOCKED.md`, `docs/reports/`는 아직 없음
 
 ## Notes for future me
 - 건설 시간 구조: 레벨은 `TryCompleteBuild`에서만 오른다(완료는 먼저 이전 레벨로 `Collect`). 시험에서 예전 즉시 건설이 필요하면 `new VillageModel(ledger, clock, BuildTimeTable.Instant)`와 `VillageTestKit.TryLevelUp`(Core 시험 전용 확장). Unity 시험은 `buildTimes: BuildTimeTable.Instant`와 `VillageGameTestKit.TryLevelUp`을 쓴다. `ManualClock`은 뒤로 못 가므로 시계 역행 시험은 시험용 `IClock`을 쓴다. 봇의 `BuyEverything`은 레벨이 낮은 건물을 먼저 시도한다(슬롯 1개라 늘 벌목장만 오르는 것을 막음).
@@ -58,7 +57,7 @@
 - M6.3 아트: 매핑은 `docs/specs/_archive/m6-3-art-mapping.md`. KayKit 벽/기둥은 얇고 높은 패널이라 칸 블록으로 못 쓴다: 던전 벽은 바닥 타일(`floor_tile_small`, 2배 폭이라 0.5배)을 세로로 늘린 블록이다. 아트 파일은 LFS(`.gitattributes`: fbx/gltf/bin/png/ttf/otf)라 새 바이너리 커밋 뒤 `git lfs ls-files`로 확인한다.
 - 방 프리셋은 M5.1 뒤 별도 마일스톤. `layout`은 에디터/미니맵 전용이고 플레이, 솔버, 비용, 증명에는 영향이 없다(`m5-1-editor-ux.md` §4.1). 키 배치는 `IPlayerInput`(W=동, D=남, S=서, A=북, 방향키/패드 동일).
 - M5 구조: 편집/예산/증명/저장 게이트는 `Core/Dungeon/Edit`. 증명은 던전 해시 없이 저장 때마다 재생으로 판정한다. Unity 테스트 플레이는 `PlayBootstrap.ClearedProof`(클리어 이동까지의 기록, 같은 틱에 시작된 다음 이동은 뺌)를 쓰고, `DungeonSession.History` 전체를 `ClearProof.FromSession`으로 만들면 키를 계속 누를 때 `TrailingMoves`로 거부될 수 있다. 저장소 키는 `[A-Za-z0-9_-]{1,64}`만 통과, Unity는 마을 연결 전까지 샌드박스 원장(Wood/Stone 5000 [임시], 방 30개 저장 가능)을 쓴다. Unity 파일에 `Resources`를 쓰려면 `UnityEngine.Resources`와 겹치므로 `using CoreResources = DBV.Core.Economy.Resources;`를 쓴다. Unity 코드를 새로 쓸 때 `DungeonSolver|PuzzleModel|DungeonValidator|DungeonCosts|TryDebit|.Credit(` 문자열은 주석에도 쓰지 않는다(조건 13 점검 패턴).
-- M4 구조: 플레이 규칙은 `Core/Dungeon/Play/DungeonSession`(`PuzzleModel` 감쌈), 실시간은 `PlayerMotion`(정수 틱, `TicksPerCell`=10 [임시]). Unity는 `PlayBootstrap`이 `FixedUpdate`로 틱하고 도착 이벤트 때만 화면을 바꾼다(`ViewState`가 화면에 반영한 상태를 따로 보관). 모든 시각 요소는 `ArtManifest` ID. PlayMode 테스트는 `AutoTick=false` + `Tick(held)`. `PuzzleModel`은 `InternalsVisibleTo("DBV.Core.Tests")`로 테스트에 공개돼 있다.
+- M4 구조: 플레이 규칙은 `Core/Dungeon/Play/DungeonSession`(`PuzzleModel` 감쌈). 2026-12-17부터 실시간은 자유 이동 `PlayerMotion`(1칸=1000, 수치는 `PlayTuning`)과 전투 `Core/Dungeon/Combat/CombatSession`(수치는 `CombatTuning`, 이동도 함께 틱한다, 시험 훅 `DamageForTest`/`SetPlayerHpForTest`는 internal이고 PlayMode 시험에도 공개). Unity는 `PlayBootstrap.Tick(x, y, attack)`이 `FixedUpdate`(1/50초)로 틱하고 칸이 바뀐 이벤트로 화면을 바꾼다(`ViewState`가 화면에 반영한 상태를 따로 보관). 칸 경로를 자유 이동으로 따라가는 시험은 `PlayBootstrap.DrivePath`, 전투 없이 칸 규칙만 볼 때는 `Peaceful`. 적의 생사는 전투 상태와 맞추고 칸 규칙의 적 처치는 화면에서 무시한다. 방 컨셉 모양은 `ArtManifest.LookFor`, 장식 자리는 `RoomDecor.Plan`(Scenery는 ObjectCount/DecorCount에 안 센다), 카탈로그 치수는 메뉴 `DBV/Art/Measure Combat Art`(배치모드 `-executeMethod`로 돌려 `Logs/cli/model-bounds-combat.txt`). perl 치환에서 `|`를 구분자로 쓰면 패턴의 `\|\|`가 대안 연산이 되어 파일 맨 앞에 끼어든다(두 번 겪음): Edit 도구를 쓴다. 모든 시각 요소는 `ArtManifest` ID. PlayMode 테스트는 `AutoTick=false` + `Tick(held)`. `PuzzleModel`은 `InternalsVisibleTo("DBV.Core.Tests")`로 테스트에 공개돼 있다.
 - PlayMode 테스트 asmdef는 `includePlatforms: []`여야 `-Platform PlayMode`가 테스트를 찾는다(Editor 전용이면 `total=0`인데 종료 코드 0이라 `total`을 확인할 것). 그러면 그 테스트는 EditMode 실행에서 빠진다.
 - `.claude/settings.json`의 `Edit` 패턴은 Windows에서 대소문자를 구분하지 않고 어느 깊이에서든 매치된다(`scripts/**`가 `Assets/Scripts/**`까지 막았음). 루트 폴더만 막으려면 `/scripts/**`처럼 앞에 `/`를 붙인다. 새 `deny`를 넣을 때 `Assets` 하위와 겹치는지 확인한다. 새 `Assets/Scripts` 쓰기는 M4 루프에서 처음 시험된다.
 - Core 테스트는 dotnet `net10.0`에서 돈다. Core는 `LangVersion 9.0` 유지. 최종 API 호환 확인은 Unity 테스트.
