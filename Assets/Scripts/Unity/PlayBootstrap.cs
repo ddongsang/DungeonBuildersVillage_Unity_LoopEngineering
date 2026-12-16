@@ -37,6 +37,16 @@ namespace DBV.Unity
         private CombatView _combatView;
         private Renderer[] _playerRenderers;
         private Light _light;
+        private CharacterAnimator _playerAnim;
+        private bool _swingStarted;
+        private int _lastHp;
+        private readonly Dictionary<string, int> _dying = new Dictionary<string, int>();
+
+        /// <summary>[임시] 쓰러진 적을 화면에서 없애기 전에 쓰러지는 동작을 보여 주는 틱 수(0.8초).</summary>
+        public const int EnemyFadeTicks = 40;
+
+        /// <summary>플레이어 동작(시험용). 플레이스홀더라 붙지 않았으면 null.</summary>
+        public CharacterAnimator PlayerAnimator { get { return _playerAnim; } }
         private readonly HashSet<string> _enemyIds = new HashSet<string>();
         private GameObject _player;
         private string _hud = string.Empty;
@@ -162,6 +172,7 @@ namespace DBV.Unity
             {
                 _player = ArtManifest.Create(ArtManifest.Player, "Player", transform, Vector3.zero);
                 _playerRenderers = _player.GetComponentsInChildren<Renderer>(true);
+                _playerAnim = CharacterAnimator.Attach(_player);
             }
 
             ShowRoom(Session.RoomId);
@@ -202,14 +213,14 @@ namespace DBV.Unity
             _roomView.AnimateWalls(dt);
             if (!Peaceful)
             {
-                _combatView.Sync(_roomView, Combat);
+                _combatView.Sync(_roomView, Combat, dt);
             }
 
-            UpdatePlayerLook();
+            UpdatePlayerLook(dt);
         }
 
         /// <summary>플레이어의 방향과 무적 깜빡임(코드 효과, combat-and-look.md §4.5).</summary>
-        private void UpdatePlayerLook()
+        private void UpdatePlayerLook(float dt)
         {
             if (_player == null || Motion == null)
             {
@@ -218,7 +229,39 @@ namespace DBV.Unity
 
             int fx = Combat != null && Combat.Swinging ? Combat.SwingFaceX : Motion.FacingX;
             int fy = Combat != null && Combat.Swinging ? Combat.SwingFaceY : Motion.FacingY;
-            _player.transform.localRotation = Quaternion.Euler(0f, CombatView.YawOf(fx, fy), 0f);
+            bool dead = Combat != null && !Peaceful && Combat.PlayerDead;
+            // 동작이 없으면(플레이스홀더) 쓰러짐은 옆으로 눕히는 코드 효과로 대신한다.
+            float roll = dead && _playerAnim == null ? 80f : 0f;
+            _player.transform.localRotation = Quaternion.Euler(0f, CombatView.YawOf(fx, fy), roll);
+            if (_playerAnim != null)
+            {
+                if (dead)
+                {
+                    _playerAnim.Request(CharacterAnimator.Pose.Death);
+                }
+                else
+                {
+                    if (_swingStarted)
+                    {
+                        _playerAnim.Request(CharacterAnimator.Pose.Attack, true);
+                    }
+
+                    if (Combat != null && Combat.PlayerHp < _lastHp)
+                    {
+                        _playerAnim.Request(CharacterAnimator.Pose.Hit, true);
+                    }
+
+                    if (_playerAnim.OneShotDone)
+                    {
+                        _playerAnim.Request(Motion.Walking ? CharacterAnimator.Pose.Walk : CharacterAnimator.Pose.Idle);
+                    }
+                }
+
+                _playerAnim.Advance(dt);
+            }
+
+            _swingStarted = false;
+            _lastHp = Combat != null ? Combat.PlayerHp : 0;
             bool visible = Combat == null || Peaceful || !Combat.Invulnerable || (Combat.InvulnerableTicksLeft / 4) % 2 == 0;
             if (Combat != null && Combat.PlayerDead)
             {
@@ -348,14 +391,40 @@ namespace DBV.Unity
                 }
             }
 
+            for (int i = 0; i < combat.Count; i++)
+            {
+                if (combat[i].Type == CombatEventType.Swing)
+                {
+                    _swingStarted = true;
+                }
+            }
+
             ApplyMotionEvents(Motion.Events, historyBefore);
-            // 처치된 적은 전투 상태를 기준으로 화면에서 뺀다(이벤트가 아니라 상태와 맞춘다).
+            // 처치된 적은 전투 상태를 기준으로 화면에서 뺀다(이벤트가 아니라 상태와 맞춘다). 쓰러지는 동작을 EnemyFadeTicks 동안 보여 준 뒤 없앤다.
             IReadOnlyList<CombatEnemy> enemies = Combat.Enemies;
             for (int i = 0; i < enemies.Count; i++)
             {
                 CombatEnemy e = enemies[i];
-                if (!e.Alive && _viewState.Gone.Add(e.Id))
+                if (e.Alive || _viewState.Gone.Contains(e.Id))
                 {
+                    continue;
+                }
+
+                int left;
+                if (!_dying.TryGetValue(e.Id, out left))
+                {
+                    left = EnemyFadeTicks;
+                }
+
+                left--;
+                if (left > 0)
+                {
+                    _dying[e.Id] = left;
+                }
+                else
+                {
+                    _dying.Remove(e.Id);
+                    _viewState.Gone.Add(e.Id);
                     _roomView.OnEntityGone(e.Id);
                 }
             }
@@ -421,7 +490,14 @@ namespace DBV.Unity
         /// <summary>던전을 처음부터 다시 그린다(재시작과 사망 후 재시작).</summary>
         private void ResetView()
         {
+            _dying.Clear();
             _viewState.ResetFrom(Session);
+            _lastHp = Combat != null ? Combat.PlayerHp : 0;
+            if (_playerAnim != null)
+            {
+                _playerAnim.Request(CharacterAnimator.Pose.Idle, true);
+            }
+
             ClearedShown = false;
             ClearedProof = null;
             ShowRoom(Session.RoomId);
@@ -516,6 +592,13 @@ namespace DBV.Unity
 
         private void ShowRoom(string roomId)
         {
+            // 쓰러지는 중이던 적은 방을 떠나면 바로 없앤 것으로 친다(새로 그릴 방에 다시 나타나지 않게).
+            foreach (string id in _dying.Keys)
+            {
+                _viewState.Gone.Add(id);
+            }
+
+            _dying.Clear();
             DungeonData d = Session.Dungeon;
             foreach (RoomData room in d.Rooms)
             {
@@ -557,7 +640,17 @@ namespace DBV.Unity
                 _light = lightGo.AddComponent<Light>();
                 _light.type = LightType.Directional;
             }
+
+            // 방향광 그림자(combat-and-look.md §4.5, 코드로 설정. 파이프라인 에셋은 그림자를 이미 지원한다).
+            _light.shadows = LightShadows.Soft;
+            _light.shadowStrength = ShadowStrength;
         }
+
+        /// <summary>[임시] 방향광 그림자 진하기.</summary>
+        public const float ShadowStrength = 0.75f;
+
+        /// <summary>방향광(시험용).</summary>
+        public Light SunLight { get { return _light; } }
 
         /// <summary>방 컨셉의 주변광, 배경색, 방향광 색(combat-and-look.md §4.4). 방을 새로 그릴 때 한 번.</summary>
         private void ApplyThemeLight(string theme)

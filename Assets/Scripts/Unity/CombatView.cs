@@ -17,6 +17,9 @@ namespace DBV.Unity
             public Vector3 Offset;
             public Quaternion BaseRotation;
             public Vector3 BaseScale;
+            public CharacterAnimator Anim;
+            public int LastHp;
+            public EnemyState LastState;
         }
 
         private readonly Transform _fx;
@@ -78,7 +81,7 @@ namespace DBV.Unity
         }
 
         /// <summary>전투 상태를 화면에 맞춘다(매 프레임).</summary>
-        public void Sync(RoomView room, CombatSession combat)
+        public void Sync(RoomView room, CombatSession combat, float dt)
         {
             if (room == null || combat == null)
             {
@@ -99,13 +102,13 @@ namespace DBV.Unity
                     continue;
                 }
 
-                SyncEnemy(room, e);
+                SyncEnemy(room, e, dt);
                 SyncTelegraph(e);
                 SyncToken(e);
             }
         }
 
-        private void SyncEnemy(RoomView room, CombatEnemy e)
+        private void SyncEnemy(RoomView room, CombatEnemy e, float dt)
         {
             Tracked t;
             if (!_tracked.TryGetValue(e.Id, out t))
@@ -121,13 +124,28 @@ namespace DBV.Unity
                     Go = go,
                     Offset = go.transform.localPosition - RoomLayout.CellToWorld(e.SpawnX, e.SpawnY),
                     BaseRotation = go.transform.localRotation,
-                    BaseScale = go.transform.localScale
+                    BaseScale = go.transform.localScale,
+                    Anim = CharacterAnimator.Attach(go),
+                    LastHp = e.Hp,
+                    LastState = e.State
                 };
                 _tracked[e.Id] = t;
             }
 
-            if (t.Go == null || !e.Alive)
+            if (t.Go == null)
             {
+                return;
+            }
+
+            SyncPose(t, e, dt);
+            if (!e.Alive)
+            {
+                if (t.Anim == null)
+                {
+                    // 동작이 없으면 쓰러짐을 코드 효과(옆으로 눕힘)로 대신한다.
+                    t.Go.transform.localRotation = Quaternion.Euler(0f, YawOf(e.FaceX, e.FaceY), 80f) * t.BaseRotation;
+                }
+
                 return;
             }
 
@@ -140,6 +158,51 @@ namespace DBV.Unity
             {
                 t.Go.transform.localRotation = t.Go.transform.localRotation * Quaternion.Euler(-12f, 0f, 0f);
             }
+        }
+
+        /// <summary>적의 자세: 쓰러짐 > 피격(체력이 줄었을 때) > 공격(타격을 시작했을 때) > 걷기/대기.</summary>
+        private static void SyncPose(Tracked t, CombatEnemy e, float dt)
+        {
+            if (t.Anim != null)
+            {
+                if (!e.Alive)
+                {
+                    t.Anim.Request(CharacterAnimator.Pose.Death);
+                }
+                else
+                {
+                    if (e.Hp < t.LastHp)
+                    {
+                        t.Anim.Request(CharacterAnimator.Pose.Hit, true);
+                    }
+                    else if (e.Hp > t.LastHp)
+                    {
+                        t.Anim.Request(CharacterAnimator.Pose.Idle, true); // 방에 다시 들어와 되살아남
+                    }
+
+                    if (e.State == EnemyState.Strike && t.LastState != EnemyState.Strike)
+                    {
+                        t.Anim.Request(CharacterAnimator.Pose.Attack, true);
+                    }
+
+                    if (t.Anim.OneShotDone)
+                    {
+                        t.Anim.Request(e.Walking ? CharacterAnimator.Pose.Walk : CharacterAnimator.Pose.Idle);
+                    }
+                }
+
+                t.Anim.Advance(dt);
+            }
+
+            t.LastHp = e.Hp;
+            t.LastState = e.State;
+        }
+
+        /// <summary>적 오브젝트의 동작(시험용). 동작이 붙지 않았으면 null.</summary>
+        public CharacterAnimator AnimatorOf(string enemyId)
+        {
+            Tracked t;
+            return _tracked.TryGetValue(enemyId, out t) ? t.Anim : null;
         }
 
         private void SyncTelegraph(CombatEnemy e)

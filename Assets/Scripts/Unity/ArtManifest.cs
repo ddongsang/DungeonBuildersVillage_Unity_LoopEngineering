@@ -421,6 +421,24 @@ namespace DBV.Unity
         private static ArtCatalog _catalog;
         private static bool _catalogLoaded;
 
+        // ---- 캐릭터 동작 (combat-and-look.md §4.5, Rig_Medium_*) ----
+        public const string AnimIdle = "anim.idle";
+        public const string AnimWalk = "anim.walk";
+        public const string AnimAttack = "anim.attack";
+        public const string AnimHit = "anim.hit";
+        public const string AnimDeath = "anim.death";
+
+        /// <summary>동작 클립 ID 전부(카탈로그 누락 시험이 쓴다).</summary>
+        public static readonly string[] AllClipIds = { AnimIdle, AnimWalk, AnimAttack, AnimHit, AnimDeath };
+
+        /// <summary>카탈로그의 동작 클립. 없으면 null(그때는 코드 효과로 대신한다).</summary>
+        public static AnimationClip Clip(string id)
+        {
+            AnimationClip clip;
+            ArtCatalog catalog = Catalog;
+            return catalog != null && catalog.TryGetClip(id, out clip) ? clip : null;
+        }
+
         /// <summary>Resources의 ArtCatalog 에셋(없으면 null). 처음 부를 때 한 번만 읽는다.</summary>
         public static ArtCatalog Catalog
         {

@@ -106,6 +106,8 @@ namespace DBV.Unity.PlayTests
             Assert.IsTrue(go.activeSelf, "alive with 2 HP");
             b.Combat.DamageForTest("e1", CombatTuning.EnemyHp);
             Run(b, 1);
+            Assert.IsTrue(go.activeSelf, "the fall-down is shown first");
+            Run(b, PlayBootstrap.EnemyFadeTicks);
             Assert.IsFalse(go.activeSelf, "the combat kill hides the enemy");
             Assert.IsTrue(b.View.Gone.Contains("e1"));
             RoomData room = b.Session.Dungeon.Rooms[0];

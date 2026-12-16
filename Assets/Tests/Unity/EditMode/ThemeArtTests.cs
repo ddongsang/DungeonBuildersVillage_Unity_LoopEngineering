@@ -47,6 +47,15 @@ namespace DBV.Unity.EditTests
                 }
             }
 
+            foreach (string id in ArtManifest.AllClipIds)
+            {
+                AnimationClip clip;
+                if (!catalog.TryGetClip(id, out clip))
+                {
+                    missing.Add(id);
+                }
+            }
+
             Assert.AreEqual(0, missing.Count, "missing from the catalog: " + string.Join(", ", missing));
         }
 

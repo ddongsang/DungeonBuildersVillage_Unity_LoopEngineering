@@ -143,6 +143,46 @@ namespace DBV.EditorTools
             R("village.bg.tree_4a", Vil + "Forest/Tree_4_A_Color1.fbx", 1f, 0f, 0f, 0f, true),
         };
 
+        private const string Anim = "Assets/Art/KayKit/Characters/Animations/";
+
+        // 캐릭터 동작(combat-and-look.md §4.5): ID, 애니메이션 FBX, 그 안의 테이크 이름.
+        private static readonly string[,] ClipTable =
+        {
+            { ArtManifest.AnimIdle, Anim + "Rig_Medium_General.fbx", "Idle_A" },
+            { ArtManifest.AnimWalk, Anim + "Rig_Medium_MovementBasic.fbx", "Walking_A" },
+            { ArtManifest.AnimAttack, Anim + "Rig_Medium_CombatMelee.fbx", "Melee_1H_Attack_Chop" },
+            { ArtManifest.AnimHit, Anim + "Rig_Medium_General.fbx", "Hit_A" },
+            { ArtManifest.AnimDeath, Anim + "Rig_Medium_General.fbx", "Death_A" },
+        };
+
+        private static List<ArtCatalog.ClipEntry> BuildClips()
+        {
+            var clips = new List<ArtCatalog.ClipEntry>();
+            for (int i = 0; i < ClipTable.GetLength(0); i++)
+            {
+                AnimationClip found = null;
+                foreach (Object o in AssetDatabase.LoadAllAssetsAtPath(ClipTable[i, 1]))
+                {
+                    var clip = o as AnimationClip;
+                    if (clip != null && clip.name == ClipTable[i, 2])
+                    {
+                        found = clip;
+                        break;
+                    }
+                }
+
+                if (found == null)
+                {
+                    Debug.LogError("DBV: clip not found for " + ClipTable[i, 0] + ": " + ClipTable[i, 1] + " / " + ClipTable[i, 2]);
+                    continue;
+                }
+
+                clips.Add(new ArtCatalog.ClipEntry { Id = ClipTable[i, 0], Clip = found });
+            }
+
+            return clips;
+        }
+
         [MenuItem("DBV/Art/Build Catalog")]
         public static void Build()
         {
@@ -182,6 +222,7 @@ namespace DBV.EditorTools
             }
 
             catalog.SetEntries(entries);
+            catalog.SetClips(BuildClips());
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             Debug.Log("DBV: built " + AssetPath + " with " + entries.Count + " entries");

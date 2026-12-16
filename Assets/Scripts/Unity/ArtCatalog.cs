@@ -105,5 +105,42 @@ namespace DBV.Unity
         {
             _entries = new List<Entry>(entries);
         }
+
+        /// <summary>캐릭터 동작 클립(combat-and-look.md §4.5). ID는 ArtManifest의 anim.*.</summary>
+        [Serializable]
+        public sealed class ClipEntry
+        {
+            public string Id;
+            public AnimationClip Clip;
+        }
+
+        [SerializeField] private List<ClipEntry> _clips = new List<ClipEntry>();
+
+        public IReadOnlyList<ClipEntry> Clips
+        {
+            get { return _clips; }
+        }
+
+        /// <summary>클립이 들어 있는 항목만 돌려준다.</summary>
+        public bool TryGetClip(string id, out AnimationClip clip)
+        {
+            foreach (ClipEntry e in _clips)
+            {
+                if (e != null && e.Id == id && e.Clip != null)
+                {
+                    clip = e.Clip;
+                    return true;
+                }
+            }
+
+            clip = null;
+            return false;
+        }
+
+        /// <summary>클립 목록을 통째로 바꾼다(Editor 빌더와 시험이 쓴다).</summary>
+        public void SetClips(IEnumerable<ClipEntry> clips)
+        {
+            _clips = new List<ClipEntry>(clips);
+        }
     }
 }
