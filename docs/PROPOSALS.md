@@ -17,11 +17,13 @@
 - **`InternalsVisibleTo("DBV.Unity.PlayTests")` 추가**: 전투 화면 PlayMode 시험이 `CombatSession.DamageForTest`/`SetPlayerHpForTest`(internal)를 쓴다. 이 때문에 PlayMode 시험에도 Core의 internal(`PuzzleModel` 포함)이 보인다.
 - **`CombatTuning`에서 명세 표에 없는 보조 값 [임시]**: 넉백 0.1초×틱당 0.1칸, 기본 적 쉼 0.6초, 경직 0.3초, 공격 시작 거리(기본 1칸, 보스 1.8칸), 타격 판정 0.1초, 보스 속도 1.5칸/초, 보스 쉼 0.8초, 앞 베기 범위(1.5칸×폭 1.2), 내려찍기 반지름 2칸, 사망 화면 1.5초, 플레이어 휘두름 옆 폭 1칸, 전투 난수 시드 고정(`PlayBootstrap.CombatSeed`). 휘두름 쿨다운 0.35초는 "휘두르기 시작부터"로 읽었다.
 - **자유 이동 보조 값 [임시]**: 되돌아갈 때 여유값 0.1칸, 한 축 입력이 막히면 통로 가운데로 맞춰 주는 모서리 보정(명세에 없음, 한 칸 통로를 돌기 쉽게), 블록을 밀려면 옆 어긋남 0.2칸 이내.
-- **적과 플레이어 몸은 서로 겹친다**(몸 충돌 없음, 접촉 피해 없음). 명세에 없어서 가장 단순하게 두었다. 조작감 점검 때 판단이 필요하다.
+- ~~적과 플레이어 몸은 서로 겹친다~~ → 사용자 지시(2026-12-17)로 해결: 겹치거나 뚫고 지나가지 않는다(접촉 피해는 여전히 없음).
 - **적 쓰러짐**: 전투에서 쓰러진 적은 그 틱에 바로 사라진다. 쓰러짐 동작은 D 단계에서 붙인다.
 - **필요한 것**: 사람이 위 값과 선택을 그대로 둘지 확인한다. 바꾸면 수치는 `PlayTuning`/`CombatTuning` 한 곳이다.
 
 ## P-CL-2: DBV.Unity에 URP 참조가 없음 (D 단계 FXAA·색 보정)
+
+- **상태**: 2026-12-17 사용자가 (a) URP 참조 추가를 승인했다. `decisions.md` 이동은 대화 모드에서 한다(루프는 decisions.md를 쓰지 않는다).
 
 - **상황**: 명세 §4.5는 카메라 FXAA와 색 보정을 코드로 설정하라고 하는데, `DBV.Unity.asmdef`에 `Unity.RenderPipelines.Universal.Runtime`/`Core.Runtime` 참조가 없고 §9가 asmdef 변경을 막는다.
 - **선택지**: (a) asmdef에 URP 참조 두 개를 더한다(사람 승인 필요, 깔끔함). (b) 리플렉션으로 `UniversalAdditionalCameraData.antialiasing`과 런타임 `Volume`/`ColorAdjustments`를 설정하고, 타입을 못 찾으면 건너뛴다(asmdef 무변경, 다음 루프 기본 계획).
