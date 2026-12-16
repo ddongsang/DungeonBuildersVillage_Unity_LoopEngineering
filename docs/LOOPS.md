@@ -170,6 +170,21 @@
 종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 
+### 전투와 화면 (GDD M6.5)
+명세: `docs/specs/combat-and-look.md` · 선행: 문서와 아트 커밋(`git status` 깨끗), Unity Editor 닫기 · 권장 모델: Opus
+```
+/goal [전투와 화면]
+목적: 다른 사람에게 테스트를 맡길 수 있게, 칸 이동과 "닿으면 적 제거"를 자유 이동과 실시간 전투로 바꾸고 방 컨셉, 모델, 빛, UI를 다듬어 Windows 빌드를 만든다.
+범위: Assets/Scripts/Core/Dungeon, Assets/Scripts/Unity, Assets/Editor, Assets/Tests, Assets/Art(이미 넣은 파일의 임포트 설정, 생성되는 카탈로그/머티리얼/애니메이터), docs/specs/combat-and-look.md(상태와 §10), docs/specs/DUNGEON_SCHEMA.md(theme, §3 적 규칙), docs/TESTER_GUIDE.md, docs/PROPOSALS.md, docs/BLOCKED.md, ASSET_REQUESTS.md. 범위 밖: 명세 §2의 "범위 밖"과 §9의 변경 금지 파일.
+기준 문서: docs/specs/combat-and-look.md 전체(§4가 규칙, §6이 검증 데이터, §8은 결정 완료).
+완료 조건: 명세 §5의 1~8을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(PlayMode total이 0이 아님을 함께 보고). 사람 점검 항목(조작감, 난이도, 보기)은 "사람 확인 필요"로 적고 점검 순서를 함께 쓴다.
+반복 순서: 명세 §2의 A(자유 이동) → B(전투) → C(방 컨셉) → D(모델, 동작, 빛) → E(UI) → F(빌드). 앞 단계의 test-core.ps1이 실패하면 다음으로 가지 않는다. 단계마다 커밋하고, Unity 쪽이 바뀐 단계는 test-unity.ps1도 통과시킨다.
+막힘 처리: D나 E에서 아트가 맞지 않으면(동작 리깅 불일치 등) 코드 효과나 플레이스홀더로 두고 ASSET_REQUESTS.md에 적은 뒤 다음으로 간다.
+승격: 자유 이동과 클리어 증명 연결, 전투 결정성은 기준 (a)에 해당한다.
+상한: 반복 최대 20회. 마감은 기본값을 쓴다.
+종료: end-of-day 스킬을 루프 모드로 실행한다.
+```
+
 ### 야간 회귀 (M2 이후)
 ```
 /loop 매일 새벽에 test-core.ps1 을 실행하고, 실패하면 원인을 docs/BLOCKED.md 에 요약하되 코드를 수정하지 않는다. 경제 시뮬레이터 리포트를 docs/reports/ 에 날짜별로 저장한다.

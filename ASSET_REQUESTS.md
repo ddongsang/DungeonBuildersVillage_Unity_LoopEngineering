@@ -41,3 +41,20 @@
 | village.ready | 마을 건물 위 건설 완료 대기 아이콘(눌러서 적용) | 투명 PNG 또는 작은 모델 | 미수령 아이콘과 구분되는 단순한 것 | P2 | requested (village-build-time 3-②: 초록 구 placeholder) |
 | village.build_bar.back / village.build_bar.fill | 건설 진행 막대의 바탕과 채움 | 가로 막대 모델 또는 텍스처 | 단순, 바탕과 채움이 잘 구분됨 | P3 | requested (village-build-time 3-②: 어두운 막대 + 초록 막대 placeholder) |
 | font.ui | 에디터 UI 한글 폰트(지금은 영문 라벨, 내장 LegacyRuntime 폰트 사용) | TTF/OTF | 가독성 우선 | P2 | integrated (M6.3: Barlow Condensed / Noto Sans KR, `UiFonts`) |
+
+## 전투와 화면 (`docs/specs/combat-and-look.md`)
+원본은 `D:\Download`의 압축 파일이다(사람이 받아 둠). 루프 시작 전에 아래 파일만 골라 넣고 `ASSET_LICENSES.md`에 기록한다. 상태: 모두 `provided`(2026-12-16에 `fbx(unity)` 판을 넣음, 깃발은 `banner_red`, 나무·바위·덤불은 `_Color1`). `ArtManifest` 연결은 루프에서 한다.
+
+| 용도 | 원본 압축 | 파일 | 넣을 곳 (`Assets/Art/`) | 우선순위 |
+|---|---|---|---|---|
+| 석조 벽 | KayKit_Dungeon_Pack_1.1_FREE | wall, wall_corner, wall_half, wall_pillar, wall_broken | `KayKit/Dungeon/` | P0 |
+| 석조 바닥 | 같음 | floor_tile_small_broken_A, floor_tile_small_weeds_A, floor_tile_small_decorated, floor_dirt_small_A | `KayKit/Dungeon/` | P1 |
+| 석조 장식 | 같음 | torch_mounted, banner, barrel_small_stack, rubble_half, candle_triple, chest_gold(보스 징표) | `KayKit/Dungeon/` | P1 |
+| 숲/수중 바닥·벽 블록 | KayKit_BlockBits_1.0_FREE | grass, dirt_with_grass, dirt, stone, stone_dark, sand_A, sand_with_grass, water, 텍스처 | `KayKit/Blocks/` | P0 |
+| 숲 장식 | KayKit_Forest_Nature_Pack_1.0_FREE | Rock_1_A~C, Rock_3_A~C, Bush_1_A, Bush_2_A, Bush_4_A, Grass_1_A, Grass_2_A, Tree_Bare_1_A (나무는 기존 것 사용) | `KayKit/Village/Forest/` | P1 |
+| 수중 장식 | KayKit_Medieval_Hexagon_Pack_1.0_FREE | waterlily_A, waterlily_B, waterplant_A~C, rock_single_A~C | `KayKit/Village/` | P1 |
+| 캐릭터 동작 | KayKit_Character_Animations_1.1 (압축 풀려 있음) | Rig_Medium_General, Rig_Medium_MovementBasic, Rig_Medium_CombatMelee, Rig_Large_* 는 불필요 | `KayKit/Characters/Animations/` | P0 |
+| 무기 | KayKit_FantasyWeaponsBits_1.0_FREE | sword_A, shield_A, axe_A, 텍스처 | `KayKit/Characters/Weapons/` | P1 |
+| UI 패널/버튼/막대 | kenney_ui-pack (CC0, `License.txt` 확인) | PNG/Grey/Double: button_rectangle_depth_flat, button_rectangle_flat, button_rectangle_border, button_square_depth_flat, slide_horizontal_grey, slide_horizontal_grey_section_wide, icon_checkmark, icon_cross / PNG/Extra/Double: input_rectangle, input_square, divider | `Kenney/UI/` | P0 |
+
+자원 아이콘(목재/석재/골드)과 하트 그림은 위 팩에 없다. 이번에는 글자와 막대로 표시한다.

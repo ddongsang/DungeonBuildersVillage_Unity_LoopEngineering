@@ -4,9 +4,10 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-마을 건설 시간(`docs/specs/_archive/village-build-time.md`) 3단계까지 완료, 사람 점검 통과, 명세 보관됨. 다음 작업은 Next up에서 고른다.
+전투와 화면(`docs/specs/combat-and-look.md`, GDD M6.5) 루프 시작 전. `LOOPS.md`의 "전투와 화면" `/goal`을 Opus로 실행한다.
 
 ## Recently done
+- 2026-12-16: 전투와 화면 준비(대화 모드). 명세 승인(자유 이동, 실시간 전투, 방 컨셉, 모델·UI, Windows 빌드), GDD M6.5 추가, 무료 아트 반입. 코드 변경 없음. 검증: EditMode 1173/1173(PlayMode는 코드 변경이 없어 돌리지 않음).
 - 2026-12-16: 건설 시간 3-③(대화 모드). 앱이 열려 있는 동안 건설이 끝나면 완료 알림 배너(`village.build.done_notice`), 시작 때 이미 완료된 건물은 알리지 않음. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 155/155. 사람 점검(§5-8): 통과.
 - 2026-12-16: 건설 시간 3-②(대화 모드). 진행 막대와 완료 아이콘(`village.ready`, placeholder), `VillageView.SetBuild`. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 153/153. 화면 사람 점검은 3-③에서.
 - 2026-12-16: 건설 시간 3-①(대화 모드). 임시 다리 제거, `VillageGame.TryStartBuild`/`CompleteBuild`, HUD 남은 시간·완료 상태, 월드 클릭 규칙(명세 §4.6). 기대값 변경: 저장 횟수 +1(시작과 완료가 각각 저장), 빈 터 클릭은 시작 후 다시 눌러 완료. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 151/151. 화면 사람 점검은 3-③에서.
@@ -14,6 +15,7 @@
 - 2026-12-14: 던전 운영 마을 연결 ①②③(대화 모드). 저장한 던전이 유지비를 내고 Gold를 벌며, 못 내면 휴면한다. `village.json` schemaVersion 2(v1 읽기 유지), 새 던전 저장의 `MaxDungeons` 거부, `내 던전` 팝업(우선순위 ▲/▼, 재개, 휴면 중 탐험 불가). 사람 결정: 정산은 자동 수령을 하지 않는다(직접 수령이 재접속 이유). 기대값 변경: `VillageSave.Write` 골든 문자열과 버전 거부 시험(schemaVersion 2). 검증: `test-core.ps1` 919/919, EditMode 1152/1152, PlayMode 147/147. 사람 점검: 이상 없음.
 
 ## Next up
+- [ ] "전투와 화면" 루프 실행 후 사람 점검(조작감, 난이도, 모델과 UI)
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목. 다중 던전 소비 비율 판정이 INFO인 것도 이 싱크가 들어오면 다시 판정한다)
@@ -21,7 +23,7 @@
 
 ## Blocked / Open questions
 - 시뮬레이터는 "수령 → 정산", 게임은 "정산만" 순서다. 게임 순서로 재면 `multi.idle.dormant_ratio`가 0.27로 허용 범위(0.20 미만)를 넘는다. 지금 시험 통과는 게임이 범위를 지킨다는 뜻이 아니다. 플레이해 본 뒤 정하기로 함.
-- 아이콘 그림 후보 `D:\Download\Free_Medieval_Fantasy_UI_Pack.zip`(Kibyra)은 "파일 그대로 재배포 금지" 조항이 있다. 공개 저장소에 PNG를 커밋하면 문제가 되므로 방식을 정해야 한다(`.gitignore`로 로컬만 쓰기, 제작자에게 문의, 다른 CC0 아이콘). 지금은 placeholder.
+- UI는 Kenney UI Pack(CC0)으로 정함. 자원 아이콘 그림은 아직 없음.
 - 영문 Barlow Condensed 자간이 좁다(사용자 의견, 일단 유지). 영문도 Noto로 바꿀지, 자간 효과를 만들지는 ①b 이후 결정.
 - 루프 중 5시간 한도 도달 후 자동 재개가 이 환경에서 동작하는지 미검증(FM에서는 동작했다고 함).
 - 낭비 봇의 무한 누적(최대 레벨 이후)은 던전 확장 싱크가 들어올 때까지 검증하지 않음(`decisions.md` 2026-11-19). 방 추가만으로는 싱크가 못 된다(방 30개 한도).

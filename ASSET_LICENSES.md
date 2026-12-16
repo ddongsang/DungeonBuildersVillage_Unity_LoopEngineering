@@ -11,3 +11,7 @@
 | KayKit Skeletons 1.1 FREE (Skeleton_Minion, Skeleton_Warrior) | Kay Lousberg | https://kaylousberg.com | CC0 | 가능 | 아니오(권장) | `Assets/Art/KayKit/Characters/Skeletons/` | 2026-12-01 |
 | KayKit Medieval Hexagon Pack 1.0 FREE | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Village/` (모델과 텍스처, 2026-12-04에 배경 건물·언덕·소품 추가) | 2026-12-03 |
 | KayKit Forest Nature Pack 1.0 FREE | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Village/Forest/` (나무 8개 + 텍스처) | 2026-12-04 |
+| KayKit Block Bits 1.0 FREE | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Blocks/` | 2026-12-16 |
+| KayKit Fantasy Weapons Bits 1.0 FREE | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Characters/Weapons/` | 2026-12-16 |
+| KayKit Character Animations 1.1 | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Characters/Animations/` | 2026-12-16 |
+| Kenney UI Pack 2.0 | Kenney | https://www.kenney.nl | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/Kenney/UI/` | 2026-12-16 |
