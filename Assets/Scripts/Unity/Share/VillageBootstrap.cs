@@ -89,6 +89,9 @@ namespace DBV.Unity
         private Button _mineButton;
         private MyDungeonsPopup _minePopup;
         private int _shownDormant;
+
+        /// <summary>지난 갱신 때의 건설 상태(BuildingType 순). Building → Ready로 바뀐 것만 알린다.</summary>
+        private readonly BuildPhase[] _lastPhases = new BuildPhase[2];
         private Transform _canvasRoot;
         private bool _lastBusy;
         private bool _initialized;
@@ -211,6 +214,9 @@ namespace DBV.Unity
             _bannerUntil = Time.unscaledTime + BannerSeconds;
             _nextEconomyRefresh = Time.unscaledTime + EconomyRefreshSeconds;
             _nextDungeonSettle = Time.unscaledTime + DungeonSettleSeconds;
+            // 읽었을 때 이미 완료 대기인 건물은 알리지 않고 아이콘만 보인다.
+            _lastPhases[(int)BuildingType.LumberYard] = _game.Model.Phase(BuildingType.LumberYard);
+            _lastPhases[(int)BuildingType.Quarry] = _game.Model.Phase(BuildingType.Quarry);
             RefreshEconomy();
             RefreshUi();
         }
@@ -591,6 +597,37 @@ namespace DBV.Unity
             }
 
             CheckDormant();
+            CheckBuildDone();
+        }
+
+        /// <summary>
+        /// 앱이 열려 있는 동안 건설이 끝난 건물을 배너로 알린다(docs/specs/village-build-time.md §4.6).
+        /// 이미 떠 있는 배너(휴면 알림, 다른 건물의 완료)는 지우지 않고 뒤에 붙인다.
+        /// </summary>
+        private void CheckBuildDone()
+        {
+            string notice = null;
+            NoticeIfDone(BuildingType.LumberYard, ref notice);
+            NoticeIfDone(BuildingType.Quarry, ref notice);
+            if (notice == null)
+            {
+                return;
+            }
+
+            BannerText = BannerText.Length > 0 ? JoinNotice(BannerText, notice) : notice;
+            _bannerUntil = Time.unscaledTime + BannerSeconds;
+            RefreshUi();
+        }
+
+        private void NoticeIfDone(BuildingType type, ref string notice)
+        {
+            BuildPhase phase = _game.Model.Phase(type);
+            if (_lastPhases[(int)type] == BuildPhase.Building && phase == BuildPhase.Ready)
+            {
+                notice = JoinNotice(notice, UiText.Format("village.build.done_notice", VillageHud.BuildingName(type)));
+            }
+
+            _lastPhases[(int)type] = phase;
         }
 
         /// <summary>진행 막대와 완료 아이콘을 지금 시각에 맞춘다. 막대가 부드럽게 차도록 매 프레임 부른다.</summary>

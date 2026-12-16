@@ -499,6 +499,45 @@ namespace DBV.Unity.PlayTests
         }
 
         [Test]
+        public void BuildDone_IsAnnouncedOnce_WhenItHappensWhileOpen()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore(), BuildTimeTable.Default);
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            v.Hud.InvokeLevelUp(BuildingType.Quarry);
+            string wood = UiText.Format("village.build.done_notice", VillageHud.BuildingName(BuildingType.LumberYard));
+            string stone = UiText.Format("village.build.done_notice", VillageHud.BuildingName(BuildingType.Quarry));
+
+            clock.Advance(TimeSpan.FromSeconds(30));
+            v.RefreshEconomy();
+            StringAssert.DoesNotContain(wood, v.BannerText);
+
+            clock.Advance(TimeSpan.FromSeconds(30));
+            v.RefreshEconomy();
+            StringAssert.Contains(wood, v.BannerText);
+            StringAssert.Contains(stone, v.BannerText);
+
+            string shown = v.BannerText;
+            v.RefreshEconomy();
+            Assert.AreEqual(shown, v.BannerText, "같은 완료를 다시 붙이지 않는다");
+        }
+
+        [Test]
+        public void BuildDone_IsNotAnnounced_ForWhatWasAlreadyReadyAtLoad()
+        {
+            var clock = new ManualClock(T0);
+            var store = new MemoryVillageStore();
+            Boot(clock, store, BuildTimeTable.Default).Hud.InvokeLevelUp(BuildingType.Quarry);
+            clock.Advance(TimeSpan.FromSeconds(60));
+
+            VillageBootstrap again = Boot(clock, store, BuildTimeTable.Default);
+            again.RefreshEconomy();
+
+            StringAssert.DoesNotContain(
+                UiText.Format("village.build.done_notice", VillageHud.BuildingName(BuildingType.Quarry)), again.BannerText);
+        }
+
+        [Test]
         public void BuildState_SurvivesARestart()
         {
             var clock = new ManualClock(T0);

@@ -56,6 +56,7 @@ namespace DBV.Unity
             { "village.build.started", "건설 시작: {0} ({1})" },
             { "village.build.remaining", "건설 중 {0}" },
             { "village.build.ready", "완료됨 · 눌러서 적용" },
+            { "village.build.done_notice", "{0} 공사가 끝났습니다. 건물을 눌러 적용하세요." },
             { "village.action.building", "건설 중" },
             { "village.action.complete", "완료" },
             { "village.save.failed", "마을을 저장하지 못했습니다" },

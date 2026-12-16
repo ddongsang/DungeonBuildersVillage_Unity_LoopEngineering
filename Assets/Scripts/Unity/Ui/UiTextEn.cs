@@ -56,6 +56,7 @@ namespace DBV.Unity
             { "village.build.started", "Construction started: {0} ({1})" },
             { "village.build.remaining", "Building {0}" },
             { "village.build.ready", "Done: click to apply" },
+            { "village.build.done_notice", "{0} is ready. Click the building to apply." },
             { "village.action.building", "Building" },
             { "village.action.complete", "Complete" },
             { "village.save.failed", "Could not save the village" },
