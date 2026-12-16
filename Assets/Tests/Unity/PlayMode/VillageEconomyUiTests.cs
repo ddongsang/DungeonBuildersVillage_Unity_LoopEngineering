@@ -454,6 +454,51 @@ namespace DBV.Unity.PlayTests
         }
 
         [Test]
+        public void BuildBar_FillsWithTime_ThenTheReadyIconReplacesIt()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore(), BuildTimeTable.Default);
+            int objects = v.View.ObjectCount;
+            Assert.IsFalse(v.View.BuildBarShown(BuildingType.LumberYard));
+            Assert.IsFalse(v.View.ReadyIconShown(BuildingType.LumberYard));
+
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard); // 빈 터에서 L1 시작 (60초)
+            Assert.IsTrue(v.View.BuildBarShown(BuildingType.LumberYard), "빈 터에도 막대가 선다");
+            Assert.IsTrue(v.View.IsPlotShown(BuildingType.LumberYard));
+            Assert.AreEqual(0f, v.View.BuildBarFill(BuildingType.LumberYard), 0.001f);
+            Assert.IsFalse(v.View.BuildBarShown(BuildingType.Quarry));
+
+            clock.Advance(TimeSpan.FromSeconds(30));
+            v.RefreshEconomy();
+            Assert.AreEqual(0.5f, v.View.BuildBarFill(BuildingType.LumberYard), 0.001f);
+            Assert.IsFalse(v.View.ReadyIconShown(BuildingType.LumberYard));
+
+            clock.Advance(TimeSpan.FromSeconds(30));
+            v.RefreshEconomy();
+            Assert.IsFalse(v.View.BuildBarShown(BuildingType.LumberYard));
+            Assert.IsTrue(v.View.ReadyIconShown(BuildingType.LumberYard));
+            Assert.AreEqual(objects, v.View.ObjectCount, "막대와 아이콘은 세지 않는다");
+
+            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)));
+            Assert.IsFalse(v.View.ReadyIconShown(BuildingType.LumberYard));
+            Assert.IsFalse(v.View.BuildBarShown(BuildingType.LumberYard));
+        }
+
+        [Test]
+        public void ReadyBuilding_ShowsItsIcon_RightAfterLoad()
+        {
+            var clock = new ManualClock(T0);
+            var store = new MemoryVillageStore();
+            Boot(clock, store, BuildTimeTable.Default).Hud.InvokeLevelUp(BuildingType.Quarry);
+            clock.Advance(TimeSpan.FromSeconds(60));
+
+            VillageBootstrap again = Boot(clock, store, BuildTimeTable.Default);
+
+            Assert.IsTrue(again.View.ReadyIconShown(BuildingType.Quarry));
+            Assert.IsFalse(again.View.BuildBarShown(BuildingType.Quarry));
+        }
+
+        [Test]
         public void BuildState_SurvivesARestart()
         {
             var clock = new ManualClock(T0);

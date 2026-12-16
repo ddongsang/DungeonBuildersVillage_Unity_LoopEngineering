@@ -29,7 +29,13 @@ namespace DBV.Unity
         private const float BobAmplitude = 0.3f;
         private const float BobHertz = 2f;
 
-        private const float PickRadius = 3f;          // [임시] 건물을 누른 것으로 치는 기둥 반지름
+        // 건설 진행 막대와 완료 아이콘 (docs/specs/village-build-time.md §4.6) [임시]
+        private const float BuildBarWidth = 3f;       // ArtManifest의 막대 가로 크기와 같다.
+        private const float BuildBarHeight = 1.2f;    // 건물 모델에 가리지 않게 건물 앞쪽 낮은 곳
+        private const float BuildBarFrontGap = 0.5f;
+        private const float ReadyIconHeight = 9.6f;   // 미수령 아이콘(7.6)과 겹치지 않는 높이
+
+        private const float PickRadius = 3f;         // [임시] 건물을 누른 것으로 치는 기둥 반지름
         private const float PickHeight = 5f;          // [임시] 모델 높이를 못 잴 때의 기둥 높이
         private const float PickHeightMargin = 0.3f;  // [임시] 잰 모델 높이에 더하는 여유
 
@@ -45,6 +51,11 @@ namespace DBV.Unity
         private readonly Dictionary<BuildingType, GameObject> _plots = new Dictionary<BuildingType, GameObject>();
         private readonly Dictionary<BuildingType, TextMesh> _levelLabels = new Dictionary<BuildingType, TextMesh>();
         private readonly Dictionary<BuildingType, int> _levels = new Dictionary<BuildingType, int>();
+        private readonly Dictionary<BuildingType, GameObject> _barBacks = new Dictionary<BuildingType, GameObject>();
+        private readonly Dictionary<BuildingType, GameObject> _barFills = new Dictionary<BuildingType, GameObject>();
+        private readonly Dictionary<BuildingType, float> _barFractions = new Dictionary<BuildingType, float>();
+        private readonly Dictionary<BuildingType, GameObject> _readyIcons = new Dictionary<BuildingType, GameObject>();
+        private readonly Dictionary<BuildingType, float> _readyBaseY = new Dictionary<BuildingType, float>();
 
         /// <summary>마을 오브젝트를 모은 루트(떠오르는 글자 등이 이 아래에 붙는다).</summary>
         public Transform Root
@@ -125,6 +136,92 @@ namespace DBV.Unity
             amount.transform.localScale = Vector3.one * PendingLabelScale;
             amount.SetActive(false);
             _pendingLabels[type] = amount.GetComponent<TextMesh>();
+
+            AddBuildMarkers(type, building, p);
+        }
+
+        private void AddBuildMarkers(BuildingType type, GameObject building, VillagePlacement p)
+        {
+            var barPos = new Vector3(p.World.x, p.World.y + BuildBarHeight, MeasureFront(building, p.World.z) - BuildBarFrontGap);
+            GameObject back = ArtManifest.Create(ArtManifest.VillageBuildBarBack, ArtManifest.VillageBuildBarBack + " " + p.ArtId, _root, barPos);
+            back.SetActive(false);
+            _barBacks[type] = back;
+            GameObject fill = ArtManifest.Create(ArtManifest.VillageBuildBarFill, ArtManifest.VillageBuildBarFill + " " + p.ArtId, _root, barPos);
+            fill.SetActive(false);
+            _barFills[type] = fill;
+            _barFractions[type] = 0f;
+
+            GameObject ready = ArtManifest.Create(ArtManifest.VillageReady, ArtManifest.VillageReady + " " + p.ArtId, _root,
+                p.World + new Vector3(0f, ReadyIconHeight, 0f));
+            ready.SetActive(false);
+            _readyIcons[type] = ready;
+            _readyBaseY[type] = ready.transform.localPosition.y;
+        }
+
+        /// <summary>
+        /// 건설 상태를 화면에 반영한다: 건설 중이면 진행 막대(채움 길이 = progress), 완료 대기면 완료 아이콘.
+        /// 매 프레임 불러도 된다(할당 없음). 게임 건물이 아니면 아무 일도 없다.
+        /// </summary>
+        public void SetBuild(BuildingType type, BuildPhase phase, float progress)
+        {
+            GameObject back;
+            if (!_barBacks.TryGetValue(type, out back))
+            {
+                return;
+            }
+
+            bool building = phase == BuildPhase.Building;
+            if (back.activeSelf != building)
+            {
+                back.SetActive(building);
+            }
+
+            float fraction = building ? Mathf.Clamp01(progress) : 0f;
+            _barFractions[type] = fraction;
+            GameObject fill = _barFills[type];
+            bool showFill = fraction > 0f;
+            if (fill.activeSelf != showFill)
+            {
+                fill.SetActive(showFill);
+            }
+
+            if (showFill)
+            {
+                // 왼쪽 끝을 바탕에 맞추고 오른쪽으로 자란다.
+                float width = BuildBarWidth * fraction;
+                Vector3 scale = fill.transform.localScale;
+                scale.x = width;
+                fill.transform.localScale = scale;
+                Vector3 pos = fill.transform.localPosition;
+                pos.x = back.transform.localPosition.x - (BuildBarWidth - width) * 0.5f;
+                fill.transform.localPosition = pos;
+            }
+
+            bool isReady = phase == BuildPhase.Ready;
+            GameObject ready = _readyIcons[type];
+            if (ready.activeSelf != isReady)
+            {
+                ready.SetActive(isReady);
+            }
+        }
+
+        public bool BuildBarShown(BuildingType type)
+        {
+            GameObject back;
+            return _barBacks.TryGetValue(type, out back) && back.activeSelf;
+        }
+
+        /// <summary>진행 막대의 채움 비율 0~1(시험 훅). 건설 중이 아니면 0.</summary>
+        public float BuildBarFill(BuildingType type)
+        {
+            float fraction;
+            return _barFractions.TryGetValue(type, out fraction) ? fraction : 0f;
+        }
+
+        public bool ReadyIconShown(BuildingType type)
+        {
+            GameObject icon;
+            return _readyIcons.TryGetValue(type, out icon) && icon.activeSelf;
         }
 
         /// <summary>건물 위 미수령 아이콘의 양을 정한다. 양이 1 이상이고 건물이 지어졌을 때(레벨 1 이상)만 보인다. 게임 건물이 아니면 아무 일도 없다.</summary>
@@ -166,6 +263,16 @@ namespace DBV.Unity
                 {
                     Vector3 pos = pair.Value.transform.localPosition;
                     pos.y = _pendingBaseY[pair.Key] + bob;
+                    pair.Value.transform.localPosition = pos;
+                }
+            }
+
+            foreach (KeyValuePair<BuildingType, GameObject> pair in _readyIcons)
+            {
+                if (pair.Value.activeSelf)
+                {
+                    Vector3 pos = pair.Value.transform.localPosition;
+                    pos.y = _readyBaseY[pair.Key] + bob;
                     pair.Value.transform.localPosition = pos;
                 }
             }
@@ -238,6 +345,18 @@ namespace DBV.Unity
             }
 
             return Mathf.Max(1f, top - groundY + PickHeightMargin);
+        }
+
+        /// <summary>건물 모델의 카메라 쪽(-z) 끝. 렌더러가 없으면 중심.</summary>
+        private static float MeasureFront(GameObject building, float centerZ)
+        {
+            float front = centerZ;
+            foreach (Renderer r in building.GetComponentsInChildren<Renderer>())
+            {
+                front = Mathf.Min(front, r.bounds.min.z);
+            }
+
+            return front;
         }
 
         /// <summary>건물을 누르는 기둥의 높이(시험 훅).</summary>

@@ -54,6 +54,10 @@ namespace DBV.Unity
         /// <summary>건물 위 미수령 아이콘(docs/specs/_archive/village-feedback.md §4.2) [임시: 구 placeholder, ASSET_REQUESTS.md 참고].</summary>
         public const string VillagePendingWood = "village.pending.wood";
         public const string VillagePendingStone = "village.pending.stone";
+        /// <summary>건설 진행 막대의 바탕과 채움, 완료 대기 아이콘(docs/specs/village-build-time.md §4.6) [임시: placeholder].</summary>
+        public const string VillageBuildBarBack = "village.build_bar.back";
+        public const string VillageBuildBarFill = "village.build_bar.fill";
+        public const string VillageReady = "village.ready";
 
         // 마을 배경 장식(docs/specs/_archive/village-terrain.md §4.3). 보기 전용이다.
         public const string BgCastle = "village.bg.castle";
@@ -141,6 +145,10 @@ namespace DBV.Unity
                 // 미수령 아이콘 [임시]: 목재는 갈색 구, 석재는 회색 구(docs/specs/_archive/village-feedback.md §4.2).
                 { VillagePendingWood, new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.72f, 0.45f, 0.18f), new Vector3(1.2f, 1.2f, 1.2f), 0.6f) },
                 { VillagePendingStone, new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.62f, 0.64f, 0.7f), new Vector3(1.2f, 1.2f, 1.2f), 0.6f) },
+                // 건설 진행 막대 [임시]: 어두운 바탕 위에 조금 두꺼운 초록 채움(길이는 VillageView가 정한다). 완료 아이콘은 초록 구.
+                { VillageBuildBarBack, new PlaceholderSpec(cube, new Color(0.15f, 0.14f, 0.16f), new Vector3(3f, 0.35f, 0.2f), 0f) },
+                { VillageBuildBarFill, new PlaceholderSpec(cube, new Color(0.35f, 0.85f, 0.3f), new Vector3(3f, 0.45f, 0.3f), 0f) },
+                { VillageReady, new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.35f, 0.9f, 0.35f), new Vector3(1.2f, 1.2f, 1.2f), 0.6f) },
             };
             AddVillageBackground(d);
             // 지형과 배경을 담은 프리팹(docs/specs/_archive/village-terrain.md §4.1). 카탈로그에 없으면 VillageView가 데이터로 직접 만든다.

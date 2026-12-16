@@ -302,6 +302,7 @@ namespace DBV.Unity
 
             if (_view != null)
             {
+                UpdateBuildMarkers();
                 _view.Tick(Time.unscaledTime);
                 _floaters.Tick(Time.unscaledTime);
             }
@@ -581,6 +582,7 @@ namespace DBV.Unity
                 _view.SetLevel(BuildingType.Quarry, _game.Model.Level(BuildingType.Quarry));
                 _view.SetPending(BuildingType.LumberYard, pending.Wood);
                 _view.SetPending(BuildingType.Quarry, pending.Stone);
+                UpdateBuildMarkers();
             }
 
             if (_hud != null)
@@ -589,6 +591,23 @@ namespace DBV.Unity
             }
 
             CheckDormant();
+        }
+
+        /// <summary>진행 막대와 완료 아이콘을 지금 시각에 맞춘다. 막대가 부드럽게 차도록 매 프레임 부른다.</summary>
+        private void UpdateBuildMarkers()
+        {
+            if (_game == null)
+            {
+                return;
+            }
+
+            UpdateBuildMarker(BuildingType.LumberYard);
+            UpdateBuildMarker(BuildingType.Quarry);
+        }
+
+        private void UpdateBuildMarker(BuildingType type)
+        {
+            _view.SetBuild(type, _game.Model.Phase(type), (float)_game.Model.BuildProgress(type));
         }
 
         // ---- 동작 ----
