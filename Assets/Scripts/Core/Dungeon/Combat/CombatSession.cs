@@ -84,6 +84,7 @@ namespace DBV.Core.Dungeon.Combat
             _goalX = d.Goal.Pos.X;
             _goalY = d.Goal.Pos.Y;
             _motion.ExtraBlocked = GoalBlocked;
+            _motion.BodyBlocked = PlayerBodyBlocked;
             ResetAll();
         }
 
@@ -601,11 +602,73 @@ namespace DBV.Core.Dungeon.Combat
             return _session.IsOpenCell(cx, cy);
         }
 
-        /// <summary>적의 몸을 축별로 움직인다(앞 가장자리가 새 칸에 들어갈 때 열린 칸인지 본다).</summary>
+        /// <summary>적의 몸을 축별로 움직인다(앞 가장자리가 새 칸에 들어갈 때 열린 칸인지 보고, 플레이어 몸을 뚫지 않는다).</summary>
         private void MoveEnemy(CombatEnemy e, int dx, int dy)
         {
-            e.X = MoveAxis(e.X, e.Y, dx, e.Radius, true);
-            e.Y = MoveAxis(e.Y, e.X, dy, e.Radius, false);
+            int nx = MoveAxis(e.X, e.Y, dx, e.Radius, true);
+            e.X = LimitByPlayer(e, e.X, e.Y, nx, true);
+            int ny = MoveAxis(e.Y, e.X, dy, e.Radius, false);
+            e.Y = LimitByPlayer(e, e.Y, e.X, ny, false);
+        }
+
+        // ---- 몸 충돌: 적과 플레이어는 겹치거나 뚫고 지나가지 않는다(사용자 지시 2026-12-17) ----
+
+        /// <summary>
+        /// 원 두 개(중심 거리 &lt; 반지름 합)가 겹치는 쪽으로 더 가까워지는 이동인가. 이미 겹쳐 있으면(방에 다시 들어와 출현 위치가 겹친 경우 등)
+        /// 멀어지는 이동만 허용한다. 한 틱 이동량은 반지름 합보다 훨씬 작으므로 뚫고 지나갈 수 없다.
+        /// </summary>
+        public static bool Pushes(int fromX, int fromY, int toX, int toY, int otherX, int otherY, int sumRadius)
+        {
+            long nx = toX - otherX, ny = toY - otherY;
+            long nd = nx * nx + ny * ny;
+            long sum = sumRadius;
+            if (nd >= sum * sum)
+            {
+                return false;
+            }
+
+            long ox = fromX - otherX, oy = fromY - otherY;
+            return nd < ox * ox + oy * oy || (nd == 0 && ox == 0 && oy == 0);
+        }
+
+        private bool PlayerBodyBlocked(int fromX, int fromY, int toX, int toY)
+        {
+            string room = _session.RoomId;
+            foreach (CombatEnemy e in _enemies)
+            {
+                if (e.Alive && e.RoomId == room && Pushes(fromX, fromY, toX, toY, e.X, e.Y, PlayTuning.PlayerRadius + e.Radius))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private int LimitByPlayer(CombatEnemy e, int pos, int other, int target, bool xAxis)
+        {
+            if (PlayerDead || e.RoomId != _session.RoomId)
+            {
+                return target;
+            }
+
+            int sum = PlayTuning.PlayerRadius + e.Radius;
+            int step = target - pos;
+            for (int i = 0; i < 6 && step != 0; i++)
+            {
+                int to = pos + step;
+                bool blocked = xAxis
+                    ? Pushes(pos, other, to, other, _motion.X, _motion.Y, sum)
+                    : Pushes(other, pos, other, to, _motion.X, _motion.Y, sum);
+                if (!blocked)
+                {
+                    return to;
+                }
+
+                step /= 2;
+            }
+
+            return pos;
         }
 
         private int MoveAxis(int pos, int other, int delta, int r, bool xAxis)

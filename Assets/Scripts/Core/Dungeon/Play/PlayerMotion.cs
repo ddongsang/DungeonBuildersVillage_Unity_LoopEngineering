@@ -55,6 +55,12 @@ namespace DBV.Core.Dungeon.Play
         /// </summary>
         public Func<int, int, bool> ExtraBlocked;
 
+        /// <summary>
+        /// 다른 몸(적)에 막히는가: (fromX, fromY) → (toX, toY) 이동이 막히면 true. 전투 계층이 적과 몸이 겹치거나 뚫고 지나가지 않게 쓴다.
+        /// 막히면 이동량을 반씩 줄여 다시 본다. null이면 없음.
+        /// </summary>
+        public Func<int, int, int, int, bool> BodyBlocked;
+
         /// <summary>중심 X(현재 방 기준 고정소수점).</summary>
         public int X { get { return _x; } }
 
@@ -237,6 +243,23 @@ namespace DBV.Core.Dungeon.Play
                 }
             }
 
+            if (BodyBlocked != null && target != pos)
+            {
+                int step = target - pos;
+                for (int i = 0; i < 5 && step != 0 && BlockedByBody(xAxis, pos, other, pos + step); i++)
+                {
+                    step /= 2;
+                    full = false;
+                }
+
+                if (step != 0 && BlockedByBody(xAxis, pos, other, pos + step))
+                {
+                    step = 0;
+                }
+
+                target = pos + step;
+            }
+
             if (xAxis)
             {
                 _x = target;
@@ -248,6 +271,11 @@ namespace DBV.Core.Dungeon.Play
 
             Cross(xAxis, passive);
             return full;
+        }
+
+        private bool BlockedByBody(bool xAxis, int pos, int other, int to)
+        {
+            return xAxis ? BodyBlocked(pos, other, to, other) : BodyBlocked(other, pos, other, to);
         }
 
         /// <summary>중심이 플레이어의 칸을 벗어났으면 칸 규칙으로 옆 칸에 들어간다(되돌아가는 경우는 여유값을 넘어야 한다).</summary>
@@ -421,6 +449,15 @@ namespace DBV.Core.Dungeon.Play
             perp += Math.Max(-speed, Math.Min(speed, lane - perp));
             int pos = (xAxis ? _x : _y) + sign * speed;
             int logical = xAxis ? lx : ly;
+            int nx = xAxis ? pos : perp, ny = xAxis ? perp : pos;
+            if (BodyBlocked != null && BodyBlocked(_x, _y, nx, ny))
+            {
+                // 적이 비워진 칸 쪽을 막고 있으면 따라 들어가기를 멈춘다(칸은 이미 옮겨졌고 중심은 떠난 칸에 남는다).
+                _following = false;
+                Walking = false;
+                return;
+            }
+
             if (PlayTuning.CellOf(pos) == logical)
             {
                 _following = false;

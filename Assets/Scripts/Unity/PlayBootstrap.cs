@@ -118,6 +118,7 @@ namespace DBV.Unity
             if (Peaceful)
             {
                 Motion.ExtraBlocked = null;
+                Motion.BodyBlocked = null; // 전투를 멈추면 적의 몸도 막지 않는다(칸 규칙 흐름만 본다)
             }
 
             _enemyIds.Clear();

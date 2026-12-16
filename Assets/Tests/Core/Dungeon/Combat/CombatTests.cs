@@ -82,6 +82,9 @@ namespace DBV.Core.Tests.Dungeon.Combat
                 if (e.RoomId == r.S.RoomId && e.Alive)
                 {
                     Assert.IsTrue(r.S.IsOpenCell(PlayTuning.CellOf(e.X), PlayTuning.CellOf(e.Y)), where + ": enemy " + e.Id + " center in a blocked cell");
+                    long dx = r.M.X - e.X, dy = r.M.Y - e.Y;
+                    long sum = PlayTuning.PlayerRadius + e.Radius;
+                    Assert.GreaterOrEqual(dx * dx + dy * dy, sum * sum, where + ": the player and " + e.Id + " overlap");
                 }
             }
         }
@@ -326,6 +329,29 @@ namespace DBV.Core.Tests.Dungeon.Combat
             Assert.AreEqual("r1", r.S.RoomId);
             Assert.AreEqual(CombatTuning.EnemyHp, e1.Hp, "back to full health");
             Assert.IsFalse(r.C.Find("e2").Alive, "the dead stay dead");
+        }
+
+        [Test]
+        public void Bodies_NeverPassThrough_InAOneCellCorridor()
+        {
+            // 사용자 지시(2026-12-17): 적과 플레이어 몸은 겹치거나 뚫고 지나가지 않는다. 불변식(AssertInvariants)이 매 틱 겹침을 본다.
+            string[] tiles = { "##########", "#........#", "##########" };
+            Rig r = Make(Build(tiles, 1, 1, 8, 1, "exit", E("e1", "enemy_basic", 6, 1)));
+            for (int t = 0; t < 600 && !r.C.PlayerDead; t++)
+            {
+                r.Tick(1, 0); // 공격하지 않고 적 쪽으로 계속 민다
+                Assert.Less(r.M.X, r.C.Find("e1").X, "tick " + t + ": the player stays on its side");
+            }
+
+            Assert.Less(r.S.X, 6, "never reached the far side of the enemy");
+        }
+
+        [Test]
+        public void Bodies_ChasingEnemies_StopAtTheBody()
+        {
+            Rig r = Make(Build(Open, 4, 2, 7, 1, "exit", E("e1", "enemy_basic", 1, 1), E("e2", "enemy_basic", 7, 3), E("b", "boss", 6, 1)));
+            r.Run(500); // 불변식이 매 틱 겹침을 확인한다
+            Assert.IsTrue(r.C.Enemies.Any(e => e.Alive));
         }
 
         [Test]

@@ -119,8 +119,12 @@ namespace DBV.Unity.PlayTests
             yield return null;
             GameObject go = b.Room.EntityObject("e1");
             // 칸 규칙상 적 칸 (3,2)에 들어가면 적이 "처치"되지만 전투 계층의 적은 살아 있다(§4.3).
+            // 몸 충돌이 있어 적이 출현 칸에 서 있으면 들어갈 수 없으므로, 시험 동안 적을 다른 자리에 붙잡아 둔다.
+            CombatEnemy enemy = b.Combat.Find("e1");
             for (int t = 0; t < 300 && b.Session.X < 3; t++)
             {
+                enemy.X = PlayTuning.CenterOf(8);
+                enemy.Y = PlayTuning.CenterOf(1);
                 b.Tick(1, 0, false);
             }
 
