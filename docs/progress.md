@@ -4,17 +4,17 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-마을 건설 시간(`docs/specs/village-build-time.md`) 3-②(진행 막대, 완료 아이콘) 완료. 다음은 3-③ 완료 알림과 사람 점검(대화 모드).
+마을 건설 시간(`docs/specs/village-build-time.md`) 3단계까지 완료, 사람 점검 통과. 남은 일은 명세 상태 갱신과 보관.
 
 ## Recently done
+- 2026-12-16: 건설 시간 3-③(대화 모드). 앱이 열려 있는 동안 건설이 끝나면 완료 알림 배너(`village.build.done_notice`), 시작 때 이미 완료된 건물은 알리지 않음. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 155/155. 사람 점검(§5-8): 통과.
 - 2026-12-16: 건설 시간 3-②(대화 모드). 진행 막대와 완료 아이콘(`village.ready`, placeholder), `VillageView.SetBuild`. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 153/153. 화면 사람 점검은 3-③에서.
 - 2026-12-16: 건설 시간 3-①(대화 모드). 임시 다리 제거, `VillageGame.TryStartBuild`/`CompleteBuild`, HUD 남은 시간·완료 상태, 월드 클릭 규칙(명세 §4.6). 기대값 변경: 저장 횟수 +1(시작과 완료가 각각 저장), 빈 터 클릭은 시작 후 다시 눌러 완료. 검증: `test-core.ps1` 940/940, EditMode 1173/1173, PlayMode 151/151. 화면 사람 점검은 3-③에서.
 - 2026-12-15: 마을 건설 시간 1~2단계(명세 `docs/specs/village-build-time.md`, 기획 커밋 `39651e0`, 루프로 시작해 사람 결정으로 마무리). `EconomyTable.BuildSeconds`/`MaxConcurrentBuilds`(=2), `BuildTimeTable`(+`Instant` 시험 전용), `VillageModel`(`TryStartBuild`/`TryCompleteBuild`/`Phase`/`BuildProgress`, 같은 건물 중복 시작 금지, `TryLevelUp` 삭제), `VillageSnapshot`/`VillageSave` schemaVersion 3(`buildEndUtc`, v1·v2 읽기 유지), 시뮬레이터 봇이 건설 슬롯을 쓰도록 변경(리포트에 `builds_started` 열), Unity 임시 다리(`VillageGame`이 `Instant`를 넘기고 시작+완료를 연달아 부름, `VillageHud`는 `CanStartBuild`). 사람 결정(P-V-2 → `decisions.md`): 동시 건설 2개, 방치 봇 소비 비율은 INFO(`EconomySimulator.Judge`는 최적 봇만 판정). 측정: 최적 봇 첫 던전 3.93h, 방치 봇은 48h째 완성(소비 비율 0.1745), 다중 던전 마지막 던전 10.33h. 기대값 변경(이유: 건설 시간과 저장 v3, P-V-2): 저장 골든 문자열, `Bad_Version3`→`Bad_Version4`, 방치 봇 소비 비율 판정 시험(낮아도 통과, 최적 봇은 여전히 판정), `IdleBot_KeepsUpgradingAfterDungeon`(레벨 > 1 대신 건설 시작 3회 이상). 기존 시험은 `BuildTimeTable.Instant` 마을과 `VillageTestKit.TryLevelUp`으로 옮김(기대값 불변). Unity 시험 2곳은 생성자 인자와 시작+완료 호출만 변경. 검증: `test-core.ps1` 940/940(새 시험 21개), EditMode 1173/1173, PlayMode 147/147(결과 파일 방금).
 - 2026-12-14: 던전 운영 마을 연결 ①②③(대화 모드). 저장한 던전이 유지비를 내고 Gold를 벌며, 못 내면 휴면한다. `village.json` schemaVersion 2(v1 읽기 유지), 새 던전 저장의 `MaxDungeons` 거부, `내 던전` 팝업(우선순위 ▲/▼, 재개, 휴면 중 탐험 불가). 사람 결정: 정산은 자동 수령을 하지 않는다(직접 수령이 재접속 이유). 기대값 변경: `VillageSave.Write` 골든 문자열과 버전 거부 시험(schemaVersion 2). 검증: `test-core.ps1` 919/919, EditMode 1152/1152, PlayMode 147/147. 사람 점검: 이상 없음.
-- 2026-12-11: 다중 던전 경제 검증 ①②③(대화 모드, 명세 `docs/specs/multi-dungeon-economy.md`). 던전을 여러 개 운영하기로 결정(만들어 놓고 운영 못 하는 던전은 건설비 낭비)하고, 한 원장을 다투는 던전들을 시각 순서, 같은 시각이면 우선순위 순서로 한 시간씩 번갈아 정산하는 `DungeonOperations`와 `DungeonOperation.TrySettleHour`를 만들었다(`Settle`은 그 반복이고 기존 시험 기대값 변경 없음). 시뮬레이터는 구매 규칙을 목표 건설 비용 인자로 공용화하고(기존 3봇 리포트가 수정 전과 바이트 단위로 같음 확인) 다중 던전 봇 2종과 N=1..5 측정 리포트를 더했다. 사람이 정한 값: 던전 개수 한도 3, 허용 범위(최적 봇 N번째 완성 2×N~6×N시간, 방치 봇 휴면 20% 미만, 소비 비율은 INFO). `EconomyTable`에 `MaxDungeons`와 범위 상수, `MultiSimulationHorizonHours`(168) 추가. 검증: `test-core.ps1` 900/900, EditMode 1123/1123(PlayMode는 Unity 코드를 안 건드려 안 돌림). 사람 점검: 측정 리포트로 결정.
 
 ## Next up
-- [ ] 건설 시간 3-③ 완료 알림과 사람 점검(§5-8), 이후 명세 상태 갱신/보관
+- [ ] 건설 시간 명세 상태 갱신과 보관(`archive-spec`)
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목. 다중 던전 소비 비율 판정이 INFO인 것도 이 싱크가 들어오면 다시 판정한다)
