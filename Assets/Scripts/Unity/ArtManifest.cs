@@ -54,7 +54,7 @@ namespace DBV.Unity
         /// <summary>건물 위 미수령 아이콘(docs/specs/_archive/village-feedback.md §4.2) [임시: 구 placeholder, ASSET_REQUESTS.md 참고].</summary>
         public const string VillagePendingWood = "village.pending.wood";
         public const string VillagePendingStone = "village.pending.stone";
-        /// <summary>건설 진행 막대의 바탕과 채움, 완료 대기 아이콘(docs/specs/village-build-time.md §4.6) [임시: placeholder].</summary>
+        /// <summary>건설 진행 막대의 바탕과 채움, 완료 대기 아이콘(docs/specs/_archive/village-build-time.md §4.6) [임시: placeholder].</summary>
         public const string VillageBuildBarBack = "village.build_bar.back";
         public const string VillageBuildBarFill = "village.build_bar.fill";
         public const string VillageReady = "village.ready";

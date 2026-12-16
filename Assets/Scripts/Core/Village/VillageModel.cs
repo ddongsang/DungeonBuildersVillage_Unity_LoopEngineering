@@ -10,7 +10,7 @@ namespace DBV.Core.Village
         Quarry = 1
     }
 
-    /// <summary>건설 상태(docs/specs/village-build-time.md §4.2). Ready는 시간이 끝나 눌러서 완료하기를 기다리는 상태.</summary>
+    /// <summary>건설 상태(docs/specs/_archive/village-build-time.md §4.2). Ready는 시간이 끝나 눌러서 완료하기를 기다리는 상태.</summary>
     public enum BuildPhase
     {
         None = 0,
@@ -190,7 +190,7 @@ namespace DBV.Core.Village
             return model;
         }
 
-        // ---- 건설 (docs/specs/village-build-time.md §4.2) ----
+        // ---- 건설 (docs/specs/_archive/village-build-time.md §4.2) ----
 
         /// <summary>레벨 targetLevel(1 이상)로 올리는 기본 건설 시간(초, EconomyTable 표). 범위 밖이면 ArgumentOutOfRangeException.</summary>
         public static long BuildSeconds(BuildingType type, int targetLevel)

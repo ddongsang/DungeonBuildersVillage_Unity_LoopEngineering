@@ -7,7 +7,7 @@ namespace DBV.Unity.EditTests
 {
     /// <summary>
     /// 건설 시간이 없는 마을(BuildTimeTable.Instant로 읽은 VillageGame)에서 예전의 "즉시 건설/업그레이드"를 시험에서 그대로 쓰는 도우미
-    /// (docs/specs/village-build-time.md §4.1). 게임 코드는 이 도우미를 쓰지 않는다.
+    /// (docs/specs/_archive/village-build-time.md §4.1). 게임 코드는 이 도우미를 쓰지 않는다.
     /// </summary>
     internal static class VillageGameTestKit
     {

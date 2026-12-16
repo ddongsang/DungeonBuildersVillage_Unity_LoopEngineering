@@ -6,7 +6,7 @@ namespace DBV.Core.Tests
 {
     /// <summary>
     /// 건설 시간이 없는 마을(BuildTimeTable.Instant)에서 예전의 "즉시 건설/업그레이드"를 시험에서 그대로 쓰기 위한 도우미
-    /// (docs/specs/village-build-time.md §4.1, §6 T11). 게임 코드는 이 도우미를 쓰지 않는다.
+    /// (docs/specs/_archive/village-build-time.md §4.1, §6 T11). 게임 코드는 이 도우미를 쓰지 않는다.
     /// </summary>
     public static class VillageTestKit
     {

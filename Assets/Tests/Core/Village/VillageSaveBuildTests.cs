@@ -6,7 +6,7 @@ using DBV.Core.Village;
 
 namespace DBV.Core.Tests.Village
 {
-    /// <summary>마을 저장 v3: 건설 종료 시각(docs/specs/village-build-time.md §4.3, §6 S1~S4).</summary>
+    /// <summary>마을 저장 v3: 건설 종료 시각(docs/specs/_archive/village-build-time.md §4.3, §6 S1~S4).</summary>
     [TestFixture]
     public class VillageSaveBuildTests
     {

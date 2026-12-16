@@ -189,7 +189,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 완료 대기인 건물을 완료한다(docs/specs/village-build-time.md §4.5b): 수령(이전 레벨 기준) 후 레벨 +1, 그다음 던전 정산.
+        /// 완료 대기인 건물을 완료한다(docs/specs/_archive/village-build-time.md §4.5b): 수령(이전 레벨 기준) 후 레벨 +1, 그다음 던전 정산.
         /// 완료 대기가 아니면 false이고 collected는 0.
         /// </summary>
         public bool CompleteBuild(BuildingType type, out CoreResources collected)

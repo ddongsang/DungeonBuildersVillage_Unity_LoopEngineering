@@ -373,7 +373,7 @@ namespace DBV.Unity
             RefreshEconomy();
         }
 
-        /// <summary>완료 대기인 건물을 완료한다: 전체 수령 뒤 레벨이 오른다(docs/specs/village-build-time.md §4.6). 완료 대기가 아니면 아무 일도 없다.</summary>
+        /// <summary>완료 대기인 건물을 완료한다: 전체 수령 뒤 레벨이 오른다(docs/specs/_archive/village-build-time.md §4.6). 완료 대기가 아니면 아무 일도 없다.</summary>
         public void CompleteBuild(BuildingType type)
         {
             if (!_initialized || DialogOpen)
@@ -460,7 +460,7 @@ namespace DBV.Unity
         // ---- 건물 눌러 동작 (docs/specs/_archive/village-feedback.md §4.3) ----
 
         /// <summary>
-        /// 화면 좌표를 눌렀을 때의 동작(docs/specs/village-build-time.md §4.6). 완료 대기 건물은 완료 + 전체 수령,
+        /// 화면 좌표를 눌렀을 때의 동작(docs/specs/_archive/village-build-time.md §4.6). 완료 대기 건물은 완료 + 전체 수령,
         /// 건설 중인 빈 터는 남은 시간 알림, 빈 터는 건설 시작 시도(살 수 없으면 아무 일도 없다), 그 외 건물은 전체 수령.
         /// 레벨 1 이상 건물을 눌러도 업그레이드는 시작하지 않는다. 건물을 눌렀으면 true.
         /// </summary>
@@ -601,7 +601,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 앱이 열려 있는 동안 건설이 끝난 건물을 배너로 알린다(docs/specs/village-build-time.md §4.6).
+        /// 앱이 열려 있는 동안 건설이 끝난 건물을 배너로 알린다(docs/specs/_archive/village-build-time.md §4.6).
         /// 이미 떠 있는 배너(휴면 알림, 다른 건물의 완료)는 지우지 않고 뒤에 붙인다.
         /// </summary>
         private void CheckBuildDone()

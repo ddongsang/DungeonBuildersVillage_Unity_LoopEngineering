@@ -29,7 +29,7 @@ namespace DBV.Unity
         private const float BobAmplitude = 0.3f;
         private const float BobHertz = 2f;
 
-        // 건설 진행 막대와 완료 아이콘 (docs/specs/village-build-time.md §4.6) [임시]
+        // 건설 진행 막대와 완료 아이콘 (docs/specs/_archive/village-build-time.md §4.6) [임시]
         private const float BuildBarWidth = 3f;       // ArtManifest의 막대 가로 크기와 같다.
         private const float BuildBarHeight = 1.2f;    // 건물 모델에 가리지 않게 건물 앞쪽 낮은 곳
         private const float BuildBarFrontGap = 0.5f;

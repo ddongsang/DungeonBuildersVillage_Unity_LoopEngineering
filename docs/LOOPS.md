@@ -157,12 +157,12 @@
 종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
 ### 마을 건설 시간 1~2단계 (Core, 시뮬레이터)
-명세: `docs/specs/village-build-time.md` · 선행: 명세와 기획 문서 커밋(`git status` 깨끗), 사람이 명세 GO · 권장 모델: Opus(시뮬레이터 봇과 저장 형식이 결정성 핵심) 또는 Sonnet 시작 후 승격
+명세: `docs/specs/_archive/village-build-time.md` · 선행: 명세와 기획 문서 커밋(`git status` 깨끗), 사람이 명세 GO · 권장 모델: Opus(시뮬레이터 봇과 저장 형식이 결정성 핵심) 또는 Sonnet 시작 후 승격
 ```
 /goal [마을 건설 시간 1~2단계]
 목적: 마을 건물의 건설/업그레이드에 건설 시간을 둔다. 시작 때 비용을 내고, 시간이 끝나면 완료 대기가 되며, 완료 호출(TryCompleteBuild)로만 레벨이 오른다. 저장 형식은 schemaVersion 3(v1, v2 읽기 유지), 시뮬레이터 봇은 건설 슬롯(동시 1개)을 쓰도록 바꾸고 허용 범위를 재측정한다. 이 루프가 끝났을 때 게임(Unity) 동작은 지금과 같아야 한다(임시 다리, 명세 §4.5).
 범위: Assets/Scripts/Core/Economy, Core/Village, Core/Simulation, Assets/Tests/Core, 임시 다리용 Assets/Scripts/Unity/Village/VillageGame.cs와 VillageHud.cs(명세 §4.5의 변경만), docs/PROPOSALS.md만 건드린다. 범위 밖: 진행 바, 완료 아이콘, 월드 클릭, 알림 등 화면(3단계, 대화 모드), 시간 단축, 던전 건설, docs/design/ 수정, asmdef/csproj/manifest/ProjectSettings/scripts 수정.
-기준 문서: docs/specs/village-build-time.md (전체, §4.1~4.5가 규칙, §6이 검증 데이터), docs/design/ECONOMY.md §2~§5, docs/decisions.md 2026-12-15.
+기준 문서: docs/specs/_archive/village-build-time.md (전체, §4.1~4.5가 규칙, §6이 검증 데이터), docs/design/ECONOMY.md §2~§5, docs/decisions.md 2026-12-15.
 완료 조건: 명세 §5의 1~7을 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다(조건 3은 1~2단계 기준으로 일치가 VillageGame.cs뿐, 조건 5와 6은 Unity 동작 변화 없음의 확인, 조건 6은 PlayMode total이 0이 아님을 함께 보고). 조건 8은 3단계의 사람 점검이라 "해당 없음(3단계)"으로 적는다.
 제약: Core는 UnityEngine 참조 금지, 새 패키지 금지, 시간은 IClock, [임시] 값은 EconomyTable 한 곳, 규칙마다 같은 변경에서 테스트 작성. 기대값을 바꿔 통과시키지 않는다(변경 허용은 명세 §6의 목록만, 이유를 커밋 본문에 적는다). 시뮬레이터가 허용 범위 밖이면 수치, 건설 시간 표, 범위, 테스트를 고치지 않고 측정값과 원인과 조정 제안을 docs/PROPOSALS.md에 쓴 뒤 "사람 결정 필요"로 종료한다(명세 §8). 같은 실패가 2번 나오면 systematic-debugging 스킬을 쓴다.
 반복 순서: 건설 시간 표와 BuildTimeTable → VillageModel 건설 상태와 T1~T11 시험 → VillageSnapshot/VillageSave v3와 S1~S4 시험 → 임시 다리(Unity 컴파일) → 시뮬레이터 봇과 리포트 → 재측정과 판정. test-unity.ps1은 임시 다리 반복과 마지막 반복(EditMode와 PlayMode 둘 다)에서만 돌린다.

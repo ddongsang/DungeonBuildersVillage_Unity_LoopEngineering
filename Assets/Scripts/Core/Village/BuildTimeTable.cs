@@ -4,7 +4,7 @@ using DBV.Core.Economy;
 namespace DBV.Core.Village
 {
     /// <summary>
-    /// 레벨별 건설 시간(초) 표(docs/specs/village-build-time.md §4.1). 기본값은 <see cref="EconomyTable.BuildSeconds"/>.
+    /// 레벨별 건설 시간(초) 표(docs/specs/_archive/village-build-time.md §4.1). 기본값은 <see cref="EconomyTable.BuildSeconds"/>.
     /// <see cref="Instant"/>(모두 0)는 시험 전용이다. 게임 코드가 쓰는 곳은 명세 §4.5의 임시 다리 하나뿐이다.
     /// </summary>
     public sealed class BuildTimeTable

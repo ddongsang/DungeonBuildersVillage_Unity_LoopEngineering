@@ -375,7 +375,7 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(new CoreResources(30, 0, 0), v.Game.Balances);
         }
 
-        // ---- 건설 시간 (docs/specs/village-build-time.md §4.6) ----
+        // ---- 건설 시간 (docs/specs/_archive/village-build-time.md §4.6) ----
 
         [Test]
         public void Building_ShowsRemainingTime_ThenReady_ThenCompletesOnClick()

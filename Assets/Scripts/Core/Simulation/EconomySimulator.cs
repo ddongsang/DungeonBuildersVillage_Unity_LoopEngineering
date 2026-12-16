@@ -146,7 +146,7 @@ namespace DBV.Core.Simulation
             }
         }
 
-        /// <summary>봇이 행동할 때 완료 대기(Ready)인 건물을 모두 완료한다(수령 포함, docs/specs/village-build-time.md §4.4).</summary>
+        /// <summary>봇이 행동할 때 완료 대기(Ready)인 건물을 모두 완료한다(수령 포함, docs/specs/_archive/village-build-time.md §4.4).</summary>
         internal static void CompleteReady(VillageModel village)
         {
             for (int i = 0; i < VillageModel.BuildingCount; i++)
@@ -203,7 +203,7 @@ namespace DBV.Core.Simulation
 
         /// <summary>
         /// 살 수 있는 마을 건설을 시작한다. 슬롯이 하나라 한 번에 하나다: 레벨이 낮은 건물을 먼저 시도한다(같으면 벌목장).
-        /// 늘 벌목장만 올리면 석재가 굶는 봇이 되어 버리므로 순서를 정한다(docs/specs/village-build-time.md §4.4).
+        /// 늘 벌목장만 올리면 석재가 굶는 봇이 되어 버리므로 순서를 정한다(docs/specs/_archive/village-build-time.md §4.4).
         /// </summary>
         internal static void BuyEverything(VillageModel village)
         {

@@ -6,7 +6,7 @@ using DBV.Core.Village;
 
 namespace DBV.Core.Tests.Village
 {
-    /// <summary>마을 건설 시간(docs/specs/village-build-time.md §4.1, §4.2, §6 T1~T11).</summary>
+    /// <summary>마을 건설 시간(docs/specs/_archive/village-build-time.md §4.1, §4.2, §6 T1~T11).</summary>
     [TestFixture]
     public class BuildTimeTests
     {
