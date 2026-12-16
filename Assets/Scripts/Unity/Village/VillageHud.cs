@@ -111,13 +111,38 @@ namespace DBV.Unity
                 string rateKey = VillageModel.Output(type) == ResourceType.Wood ? "village.rate.wood" : "village.rate.stone";
                 string rate = UiText.Format(rateKey, model.CurrentProductionPerHour(type));
                 bool max = model.IsMaxLevel(type);
-                string cost = max ? UiText.Get("village.cost.max") : UiText.Format("village.cost", model.NextLevelCost(type).Wood);
-                _rowText[type].text = UiText.Format("village.row", BuildingName(type), levelText, rate, cost);
+                BuildPhase phase = model.Phase(type);
+                string status;
+                string action;
+                if (phase == BuildPhase.Building)
+                {
+                    status = UiText.Format("village.build.remaining", TimeText(model.BuildRemaining(type)));
+                    action = "village.action.building";
+                }
+                else if (phase == BuildPhase.Ready)
+                {
+                    status = UiText.Get("village.build.ready");
+                    action = "village.action.complete";
+                }
+                else
+                {
+                    status = max ? UiText.Get("village.cost.max") : UiText.Format("village.cost", model.NextLevelCost(type).Wood);
+                    action = max ? "village.action.max" : level == 0 ? "village.action.build" : "village.action.upgrade";
+                }
 
-                string action = max ? "village.action.max" : level == 0 ? "village.action.build" : "village.action.upgrade";
+                _rowText[type].text = UiText.Format("village.row", BuildingName(type), levelText, rate, status);
                 UiKit.SetButtonText(_rowButton[type], UiText.Get(action));
-                _rowButton[type].interactable = model.CanStartBuild(type);
+                // 완료 대기는 눌러서 적용하고, 건설 중에는 아무것도 할 수 없다.
+                _rowButton[type].interactable = phase == BuildPhase.Ready || (phase == BuildPhase.None && model.CanStartBuild(type));
             }
+        }
+
+        /// <summary>남은 건설 시간 "H:MM:SS". 1초 미만은 올려서 보여 준다(0:00:00이 건설 중에 뜨지 않게).</summary>
+        public static string TimeText(TimeSpan left)
+        {
+            long seconds = (left.Ticks + TimeSpan.TicksPerSecond - 1) / TimeSpan.TicksPerSecond;
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1:00}:{2:00}",
+                seconds / 3600, seconds / 60 % 60, seconds % 60);
         }
 
         public static string BuildingName(BuildingType type)

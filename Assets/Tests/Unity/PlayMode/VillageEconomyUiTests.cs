@@ -63,7 +63,7 @@ namespace DBV.Unity.PlayTests
             SceneArgs.Reset();
         }
 
-        private VillageBootstrap Boot(IClock clock, IVillageStore store)
+        private VillageBootstrap Boot(IClock clock, IVillageStore store, BuildTimeTable buildTimes = null)
         {
             if (_root != null)
             {
@@ -73,7 +73,7 @@ namespace DBV.Unity.PlayTests
             _root = new GameObject("TestVillageEconomy");
             VillageBootstrap village = _root.AddComponent<VillageBootstrap>();
             village.Initialize(new MemoryDungeonStorage(), new NoClipboard(), new FileShareFiles(Path.Combine(_tempDir, "share")),
-                new ImmediateJobRunner(), new NoLoader(), clock, store);
+                new ImmediateJobRunner(), new NoLoader(), clock, store, buildTimes ?? BuildTimeTable.Instant);
             return village;
         }
 
@@ -102,7 +102,7 @@ namespace DBV.Unity.PlayTests
             var store = new MemoryVillageStore();
             VillageBootstrap v = Boot(clock, store);
 
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard); // 50 - 20 = 30
+            BuildNow(v, BuildingType.LumberYard); // 50 - 20 = 30
             Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
             Assert.IsTrue(v.View.IsBuildingShown(BuildingType.LumberYard));
             Assert.IsFalse(v.View.IsPlotShown(BuildingType.LumberYard));
@@ -120,7 +120,7 @@ namespace DBV.Unity.PlayTests
             StringAssert.Contains("Wood 180", v.Hud.ResourceText);
             Assert.IsFalse(v.Hud.CollectInteractable);
 
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard); // 180 - 36 = 144
+            BuildNow(v, BuildingType.LumberYard); // 180 - 36 = 144
             Assert.AreEqual(2, v.Game.Model.Level(BuildingType.LumberYard));
             StringAssert.Contains("Lv 2", v.Hud.RowText(BuildingType.LumberYard));
 
@@ -137,14 +137,14 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             VillageBootstrap v = Boot(clock, new MemoryVillageStore());
-            v.LevelUp(BuildingType.LumberYard); // 30
-            v.LevelUp(BuildingType.Quarry);     // 0
+            BuildNow(v, BuildingType.LumberYard); // 30
+            BuildNow(v, BuildingType.Quarry);     // 0
             Assert.IsFalse(v.Hud.LevelUpInteractable(BuildingType.LumberYard));
 
             clock.Advance(TimeSpan.FromMinutes(29)); // 미수령 Wood 36
             v.RefreshEconomy();
             Assert.IsTrue(v.Hud.LevelUpInteractable(BuildingType.LumberYard), "수령 전이라도 업그레이드가 먼저 수령하므로 켠다");
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            BuildNow(v, BuildingType.LumberYard);
             Assert.AreEqual(2, v.Game.Model.Level(BuildingType.LumberYard));
         }
 
@@ -152,8 +152,8 @@ namespace DBV.Unity.PlayTests
         public void NotAffordable_ClickDoesNothing()
         {
             VillageBootstrap v = Boot(new ManualClock(T0), new MemoryVillageStore());
-            v.LevelUp(BuildingType.Quarry); // 20
-            v.Hud.InvokeLevelUp(BuildingType.Quarry); // 54 필요
+            BuildNow(v, BuildingType.Quarry); // 20
+            BuildNow(v, BuildingType.Quarry); // 54 필요
             Assert.AreEqual(1, v.Game.Model.Level(BuildingType.Quarry));
             Assert.AreEqual(new CoreResources(20, 0, 0), v.Game.Balances);
         }
@@ -175,7 +175,7 @@ namespace DBV.Unity.PlayTests
             var clock = new ManualClock(T0);
             string root = Path.Combine(_tempDir, "village");
             VillageBootstrap v = Boot(clock, new FileVillageStore(root));
-            v.LevelUp(BuildingType.Quarry);
+            BuildNow(v, BuildingType.Quarry);
             Assert.IsTrue(File.Exists(Path.Combine(root, FileVillageStore.FileName)));
 
             VillageBootstrap again = Boot(clock, new FileVillageStore(root));
@@ -190,6 +190,13 @@ namespace DBV.Unity.PlayTests
             v.ToggleLanguage();
             Assert.AreEqual("미건설", v.View.LevelLabelText(BuildingType.Quarry));
             Assert.AreEqual("건설", v.Hud.LevelUpButtonText(BuildingType.Quarry));
+        }
+
+        /// <summary>건설 시간 0(Instant) 마을에서 예전의 즉시 건설: 시작하고 바로 완료한다. 시작할 수 없으면 완료도 아무 일이 없다.</summary>
+        private static void BuildNow(VillageBootstrap v, BuildingType type)
+        {
+            v.StartBuild(type);
+            v.CompleteBuild(type);
         }
 
         // ---- 개발용 시간 건너뛰기 (§4.7) ----
@@ -207,7 +214,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new OffsetClock(new ManualClock(T0), TimeSpan.Zero);
             VillageBootstrap v = Boot(clock, new MemoryVillageStore());
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            BuildNow(v, BuildingType.LumberYard);
 
             v.SkipTime(1);
             Assert.AreEqual(TimeSpan.FromHours(1), clock.Offset);
@@ -231,7 +238,7 @@ namespace DBV.Unity.PlayTests
             var store = new MemoryVillageStore();
             var clock = new OffsetClock(inner, TimeSpan.Zero);
             VillageBootstrap v = Boot(clock, store);
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            BuildNow(v, BuildingType.LumberYard);
             v.SkipTime(8);
             v.Hud.InvokeCollect();
             CoreResources afterCollect = v.Game.Balances;
@@ -253,7 +260,7 @@ namespace DBV.Unity.PlayTests
             Assert.IsFalse(v.View.PendingIconShown(BuildingType.LumberYard), "쌓인 것이 없으면 아이콘이 없다");
             Assert.IsFalse(v.View.PendingIconShown(BuildingType.Quarry));
 
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            BuildNow(v, BuildingType.LumberYard);
             clock.Advance(TimeSpan.FromHours(1));
             v.RefreshEconomy();
             Assert.IsTrue(v.View.PendingIconShown(BuildingType.LumberYard));
@@ -269,8 +276,8 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             VillageBootstrap v = Boot(clock, new MemoryVillageStore());
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
-            v.Hud.InvokeLevelUp(BuildingType.Quarry);
+            BuildNow(v, BuildingType.LumberYard);
+            BuildNow(v, BuildingType.Quarry);
             clock.Advance(TimeSpan.FromHours(1));
             v.RefreshEconomy();
             CoreResources pending = v.Game.Pending();
@@ -292,7 +299,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             VillageBootstrap v = Boot(clock, new MemoryVillageStore());
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            BuildNow(v, BuildingType.LumberYard);
             clock.Advance(TimeSpan.FromHours(2));
             v.RefreshEconomy();
             Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)));
@@ -303,7 +310,7 @@ namespace DBV.Unity.PlayTests
 
             var clock2 = new ManualClock(T0);
             VillageBootstrap w = Boot(clock2, new MemoryVillageStore());
-            w.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            BuildNow(w, BuildingType.LumberYard);
             clock2.Advance(TimeSpan.FromHours(2));
             w.Hud.InvokeCollect();
             Assert.AreEqual(w.Game.Balances, byClick);
@@ -314,7 +321,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             VillageBootstrap v = Boot(clock, new MemoryVillageStore());
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            BuildNow(v, BuildingType.LumberYard);
             clock.Advance(TimeSpan.FromHours(2));
             float height = v.View.BuildingPickHeight(BuildingType.LumberYard);
             Assert.Greater(height, 1f);
@@ -329,7 +336,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             VillageBootstrap v = Boot(clock, new MemoryVillageStore());
-            v.Hud.InvokeLevelUp(BuildingType.Quarry);
+            BuildNow(v, BuildingType.Quarry);
             clock.Advance(TimeSpan.FromHours(2));
             float height = v.View.BuildingPickHeight(BuildingType.Quarry);
             Vector3 above = v.View.BuildingCenter(BuildingType.Quarry) + new Vector3(0f, height + 4f, 0f);
@@ -344,7 +351,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             VillageBootstrap v = Boot(clock, new MemoryVillageStore());
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            BuildNow(v, BuildingType.LumberYard);
             clock.Advance(TimeSpan.FromHours(1));
             CoreResources before = v.Game.Balances;
             Assert.IsFalse(v.ClickWorld(new Vector2(1f, 1f)));
@@ -353,16 +360,113 @@ namespace DBV.Unity.PlayTests
         }
 
         [Test]
-        public void ClickPlot_TriesToBuild_ButClickingABuiltBuildingNeverUpgrades()
+        public void ClickPlot_StartsThenCompletes_AndClickingABuiltBuildingNeverUpgrades()
         {
             VillageBootstrap v = Boot(new ManualClock(T0), new MemoryVillageStore());
-            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)), "빈 터를 눌러 건설");
-            Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
+            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)), "빈 터를 눌러 건설 시작");
+            Assert.AreEqual(0, v.Game.Model.Level(BuildingType.LumberYard), "시작만 하고 아직 올리지 않는다");
             Assert.AreEqual(new CoreResources(30, 0, 0), v.Game.Balances);
+
+            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)), "완료 대기 터를 눌러 완료");
+            Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
 
             Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)), "지어진 건물은 수령만");
             Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
             Assert.AreEqual(new CoreResources(30, 0, 0), v.Game.Balances);
+        }
+
+        // ---- 건설 시간 (docs/specs/village-build-time.md §4.6) ----
+
+        [Test]
+        public void Building_ShowsRemainingTime_ThenReady_ThenCompletesOnClick()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore(), BuildTimeTable.Default);
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard); // 1분 건설 시작
+            Assert.AreEqual(0, v.Game.Model.Level(BuildingType.LumberYard));
+            StringAssert.Contains("Building 0:01:00", v.Hud.RowText(BuildingType.LumberYard));
+            Assert.AreEqual("Building", v.Hud.LevelUpButtonText(BuildingType.LumberYard));
+            Assert.IsFalse(v.Hud.LevelUpInteractable(BuildingType.LumberYard));
+            StringAssert.Contains("Construction started", v.StatusText);
+
+            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)), "건설 중인 터는 남은 시간만 알린다");
+            StringAssert.Contains("Building 0:01:00", v.StatusText);
+            Assert.AreEqual(new CoreResources(30, 0, 0), v.Game.Balances);
+
+            clock.Advance(TimeSpan.FromSeconds(30));
+            v.RefreshEconomy();
+            StringAssert.Contains("Building 0:00:30", v.Hud.RowText(BuildingType.LumberYard));
+
+            clock.Advance(TimeSpan.FromSeconds(30));
+            v.RefreshEconomy();
+            StringAssert.Contains("Done: click to apply", v.Hud.RowText(BuildingType.LumberYard));
+            Assert.AreEqual("Complete", v.Hud.LevelUpButtonText(BuildingType.LumberYard));
+            Assert.IsTrue(v.Hud.LevelUpInteractable(BuildingType.LumberYard));
+            Assert.AreEqual(0, v.Game.Model.Level(BuildingType.LumberYard), "눌러야 적용된다");
+
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
+            Assert.IsTrue(v.View.IsBuildingShown(BuildingType.LumberYard));
+            StringAssert.Contains("Lumber Yard built", v.StatusText);
+            Assert.AreEqual("Upgrade", v.Hud.LevelUpButtonText(BuildingType.LumberYard));
+        }
+
+        [Test]
+        public void ClickReadyBuilding_CompletesAndCollects_InOneClick()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore(), BuildTimeTable.Default);
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            clock.Advance(TimeSpan.FromSeconds(60));
+            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)));
+            clock.Advance(TimeSpan.FromHours(1)); // L2 비용을 모을 시간
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard); // L2 시작 (300초)
+            Assert.AreEqual(BuildPhase.Building, v.Game.Model.Phase(BuildingType.LumberYard));
+            clock.Advance(TimeSpan.FromHours(1));
+            CoreResources before = v.Game.Balances;
+
+            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)));
+
+            Assert.AreEqual(2, v.Game.Model.Level(BuildingType.LumberYard));
+            Assert.AreEqual(before + new CoreResources(75, 0, 0), v.Game.Balances, "이전 레벨(75/h)로 1시간분을 수령");
+            Assert.IsTrue(v.Game.Pending().IsZero);
+        }
+
+        [Test]
+        public void ClickUpgradingBuilding_OnlyCollects_AndBothBuildingsCanBuild()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore(), BuildTimeTable.Default);
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            clock.Advance(TimeSpan.FromSeconds(60));
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard); // 완료
+            clock.Advance(TimeSpan.FromHours(1));
+            v.RefreshEconomy();
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard); // L2 시작
+            v.Hud.InvokeLevelUp(BuildingType.Quarry);     // 채석장도 동시에
+            Assert.AreEqual(BuildPhase.Building, v.Game.Model.Phase(BuildingType.LumberYard));
+            Assert.AreEqual(BuildPhase.Building, v.Game.Model.Phase(BuildingType.Quarry));
+
+            clock.Advance(TimeSpan.FromSeconds(30));
+            Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)), "올리는 중인 건물은 수령만");
+            Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
+            Assert.IsTrue(v.Game.Pending().IsZero);
+        }
+
+        [Test]
+        public void BuildState_SurvivesARestart()
+        {
+            var clock = new ManualClock(T0);
+            var store = new MemoryVillageStore();
+            VillageBootstrap v = Boot(clock, store, BuildTimeTable.Default);
+            v.Hud.InvokeLevelUp(BuildingType.Quarry);
+            clock.Advance(TimeSpan.FromSeconds(60));
+
+            VillageBootstrap again = Boot(clock, store, BuildTimeTable.Default);
+
+            Assert.AreEqual(BuildPhase.Ready, again.Game.Model.Phase(BuildingType.Quarry));
+            Assert.AreEqual(0, again.Game.Model.Level(BuildingType.Quarry));
+            Assert.AreEqual("Complete", again.Hud.LevelUpButtonText(BuildingType.Quarry));
         }
 
         // ---- docs/specs/_archive/village-feedback.md §4.4, §6 (8, 9) ----
@@ -374,7 +478,7 @@ namespace DBV.Unity.PlayTests
             VillageBootstrap v = Boot(clock, new MemoryVillageStore());
             Assert.AreEqual(0, v.Floaters.Count);
 
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            BuildNow(v, BuildingType.LumberYard);
             Assert.AreEqual(1, v.Floaters.Count);
             StringAssert.Contains("Lumber Yard built", v.Floaters.TextAt(0));
 
@@ -414,7 +518,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             VillageBootstrap v = Boot(clock, new MemoryVillageStore());
-            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            BuildNow(v, BuildingType.LumberYard);
             clock.Advance(TimeSpan.FromHours(1));
             v.RefreshEconomy();
             string before = v.View.PendingIconText(BuildingType.LumberYard);

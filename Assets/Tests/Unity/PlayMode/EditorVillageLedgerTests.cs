@@ -118,7 +118,7 @@ namespace DBV.Unity.PlayTests
             _roots.Add(root);
             VillageBootstrap v = root.AddComponent<VillageBootstrap>();
             v.Initialize(dungeons ?? new MemoryDungeonStorage(), new NoClipboard(), new FileShareFiles(Path.Combine(_tempDir, "share")),
-                new ImmediateJobRunner(), new NoLoader(), clock, store);
+                new ImmediateJobRunner(), new NoLoader(), clock, store, BuildTimeTable.Instant);
             return v;
         }
 
@@ -153,7 +153,7 @@ namespace DBV.Unity.PlayTests
         public IEnumerator LinkedEditor_ShowsVillageResources_InsteadOfSandbox()
         {
             var clock = new ManualClock(T0);
-            VillageGame village = VillageGame.Load(SeededStore(clock, Seed), clock);
+            VillageGame village = VillageGame.Load(SeededStore(clock, Seed), clock, buildTimes: BuildTimeTable.Instant);
             EditorBootstrap b = BootEditor(village, new MemoryDungeonStorage());
             yield return null;
 
@@ -168,7 +168,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             MemoryVillageStore store = SeededStore(clock, Seed);
-            VillageGame village = VillageGame.Load(store, clock);
+            VillageGame village = VillageGame.Load(store, clock, buildTimes: BuildTimeTable.Instant);
             var storage = new MemoryDungeonStorage();
             EditorBootstrap b = BootEditor(village, storage);
             yield return null;
@@ -185,7 +185,7 @@ namespace DBV.Unity.PlayTests
             StringAssert.Contains("Wood " + expected.Wood, b.StatusText);
 
             clock.Advance(TimeSpan.FromMinutes(30));
-            VillageGame reloaded = VillageGame.Load(store, clock);
+            VillageGame reloaded = VillageGame.Load(store, clock, buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(VillageLoadOutcome.Loaded, reloaded.Outcome);
             Assert.AreEqual(expected, reloaded.Balances);
             Assert.AreEqual(1, reloaded.Model.Level(BuildingType.LumberYard), "건물 레벨은 그대로");
@@ -200,7 +200,7 @@ namespace DBV.Unity.PlayTests
             // 건설비(Wood 55, Stone 35)를 내면 Stone 4가 남아 2시간만 버틴다.
             MemoryVillageStore store = SeededStore(clock, new CoreResources(100, 39, 0));
             var storage = new MemoryDungeonStorage();
-            EditorBootstrap b = BootEditor(VillageGame.Load(store, clock, storage), storage);
+            EditorBootstrap b = BootEditor(VillageGame.Load(store, clock, storage, buildTimes: BuildTimeTable.Instant), storage);
             yield return null;
             yield return ClearOnce(b);
             SaveResult r = b.Save();
@@ -219,12 +219,13 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(OperationState.Dormant, v.Game.Operations.Get(key).State);
             Assert.AreEqual(0, v.Game.Balances.Stone);
 
-            Assert.IsTrue(v.Game.TryLevelUp(BuildingType.Quarry));
+            DBV.Core.Economy.Resources ignoredGain;
+            Assert.IsTrue(v.Game.TryStartBuild(BuildingType.Quarry) && v.Game.CompleteBuild(BuildingType.Quarry, out ignoredGain));
             clock.Advance(TimeSpan.FromHours(1));
             v.Collect();
             Assert.IsTrue(v.Game.TryResumeDungeon(key));
 
-            VillageGame reloaded = VillageGame.Load(store, clock, storage);
+            VillageGame reloaded = VillageGame.Load(store, clock, storage, buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(OperationState.Active, reloaded.Operations.Get(key).State);
             Assert.AreEqual(v.Game.Balances, reloaded.Balances);
         }
@@ -235,7 +236,7 @@ namespace DBV.Unity.PlayTests
             var clock = new ManualClock(T0);
             MemoryVillageStore store = SeededStore(clock, new CoreResources(100, 39, 0));
             var storage = new MemoryDungeonStorage();
-            EditorBootstrap b = BootEditor(VillageGame.Load(store, clock, storage), storage);
+            EditorBootstrap b = BootEditor(VillageGame.Load(store, clock, storage, buildTimes: BuildTimeTable.Instant), storage);
             yield return null;
             yield return ClearOnce(b);
             Assert.IsTrue(b.Save().Ok);
@@ -286,7 +287,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             MemoryVillageStore store = SeededStore(clock, CoreResources.Zero);
-            VillageGame village = VillageGame.Load(store, clock);
+            VillageGame village = VillageGame.Load(store, clock, buildTimes: BuildTimeTable.Instant);
             var storage = new MemoryDungeonStorage();
             EditorBootstrap b = BootEditor(village, storage);
             yield return null;
@@ -307,7 +308,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             MemoryVillageStore store = SeededStore(clock, Seed);
-            VillageGame village = VillageGame.Load(store, clock);
+            VillageGame village = VillageGame.Load(store, clock, buildTimes: BuildTimeTable.Instant);
             var storage = new MemoryDungeonStorage();
             EditorBootstrap b = BootEditor(village, storage);
             yield return null;
@@ -326,7 +327,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             var store = new MemoryVillageStore { Text = "{}", FailReads = true };
-            VillageGame village = VillageGame.Load(store, clock);
+            VillageGame village = VillageGame.Load(store, clock, buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(VillageLoadOutcome.SaveDisabled, village.Outcome);
             EditorBootstrap b = BootEditor(village, new MemoryDungeonStorage());
             yield return null;
@@ -339,7 +340,7 @@ namespace DBV.Unity.PlayTests
         {
             var clock = new ManualClock(T0);
             MemoryVillageStore store = SeededStore(clock, Seed);
-            EditorBootstrap b = BootEditor(VillageGame.Load(store, clock), new MemoryDungeonStorage());
+            EditorBootstrap b = BootEditor(VillageGame.Load(store, clock, buildTimes: BuildTimeTable.Instant), new MemoryDungeonStorage());
             yield return null;
             yield return ClearOnce(b);
             SaveResult r = b.Save();

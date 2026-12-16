@@ -164,9 +164,9 @@ namespace DBV.Unity
         /// 마을 저장소를 주지 않으면 메모리 저장소를 쓴다(시험이 실제 저장 파일을 건드리지 않도록).
         /// </summary>
         public void Initialize(IDungeonStorage storage, IClipboard clipboard, IShareFiles files, IJobRunner runner, ISceneLoader loader, IClock clock,
-            IVillageStore villageStore = null)
+            IVillageStore villageStore = null, BuildTimeTable buildTimes = null)
         {
-            _game = VillageGame.Load(villageStore ?? new MemoryVillageStore(), clock, storage);
+            _game = VillageGame.Load(villageStore ?? new MemoryVillageStore(), clock, storage, buildTimes);
             _offsetClock = clock as OffsetClock;
             if (_jobs != null)
             {
@@ -347,25 +347,60 @@ namespace DBV.Unity
             RefreshEconomy();
         }
 
-        /// <summary>건물을 짓거나 올린다(Core가 먼저 수령한다). 살 수 없으면 아무 일도 없다.</summary>
-        public void LevelUp(BuildingType type)
+        /// <summary>건물 건설이나 업그레이드를 시작한다(Core가 먼저 수령한다). 시작할 수 없으면 아무 일도 없다.</summary>
+        public void StartBuild(BuildingType type)
         {
             if (!_initialized || DialogOpen)
             {
                 return;
             }
 
-            if (_game.TryLevelUp(type))
+            if (_game.TryStartBuild(type))
+            {
+                string started = UiText.Format("village.build.started", VillageHud.BuildingName(type),
+                    VillageHud.TimeText(_game.Model.BuildRemaining(type)));
+                Report(_game.LastSaveFailed ? UiText.Get("village.save.failed") : started);
+                PopSaveFailure();
+            }
+
+            RefreshEconomy();
+        }
+
+        /// <summary>완료 대기인 건물을 완료한다: 전체 수령 뒤 레벨이 오른다(docs/specs/village-build-time.md §4.6). 완료 대기가 아니면 아무 일도 없다.</summary>
+        public void CompleteBuild(BuildingType type)
+        {
+            if (!_initialized || DialogOpen)
+            {
+                return;
+            }
+
+            CoreResources got;
+            if (_game.CompleteBuild(type, out got))
             {
                 int level = _game.Model.Level(type);
                 string name = VillageHud.BuildingName(type);
                 string done = level == 1 ? UiText.Format("village.built", name) : UiText.Format("village.upgraded", name, level);
                 Report(_game.LastSaveFailed ? UiText.Get("village.save.failed") : done);
+                PopGain(BuildingType.LumberYard, got.Wood);
+                PopGain(BuildingType.Quarry, got.Stone);
                 Pop(type, done, UiTheme.FloaterGain, 1f);
                 PopSaveFailure();
             }
 
             RefreshEconomy();
+        }
+
+        /// <summary>HUD 건물 줄 버튼: 완료 대기면 완료, 아니면 건설 시작.</summary>
+        private void OnRowButton(BuildingType type)
+        {
+            if (_game != null && _game.Model.Phase(type) == BuildPhase.Ready)
+            {
+                CompleteBuild(type);
+            }
+            else
+            {
+                StartBuild(type);
+            }
         }
 
         /// <summary>정산할 시간이 찬 던전이 있으면 정산하고 경제 표시를 갱신한다.</summary>
@@ -418,8 +453,9 @@ namespace DBV.Unity
         // ---- 건물 눌러 동작 (docs/specs/_archive/village-feedback.md §4.3) ----
 
         /// <summary>
-        /// 화면 좌표를 눌렀을 때의 동작. 지어진 건물은 전체 수령, 빈 터는 건설 시도(살 수 없으면 아무 일도 없다).
-        /// 레벨 1 이상 건물을 눌러도 업그레이드는 하지 않는다. 건물을 눌렀으면 true.
+        /// 화면 좌표를 눌렀을 때의 동작(docs/specs/village-build-time.md §4.6). 완료 대기 건물은 완료 + 전체 수령,
+        /// 건설 중인 빈 터는 남은 시간 알림, 빈 터는 건설 시작 시도(살 수 없으면 아무 일도 없다), 그 외 건물은 전체 수령.
+        /// 레벨 1 이상 건물을 눌러도 업그레이드는 시작하지 않는다. 건물을 눌렀으면 true.
         /// </summary>
         public bool ClickWorld(Vector2 screenPosition)
         {
@@ -434,13 +470,22 @@ namespace DBV.Unity
                 return false;
             }
 
-            if (_game.Model.Level(type) == 0)
+            BuildPhase phase = _game.Model.Phase(type);
+            if (phase == BuildPhase.Ready)
             {
-                LevelUp(type);
+                CompleteBuild(type);
+            }
+            else if (_game.Model.Level(type) > 0)
+            {
+                Collect();
+            }
+            else if (phase == BuildPhase.Building)
+            {
+                Report(UiText.Format("village.build.remaining", VillageHud.TimeText(_game.Model.BuildRemaining(type))));
             }
             else
             {
-                Collect();
+                StartBuild(type);
             }
 
             return true;
@@ -877,7 +922,7 @@ namespace DBV.Unity
 
             _popup = new SharePopup(this, canvasGo.transform, font);
             _minePopup = new MyDungeonsPopup(this, canvasGo.transform, font);
-            _hud = new VillageHud(canvasGo.transform, font, Collect, LevelUp);
+            _hud = new VillageHud(canvasGo.transform, font, Collect, OnRowButton);
             _dialog = new ConfirmDialog(canvasGo.transform, font);
         }
 

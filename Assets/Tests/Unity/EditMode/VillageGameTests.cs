@@ -33,7 +33,7 @@ namespace DBV.Unity.EditTests
         public void NoFile_CreatesNewVillage_AndSavesAtOnce()
         {
             var store = new MemoryVillageStore();
-            VillageGame game = VillageGame.Load(store, new ManualClock(T0));
+            VillageGame game = VillageGame.Load(store, new ManualClock(T0), buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(VillageLoadOutcome.Created, game.Outcome);
             Assert.AreEqual(EconomyTable.StartBalances, game.Balances);
             Assert.AreEqual(1, store.WriteCount, "새 마을의 시작 시각이 다음 실행에도 이어지도록 바로 저장한다");
@@ -50,11 +50,11 @@ namespace DBV.Unity.EditTests
         {
             var store = new MemoryVillageStore();
             var clock = new ManualClock(T0);
-            VillageGame first = VillageGame.Load(store, clock);
+            VillageGame first = VillageGame.Load(store, clock, buildTimes: BuildTimeTable.Instant);
             Assert.IsTrue(first.TryLevelUp(BuildingType.LumberYard));
             clock.Advance(TimeSpan.FromHours(2));
 
-            VillageGame second = VillageGame.Load(store, clock);
+            VillageGame second = VillageGame.Load(store, clock, buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(VillageLoadOutcome.Loaded, second.Outcome);
             Assert.AreEqual(1, second.Model.Level(BuildingType.LumberYard));
             Assert.AreEqual(new Resources(30, 0, 0), second.Balances);
@@ -66,32 +66,32 @@ namespace DBV.Unity.EditTests
         {
             var store = new MemoryVillageStore();
             var clock = new ManualClock(T0);
-            VillageGame game = VillageGame.Load(store, clock);
+            VillageGame game = VillageGame.Load(store, clock, buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(Resources.Zero, game.Collect());
             Assert.AreEqual(1, store.WriteCount);
 
             Assert.IsTrue(game.TryLevelUp(BuildingType.LumberYard));
-            Assert.AreEqual(2, store.WriteCount);
+            Assert.AreEqual(3, store.WriteCount, "건설 시작과 완료가 각각 한 번씩 저장한다");
             clock.Advance(TimeSpan.FromHours(1));
             Assert.AreEqual(EconomyTable.LumberYardProductionPerHour[0], game.Collect().Wood);
-            Assert.AreEqual(3, store.WriteCount);
+            Assert.AreEqual(4, store.WriteCount);
         }
 
         [Test]
         public void FailedLevelUp_DoesNotSave()
         {
             var store = new MemoryVillageStore();
-            VillageGame game = VillageGame.Load(store, new ManualClock(T0));
+            VillageGame game = VillageGame.Load(store, new ManualClock(T0), buildTimes: BuildTimeTable.Instant);
             Assert.IsTrue(game.TryLevelUp(BuildingType.Quarry)); // 50 - 30 = 20
             Assert.IsFalse(game.TryLevelUp(BuildingType.Quarry)); // 54 필요
-            Assert.AreEqual(2, store.WriteCount);
+            Assert.AreEqual(3, store.WriteCount, "새 마을 1번 + 첫 건설의 시작과 완료. 실패한 시도는 저장하지 않는다");
         }
 
         [Test]
         public void DamagedFile_IsMovedAside_AndANewVillageStarts()
         {
             var store = new MemoryVillageStore { Text = "{ not json" };
-            VillageGame game = VillageGame.Load(store, new ManualClock(T0));
+            VillageGame game = VillageGame.Load(store, new ManualClock(T0), buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(VillageLoadOutcome.Recovered, game.Outcome);
             Assert.AreEqual(VillageSaveError.Malformed, game.ReadError);
             Assert.AreEqual("{ not json", store.Aside, "원본은 덮어쓰지 않고 옮겨 둔다");
@@ -105,7 +105,7 @@ namespace DBV.Unity.EditTests
         public void DamagedFile_ThatCannotBeMoved_IsNeverOverwritten()
         {
             var store = new MemoryVillageStore { Text = "[]", FailMoves = true };
-            VillageGame game = VillageGame.Load(store, new ManualClock(T0));
+            VillageGame game = VillageGame.Load(store, new ManualClock(T0), buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(VillageLoadOutcome.SaveDisabled, game.Outcome);
             Assert.IsTrue(game.TryLevelUp(BuildingType.LumberYard), "이번 실행에서는 계속 놀 수 있다");
             Assert.IsTrue(game.LastSaveFailed);
@@ -117,7 +117,7 @@ namespace DBV.Unity.EditTests
         public void UnreadableFile_IsNeverOverwritten()
         {
             var store = new MemoryVillageStore { Text = "keep me", FailReads = true };
-            VillageGame game = VillageGame.Load(store, new ManualClock(T0));
+            VillageGame game = VillageGame.Load(store, new ManualClock(T0), buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(VillageLoadOutcome.SaveDisabled, game.Outcome);
             Assert.IsFalse(game.Save());
             Assert.AreEqual("keep me", store.Text);
@@ -128,7 +128,7 @@ namespace DBV.Unity.EditTests
         public void WriteFailure_IsReported()
         {
             var store = new MemoryVillageStore();
-            VillageGame game = VillageGame.Load(store, new ManualClock(T0));
+            VillageGame game = VillageGame.Load(store, new ManualClock(T0), buildTimes: BuildTimeTable.Instant);
             store.FailWrites = true;
             Assert.IsTrue(game.TryLevelUp(BuildingType.LumberYard));
             Assert.IsTrue(game.LastSaveFailed);
@@ -175,11 +175,11 @@ namespace DBV.Unity.EditTests
         public void FileStore_GameRoundTrip()
         {
             var clock = new ManualClock(T0);
-            VillageGame first = VillageGame.Load(new FileVillageStore(_root), clock);
+            VillageGame first = VillageGame.Load(new FileVillageStore(_root), clock, buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(VillageLoadOutcome.Created, first.Outcome);
             Assert.IsTrue(first.TryLevelUp(BuildingType.Quarry));
 
-            VillageGame second = VillageGame.Load(new FileVillageStore(_root), clock);
+            VillageGame second = VillageGame.Load(new FileVillageStore(_root), clock, buildTimes: BuildTimeTable.Instant);
             Assert.AreEqual(VillageLoadOutcome.Loaded, second.Outcome);
             Assert.AreEqual(1, second.Model.Level(BuildingType.Quarry));
             Assert.AreEqual(new Resources(20, 0, 0), second.Balances);

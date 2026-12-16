@@ -46,7 +46,7 @@ namespace DBV.Unity.EditTests
 
         private VillageGame Load()
         {
-            return VillageGame.Load(_store, _clock, _dungeons);
+            return VillageGame.Load(_store, _clock, _dungeons, buildTimes: BuildTimeTable.Instant);
         }
 
         private List<KeyValuePair<string, OperationSnapshot>> Saved()
@@ -191,7 +191,7 @@ namespace DBV.Unity.EditTests
             AddSaved("a");
             Load();
 
-            VillageGame game = VillageGame.Load(_store, _clock);
+            VillageGame game = VillageGame.Load(_store, _clock, buildTimes: BuildTimeTable.Instant);
             Assert.IsNull(game.Operations);
             Assert.IsTrue(game.TryLevelUp(BuildingType.Quarry));
             Assert.AreEqual("a", Saved()[0].Key);

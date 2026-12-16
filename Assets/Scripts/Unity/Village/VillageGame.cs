@@ -96,18 +96,18 @@ namespace DBV.Unity
         }
 
         /// <param name="dungeons">던전 저장소. 주면 저장한(Saved) 던전을 모두 운영하고 읽은 직후 한 번 정산한다.</param>
-        public static VillageGame Load(IVillageStore store, IClock clock, IDungeonStorage dungeons = null)
+        public static VillageGame Load(IVillageStore store, IClock clock, IDungeonStorage dungeons = null, BuildTimeTable buildTimes = null)
         {
             string text;
             StoreRead read = store.TryRead(out text);
             if (read == StoreRead.Failed)
             {
-                return New(store, clock, dungeons, VillageLoadOutcome.SaveDisabled, null, VillageSaveError.None);
+                return New(store, clock, dungeons, VillageLoadOutcome.SaveDisabled, null, VillageSaveError.None, buildTimes);
             }
 
             if (read == StoreRead.Missing)
             {
-                return New(store, clock, dungeons, VillageLoadOutcome.Created, null, VillageSaveError.None);
+                return New(store, clock, dungeons, VillageLoadOutcome.Created, null, VillageSaveError.None, buildTimes);
             }
 
             CoreResources balances;
@@ -117,7 +117,7 @@ namespace DBV.Unity
             if (error == VillageSaveError.None)
             {
                 var ledger = new Ledger(clock, balances);
-                var game = new VillageGame(store, clock, ledger, VillageModel.Restore(ledger, clock, snapshot, InstantBuild), VillageLoadOutcome.Loaded, null,
+                var game = new VillageGame(store, clock, ledger, VillageModel.Restore(ledger, clock, snapshot, buildTimes), VillageLoadOutcome.Loaded, null,
                     VillageSaveError.None);
                 if (game.StartDungeons(dungeons, operations))
                 {
@@ -130,17 +130,17 @@ namespace DBV.Unity
             string aside = store.MoveAside(clock.UtcNow);
             if (aside == null)
             {
-                return New(store, clock, dungeons, VillageLoadOutcome.SaveDisabled, null, error);
+                return New(store, clock, dungeons, VillageLoadOutcome.SaveDisabled, null, error, buildTimes);
             }
 
-            return New(store, clock, dungeons, VillageLoadOutcome.Recovered, aside, error);
+            return New(store, clock, dungeons, VillageLoadOutcome.Recovered, aside, error, buildTimes);
         }
 
         private static VillageGame New(IVillageStore store, IClock clock, IDungeonStorage dungeons, VillageLoadOutcome outcome, string aside,
-            VillageSaveError error)
+            VillageSaveError error, BuildTimeTable buildTimes)
         {
             var ledger = new Ledger(clock, EconomyTable.StartBalances);
-            var game = new VillageGame(store, clock, ledger, new VillageModel(ledger, clock, InstantBuild), outcome, aside, error);
+            var game = new VillageGame(store, clock, ledger, new VillageModel(ledger, clock, buildTimes), outcome, aside, error);
             game.StartDungeons(dungeons, new List<KeyValuePair<string, OperationSnapshot>>());
             if (outcome != VillageLoadOutcome.SaveDisabled)
             {
@@ -173,18 +173,29 @@ namespace DBV.Unity
             return got;
         }
 
-        // [임시] 3단계에서 제거(docs/specs/village-build-time.md §4.5): 화면이 건설 시간을 다루기 전까지 건설을 즉시 완료로 보이게 하는 임시 다리.
-        private static BuildTimeTable InstantBuild
-        {
-            get { return BuildTimeTable.Instant; }
-        }
-
-        /// <summary>밀린 유지비를 먼저 정산하고 건설/업그레이드한다(Core가 먼저 수령한다). 상태가 바뀌면 저장한다.</summary>
-        public bool TryLevelUp(BuildingType type)
+        /// <summary>
+        /// 밀린 유지비를 먼저 정산하고 건설/업그레이드를 시작한다(Core가 먼저 수령한다). 상태가 바뀌면 저장한다.
+        /// </summary>
+        public bool TryStartBuild(BuildingType type)
         {
             bool settled = SettleDue();
-            CoreResources ignored;
-            bool done = Model.TryStartBuild(type) && Model.TryCompleteBuild(type, out ignored);
+            bool done = Model.TryStartBuild(type);
+            if (done || settled)
+            {
+                Save();
+            }
+
+            return done;
+        }
+
+        /// <summary>
+        /// 완료 대기인 건물을 완료한다(docs/specs/village-build-time.md §4.5b): 수령(이전 레벨 기준) 후 레벨 +1, 그다음 던전 정산.
+        /// 완료 대기가 아니면 false이고 collected는 0.
+        /// </summary>
+        public bool CompleteBuild(BuildingType type, out CoreResources collected)
+        {
+            bool done = Model.TryCompleteBuild(type, out collected);
+            bool settled = SettleDue();
             if (done || settled)
             {
                 Save();
