@@ -94,6 +94,7 @@ namespace DBV.Unity
 
             Session = created.Session;
             Motion = new PlayerMotion(Session);
+            Time.fixedDeltaTime = 1f / PlayTuning.TicksPerSecond;
             _viewState = new ViewState();
             _viewState.ResetFrom(Session);
 
@@ -154,30 +155,18 @@ namespace DBV.Unity
                 return;
             }
 
-            CellRef cutawayCell = CutawayCell();
-            if (cutawayCell.RoomId == _roomView.RoomId)
+            if (Session.RoomId == _roomView.RoomId)
             {
-                _roomView.SetPlayerCell(cutawayCell.X, cutawayCell.Y, false);
+                _roomView.SetPlayerCell(Motion.CenterCellX, Motion.CenterCellY, false);
             }
 
             _roomView.AnimateWalls(dt);
         }
 
-        /// <summary>컷어웨이 기준 칸: 이동 중이면 절반을 넘기 전에는 출발 칸, 넘으면 목표 칸(벽이 한 박자 먼저 낮아진다).</summary>
-        private CellRef CutawayCell()
-        {
-            if (Motion.IsMoving && Motion.Progress * 2 >= PlayerMotion.TicksPerCell)
-            {
-                return Motion.TargetCell;
-            }
-
-            return Motion.VisualCell;
-        }
-
-        /// <summary>F 안내를 보일 때인가: 멈춰 서서 block_reset과 접촉 중이고 아직 클리어 전이다.</summary>
+        /// <summary>F 안내를 보일 때인가: block_reset과 접촉 중이고(블록을 따라 들어가는 중이 아님) 아직 클리어 전이다.</summary>
         public bool InteractPromptVisible
         {
-            get { return Session != null && !Motion.IsMoving && !ClearedShown && Session.CanInteract; }
+            get { return Session != null && !Motion.IsFollowing && !ClearedShown && Session.CanInteract; }
         }
 
         /// <summary>
@@ -186,7 +175,7 @@ namespace DBV.Unity
         /// </summary>
         public bool Interact()
         {
-            if (Session == null || Motion.IsMoving)
+            if (Session == null || Motion.IsFollowing)
             {
                 return false;
             }
@@ -231,26 +220,80 @@ namespace DBV.Unity
                 Interact();
             }
 
-            Tick(_input.Held);
+            int x, y;
+            _input.ReadMove(out x, out y);
+            Tick(x, y);
         }
 
-        /// <summary>주어진 입력으로 한 틱 진행한다(테스트와 Tick()이 함께 쓴다).</summary>
+        /// <summary>한 방향을 누른 채로 한 틱(단순한 호출과 시험용). null이면 아무것도 누르지 않음.</summary>
         public void Tick(MoveDirection? held)
+        {
+            int x = 0, y = 0;
+            if (held.HasValue)
+            {
+                switch (held.Value)
+                {
+                    case MoveDirection.Up: y = -1; break;
+                    case MoveDirection.Down: y = 1; break;
+                    case MoveDirection.Right: x = 1; break;
+                    default: x = -1; break;
+                }
+            }
+
+            Tick(x, y);
+        }
+
+        /// <summary>주어진 입력(그리드 축마다 -1/0/1)으로 한 틱 진행한다(시험과 Tick()이 함께 쓴다).</summary>
+        public void Tick(int inputX, int inputY)
         {
             if (Session == null)
             {
                 return;
             }
 
-            int movesBefore = Session.History.Count;
-            List<MotionEvent> events = Motion.Tick(held);
-            int startedThisTick = Session.History.Count - movesBefore;
+            int historyBefore = Session.History.Count;
+            List<MotionEvent> events = Motion.Tick(inputX, inputY);
+            ApplyMotionEvents(events, historyBefore);
+        }
+
+        /// <summary>
+        /// 칸 단위 행동 목록(솔버 경로, 증명)을 자유 이동 입력으로 따라간다(PathFollower). 시험과 시연용.
+        /// 경로를 다 따라가거나 maxTicks가 지나면 멈춘다. 다 따라갔으면 true.
+        /// </summary>
+        public bool DrivePath(IList<PlayAction> path, int maxTicks = 0)
+        {
+            if (Session == null)
+            {
+                return false;
+            }
+
+            var follower = new PathFollower(Session, path);
+            int limit = maxTicks > 0 ? maxTicks : 200 * (path.Count + 1);
+            for (int t = 0; t < limit && !follower.Done; t++)
+            {
+                int x, y;
+                bool interact;
+                follower.Next(out x, out y, out interact);
+                if (interact)
+                {
+                    Interact();
+                }
+                else
+                {
+                    Tick(x, y);
+                }
+            }
+
+            return follower.Done;
+        }
+
+        private void ApplyMotionEvents(List<MotionEvent> events, int historyBefore)
+        {
+            int history = historyBefore;
             for (int i = 0; i < events.Count; i++)
             {
-                if (events[i].Type == MotionEventType.Arrived)
-                {
-                    ApplyMove(events[i].Move, startedThisTick);
-                }
+                history++;
+                ApplyMove(events[i].Move, history);
             }
         }
 
@@ -271,7 +314,15 @@ namespace DBV.Unity
             UpdatePlayerTransform();
         }
 
-        /// <summary>플레이어 오브젝트를 모션 상태(출발 칸에서 목표 칸으로 보간)에 맞춘다.</summary>
+        /// <summary>정수 고정소수점 좌표(현재 방 기준)를 방 로컬 월드 좌표로. 칸 (x, y)의 중심이 RoomLayout.CellToWorld(x, y)다.</summary>
+        public static Vector3 UnitsToWorld(int x, int y)
+        {
+            float fx = (float)x / PlayTuning.CellUnits - 0.5f;
+            float fy = (float)y / PlayTuning.CellUnits - 0.5f;
+            return new Vector3(fx, 0f, -fy);
+        }
+
+        /// <summary>플레이어 오브젝트를 자유 이동 좌표에 맞춘다.</summary>
         public void UpdatePlayerTransform()
         {
             if (Session == null || _player == null)
@@ -279,20 +330,10 @@ namespace DBV.Unity
                 return;
             }
 
-            CellRef from = Motion.VisualCell;
-            Vector3 a = RoomLayout.CellToWorld(from.X, from.Y);
-            Vector3 p = a;
-            if (Motion.IsMoving)
-            {
-                CellRef to = Motion.TargetCell;
-                Vector3 b = RoomLayout.CellToWorld(to.X, to.Y);
-                p = Vector3.Lerp(a, b, (float)Motion.Progress / PlayerMotion.TicksPerCell);
-            }
-
-            _player.transform.localPosition = p + new Vector3(0f, _player.transform.localScale.y, 0f);
+            _player.transform.localPosition = UnitsToWorld(Motion.X, Motion.Y) + new Vector3(0f, _player.transform.localScale.y, 0f);
         }
 
-        private void ApplyMove(MoveResult move, int startedThisTick)
+        private void ApplyMove(MoveResult move, int historyCount)
         {
             for (int i = 0; i < move.Events.Count; i++)
             {
@@ -316,7 +357,7 @@ namespace DBV.Unity
                         ClearedShown = true;
                         if (ClearedProof == null)
                         {
-                            RecordClearedProof(startedThisTick);
+                            RecordClearedProof(historyCount);
                         }
 
                         break;
@@ -326,10 +367,11 @@ namespace DBV.Unity
             RefreshHud();
         }
 
-        private void RecordClearedProof(int startedThisTick)
+        /// <summary>클리어한 행동까지의 기록에서 왕복 구간을 잘라 증명을 만든다(combat-and-look.md §4.1).</summary>
+        private void RecordClearedProof(int historyCount)
         {
-            int count = Session.History.Count - startedThisTick;
-            if (count < 1 || count > ClearProof.MaxMoves)
+            int count = Mathf.Min(historyCount, Session.History.Count);
+            if (count < 1)
             {
                 return;
             }
@@ -340,7 +382,13 @@ namespace DBV.Unity
                 moves.Add(Session.History[i]);
             }
 
-            ClearedProof = ClearProof.FromMoves(moves);
+            List<PlayAction> compact = ClearProof.Compact(Session.Dungeon, moves);
+            if (compact.Count < 1 || compact.Count > ClearProof.MaxMoves)
+            {
+                return;
+            }
+
+            ClearedProof = ClearProof.FromMoves(compact);
         }
 
         private void ShowRoom(string roomId)
@@ -351,8 +399,8 @@ namespace DBV.Unity
                 if (room.Id == roomId)
                 {
                     _roomView.Build(d, room, _viewState);
-                    CellRef here = Motion.VisualCell;
-                    _roomView.SetPlayerCell(here.RoomId == room.Id ? here.X : -100, here.RoomId == room.Id ? here.Y : -100, true);
+                    bool here = Session.RoomId == room.Id;
+                    _roomView.SetPlayerCell(here ? Motion.CenterCellX : -100, here ? Motion.CenterCellY : -100, true);
                     QuarterViewCamera.Apply(_camera, room.Size.W, room.Size.H);
                     return;
                 }

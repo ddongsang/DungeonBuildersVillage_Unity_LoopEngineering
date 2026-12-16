@@ -89,13 +89,13 @@ namespace DBV.Unity.PlayTests
                 return;
             }
 
-            for (int t = 0; t < PlayerMotion.TicksPerCell; t++)
+            Assert.IsTrue(b.DrivePath(new List<PlayAction> { action }), "move " + action);
+            for (int t = 0; t < 20; t++)
             {
-                b.Tick(action.ToDirection());
+                b.Tick(null); // 블록을 따라 들어가는 중이면 끝까지 간다
             }
 
-            b.Tick(null);
-            Assert.IsFalse(b.Motion.IsMoving);
+            Assert.IsFalse(b.Motion.IsFollowing);
         }
 
         private static List<PlayAction> SolverPath(PlayBootstrap b)
@@ -150,7 +150,7 @@ namespace DBV.Unity.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator Interact_IsRefused_WhileMoving_AndWhenNotTouchingThePillar()
+        public IEnumerator Interact_IsRefused_WhenNotTouchingThePillar_EvenWhileWalking()
         {
             PlayBootstrap b = Boot(Corridor);
             yield return null;
@@ -158,11 +158,11 @@ namespace DBV.Unity.PlayTests
             Assert.IsFalse(b.Interact(), "not touching");
             int history = b.Session.History.Count;
 
-            b.Tick(MoveDirection.Left); // 이동을 시작한다
-            Assert.IsTrue(b.Motion.IsMoving);
-            Assert.IsFalse(b.Interact(), "F is ignored while walking");
+            b.Tick(MoveDirection.Left); // 걷기 시작한다(칸은 아직 그대로)
+            Assert.IsTrue(b.Motion.Walking);
+            Assert.IsFalse(b.Interact(), "F does nothing away from the pillar");
             Assert.IsFalse(b.InteractPromptVisible);
-            Assert.AreEqual(history + 1, b.Session.History.Count, "only the walk was recorded");
+            Assert.AreEqual(history, b.Session.History.Count, "nothing was recorded");
             StringAssert.Contains("F: interact", b.HudText);
         }
 

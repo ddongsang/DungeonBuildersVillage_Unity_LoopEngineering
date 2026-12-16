@@ -64,11 +64,21 @@ namespace DBV.Unity.PlayTests
         private static List<string> Play(PlayBootstrap b, List<PlayAction> path, int steps)
         {
             var rooms = new List<string> { b.Room.RoomId };
-            int total = steps * PlayerMotion.TicksPerCell + 1;
-            for (int t = 1; t <= total; t++)
+            var follower = new PathFollower(b.Session, path.GetRange(0, steps));
+            for (int t = 0; t < 200 * (steps + 1) && !follower.Done; t++)
             {
-                int step = (t - 1) / PlayerMotion.TicksPerCell;
-                b.Tick(step < steps ? (MoveDirection?)path[step].ToDirection() : null);
+                int x, y;
+                bool interact;
+                follower.Next(out x, out y, out interact);
+                if (interact)
+                {
+                    b.Interact();
+                }
+                else
+                {
+                    b.Tick(x, y);
+                }
+
                 if (rooms[rooms.Count - 1] != b.Room.RoomId)
                 {
                     rooms.Add(b.Room.RoomId);
@@ -121,20 +131,24 @@ namespace DBV.Unity.PlayTests
 
         // 시나리오 3
         [UnityTest]
-        public IEnumerator BlockedDirection_DoesNotMovePlayer()
+        public IEnumerator BlockedDirection_StopsTheBodyAtTheWall()
         {
+            // combat-and-look.md §6: 칸 이동 전제(위치 그대로)를 대체한다. 자유 이동에서는 몸이 벽에 닿을 때까지 간다.
             PlayBootstrap b = Boot();
             yield return null;
             Vector3 before = b.PlayerObject.transform.localPosition;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 20; i++)
             {
                 b.Tick(MoveDirection.Up); // 시작 칸 위는 벽
             }
 
             b.UpdatePlayerTransform();
-            Assert.IsFalse(b.Motion.IsMoving);
+            Assert.IsFalse(b.Motion.Walking, "pinned against the wall");
             Assert.AreEqual(0, b.Session.MoveCount);
-            Assert.AreEqual(before, b.PlayerObject.transform.localPosition);
+            Vector3 after = b.PlayerObject.transform.localPosition;
+            Assert.AreEqual(before.x, after.x, 1e-4f);
+            float gap = 0.5f - (float)PlayTuning.PlayerRadius / PlayTuning.CellUnits;
+            Assert.AreEqual(before.z + gap, after.z, 0.002f, "the body touches the wall and goes no further");
         }
 
         // 시나리오 4
@@ -172,7 +186,7 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(initialCount, b.Room.ObjectCount);
             Assert.AreEqual(0, b.Session.MoveCount);
             Assert.IsFalse(b.ClearedShown);
-            Assert.IsFalse(b.Motion.IsMoving);
+            Assert.IsFalse(b.Motion.IsFollowing);
             Vector3 p = b.PlayerObject.transform.localPosition;
             DungeonData d = b.Session.Dungeon;
             Assert.AreEqual(d.Start.Pos.X, p.x, 0.001f);

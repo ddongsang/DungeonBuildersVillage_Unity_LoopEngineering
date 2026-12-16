@@ -50,6 +50,57 @@ namespace DBV.Core.Dungeon.Edit
             return FromMoves(new List<PlayAction>(session.History));
         }
 
+        /// <summary>
+        /// 퍼즐 상태가 이전과 같아지는 구간을 잘라낸 행동 목록 (docs/specs/combat-and-look.md §4.1). 왔다 갔다 한 이동이 사라지고
+        /// 마지막 상태는 원래 목록과 같다. 재생 중 거부되는 행동이 있으면(검증하지 않은 입력) 원래 목록을 그대로 돌려준다.
+        /// </summary>
+        public static List<PlayAction> Compact(DungeonData dungeon, IList<PlayAction> moves)
+        {
+            if (dungeon == null)
+            {
+                throw new ArgumentNullException("dungeon");
+            }
+
+            if (moves == null)
+            {
+                throw new ArgumentNullException("moves");
+            }
+
+            var model = new PuzzleModel(dungeon);
+            int[] state = model.Initial();
+            var keys = new List<string> { PuzzleModel.StateKey(state) };
+            var index = new Dictionary<string, int> { { keys[0], 0 } };
+            var kept = new List<PlayAction>(moves.Count);
+            foreach (PlayAction a in moves)
+            {
+                state = model.Apply(state, a);
+                if (state == null)
+                {
+                    return new List<PlayAction>(moves);
+                }
+
+                string key = PuzzleModel.StateKey(state);
+                int seen;
+                if (index.TryGetValue(key, out seen))
+                {
+                    for (int i = keys.Count - 1; i > seen; i--)
+                    {
+                        index.Remove(keys[i]);
+                        keys.RemoveAt(i);
+                    }
+
+                    kept.RemoveRange(seen, kept.Count - seen);
+                    continue;
+                }
+
+                kept.Add(a);
+                keys.Add(key);
+                index[key] = keys.Count - 1;
+            }
+
+            return kept;
+        }
+
         /// <summary>Moves를 행동 목록으로. 비었거나 길이 상한 초과, URDLF 밖 문자가 있으면 false.</summary>
         public bool TryDecode(out List<PlayAction> moves)
         {

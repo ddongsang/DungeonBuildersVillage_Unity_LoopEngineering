@@ -136,12 +136,7 @@ namespace DBV.Unity.PlayTests
             SolveResult s = DungeonSolver.Solve(b.Editor.Snapshot(), new SolverOptions(), new ManualClock(T0));
             Assert.AreEqual(SolveStatus.Solvable, s.Status);
             Assert.IsTrue(b.BeginTestPlay(null));
-            int total = s.Path.Count * PlayerMotion.TicksPerCell + 1;
-            for (int t = 1; t <= total; t++)
-            {
-                int step = (t - 1) / PlayerMotion.TicksPerCell;
-                b.Play.Tick(step < s.Path.Count ? (MoveDirection?)s.Path[step].ToDirection() : null);
-            }
+            Assert.IsTrue(b.Play.DrivePath(s.Path), "the path was followed with free motion");
 
             b.PollTestPlay();
             yield return null;

@@ -6,14 +6,20 @@ namespace DBV.Unity
     /// <summary>플레이어 입력 추상화. 테스트는 가짜 구현을 쓴다.</summary>
     public interface IPlayerInput
     {
-        /// <summary>지금 누르고 있는 이동 방향. 여러 개면 가장 최근에 누른 것. 없으면 null.</summary>
-        MoveDirection? Held { get; }
+        /// <summary>
+        /// 지금 누르고 있는 이동(그리드 기준 축마다 -1/0/1, +x 오른쪽, +y 아래). 두 방향을 같이 누르면 대각선이고 반대 방향은 상쇄된다
+        /// (docs/specs/combat-and-look.md §4.1, 8방향).
+        /// </summary>
+        void ReadMove(out int x, out int y);
 
         /// <summary>재시작 입력이 있었는지 알려 주고 플래그를 지운다.</summary>
         bool ConsumeRestart();
 
         /// <summary>상호작용(F) 입력이 있었는지 알려 주고 플래그를 지운다(docs/specs/_archive/m4-1-play-ux.md §4.2).</summary>
         bool ConsumeInteract();
+
+        /// <summary>공격 입력이 있었는지 알려 주고 플래그를 지운다(docs/specs/combat-and-look.md §4.2).</summary>
+        bool ConsumeAttack();
 
         void Enable();
 
@@ -26,12 +32,12 @@ namespace DBV.Unity
     public sealed class InputSystemPlayerInput : IPlayerInput
     {
         private readonly InputAction[] _moves = new InputAction[4];
-        private readonly int[] _pressOrder = new int[4];
         private readonly InputAction _restart;
         private readonly InputAction _interact;
-        private int _counter;
+        private readonly InputAction _attack;
         private bool _restartRequested;
         private bool _interactRequested;
+        private bool _attackRequested;
 
         public InputSystemPlayerInput()
         {
@@ -41,22 +47,24 @@ namespace DBV.Unity
             _moves[(int)MoveDirection.Down] = Make("<Keyboard>/d", "<Keyboard>/rightArrow", "<Gamepad>/dpad/right", "<Gamepad>/leftStick/right");
             _moves[(int)MoveDirection.Left] = Make("<Keyboard>/s", "<Keyboard>/downArrow", "<Gamepad>/dpad/down", "<Gamepad>/leftStick/down");
             _moves[(int)MoveDirection.Up] = Make("<Keyboard>/a", "<Keyboard>/leftArrow", "<Gamepad>/dpad/left", "<Gamepad>/leftStick/left");
-            for (int i = 0; i < 4; i++)
-            {
-                int index = i;
-                _moves[i].started += ctx => _pressOrder[index] = ++_counter;
-            }
 
             _restart = new InputAction("Restart", InputActionType.Button);
             _restart.AddBinding("<Keyboard>/r");
             _restart.AddBinding("<Gamepad>/start");
             _restart.performed += ctx => _restartRequested = true;
 
-            // 상호작용은 F 키, 게임패드 West(X/□) [임시]. 한 번 누를 때 한 번만 발동한다.
+            // 상호작용은 F 키, 게임패드 North(Y/△) [임시]. 게임패드 West(X/□)는 공격이 쓴다. 한 번 누를 때 한 번만 발동한다.
             _interact = new InputAction("Interact", InputActionType.Button);
             _interact.AddBinding("<Keyboard>/f");
-            _interact.AddBinding("<Gamepad>/buttonWest");
+            _interact.AddBinding("<Gamepad>/buttonNorth");
             _interact.performed += ctx => _interactRequested = true;
+
+            // 공격은 Space, J, 게임패드 West(X/□) (combat-and-look.md §4.2).
+            _attack = new InputAction("Attack", InputActionType.Button);
+            _attack.AddBinding("<Keyboard>/space");
+            _attack.AddBinding("<Keyboard>/j");
+            _attack.AddBinding("<Gamepad>/buttonWest");
+            _attack.performed += ctx => _attackRequested = true;
         }
 
         private static InputAction Make(params string[] bindings)
@@ -70,23 +78,14 @@ namespace DBV.Unity
             return action;
         }
 
-        public MoveDirection? Held
+        public void ReadMove(out int x, out int y)
         {
-            get
-            {
-                int best = -1;
-                int bestOrder = 0;
-                for (int i = 0; i < 4; i++)
-                {
-                    if (_moves[i].IsPressed() && (best < 0 || _pressOrder[i] > bestOrder))
-                    {
-                        best = i;
-                        bestOrder = _pressOrder[i];
-                    }
-                }
-
-                return best < 0 ? (MoveDirection?)null : (MoveDirection)best;
-            }
+            x = 0;
+            y = 0;
+            if (_moves[(int)MoveDirection.Right].IsPressed()) x++;
+            if (_moves[(int)MoveDirection.Left].IsPressed()) x--;
+            if (_moves[(int)MoveDirection.Down].IsPressed()) y++;
+            if (_moves[(int)MoveDirection.Up].IsPressed()) y--;
         }
 
         public bool ConsumeRestart()
@@ -103,6 +102,13 @@ namespace DBV.Unity
             return r;
         }
 
+        public bool ConsumeAttack()
+        {
+            bool r = _attackRequested;
+            _attackRequested = false;
+            return r;
+        }
+
         public void Enable()
         {
             for (int i = 0; i < 4; i++)
@@ -112,6 +118,7 @@ namespace DBV.Unity
 
             _restart.Enable();
             _interact.Enable();
+            _attack.Enable();
         }
 
         public void Disable()
@@ -123,6 +130,7 @@ namespace DBV.Unity
 
             _restart.Disable();
             _interact.Disable();
+            _attack.Disable();
         }
     }
 }

@@ -91,12 +91,7 @@ namespace DBV.Unity.PlayTests
 
         private static void PlayPath(PlayBootstrap play, List<PlayAction> path)
         {
-            int total = path.Count * PlayerMotion.TicksPerCell + 1;
-            for (int t = 1; t <= total; t++)
-            {
-                int step = (t - 1) / PlayerMotion.TicksPerCell;
-                play.Tick(step < path.Count ? (MoveDirection?)path[step].ToDirection() : null);
-            }
+            Assert.IsTrue(play.DrivePath(path), "the path was followed with free motion");
         }
 
         private static string Snapshot(MemoryDungeonStorage s)

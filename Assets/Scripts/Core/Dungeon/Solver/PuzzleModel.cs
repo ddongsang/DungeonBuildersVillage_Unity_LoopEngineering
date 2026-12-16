@@ -413,6 +413,80 @@ namespace DBV.Core.Dungeon.Solver
 
             return changed ? next : null;
         }
+        // --- 자유 이동용 조회 (docs/specs/combat-and-look.md §4.1). 상태를 바꾸지 않는다 ---
+
+        /// <summary>한 칸 이동이 가능한가(TryStep과 같은 규칙, 상태는 그대로).</summary>
+        public bool CanStep(int[] s, MoveDirection dir)
+        {
+            return TryStep(s, dir) != null;
+        }
+
+        /// <summary>
+        /// 지금 상태에서 아무 효과 없이 몸이 겹쳐도 되는 칸인가: 바닥 타일이고 닫힌 문/스위치 문/폭탄벽/기둥/블록이 없다.
+        /// 열쇠로 열 수 있는 문, 폭탄으로 부술 수 있는 벽은 여기서는 막힌 칸이다(옆 칸이면 CanStep으로 따로 본다).
+        /// </summary>
+        public bool IsOpenCell(int[] s, int room, int x, int y)
+        {
+            if (!IsFloor(room, x, y))
+            {
+                return false;
+            }
+
+            int cell = Key(room, x, y);
+            if (_pillars.Contains(cell) || BlockAt(s, cell) >= 0)
+            {
+                return false;
+            }
+
+            int[] list;
+            if (_cellEntities.TryGetValue(cell, out list))
+            {
+                foreach (int e in list)
+                {
+                    if (IsGone(s, e))
+                    {
+                        continue;
+                    }
+
+                    EntityType t = _types[e];
+                    if (t == EntityType.DoorLocked || t == EntityType.DoorSwitch || t == EntityType.BombWall || t == EntityType.HookPoint)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>들어가면 링크가 발동하는 칸인가.</summary>
+        public bool IsLinkTrigger(int room, int x, int y)
+        {
+            return x >= 0 && y >= 0 && x < 256 && y < 256 && _linkDest.ContainsKey(Key(room, x, y));
+        }
+
+        /// <summary>그 칸에 밀기 블록이 있는가.</summary>
+        public bool HasBlockAt(int[] s, int room, int x, int y)
+        {
+            return x >= 0 && y >= 0 && x < 256 && y < 256 && BlockAt(s, Key(room, x, y)) >= 0;
+        }
+
+        public int RoomWidth(int room) { return _roomW[room]; }
+
+        public int RoomHeight(int room) { return _roomH[room]; }
+
+        /// <summary>상태의 정확한 사본 키(증명 압축이 같은 퍼즐 상태를 찾을 때 쓴다).</summary>
+        public static string StateKey(int[] s)
+        {
+            var sb = new System.Text.StringBuilder(s.Length * 4);
+            for (int i = 0; i < s.Length; i++)
+            {
+                sb.Append(s[i]).Append(',');
+            }
+
+            return sb.ToString();
+        }
+
         public static int CellRoom(int cell) { return RoomOf(cell); }
 
         public static int CellX(int cell) { return XOf(cell); }

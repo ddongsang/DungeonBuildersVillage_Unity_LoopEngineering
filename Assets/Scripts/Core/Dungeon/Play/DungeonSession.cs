@@ -243,6 +243,34 @@ namespace DBV.Core.Dungeon.Play
             return result;
         }
 
+        /// <summary>지금 칸에서 dir로 한 칸 이동이 가능한가. 상태를 바꾸지 않는다(TryMove와 같은 규칙, combat-and-look.md §4.1).</summary>
+        public bool CanMove(MoveDirection dir)
+        {
+            return _model.CanStep(_state, dir);
+        }
+
+        /// <summary>현재 방의 칸이 아무 효과 없이 몸이 겹쳐도 되는 칸인가(바닥, 닫힌 문/폭탄벽/기둥/블록 없음). 방 밖은 false.</summary>
+        public bool IsOpenCell(int x, int y)
+        {
+            return _model.IsOpenCell(_state, _model.RoomIndexOf(_state), x, y);
+        }
+
+        /// <summary>현재 방의 칸이 링크 발동 칸인가.</summary>
+        public bool IsLinkTrigger(int x, int y)
+        {
+            return _model.IsLinkTrigger(_model.RoomIndexOf(_state), x, y);
+        }
+
+        /// <summary>현재 방의 칸에 밀기 블록이 있는가.</summary>
+        public bool HasBlockAt(int x, int y)
+        {
+            return _model.HasBlockAt(_state, _model.RoomIndexOf(_state), x, y);
+        }
+
+        public int RoomWidth { get { return _model.RoomWidth(_model.RoomIndexOf(_state)); } }
+
+        public int RoomHeight { get { return _model.RoomHeight(_model.RoomIndexOf(_state)); } }
+
         public void Restart()
         {
             _state = _model.Initial();

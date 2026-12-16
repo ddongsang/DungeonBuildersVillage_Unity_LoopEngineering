@@ -73,12 +73,7 @@ namespace DBV.Unity.PlayTests
         /// <summary>경로를 "계속 누름"으로 바꿔 넣는다(마지막에 한 틱 더 넣어 도착을 처리한다).</summary>
         private static void PlayPath(PlayBootstrap play, List<PlayAction> path)
         {
-            int total = path.Count * DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell + 1;
-            for (int t = 1; t <= total; t++)
-            {
-                int step = (t - 1) / DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell;
-                play.Tick(step < path.Count ? (MoveDirection?)path[step].ToDirection() : null);
-            }
+            Assert.IsTrue(play.DrivePath(path), "the path was followed with free motion");
         }
 
         private static void Click(EditorBootstrap b, ToolSelection tool, int x, int y)

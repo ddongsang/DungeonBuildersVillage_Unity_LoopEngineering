@@ -119,12 +119,7 @@ namespace DBV.Unity.PlayTests
         {
             SolveResult solved = DungeonSolver.Solve(play.Session.Dungeon, new SolverOptions(), Clock());
             Assert.AreEqual(SolveStatus.Solvable, solved.Status);
-            int total = solved.Path.Count * DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell + 1;
-            for (int t = 1; t <= total; t++)
-            {
-                int step = (t - 1) / DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell;
-                play.Tick(step < solved.Path.Count ? (MoveDirection?)solved.Path[step].ToDirection() : null);
-            }
+            Assert.IsTrue(play.DrivePath(solved.Path), "the path was followed with free motion");
         }
 
         private Rig Boot(IJobRunner runner = null, ulong seed = 7)
@@ -165,12 +160,7 @@ namespace DBV.Unity.PlayTests
             Assert.IsTrue(b.BeginTestPlay(null));
             SolveResult solved = DungeonSolver.Solve(b.Editor.Snapshot(), new SolverOptions(), Clock());
             Assert.AreEqual(SolveStatus.Solvable, solved.Status);
-            int total = solved.Path.Count * DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell + 1;
-            for (int t = 1; t <= total; t++)
-            {
-                int step = (t - 1) / DBV.Core.Dungeon.Play.PlayerMotion.TicksPerCell;
-                b.Play.Tick(step < solved.Path.Count ? (MoveDirection?)solved.Path[step].ToDirection() : null);
-            }
+            Assert.IsTrue(b.Play.DrivePath(solved.Path), "the path was followed with free motion");
 
             b.PollTestPlay();
             Assert.IsTrue(b.Save().Ok);
