@@ -33,6 +33,72 @@ namespace DBV.Unity
         private ConfirmDialog _dialog;
         private int _buttonCount;
 
+        /// <summary>도구 묶음 탭: 그리기, 놓기, 방, 파일·실행.</summary>
+        public const int TabDraw = 0;
+        public const int TabPlace = 1;
+        public const int TabRoom = 2;
+        public const int TabFile = 3;
+        private static readonly string[] TabKeys = { "editor.tab.draw", "editor.tab.place", "editor.tab.room", "editor.tab.file" };
+        private static readonly string[] PageNames = { "Page_Draw", "Page_Place", "Page_Room", "Page_File" };
+
+        private readonly RectTransform _tabBar;
+        private readonly List<Image> _tabButtons = new List<Image>();
+        private readonly List<RectTransform> _pages = new List<RectTransform>();
+        private readonly List<int> _pageButtonCounts = new List<int>();
+        private int _buildPage;
+
+        /// <summary>지금 보이는 도구 묶음.</summary>
+        public int CurrentTab { get; private set; }
+
+        public int TabCount { get { return TabKeys.Length; } }
+
+        /// <summary>도구 패널의 높이(캔버스 기준 픽셀, 시험용).</summary>
+        public float PanelHeight { get { return _panel.sizeDelta.y; } }
+
+        /// <summary>도구 묶음을 바꾼다. 고른 묶음의 버튼만 보이고 패널 높이가 맞춰진다.</summary>
+        public void SelectTab(int index)
+        {
+            if (index < 0 || index >= _pages.Count)
+            {
+                return;
+            }
+
+            CurrentTab = index;
+            for (int i = 0; i < _pages.Count; i++)
+            {
+                _pages[i].gameObject.SetActive(i == index);
+                _tabButtons[i].color = i == index ? UiTheme.ButtonActive : UiTheme.Button;
+            }
+
+            float height = GridHeight(TabKeys.Length) + Gap + GridHeight(_pageButtonCounts[index]);
+            _panel.sizeDelta = new Vector2(Columns * CellW + (Columns - 1) * Gap + 8f, height + 8f);
+        }
+
+        /// <summary>버튼 count개를 Columns열로 놓은 격자 높이(안쪽 여백 제외).</summary>
+        private static float GridHeight(int count)
+        {
+            int rows = (count + Columns - 1) / Columns;
+            return rows <= 0 ? 0f : rows * CellH + (rows - 1) * Gap;
+        }
+
+        private RectTransform MakeGrid(string name, Transform parent, float top)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = new Vector2(4f, -4f - top);
+            rt.sizeDelta = new Vector2(Columns * CellW + (Columns - 1) * Gap, 0f);
+            GridLayoutGroup grid = go.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(CellW, CellH);
+            grid.spacing = new Vector2(Gap, Gap);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = Columns;
+            return rt;
+        }
+
         public EditorUi(EditorBootstrap host, Transform parent)
         {
             _host = host;
@@ -51,49 +117,59 @@ namespace DBV.Unity
             Image bg = panelGo.AddComponent<Image>();
             bg.color = UiTheme.Dim;
             UiKit.SkinPanel(bg);
-            GridLayoutGroup grid = panelGo.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(CellW, CellH);
-            grid.spacing = new Vector2(Gap, Gap);
-            grid.padding = new RectOffset(4, 4, 4, 4);
-            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = Columns;
+
+            // 위쪽 탭(2x2)으로 묶음을 고르고, 고른 묶음의 버튼만 아래에 보인다(사람 점검 2026-12-17: 버튼이 화면 아래로 넘쳤다).
+            _tabBar = MakeGrid("Tabs", _panel, 0f);
+            for (int i = 0; i < TabKeys.Length; i++)
+            {
+                int index = i;
+                GameObject tab = MakeButton(TabKeys[i], _tabBar, new Vector2(CellW, CellH), () => SelectTab(index));
+                _tabButtons.Add(tab.GetComponent<Image>());
+            }
+
+            float pagesTop = GridHeight(TabKeys.Length) + Gap;
+            for (int i = 0; i < TabKeys.Length; i++)
+            {
+                RectTransform page = MakeGrid(PageNames[i], _panel, pagesTop);
+                _pages.Add(page);
+                _pageButtonCounts.Add(0);
+            }
 
             BuildButtons();
+            SelectTab(0);
 
-            int rows = (_buttonCount + Columns - 1) / Columns;
-            _panel.sizeDelta = new Vector2(Columns * CellW + (Columns - 1) * Gap + 8f, rows * CellH + (rows - 1) * Gap + 8f);
+            // 언어 전환 버튼은 오른쪽 위 모서리, 상태 문구는 그 아래에 둔다. 테스트 플레이 중에는 패널과 함께 숨긴다.
+            _languageButton = MakeButton("lang.switch", _canvas.transform, UiTheme.ButtonToggle, host.ToggleLanguage);
+            RectTransform lr = (RectTransform)_languageButton.transform;
+            lr.anchorMin = new Vector2(1f, 1f);
+            lr.anchorMax = new Vector2(1f, 1f);
+            lr.pivot = new Vector2(1f, 1f);
+            lr.anchoredPosition = new Vector2(-8f, -8f);
 
             _status = MakeText("Status", _canvas.transform, UiTheme.FontStatus, TextAnchor.UpperRight);
             RectTransform sr = _status.rectTransform;
             sr.anchorMin = new Vector2(1f, 1f);
             sr.anchorMax = new Vector2(1f, 1f);
             sr.pivot = new Vector2(1f, 1f);
-            sr.anchoredPosition = new Vector2(-8f, -8f);
+            sr.anchoredPosition = new Vector2(-8f, -8f - UiTheme.ButtonToggle.y - Gap);
             sr.sizeDelta = new Vector2(720f, 140f);
 
             _exitButton = MakeButton("editor.btn.exit_test", _canvas.transform, new Vector2(140f, 30f), host.EndTestPlay);
+            // 테스트 플레이 나가기는 오른쪽 위(테스트 중 숨는 언어 버튼 자리). 왼쪽 위는 플레이 HUD 판이 쓴다(사람 점검 2026-12-17: 겹침).
             RectTransform er = (RectTransform)_exitButton.transform;
-            er.anchorMin = new Vector2(0f, 1f);
-            er.anchorMax = new Vector2(0f, 1f);
-            er.pivot = new Vector2(0f, 1f);
-            er.anchoredPosition = new Vector2(8f, -40f);
+            er.anchorMin = new Vector2(1f, 1f);
+            er.anchorMax = new Vector2(1f, 1f);
+            er.pivot = new Vector2(1f, 1f);
+            er.anchoredPosition = new Vector2(-8f, -8f);
             _exitButton.SetActive(false);
 
-            // 언어 전환 버튼은 도구 패널 밖(왼쪽 아래)에 둔다. 테스트 플레이 중에는 패널과 함께 숨긴다.
-            _languageButton = MakeButton("lang.switch", _canvas.transform, UiTheme.ButtonToggle, host.ToggleLanguage);
-            RectTransform lr = (RectTransform)_languageButton.transform;
-            lr.anchorMin = new Vector2(0f, 0f);
-            lr.anchorMax = new Vector2(0f, 0f);
-            lr.pivot = new Vector2(0f, 0f);
-            lr.anchoredPosition = new Vector2(8f, 8f);
-
-            // 회전 버튼도 패널 밖(언어 버튼 위)에 둔다. 회전할 수 있는 엔티티를 선택했을 때만 보인다(entity-facing §4.5).
+            // 회전 버튼은 패널 밖(왼쪽 아래)에 둔다. 회전할 수 있는 엔티티를 선택했을 때만 보인다(entity-facing §4.5).
             _rotateButton = MakeButton("editor.btn.rotate", _canvas.transform, UiTheme.ButtonToggle, () => host.Rotate());
             RectTransform rr = (RectTransform)_rotateButton.transform;
             rr.anchorMin = new Vector2(0f, 0f);
             rr.anchorMax = new Vector2(0f, 0f);
             rr.pivot = new Vector2(0f, 0f);
-            rr.anchoredPosition = new Vector2(8f, 8f + UiTheme.ButtonToggle.y + Gap);
+            rr.anchoredPosition = new Vector2(8f, 8f);
             _rotateButton.SetActive(false);
 
             _minimap = new EditorMinimap(host, _canvas.transform, _font);
@@ -191,6 +267,7 @@ namespace DBV.Unity
 
         private void BuildButtons()
         {
+            _buildPage = TabDraw;
             AddAction("editor.btn.pan", _host.SelectPanTool);
             AddTool("editor.btn.select", new ToolSelection(ToolKind.Select));
             _repeatButton = AddAction("editor.btn.repeat", _host.ToggleRepeatPlacement);
@@ -198,6 +275,8 @@ namespace DBV.Unity
             AddTool("editor.btn.wall", new ToolSelection(ToolKind.Wall));
             AddTool("editor.btn.pit", new ToolSelection(ToolKind.Pit));
             AddTool("editor.btn.erase", new ToolSelection(ToolKind.Erase));
+
+            _buildPage = TabPlace;
             AddTool("editor.btn.start", new ToolSelection(ToolKind.Start));
             AddTool("editor.btn.goal_exit", new ToolSelection(ToolKind.GoalExit));
             AddTool("editor.btn.goal_boss", new ToolSelection(ToolKind.GoalBoss));
@@ -209,6 +288,7 @@ namespace DBV.Unity
                 AddTool(EntityLabelKey(type), new ToolSelection(ToolKind.Entity, type));
             }
 
+            _buildPage = TabRoom;
             AddAction("editor.btn.room_prev", _host.PreviousRoom);
             AddAction("editor.btn.room_next", _host.NextRoom);
             AddAction("editor.btn.add_room", _host.ToggleAddRoomMode);
@@ -217,6 +297,8 @@ namespace DBV.Unity
             AddAction("editor.btn.save_preset", _host.SaveRoomAsPreset);
             AddAction("editor.btn.theme", _host.CycleRoomTheme);
             AddAction("editor.btn.delete_room", _host.RemoveCurrentRoom);
+
+            _buildPage = TabFile;
             AddAction("editor.btn.undo", _host.Undo);
             AddAction("editor.btn.redo", _host.Redo);
             AddAction("editor.btn.solve", () => _host.Solve());
@@ -293,7 +375,8 @@ namespace DBV.Unity
 
         private GameObject AddAction(string labelKey, Action onClick)
         {
-            GameObject go = MakeButton(labelKey, _panel, new Vector2(CellW, CellH), onClick);
+            GameObject go = MakeButton(labelKey, _pages[_buildPage], new Vector2(CellW, CellH), onClick);
+            _pageButtonCounts[_buildPage]++;
             _buttonCount++;
             return go;
         }

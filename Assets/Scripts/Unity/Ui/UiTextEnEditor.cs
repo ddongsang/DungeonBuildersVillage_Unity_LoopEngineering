@@ -8,6 +8,10 @@ namespace DBV.Unity
         internal static readonly Dictionary<string, string> Entries = new Dictionary<string, string>
         {
             // 버튼
+            { "editor.tab.draw", "Draw" },
+            { "editor.tab.place", "Place" },
+            { "editor.tab.room", "Room" },
+            { "editor.tab.file", "File" },
             { "editor.btn.pan", "Pan" },
             { "editor.btn.select", "Select" },
             { "editor.btn.rotate", "Rotate (R)" },

@@ -103,7 +103,7 @@ namespace DBV.Unity.PlayTests
                 b.SelectTool(new ToolSelection(ToolKind.Entity, EntityType.DoorLocked));
                 StringAssert.Contains("도구: 개체 잠긴 문", b.StatusText);
                 Assert.AreEqual(buttons, b.Ui.ButtonCount, "the language button is outside the tool panel");
-                Assert.IsNotNull(b.transform.Find("EditorCanvas/ToolPanel/Add Room"), "object names stay English");
+                Assert.IsNotNull(b.transform.Find("EditorCanvas/ToolPanel/Page_Room/Add Room"), "object names stay English");
 
                 b.Solve();
                 StringAssert.Contains("풀", b.Message);
@@ -117,6 +117,40 @@ namespace DBV.Unity.PlayTests
                 UiText.Current = original;
                 UiLanguageSetting.Save(original);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator ToolPanel_ShowsOneTabAtATime_FitsTheScreen_AndKeepsClearOfTheLanguageButton()
+        {
+            EditorBootstrap b = Boot(new MemoryDungeonStorage());
+            yield return null;
+            Assert.AreEqual(4, b.Ui.TabCount);
+            Assert.AreEqual(EditorUi.TabDraw, b.Ui.CurrentTab);
+            Transform panel = b.transform.Find("EditorCanvas/ToolPanel");
+            string[] pages = { "Page_Draw", "Page_Place", "Page_Room", "Page_File" };
+            for (int t = 0; t < pages.Length; t++)
+            {
+                b.Ui.SelectTab(t);
+                for (int p = 0; p < pages.Length; p++)
+                {
+                    Assert.AreEqual(p == t, panel.Find(pages[p]).gameObject.activeSelf, pages[p] + " on tab " + t);
+                }
+
+                // 기준 해상도 1280x720에서 패널(위 여백 8)이 화면 안에 든다.
+                Assert.LessOrEqual(b.Ui.PanelHeight + 8f, 720f, "tab " + t + " fits on screen");
+            }
+
+            Assert.IsNotNull(panel.Find("Page_File/" + UiText.English("editor.btn.back_village")), "back to village lives in the file tab");
+
+            // 언어 버튼은 패널과 다른 모서리(오른쪽 위)에 있다.
+            var lang = (RectTransform)b.transform.Find("EditorCanvas/" + UiText.English("lang.switch"));
+            Assert.IsNotNull(lang);
+            Assert.AreEqual(new Vector2(1f, 1f), lang.anchorMin);
+
+            // 테스트 플레이 나가기 버튼도 오른쪽 위다. 왼쪽 위는 플레이 HUD 판 자리.
+            var exit = (RectTransform)b.transform.Find("EditorCanvas/" + UiText.English("editor.btn.exit_test"));
+            Assert.IsNotNull(exit);
+            Assert.AreEqual(new Vector2(1f, 1f), exit.anchorMin, "the exit button keeps clear of the play HUD panel");
         }
 
         // 시나리오 1
