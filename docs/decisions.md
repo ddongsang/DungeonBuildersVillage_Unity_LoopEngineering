@@ -16,6 +16,25 @@
 
 ---
 
+## 2026-12-17: FXAA·색 보정은 DBV.Unity에 URP 참조를 넣어 코드로 설정
+**Context**: 명세 `combat-and-look.md` §4.5는 카메라 FXAA와 색 보정을 `Assets/Settings`·`ProjectSettings`를 바꾸지 않고 코드로 설정하라고 하는데, `DBV.Unity.asmdef`에 URP 참조가 없었다(`PROPOSALS.md` P-CL-2).
+**Decision**: `DBV.Unity.asmdef`에 `Unity.RenderPipelines.Core.Runtime`과 `Unity.RenderPipelines.Universal.Runtime`을 더한다. `PlayBootstrap.EnsurePostProcess`가 카메라의 `UniversalAdditionalCameraData`(FXAA, 후처리)와 실행 중 만든 전역 `Volume`(ColorAdjustments)을 켠다. 시험 어셈블리에는 URP 참조를 넣지 않고 확인용 속성으로 검사한다.
+**Alternatives considered**: 리플렉션으로 설정하고 타입이 없으면 건너뛰기(asmdef 무변경이지만 오타나 API 변경이 조용히 무시된다). 파이프라인 에셋과 Volume 에셋을 직접 편집(명세가 금지).
+**Why this**: 컴파일러가 URP API를 검사하고 코드가 짧다. 렌더 파이프라인 설정 파일을 건드리지 않아 빌드·시험이 그 파일을 다시 저장하는 문제와 섞이지 않는다.
+**Trade-offs accepted**: 플레이 코드가 URP에 묶인다(다른 렌더 파이프라인으로 옮기려면 이 부분을 고쳐야 한다). 대비·채도·노출 값은 [임시]다.
+
+## 2026-12-17: 전투와 화면 루프가 정한 보조 규칙과 값을 그대로 둔다
+**Context**: 전투와 화면 루프가 명세에 없는 선택을 사람 없이 했다(`PROPOSALS.md` P-CL-1). 사용자가 1차 점검 뒤 이를 확정했다.
+**Decision**:
+- 상호작용 게임패드 버튼은 Y(North)다(공격이 X라서). 키보드 F는 그대로.
+- `PlayBootstrap.Peaceful`은 전투를 멈추고 칸 규칙만 따르는 시험 훅으로 둔다. 실제 플레이와 에디터 테스트 플레이에서는 꺼져 있다.
+- `InternalsVisibleTo("DBV.Unity.PlayTests")`로 PlayMode 시험이 `CombatSession.DamageForTest`/`SetPlayerHpForTest`를 쓴다.
+- `CombatTuning`·`PlayTuning`의 명세 밖 보조 값([임시])을 둔다: 넉백, 적 쉼·경직, 공격 시작 거리, 타격 판정, 보스 속도와 범위, 사망 화면, 휘두름 폭, 고정 전투 시드, 되돌아갈 때 여유값 0.1칸, 모서리 보정, 블록 밀기 옆 어긋남 0.2칸. 휘두름 쿨다운은 휘두르기 시작부터 잰다. 보스 예고와 쉼은 1차 점검에서 늘렸다(베기 0.7초, 내려찍기 1.2초, 쉼 1.2초).
+- 적과 플레이어 몸은 겹치거나 뚫고 지나가지 않는다(사용자 지시). 쓰러진 적은 쓰러짐 동작 뒤 0.8초에 사라진다.
+**Alternatives considered**: 시험용 던전을 적 없는 것으로 바꿔 `Peaceful` 훅 없애기. 시험 전용 공개 API 대신 internal 노출 없이 실제 전투로만 시험하기(느리고 비결정 요소가 늘어남).
+**Why this**: 칸 규칙 시험을 그대로 살리고, 수치는 `PlayTuning`/`CombatTuning` 한 곳에서 바꿀 수 있다.
+**Trade-offs accepted**: PlayMode 시험에 Core의 internal(`PuzzleModel` 포함)이 보인다. 보조 값은 사람 점검으로만 조정된다.
+
 ## 2026-12-16: 플레이는 자유 이동과 실시간 전투, 판정은 칸 규칙
 **Context**: GDD는 실시간 액션 전투가 [확정]인데 마일스톤에 전투 항목이 없어, 칸 이동과 "닿으면 적 제거"만 구현돼 있었다. 다른 사람에게 테스트를 맡길 수 없는 상태였다.
 **Decision**: 플레이는 8방향 자유 이동과 전투로 바꾸고, 칸 경계를 넘을 때 칸 규칙에 4방향 이동으로 넘긴다(솔버, 클리어 증명 형식 유지). 적은 블록 밀기와 링크 도착을 막지 않는다. 사망하면 던전 처음부터. 에디터 저장도 전투를 하며 깨야 한다. 방마다 화면 전용 컨셉(석조/숲/수중)을 둔다. 상세는 `specs/combat-and-look.md`.
