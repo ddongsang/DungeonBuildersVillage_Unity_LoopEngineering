@@ -328,6 +328,12 @@ namespace DBV.Unity
             }
         }
 
+        /// <summary>시점이 바뀌었을 때: 같은 플레이어 칸으로 벽 목표를 다시 계산하고 바로 맞춘다.</summary>
+        public void RefreshWalls()
+        {
+            SetPlayerCell(_playerX, _playerY, true);
+        }
+
         /// <summary>목표 높이를 향해 벽 높이를 dt초만큼 옮긴다. 바뀐 벽만 만진다.</summary>
         public void AnimateWalls(float dt)
         {

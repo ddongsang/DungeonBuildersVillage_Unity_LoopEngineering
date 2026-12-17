@@ -195,6 +195,13 @@ namespace DBV.Unity
                 UpdateEditor();
             }
 
+            // 시점 비교용 순환 키(docs/specs/viewpoint.md §4.1): 에디터와 개발 빌드에서만 [임시].
+            if (ViewSetting.CycleAllowed && UnityEngine.InputSystem.Keyboard.current != null
+                && UnityEngine.InputSystem.Keyboard.current.f3Key.wasPressedThisFrame)
+            {
+                ViewSetting.Cycle();
+            }
+
             TickCamera(Time.deltaTime);
             TickMinimap(Time.deltaTime);
             PollTestPlay();
@@ -213,11 +220,27 @@ namespace DBV.Unity
             }
 
             _rig.Tick(dt);
+            if (_viewVersion != ViewSetting.Version)
+            {
+                // 시점이 바뀌었다: 카메라, 방 뷰(벽 높이와 라벨), 미니맵을 새 시점에 맞춘다.
+                _viewVersion = ViewSetting.Version;
+                _lastRigVersion = -1;
+                if (_ui != null)
+                {
+                    _ui.Minimap.ApplyView();
+                }
+
+                _miniKey = null;
+                RefreshMinimap();
+            }
+
             if (_rig.Version != _lastRigVersion)
             {
                 ApplyCameraAndSync();
             }
         }
+
+        private int _viewVersion = ViewSetting.Version;
 
         /// <summary>편집기, 저장소, 포인터, 샌드박스 잔액으로 시작한다(시험용: 마을 자원과 상관없다). 다시 부르면 처음 상태로 돌아간다.</summary>
         public void Initialize(DungeonEditor editor, IDungeonStorage storage, IEditorPointer pointer, DBV.Core.Economy.Resources startingBalance,

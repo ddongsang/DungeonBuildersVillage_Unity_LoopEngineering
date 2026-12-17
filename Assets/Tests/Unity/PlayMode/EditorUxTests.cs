@@ -457,6 +457,47 @@ namespace DBV.Unity.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator ViewChange_RedrawsTheMinimapAndKeepsTheDragOneToOne()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+            Assert.IsTrue(b.AddRoomAtSlot(4, 2).Ok);
+            b.SelectRoom("r1");
+            try
+            {
+                Vector2 quarter;
+                Assert.IsTrue(b.Ui.Minimap.TryGetRoomLocalPosition("r2", out quarter));
+                foreach (ViewPreset preset in new[] { ViewPresets.Top60, ViewPresets.Top60Persp, ViewPresets.Quarter })
+                {
+                    ViewSetting.Current = preset;
+                    b.TickCamera(0f);
+                    Vector2 before;
+                    Assert.IsTrue(b.Ui.Minimap.TryGetRoomLocalPosition("r2", out before), preset.Name);
+                    if (!preset.Diagonal)
+                    {
+                        Assert.Greater(Mathf.Abs(quarter.x - before.x), 0.5f, "front view draws the grid unrotated: " + preset.Name);
+                    }
+                    else
+                    {
+                        Assert.AreEqual(quarter.x, before.x, 0.1f, "back to the quarter view layout");
+                        Assert.AreEqual(quarter.y, before.y, 0.1f);
+                    }
+
+                    b.Ui.Minimap.DragBy(new Vector2(-20f, 0f));
+                    Vector2 after;
+                    Assert.IsTrue(b.Ui.Minimap.TryGetRoomLocalPosition("r2", out after), preset.Name);
+                    Assert.AreEqual(-20f * EditorMinimap.DragSensitivity, after.x - before.x, 0.1f, "drag follows the pointer: " + preset.Name);
+                    Assert.AreEqual(0f, after.y - before.y, 0.1f, preset.Name);
+                    b.Ui.Minimap.DragBy(new Vector2(20f, 0f));
+                }
+            }
+            finally
+            {
+                ViewSetting.Reset();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Minimap_SelectingARoom_EasesTheFocusInsteadOfJumping()
         {
             EditorBootstrap b = Boot();

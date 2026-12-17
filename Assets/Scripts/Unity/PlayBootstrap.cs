@@ -7,6 +7,7 @@ using DBV.Core.Dungeon.Edit;
 using DBV.Core.Dungeon.Play;
 using DBV.Core.Dungeon.Solver;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace DBV.Unity
 {
@@ -196,7 +197,35 @@ namespace DBV.Unity
 
         private void LateUpdate()
         {
+            // 시점 비교용 순환 키(docs/specs/viewpoint.md §4.1): 에디터와 개발 빌드에서만 [임시].
+            if (ViewSetting.CycleAllowed && Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame)
+            {
+                ViewSetting.Cycle();
+            }
+
             Pump(Time.deltaTime);
+        }
+
+        private int _viewVersion = -1;
+
+        /// <summary>시점이 바뀌었으면 카메라와 벽 높이를 새 시점에 맞춘다.</summary>
+        private void SyncView()
+        {
+            if (_viewVersion == ViewSetting.Version)
+            {
+                return;
+            }
+
+            _viewVersion = ViewSetting.Version;
+            foreach (RoomData room in Session.Dungeon.Rooms)
+            {
+                if (room.Id == _roomView.RoomId)
+                {
+                    QuarterViewCamera.Apply(_camera, room.Size.W, room.Size.H);
+                    _roomView.RefreshWalls();
+                    return;
+                }
+            }
         }
 
         /// <summary>
@@ -210,6 +239,7 @@ namespace DBV.Unity
                 return;
             }
 
+            SyncView();
             if (Session.RoomId == _roomView.RoomId)
             {
                 _roomView.SetPlayerCell(Motion.CenterCellX, Motion.CenterCellY, false);
@@ -623,6 +653,7 @@ namespace DBV.Unity
                     bool here = Session.RoomId == room.Id;
                     _roomView.SetPlayerCell(here ? Motion.CenterCellX : -100, here ? Motion.CenterCellY : -100, true);
                     QuarterViewCamera.Apply(_camera, room.Size.W, room.Size.H);
+                    _viewVersion = ViewSetting.Version;
                     ApplyThemeLight(room.Theme);
                     return;
                 }

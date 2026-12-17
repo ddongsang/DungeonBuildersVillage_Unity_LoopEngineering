@@ -85,12 +85,15 @@ namespace DBV.Unity
         /// <summary>[임시] 박스 가로폭 기본값(테스트용 오버로드).</summary>
         public const float DefaultBoxWidth = 240f;
 
-        private const float Diag = 0.70710678f;
-
-        /// <summary>돌린 박스가 슬롯 공간에서는 |dx|+|dy| ≤ a 인 마름모다. 이 a를 구한다(박스 가로폭의 절반 / (칸 x 0.707)).</summary>
+        /// <summary>
+        /// 돌린 박스가 슬롯 공간에서는 |dx|+|dy| ≤ a 인 마름모다. 이 a를 구한다(박스 가로폭의 절반 / (칸 x 0.707)).
+        /// 쿼터뷰가 아니면 돌린 각도에 맞춰 0.707 자리가 바뀐다(요 0이면 1, 보수적으로 마름모로 본다).
+        /// </summary>
         public static float VisibleReach(float boxWidth, float cell)
         {
-            return boxWidth * 0.5f / (Math.Max(1f, cell) * Diag);
+            float yaw = ViewSetting.Current.Yaw * UnityEngine.Mathf.Deg2Rad;
+            float factor = Math.Max(Math.Abs(UnityEngine.Mathf.Cos(yaw)), Math.Abs(UnityEngine.Mathf.Sin(yaw)));
+            return boxWidth * 0.5f / (Math.Max(1f, cell) * factor);
         }
 
         public static MinimapModel Build(DungeonData d, string activeRoomId, int panX, int panY, bool showEmptySlots)

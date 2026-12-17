@@ -70,8 +70,14 @@ namespace DBV.Unity
         /// <summary>[임시] 칸이 이보다 작으면 방 이름 글자는 그리지 않는다(색만 보인다).</summary>
         private const float MinNameCell = 16f;
 
-        private const float Diag = 0.70710678f;
         private const float RoomInset = 3f;
+
+        // 지금 시점(ViewSetting)에서 따온 값: 격자를 돌리는 각도의 cos/sin과 세로 눌림(docs/specs/viewpoint.md §4.1, Q1).
+        private float _cos = 0.70710678f;
+        private float _sin = 0.70710678f;
+        private float _squash = Squash;
+        private readonly RectTransform _squashRect;
+        private readonly RectTransform _northLabel;
 
         private static readonly Color Background = new Color(0f, 0f, 0f, 0.6f);
         private static readonly Color RoomColor = new Color(0.45f, 0.5f, 0.62f, 1f);
@@ -102,7 +108,6 @@ namespace DBV.Unity
             _rect.anchorMax = new Vector2(1f, 0f);
             _rect.pivot = new Vector2(1f, 0f);
             _rect.anchoredPosition = new Vector2(-8f, 8f);
-            _rect.sizeDelta = new Vector2(BoxWidth, BoxWidth * Squash);
             Image bg = _root.AddComponent<Image>();
             bg.color = Background;
             _root.AddComponent<RectMask2D>();
@@ -111,11 +116,10 @@ namespace DBV.Unity
             // 눌러 찌그러뜨리는 부모 아래에 45도 돌린 격자를 둔다(회전 뒤에 찌그러뜨려야 마름모가 된다).
             RectTransform squash = NewRect("Squash", _root.transform);
             Center(squash);
-            squash.localScale = new Vector3(1f, Squash, 1f);
+            _squashRect = squash;
 
             _content = NewRect("Content", squash);
             Center(_content);
-            _content.localRotation = Quaternion.Euler(0f, 0f, 45f);
 
             // 글자는 기울이면 읽기 어려워서 돌리지 않은 층에 따로 놓는다.
             _labels = NewRect("Labels", _root.transform);
@@ -125,8 +129,26 @@ namespace DBV.Unity
             AddZoomButton("+", 0f, MinimapLayout.ZoomStep);
             AddZoomButton("-", 1f, 1f / MinimapLayout.ZoomStep);
 
-            // 방위 표시(고정 위치): 북쪽 = 슬롯 y가 줄어드는 쪽 = 화면 왼쪽 위.
-            AddText(_rect, new Vector2(-BoxWidth * 0.5f + 56f, BoxWidth * Squash * 0.5f - 14f), "N", ArrowColor);
+            // 방위 표시(고정 위치): 북쪽 = 슬롯 y가 줄어드는 쪽. 쿼터뷰는 화면 왼쪽 위, 정면 시점은 위쪽 가운데다.
+            _northLabel = AddText(_rect, Vector2.zero, "N", ArrowColor);
+            ApplyView();
+        }
+
+        /// <summary>
+        /// 시점(ViewSetting)에 맞춰 박스 높이, 격자 회전, 세로 눌림, 방위 표시를 바꾼다. 안의 내용은 따로 Rebuild해야 한다.
+        /// 요가 같으면 쿼터뷰와 똑같다(회전 45도, 눌림 0.6).
+        /// </summary>
+        public void ApplyView()
+        {
+            ViewPreset view = ViewSetting.Current;
+            _cos = Mathf.Cos(view.Yaw * Mathf.Deg2Rad);
+            _sin = Mathf.Sin(view.Yaw * Mathf.Deg2Rad);
+            _squash = view.MinimapSquash;
+            _rect.sizeDelta = new Vector2(BoxWidth, BoxWidth * _squash);
+            _squashRect.localScale = new Vector3(1f, _squash, 1f);
+            _content.localRotation = Quaternion.Euler(0f, 0f, view.Yaw);
+            float top = BoxWidth * _squash * 0.5f - 14f;
+            _northLabel.anchoredPosition = view.Diagonal ? new Vector2(-BoxWidth * 0.5f + 56f, top) : new Vector2(0f, top);
         }
 
         /// <summary>마지막으로 그린 내용의 개수(테스트용).</summary>
@@ -153,8 +175,10 @@ namespace DBV.Unity
         public void DragBy(Vector2 delta)
         {
             delta *= DragSensitivity;
-            float gx = (delta.x / Diag + delta.y / (Diag * Squash)) * 0.5f;
-            float gyUp = (delta.y / (Diag * Squash) - delta.x / Diag) * 0.5f;
+            // 화면 이동량(눌림을 푼 것)을 격자 회전의 역으로 돌려 격자 이동량으로 바꾼다.
+            float dy = delta.y / _squash;
+            float gx = delta.x * _cos + dy * _sin;
+            float gyUp = dy * _cos - delta.x * _sin;
             _host.PanMinimapBy(-gx / _cell, gyUp / _cell);
         }
 
@@ -204,7 +228,7 @@ namespace DBV.Unity
         {
             float gx = -model.FracX * _cell;
             float gyUp = model.FracY * _cell;
-            _content.anchoredPosition = new Vector2((gx - gyUp) * Diag, (gx + gyUp) * Diag);
+            _content.anchoredPosition = new Vector2(gx * _cos - gyUp * _sin, gx * _sin + gyUp * _cos);
             _labels.anchoredPosition = Project(gx, gyUp);
         }
 
@@ -302,9 +326,9 @@ namespace DBV.Unity
         }
 
         /// <summary>격자 좌표(중심 기준, 오른쪽 +x 위쪽 +y)를 돌리고 누른 화면 좌표로 옮긴다.</summary>
-        private static Vector2 Project(float gx, float gy)
+        private Vector2 Project(float gx, float gy)
         {
-            return new Vector2((gx - gy) * Diag, (gx + gy) * Diag * Squash);
+            return new Vector2(gx * _cos - gy * _sin, (gx * _sin + gy * _cos) * _squash);
         }
 
         /// <summary>기준점에서 슬롯 오프셋만큼 떨어진 칸의 중심(격자 좌표: 오른쪽 +x, 위쪽 +y; 슬롯 y는 아래로 늘어난다).</summary>
@@ -351,7 +375,7 @@ namespace DBV.Unity
             AddText(_labels, at, text, Color.black);
         }
 
-        private void AddText(RectTransform parent, Vector2 at, string text, Color color)
+        private RectTransform AddText(RectTransform parent, Vector2 at, string text, Color color)
         {
             var go = new GameObject("Label");
             go.transform.SetParent(parent, false);
@@ -366,6 +390,7 @@ namespace DBV.Unity
             Center(rt);
             rt.anchoredPosition = at;
             rt.sizeDelta = new Vector2(30f, 20f);
+            return rt;
         }
 
         private void MakeLine(Vector2 a, Vector2 b, bool oneWay)
@@ -391,7 +416,8 @@ namespace DBV.Unity
             Center(rt);
             rt.anchoredPosition = at;
             rt.sizeDelta = new Vector2(7f, 7f);
-            rt.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            // 격자가 돌아간 만큼 되돌려 화면에서는 늘 같은 모양(쿼터뷰에서는 45도)이 되게 한다.
+            rt.localRotation = Quaternion.Euler(0f, 0f, 90f - ViewSetting.Current.Yaw);
             Image img = go.AddComponent<Image>();
             img.color = ArrowColor;
             img.raycastTarget = false;

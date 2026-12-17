@@ -41,12 +41,12 @@ namespace DBV.Unity
 
         public InputSystemPlayerInput()
         {
-            // 쿼터뷰(요 45°)에서 격자 북쪽(Up)은 화면 좌상단이다. 키 배치를 시계 방향으로 45° 돌려
-            // W=우상단(동), D=우하단(남), S=좌하단(서), A=좌상단(북)으로 맞춘다. 방향키/패드도 같다 [임시].
-            _moves[(int)MoveDirection.Right] = Make("<Keyboard>/w", "<Keyboard>/upArrow", "<Gamepad>/dpad/up", "<Gamepad>/leftStick/up");
-            _moves[(int)MoveDirection.Down] = Make("<Keyboard>/d", "<Keyboard>/rightArrow", "<Gamepad>/dpad/right", "<Gamepad>/leftStick/right");
-            _moves[(int)MoveDirection.Left] = Make("<Keyboard>/s", "<Keyboard>/downArrow", "<Gamepad>/dpad/down", "<Gamepad>/leftStick/down");
-            _moves[(int)MoveDirection.Up] = Make("<Keyboard>/a", "<Keyboard>/leftArrow", "<Gamepad>/dpad/left", "<Gamepad>/leftStick/left");
+            // 액션은 화면 기준 키(위/오른쪽/아래/왼쪽)로 두고, 격자 방향은 읽을 때 시점의 요로 정한다(ViewKeyMap).
+            // 쿼터뷰(요 45°)에서는 W=우상단(동), D=우하단(남), S=좌하단(서), A=좌상단(북), 정면(요 0)에서는 W=북이다. 방향키/패드도 같다 [임시].
+            _moves[(int)ScreenKey.Up] = Make("<Keyboard>/w", "<Keyboard>/upArrow", "<Gamepad>/dpad/up", "<Gamepad>/leftStick/up");
+            _moves[(int)ScreenKey.Right] = Make("<Keyboard>/d", "<Keyboard>/rightArrow", "<Gamepad>/dpad/right", "<Gamepad>/leftStick/right");
+            _moves[(int)ScreenKey.Down] = Make("<Keyboard>/s", "<Keyboard>/downArrow", "<Gamepad>/dpad/down", "<Gamepad>/leftStick/down");
+            _moves[(int)ScreenKey.Left] = Make("<Keyboard>/a", "<Keyboard>/leftArrow", "<Gamepad>/dpad/left", "<Gamepad>/leftStick/left");
 
             _restart = new InputAction("Restart", InputActionType.Button);
             _restart.AddBinding("<Keyboard>/r");
@@ -82,10 +82,20 @@ namespace DBV.Unity
         {
             x = 0;
             y = 0;
-            if (_moves[(int)MoveDirection.Right].IsPressed()) x++;
-            if (_moves[(int)MoveDirection.Left].IsPressed()) x--;
-            if (_moves[(int)MoveDirection.Down].IsPressed()) y++;
-            if (_moves[(int)MoveDirection.Up].IsPressed()) y--;
+            float yaw = ViewSetting.Current.Yaw;
+            for (int i = 0; i < 4; i++)
+            {
+                if (!_moves[i].IsPressed())
+                {
+                    continue;
+                }
+
+                int dx;
+                int dy;
+                ViewKeyMap.Delta(ViewKeyMap.Map((ScreenKey)i, yaw), out dx, out dy);
+                x += dx;
+                y += dy;
+            }
         }
 
         public bool ConsumeRestart()

@@ -137,7 +137,15 @@ namespace DBV.Unity
         public static bool IsSlotVisible(Vector3 focus, float orthoSize, float aspect, int slotX, int slotY)
         {
             float rx = orthoSize * (aspect > 0f ? aspect : 16f / 9f);
-            float rz = orthoSize / Mathf.Sin(QuarterViewCamera.PitchDegrees * Mathf.Deg2Rad);
+            ViewPreset view = ViewSetting.Current;
+            float rz = orthoSize / Mathf.Sin(view.Pitch * Mathf.Deg2Rad);
+            if (view.Perspective)
+            {
+                // 원근은 먼 쪽이 더 넓게 보이므로 보수적으로 넓게 본다.
+                rx *= 1.5f;
+                rz *= 1.5f;
+            }
+
             float screenRadius = Mathf.Sqrt(rx * rx + rz * rz);
             float slotRadius = Mathf.Sqrt(SlotWidth * SlotWidth + SlotHeight * SlotHeight) * 0.5f;
             Vector3 c = SlotCenter(slotX, slotY);

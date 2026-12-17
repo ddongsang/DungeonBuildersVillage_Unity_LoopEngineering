@@ -65,6 +65,7 @@ namespace DBV.Unity.PlayTests
         [TearDown]
         public void TearDown()
         {
+            ViewSetting.Reset();
             if (_root != null)
             {
                 ViewObjects.Dispose(_root);
@@ -239,6 +240,36 @@ namespace DBV.Unity.PlayTests
                 Assert.AreEqual(target, b.Room.WallHeightTarget(2, 4), 1e-6f);
                 Assert.AreEqual(target, b.Room.WallHeightNow(2, 4), 1e-6f, "nothing animates when nothing changed");
             }
+        }
+
+        // ---- 시점 전환 (docs/specs/viewpoint.md) ----
+
+        [UnityTest]
+        public IEnumerator ViewChange_ReAimsTheCamera_AndReworksTheWallHeights()
+        {
+            PlayBootstrap b = Boot(CutawayRoom);
+            yield return null;
+            Camera cam = UnityEngine.Object.FindFirstObjectByType<Camera>();
+            Assert.IsNotNull(cam);
+            Assert.AreEqual(35f, cam.transform.eulerAngles.x, 0.01f, "starts as the quarter view");
+            Assert.AreEqual(RoomLayout.LowWallHeight, b.Room.WallHeightNow(0, 3), 1e-4f, "the west column is a near edge in the quarter view");
+
+            ViewSetting.Current = ViewPresets.Top60;
+            b.Pump(0f);
+            Assert.AreEqual(60f, cam.transform.eulerAngles.x, 0.01f);
+            Assert.AreEqual(0f, cam.transform.eulerAngles.y, 0.01f);
+            Assert.AreEqual(RoomLayout.NormalWallHeight, b.Room.WallHeightNow(0, 3), 1e-4f, "in the front view only the south row is low");
+            Assert.AreEqual(RoomLayout.LowWallHeight, b.Room.WallHeightNow(3, 6), 1e-4f);
+
+            ViewSetting.Current = ViewPresets.Top60Persp;
+            b.Pump(0f);
+            Assert.IsFalse(cam.orthographic);
+            Assert.AreEqual(30f, cam.fieldOfView, 0.01f);
+
+            ViewSetting.Current = ViewPresets.Quarter;
+            b.Pump(0f);
+            Assert.IsTrue(cam.orthographic);
+            Assert.AreEqual(RoomLayout.LowWallHeight, b.Room.WallHeightNow(0, 3), 1e-4f, "back to the quarter rules");
         }
 
         // ---- 포털과 라벨 ----

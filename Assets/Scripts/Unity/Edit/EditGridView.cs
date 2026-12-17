@@ -468,6 +468,7 @@ namespace DBV.Unity
             var sb = new StringBuilder();
             sb.Append(place.SlotX).Append(',').Append(place.SlotY).Append('|').Append(room.Size.W).Append('x').Append(room.Size.H);
             sb.Append('|').Append(RoomTheme.Resolve(room.Theme)); // 컨셉이 바뀌면 방 뷰를 다시 만든다
+            sb.Append("|v").Append(ViewSetting.Version); // 시점이 바뀌면 벽 높이와 라벨 방향이 달라지므로 다시 만든다
             foreach (string row in room.Tiles)
             {
                 sb.Append('|').Append(row);

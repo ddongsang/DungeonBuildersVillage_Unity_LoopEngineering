@@ -8,6 +8,11 @@ namespace DBV.Unity
         public Vector3 Position;
         public Quaternion Rotation;
         public float OrthoSize;
+
+        /// <summary>원근 카메라인가(docs/specs/viewpoint.md §4.4). 그렇다면 OrthoSize는 초점 평면에서 화면 세로의 절반 길이다.</summary>
+        public bool Perspective;
+
+        public float FieldOfView;
     }
 
     /// <summary>방 안 칸 좌표와 월드 좌표의 대응, 벽 높이 규칙. 타일 (x, y) -> 월드 (x, 0, -y).</summary>
@@ -47,7 +52,9 @@ namespace DBV.Unity
         /// </summary>
         public static float WallHeight(int x, int y, int roomW, int roomH)
         {
-            return (x == 0 || y == roomH - 1) ? LowWallHeight : NormalWallHeight;
+            // 모서리 시점(요 45)은 가까운 두 변을, 정면 시점(요 0)은 남쪽 변 하나만 낮춘다(docs/specs/viewpoint.md §4.3).
+            bool near = ViewSetting.Current.Diagonal ? (x == 0 || y == roomH - 1) : y == roomH - 1;
+            return near ? LowWallHeight : NormalWallHeight;
         }
 
         /// <summary>
@@ -58,6 +65,12 @@ namespace DBV.Unity
         {
             int dx = x - playerX;
             int dy = y - playerY;
+            if (!ViewSetting.Current.Diagonal)
+            {
+                // 정면 시점: 플레이어 칸의 남쪽(카메라 쪽) 줄과 좌우 한 칸씩.
+                return dx >= -1 && dx <= 1 && dy >= 0 && dy <= CutawayReach;
+            }
+
             return dx >= -CutawayReach && dx <= 0 && dy >= 0 && dy <= CutawayReach;
         }
 
@@ -77,10 +90,10 @@ namespace DBV.Unity
     /// <summary>쿼터뷰 고정 카메라. 방 단위로 방 전체가 보이게 위치와 직교 크기를 계산한다.</summary>
     public static class QuarterViewCamera
     {
-        /// <summary>카메라 피치(아래로 기울임) [임시].</summary>
+        /// <summary>쿼터뷰 프리셋의 피치(아래로 기울임) [임시]. 실제 카메라는 ViewSetting.Current를 읽는다.</summary>
         public const float PitchDegrees = 35f;
 
-        /// <summary>카메라 요(방을 비스듬히 봄) [임시].</summary>
+        /// <summary>쿼터뷰 프리셋의 요(방을 비스듬히 봄) [임시].</summary>
         public const float YawDegrees = 45f;
 
         /// <summary>방 가장자리 여백(칸) [임시].</summary>
@@ -90,45 +103,73 @@ namespace DBV.Unity
 
         public static CameraFrame Frame(int roomW, int roomH, float aspect)
         {
+            ViewPreset view = ViewSetting.Current;
             var frame = new CameraFrame();
-            frame.Rotation = Quaternion.Euler(PitchDegrees, YawDegrees, 0f);
+            frame.Rotation = Quaternion.Euler(view.Pitch, view.Yaw, 0f);
+            frame.Perspective = view.Perspective;
+            frame.FieldOfView = view.FieldOfView;
 
             Vector3 center = new Vector3((roomW - 1) * 0.5f, 0f, -(roomH - 1) * 0.5f);
             Vector3 forward = frame.Rotation * Vector3.forward;
             Vector3 right = frame.Rotation * Vector3.right;
             Vector3 up = frame.Rotation * Vector3.up;
-            frame.Position = center - forward * Distance;
-
-            // 방 상자(바닥~보통 벽 높이)의 여덟 모서리가 화면 안에 들어오는 최소 직교 크기.
-            float halfW = 0f;
-            float halfH = 0f;
-            float half = 0.5f + MarginCells;
-            for (int i = 0; i < 8; i++)
-            {
-                float cx = (i & 1) == 0 ? -half : (roomW - 1) + half;
-                float cz = (i & 2) == 0 ? half : -(roomH - 1) - half;
-                float cy = (i & 4) == 0 ? 0f : RoomLayout.NormalWallHeight;
-                Vector3 offset = new Vector3(cx, cy, cz) - center;
-                halfW = Mathf.Max(halfW, Mathf.Abs(Vector3.Dot(offset, right)));
-                halfH = Mathf.Max(halfH, Mathf.Abs(Vector3.Dot(offset, up)));
-            }
 
             if (aspect <= 0f)
             {
                 aspect = 16f / 9f;
             }
 
-            frame.OrthoSize = Mathf.Max(halfH, halfW / aspect);
+            // 방 상자(바닥~보통 벽 높이)의 여덟 모서리가 화면 안에 들어오는 최소 크기.
+            float halfW = 0f;
+            float halfH = 0f;
+            float half = 0.5f + MarginCells;
+            float tanV = view.Perspective ? Mathf.Tan(view.FieldOfView * 0.5f * Mathf.Deg2Rad) : 1f;
+            float tanH = tanV * aspect;
+            float distance = 0f;
+            for (int i = 0; i < 8; i++)
+            {
+                float cx = (i & 1) == 0 ? -half : (roomW - 1) + half;
+                float cz = (i & 2) == 0 ? half : -(roomH - 1) - half;
+                float cy = (i & 4) == 0 ? 0f : RoomLayout.NormalWallHeight;
+                Vector3 offset = new Vector3(cx, cy, cz) - center;
+                float r = Mathf.Abs(Vector3.Dot(offset, right));
+                float u = Mathf.Abs(Vector3.Dot(offset, up));
+                halfW = Mathf.Max(halfW, r);
+                halfH = Mathf.Max(halfH, u);
+                if (view.Perspective)
+                {
+                    // 카메라 앞 깊이 = 거리 + f 이고 |r| <= 깊이 * tanH, |u| <= 깊이 * tanV 여야 화면 안이다.
+                    float f = Vector3.Dot(offset, forward);
+                    distance = Mathf.Max(distance, Mathf.Max(u / tanV, r / tanH) - f);
+                }
+            }
+
+            if (view.Perspective)
+            {
+                frame.Position = center - forward * distance;
+                frame.OrthoSize = distance * tanV;
+            }
+            else
+            {
+                frame.Position = center - forward * Distance;
+                frame.OrthoSize = Mathf.Max(halfH, halfW / aspect);
+            }
+
             return frame;
         }
 
         /// <summary>에디터 월드 뷰용 프레임: 지면의 focus 점이 화면 중앙에 오고 직교 크기를 직접 정한다(M5.1 §4.4). 줌이 커져도 지면이 시야 깊이 안에 있도록 거리를 키운다.</summary>
         public static CameraFrame FrameAt(Vector3 focus, float orthoSize)
         {
+            ViewPreset view = ViewSetting.Current;
             var frame = new CameraFrame();
-            frame.Rotation = Quaternion.Euler(PitchDegrees, YawDegrees, 0f);
+            frame.Rotation = Quaternion.Euler(view.Pitch, view.Yaw, 0f);
+            frame.Perspective = view.Perspective;
+            frame.FieldOfView = view.FieldOfView;
             focus.y = 0f;
-            float distance = Mathf.Max(Distance, orthoSize * 3f);
+            float distance = view.Perspective
+                ? orthoSize / Mathf.Tan(view.FieldOfView * 0.5f * Mathf.Deg2Rad)
+                : Mathf.Max(Distance, orthoSize * 3f);
             frame.Position = focus - (frame.Rotation * Vector3.forward) * distance;
             frame.OrthoSize = orthoSize;
             return frame;
@@ -137,20 +178,24 @@ namespace DBV.Unity
         /// <summary>FrameAt 프레임을 카메라에 적용한다. 깊이 범위는 넉넉하게 잡는다.</summary>
         public static void Apply(Camera camera, CameraFrame frame)
         {
-            camera.orthographic = true;
+            camera.orthographic = !frame.Perspective;
+            if (frame.Perspective)
+            {
+                camera.fieldOfView = frame.FieldOfView;
+            }
+            else
+            {
+                camera.orthographicSize = frame.OrthoSize;
+            }
+
             camera.transform.SetPositionAndRotation(frame.Position, frame.Rotation);
-            camera.orthographicSize = frame.OrthoSize;
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = Mathf.Max(100f, frame.OrthoSize * 12f);
         }
 
         public static void Apply(Camera camera, int roomW, int roomH)
         {
-            camera.orthographic = true;
-            CameraFrame f = Frame(roomW, roomH, camera.aspect);
-            camera.transform.SetPositionAndRotation(f.Position, f.Rotation);
-            camera.orthographicSize = f.OrthoSize;
-            camera.nearClipPlane = 0.1f;
+            Apply(camera, Frame(roomW, roomH, camera.aspect));
             camera.farClipPlane = 100f;
         }
     }

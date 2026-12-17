@@ -23,7 +23,8 @@ namespace DBV.Unity
             var go = new GameObject("label " + text);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = cellWorld + new Vector3(0f, height, 0f);
-            go.transform.rotation = Quaternion.Euler(QuarterViewCamera.PitchDegrees, QuarterViewCamera.YawDegrees, 0f);
+            go.transform.rotation = FacingRotation();
+            go.AddComponent<LabelFacing>();
             TextMesh tm = go.AddComponent<TextMesh>();
             tm.font = font;
             tm.text = text;
@@ -34,6 +35,33 @@ namespace DBV.Unity
             tm.color = warn ? WarnColor : Color.white;
             go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             return go;
+        }
+
+        /// <summary>지금 시점의 카메라를 향한 라벨 회전.</summary>
+        public static Quaternion FacingRotation()
+        {
+            ViewPreset view = ViewSetting.Current;
+            return Quaternion.Euler(view.Pitch, view.Yaw, 0f);
+        }
+    }
+
+    /// <summary>시점이 바뀌면(ViewSetting.Version) 라벨을 새 카메라 쪽으로 다시 돌린다.</summary>
+    public sealed class LabelFacing : MonoBehaviour
+    {
+        private int _version;
+
+        private void Awake()
+        {
+            _version = ViewSetting.Version;
+        }
+
+        private void LateUpdate()
+        {
+            if (_version != ViewSetting.Version)
+            {
+                _version = ViewSetting.Version;
+                transform.rotation = WorldLabels.FacingRotation();
+            }
         }
     }
 }
