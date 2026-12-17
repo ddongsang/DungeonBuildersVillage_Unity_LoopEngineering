@@ -16,6 +16,17 @@
 
 ---
 
+## 2026-12-17: 몸 충돌, 캐릭터 동작 클립, UI 스킨 연결을 재개 루프 방식대로 둔다
+**Context**: 전투와 화면 재개 루프가 몸 충돌 방식, 동작 클립, UI 스프라이트와 글자 크기를 사람 없이 정했다(`PROPOSALS.md` P-CL-3). 사용자가 1차 점검 뒤 확정했다.
+**Decision**:
+- 몸 충돌: 적과 플레이어를 원(반지름 플레이어 0.3, 기본 적 0.3, 보스 0.4칸)으로 보고, 겹친 상태에서 더 가까워지는 이동만 거부한다. 적끼리는 겹칠 수 있다. 접촉 피해는 없다.
+- 동작 클립: 대기 `Idle_A`, 걷기 `Walking_A`, 공격 `Melee_1H_Attack_Chop`(0.35초로 빠르게), 피격 `Hit_A`(0.3초), 쓰러짐 `Death_A`. 보스도 같은 클립을 쓴다. 쓰러진 적은 0.8초(`PlayBootstrap.EnemyFadeTicks`) 뒤 사라진다.
+- UI 스프라이트: 버튼 `button_rectangle_depth_flat`, 패널 `input_rectangle`, 체력 막대 `slide_horizontal_grey`(+`_section_wide`). 9-slice 모서리 축소 배율(버튼 4, 패널 3)은 [임시]. 회색 그림에 기존 `UiTheme` 색을 곱한다.
+- 글자와 버튼 크기: FontBody·FontStatus 16, FontSmall 14, 작은 버튼·탭·토글·대화창 버튼은 2~6px 키운다.
+**Alternatives considered**: 몸 충돌을 칸 점유로 처리(자유 이동과 맞지 않음). 겹치면 서로 밀어내기(벽 너머로 밀려나는 경우를 따로 막아야 함). 보스 전용 클립(아트에 없음). UI 색을 스프라이트에 굽기(색 조정이 `UiTheme` 한 곳에서 안 됨).
+**Why this**: "겹친 상태에서 가까워지는 이동만 거부"는 끼어서 못 빠져나오는 상태를 만들지 않으면서 뚫고 지나가기를 막는다. 클립과 스프라이트는 이미 반입한 무료 아트 안에서 고를 수 있는 가장 가까운 것이다.
+**Trade-offs accepted**: 적끼리 겹쳐 보일 수 있다. 보스 동작이 기본 적과 같아 구분이 약하다. 크기·배율 값은 사람 점검으로만 조정된다(`UiTheme`/`CharacterAnimator`/`CombatTuning` 한 곳).
+
 ## 2026-12-17: FXAA·색 보정은 DBV.Unity에 URP 참조를 넣어 코드로 설정
 **Context**: 명세 `combat-and-look.md` §4.5는 카메라 FXAA와 색 보정을 `Assets/Settings`·`ProjectSettings`를 바꾸지 않고 코드로 설정하라고 하는데, `DBV.Unity.asmdef`에 URP 참조가 없었다(`PROPOSALS.md` P-CL-2).
 **Decision**: `DBV.Unity.asmdef`에 `Unity.RenderPipelines.Core.Runtime`과 `Unity.RenderPipelines.Universal.Runtime`을 더한다. `PlayBootstrap.EnsurePostProcess`가 카메라의 `UniversalAdditionalCameraData`(FXAA, 후처리)와 실행 중 만든 전역 `Volume`(ColorAdjustments)을 켠다. 시험 어셈블리에는 URP 참조를 넣지 않고 확인용 속성으로 검사한다.
