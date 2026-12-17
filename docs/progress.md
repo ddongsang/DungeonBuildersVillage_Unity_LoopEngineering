@@ -13,7 +13,6 @@
 - 2026-12-16: 전투와 화면 준비(대화 모드). 명세 승인(자유 이동, 실시간 전투, 방 컨셉, 모델·UI, Windows 빌드), GDD M6.5 추가, 무료 아트 반입. 코드 변경 없음. 검증: EditMode 1173/1173(PlayMode는 코드 변경이 없어 돌리지 않음).
 
 ## Next up
-- [ ] 테스터에게 넘기기 전 Windows 빌드를 다시 만든다(지금 `Builds/Windows`는 FXAA·1차 점검 반영 이전 빌드, 메뉴 DBV/Build/Windows 또는 `BuildMenu.BuildWindows` 배치모드)
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목. 다중 던전 소비 비율 판정이 INFO인 것도 이 싱크가 들어오면 다시 판정한다)
