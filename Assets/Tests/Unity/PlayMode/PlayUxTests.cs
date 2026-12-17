@@ -150,6 +150,42 @@ namespace DBV.Unity.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator PushedBlock_SlidesToTheNextCell_OnScreen_WhileTheRuleMovesItAtOnce()
+        {
+            PlayBootstrap b = Boot(Corridor);
+            yield return null;
+            GameObject block = b.Room.EntityObject("b1");
+            Vector3 from = RoomLayout.CellToWorld(6, 1);
+            Vector3 to = RoomLayout.CellToWorld(5, 1);
+
+            // 서쪽으로 밀 때까지 걷는다.
+            int guard = 0;
+            while (b.Session.BlockPosition("b1").X == 6)
+            {
+                b.Tick(MoveDirection.Left);
+                Assert.Less(++guard, 200, "the push never happened");
+            }
+
+            Assert.AreEqual(new CellRef("r1", 5, 1), b.Session.BlockPosition("b1"), "the rule moves the block at once");
+            Assert.AreEqual(1, b.Room.SlidingBlockCount);
+            Assert.AreEqual(from.x, block.transform.localPosition.x, 1e-4f, "the view starts at the old cell");
+
+            b.Tick(null); // 밀기 뒤에는 손을 뗀다(다시 밀지 않게)
+            float x = block.transform.localPosition.x;
+            Assert.IsTrue(x < from.x - 1e-4f || x > from.x + 1e-4f, "the block left the old cell");
+            Assert.IsTrue((x - from.x) * (to.x - from.x) > 0f && Mathf.Abs(x - from.x) < Mathf.Abs(to.x - from.x), "the block is between the cells");
+
+            for (int t = 1; t < RoomView.BlockSlideTicks; t++)
+            {
+                b.Tick(null);
+            }
+
+            Assert.AreEqual(0, b.Room.SlidingBlockCount, "the slide ended");
+            Assert.AreEqual(to.x, block.transform.localPosition.x, 1e-4f, "the view reaches the new cell");
+            Assert.AreEqual(to.z, block.transform.localPosition.z, 1e-4f);
+        }
+
+        [UnityTest]
         public IEnumerator Interact_IsRefused_WhenNotTouchingThePillar_EvenWhileWalking()
         {
             PlayBootstrap b = Boot(Corridor);

@@ -400,14 +400,86 @@ namespace DBV.Unity
             }
         }
 
+        /// <summary>미끄러지는 중인 블록 하나(화면만. 규칙상 블록은 이미 도착 칸에 있다).</summary>
+        private sealed class BlockSlide
+        {
+            public GameObject Go;
+            public Vector3 From;
+            public Vector3 To;
+            public int Elapsed;
+        }
+
+        /// <summary>
+        /// 밀린 블록이 한 칸을 미끄러지는 틱 수. 플레이어가 블록을 따라 들어가는 속도와 같게 해서
+        /// 플레이어가 블록 뒤에 붙어 미는 것처럼 보이게 한다.
+        /// </summary>
+        public static readonly int BlockSlideTicks = (PlayTuning.CellUnits + PlayTuning.PlayerSpeed - 1) / PlayTuning.PlayerSpeed;
+
+        private readonly List<BlockSlide> _slides = new List<BlockSlide>();
+
+        /// <summary>미끄러지는 중인 블록 수(시험용).</summary>
+        public int SlidingBlockCount { get { return _slides.Count; } }
+
+        /// <summary>블록을 도착 칸에 바로 놓는다(리셋, 방 다시 그리기).</summary>
         public void MoveBlock(string id, CellRef to)
         {
+            MoveBlock(id, to, false);
+        }
+
+        /// <summary>블록을 도착 칸으로 옮긴다. slide면 BlockSlideTicks 동안 미끄러진다(StepSlides가 틱마다 진행).</summary>
+        public void MoveBlock(string id, CellRef to, bool slide)
+        {
             GameObject go;
-            if (_entities.TryGetValue(id, out go) && to.RoomId == RoomId)
+            if (!_entities.TryGetValue(id, out go) || to.RoomId != RoomId)
             {
-                Vector3 p = go.transform.localPosition;
-                Vector3 b = RoomLayout.CellToWorld(to.X, to.Y);
-                go.transform.localPosition = new Vector3(b.x, p.y, b.z);
+                return;
+            }
+
+            RemoveSlide(go);
+            Vector3 p = go.transform.localPosition;
+            Vector3 b = RoomLayout.CellToWorld(to.X, to.Y);
+            Vector3 target = new Vector3(b.x, p.y, b.z);
+            if (slide && BlockSlideTicks > 1)
+            {
+                _slides.Add(new BlockSlide { Go = go, From = p, To = target, Elapsed = 0 });
+                return;
+            }
+
+            go.transform.localPosition = target;
+        }
+
+        /// <summary>미끄러지는 블록을 한 틱 진행한다(시뮬레이션 틱마다 한 번).</summary>
+        public void StepSlides()
+        {
+            for (int i = _slides.Count - 1; i >= 0; i--)
+            {
+                BlockSlide s = _slides[i];
+                if (s.Go == null)
+                {
+                    _slides.RemoveAt(i);
+                    continue;
+                }
+
+                s.Elapsed++;
+                if (s.Elapsed >= BlockSlideTicks)
+                {
+                    s.Go.transform.localPosition = s.To;
+                    _slides.RemoveAt(i);
+                    continue;
+                }
+
+                s.Go.transform.localPosition = Vector3.Lerp(s.From, s.To, (float)s.Elapsed / BlockSlideTicks);
+            }
+        }
+
+        private void RemoveSlide(GameObject go)
+        {
+            for (int i = _slides.Count - 1; i >= 0; i--)
+            {
+                if (_slides[i].Go == go)
+                {
+                    _slides.RemoveAt(i);
+                }
             }
         }
 
@@ -421,6 +493,7 @@ namespace DBV.Unity
 
         private void Clear()
         {
+            _slides.Clear();
             for (int i = _root.childCount - 1; i >= 0; i--)
             {
                 Transform child = _root.GetChild(i);

@@ -383,6 +383,11 @@ namespace DBV.Unity
                 return;
             }
 
+            if (_roomView != null)
+            {
+                _roomView.StepSlides();
+            }
+
             int historyBefore = Session.History.Count;
             if (Peaceful)
             {
@@ -556,7 +561,7 @@ namespace DBV.Unity
                         break;
                     case SessionEventType.BlockPushed:
                         _viewState.Blocks[e.EntityId] = e.To;
-                        _roomView.MoveBlock(e.EntityId, e.To);
+                        _roomView.MoveBlock(e.EntityId, e.To, true); // 밀린 블록은 화면에서 미끄러진다(규칙상은 이미 도착 칸)
                         break;
                     case SessionEventType.Teleported:
                         ShowRoom(e.To.RoomId);
