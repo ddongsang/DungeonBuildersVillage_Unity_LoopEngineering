@@ -70,8 +70,8 @@ namespace DBV.Core.Dungeon.Combat
         /// <summary>[임시] 1.5칸/초.</summary>
         public const int BossSpeed = 3 * PlayTuning.CellUnits / 2 / PlayTuning.TicksPerSecond;
 
-        public static readonly int BossSlashTelegraphTicks = PlayTuning.Ticks(450);
-        public static readonly int BossSlamTelegraphTicks = PlayTuning.Ticks(900);
+        public static readonly int BossSlashTelegraphTicks = PlayTuning.Ticks(700); // [임시] 0.45초는 피하기 어려움(사람 점검 2026-12-17)
+        public static readonly int BossSlamTelegraphTicks = PlayTuning.Ticks(1200);
         public const int BossSlashDamage = 1;
         public const int BossSlamDamage = 2;
 
@@ -87,7 +87,7 @@ namespace DBV.Core.Dungeon.Combat
         public const int BossSlamRadius = 2000;
 
         /// <summary>[임시] 보스 공격 뒤 쉼.</summary>
-        public static readonly int BossRestTicks = PlayTuning.Ticks(800);
+        public static readonly int BossRestTicks = PlayTuning.Ticks(1200);
 
         /// <summary>[임시] 적중 깜빡임 표시 틱.</summary>
         public static readonly int HitFlashTicks = PlayTuning.Ticks(150);
