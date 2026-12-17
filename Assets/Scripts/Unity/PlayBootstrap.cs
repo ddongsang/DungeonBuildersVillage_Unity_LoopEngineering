@@ -653,10 +653,109 @@ namespace DBV.Unity
             // 방향광 그림자(combat-and-look.md §4.5, 코드로 설정. 파이프라인 에셋은 그림자를 이미 지원한다).
             _light.shadows = LightShadows.Soft;
             _light.shadowStrength = ShadowStrength;
+
+            EnsurePostProcess();
         }
 
         /// <summary>[임시] 방향광 그림자 진하기.</summary>
         public const float ShadowStrength = 0.75f;
+
+        /// <summary>[임시] 색 보정 대비(-100..100).</summary>
+        public const float GradeContrast = 12f;
+
+        /// <summary>[임시] 색 보정 채도(-100..100).</summary>
+        public const float GradeSaturation = 10f;
+
+        /// <summary>[임시] 색 보정 노출(EV).</summary>
+        public const float GradeExposure = 0.1f;
+
+        private UnityEngine.Rendering.Volume _volume;
+        private UnityEngine.Rendering.VolumeProfile _volumeProfile;
+
+        /// <summary>색 보정 볼륨(시험용).</summary>
+        public UnityEngine.Rendering.Volume GradeVolume { get { return _volume; } }
+
+        /// <summary>카메라가 FXAA와 후처리를 쓰는지(시험용, 시험 어셈블리에 URP 참조를 두지 않으려고).</summary>
+        public bool CameraUsesFxaa
+        {
+            get
+            {
+                if (_camera == null)
+                {
+                    return false;
+                }
+
+                var data = _camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                return data != null
+                    && data.antialiasing == UnityEngine.Rendering.Universal.AntialiasingMode.FastApproximateAntialiasing
+                    && data.renderPostProcessing;
+            }
+        }
+
+        /// <summary>전역 색 보정 볼륨이 켜져 있고 대비·채도가 걸렸는지(시험용).</summary>
+        public bool ColorGradeActive
+        {
+            get
+            {
+                if (_volume == null || !_volume.isGlobal || _volume.sharedProfile == null)
+                {
+                    return false;
+                }
+
+                UnityEngine.Rendering.Universal.ColorAdjustments grade;
+                return _volume.sharedProfile.TryGet(out grade)
+                    && grade.active
+                    && grade.contrast.overrideState && grade.contrast.value == GradeContrast
+                    && grade.saturation.overrideState && grade.saturation.value == GradeSaturation;
+            }
+        }
+
+        /// <summary>
+        /// 카메라 FXAA와 색 보정(combat-and-look.md §4.5). 파이프라인 에셋은 건드리지 않고
+        /// 카메라 추가 데이터와 실행 중에 만든 전역 볼륨으로만 설정한다.
+        /// </summary>
+        private void EnsurePostProcess()
+        {
+            if (_camera != null)
+            {
+                var data = _camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                if (data == null)
+                {
+                    data = _camera.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                }
+
+                data.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.FastApproximateAntialiasing;
+                data.renderPostProcessing = true;
+            }
+
+            if (_volume != null)
+            {
+                return;
+            }
+
+            _volumeProfile = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>();
+            _volumeProfile.name = "DBV Grade";
+            var grade = _volumeProfile.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
+            grade.contrast.Override(GradeContrast);
+            grade.saturation.Override(GradeSaturation);
+            grade.postExposure.Override(GradeExposure);
+
+            var volumeGo = new GameObject("DBV Grade Volume");
+            volumeGo.transform.SetParent(transform, false);
+            _volume = volumeGo.AddComponent<UnityEngine.Rendering.Volume>();
+            _volume.isGlobal = true;
+            _volume.priority = 10f;
+            _volume.sharedProfile = _volumeProfile;
+        }
+
+        private void OnDestroy()
+        {
+            if (_volumeProfile != null)
+            {
+                Destroy(_volumeProfile);
+                _volumeProfile = null;
+            }
+        }
 
         /// <summary>방향광(시험용).</summary>
         public Light SunLight { get { return _light; } }

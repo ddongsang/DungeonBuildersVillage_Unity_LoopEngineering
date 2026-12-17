@@ -123,5 +123,21 @@ namespace DBV.Unity.PlayTests
             b.Pump(0.02f);
             Assert.AreEqual(CharacterAnimator.Pose.Attack, b.PlayerAnimator.Current);
         }
+
+        [UnityTest]
+        public IEnumerator PlayScreen_TurnsOnFxaa_AndColorGrade()
+        {
+            _root = new GameObject("TestPlay");
+            PlayBootstrap b = _root.AddComponent<PlayBootstrap>();
+            b.AutoTick = false;
+            const string Json = "{\"schemaVersion\":1,\"id\":\"t\",\"name\":\"t\",\"author\":{\"id\":\"u\",\"name\":\"u\"},\"rooms\":[" +
+                                "{\"id\":\"r1\",\"size\":{\"w\":6,\"h\":3},\"tiles\":[\"######\",\"#....#\",\"######\"],\"entities\":[]}]," +
+                                "\"links\":[],\"start\":{\"room\":\"r1\",\"pos\":[1,1]},\"goal\":{\"room\":\"r1\",\"pos\":[4,1],\"type\":\"exit\"}}";
+            Assert.IsTrue(b.Initialize(Json, null));
+            yield return null;
+            Assert.IsNotNull(b.ViewCamera);
+            Assert.IsTrue(b.CameraUsesFxaa, "camera FXAA and post-processing (combat-and-look.md §4.5)");
+            Assert.IsTrue(b.ColorGradeActive, "global color-grade volume");
+        }
     }
 }
