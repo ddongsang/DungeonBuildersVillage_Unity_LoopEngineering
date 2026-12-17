@@ -25,7 +25,7 @@ namespace DBV.Unity
         public static readonly Color Selected = new Color(0.8f, 0.65f, 0.2f, 1f);
         public static readonly Color PanelBackground = new Color(0.08f, 0.09f, 0.13f, 0.96f);
         public static readonly Color DialogBox = new Color(0.14f, 0.16f, 0.22f, 1f);
-        /// <summary>적의 공격 예고 범위(바닥 원판에 곱하는 붉은 틴트, combat-and-look.md §4.5) [임시].</summary>
+        /// <summary>적의 공격 예고 범위(바닥 원판에 곱하는 붉은 틴트, docs/specs/_archive/combat-and-look.md §4.5) [임시].</summary>
         public static readonly Color TelegraphTint = new Color(1f, 0.25f, 0.2f, 1f);
 
         /// <summary>화면을 어둡게 덮는 막과 도구 패널 바탕에 쓰는 반투명 검정.</summary>
@@ -38,7 +38,7 @@ namespace DBV.Unity
         public static readonly Color VillageSky = new Color(0.6f, 0.75f, 0.9f);
 
         // ---- 글자 크기 ----
-        // combat-and-look.md §4.6: 본문 글자는 16 이상. 버튼 글자(FontSmall)도 키웠다 [임시].
+        // docs/specs/_archive/combat-and-look.md §4.6: 본문 글자는 16 이상. 버튼 글자(FontSmall)도 키웠다 [임시].
         public const int FontSmall = 14;
         public const int FontStatus = 16;
         public const int FontBody = 16;
@@ -52,14 +52,14 @@ namespace DBV.Unity
         public static readonly Vector2 ButtonDialog = new Vector2(130f, 36f);
         public static readonly Vector2 ButtonToggle = new Vector2(96f, 30f);
 
-        // ---- UI 스킨 (combat-and-look.md §4.6, Kenney UI Pack Grey Double) ----
+        // ---- UI 스킨 (docs/specs/_archive/combat-and-look.md §4.6, Kenney UI Pack Grey Double) ----
         /// <summary>버튼 9-slice 모서리를 줄이는 배율(Double 팩의 32px 모서리를 8px로).</summary>
         public const float ButtonSliceScale = 4f;
 
         /// <summary>패널 9-slice 모서리 배율.</summary>
         public const float PanelSliceScale = 3f;
 
-        // ---- 플레이 HUD (combat-and-look.md §4.6) [임시] ----
+        // ---- 플레이 HUD (docs/specs/_archive/combat-and-look.md §4.6) [임시] ----
         public static readonly Vector2 PlayHudPanel = new Vector2(360f, 96f);
         public static readonly Vector2 PlayHpBar = new Vector2(200f, 22f);
         public static readonly Color PlayHpFill = new Color(0.85f, 0.25f, 0.25f, 1f);

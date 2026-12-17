@@ -42,7 +42,7 @@
 | village.build_bar.back / village.build_bar.fill | 건설 진행 막대의 바탕과 채움 | 가로 막대 모델 또는 텍스처 | 단순, 바탕과 채움이 잘 구분됨 | P3 | requested (village-build-time 3-②: 어두운 막대 + 초록 막대 placeholder) |
 | font.ui | 에디터 UI 한글 폰트(지금은 영문 라벨, 내장 LegacyRuntime 폰트 사용) | TTF/OTF | 가독성 우선 | P2 | integrated (M6.3: Barlow Condensed / Noto Sans KR, `UiFonts`) |
 
-## 전투와 화면 (`docs/specs/combat-and-look.md`)
+## 전투와 화면 (`docs/specs/_archive/combat-and-look.md`)
 원본은 `D:\Download`의 압축 파일이다(사람이 받아 둠). 루프 시작 전에 아래 파일만 골라 넣고 `ASSET_LICENSES.md`에 기록한다. 상태: 모두 `provided`(2026-12-16에 `fbx(unity)` 판을 넣음, 깃발은 `banner_red`, 나무·바위·덤불은 `_Color1`). `ArtManifest` 연결은 루프에서 한다.
 
 | 용도 | 원본 압축 | 파일 | 넣을 곳 (`Assets/Art/`) | 우선순위 |

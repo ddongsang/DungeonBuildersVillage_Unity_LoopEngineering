@@ -3,7 +3,7 @@ using DBV.Core.Dungeon.Play;
 namespace DBV.Core.Dungeon.Combat
 {
     /// <summary>
-    /// 전투 수치 (docs/specs/combat-and-look.md §4.2, §7). 시간은 고정 틱(PlayTuning.TicksPerSecond), 길이는 정수(1칸 = 1000).
+    /// 전투 수치 (docs/specs/_archive/combat-and-look.md §4.2, §7). 시간은 고정 틱(PlayTuning.TicksPerSecond), 길이는 정수(1칸 = 1000).
     /// 표에 있는 값과 표에 없는 보조 값 모두 [임시].
     /// </summary>
     public static class CombatTuning

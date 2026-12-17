@@ -41,7 +41,7 @@ namespace DBV.Core.Dungeon.Edit
         /// <summary>덮어쓸 방의 스위치가 다른 방 엔티티를 가리키거나, 다른 방의 스위치가 이 방 엔티티를 가리킨다.</summary>
         RoomHasExternalTargets,
 
-        /// <summary>방 컨셉 값이 stone/forest/water가 아니다(combat-and-look.md §4.4).</summary>
+        /// <summary>방 컨셉 값이 stone/forest/water가 아니다(docs/specs/_archive/combat-and-look.md §4.4).</summary>
         InvalidTheme
     }
 

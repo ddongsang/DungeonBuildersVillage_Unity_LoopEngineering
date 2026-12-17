@@ -9,7 +9,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon
 {
-    /// <summary>docs/specs/combat-and-look.md §4.4, §5 조건 4: 방 컨셉 필드의 읽기/쓰기/검증, 해시 불변, 편집과 프리셋.</summary>
+    /// <summary>docs/specs/_archive/combat-and-look.md §4.4, §5 조건 4: 방 컨셉 필드의 읽기/쓰기/검증, 해시 불변, 편집과 프리셋.</summary>
     public class RoomThemeTests
     {
         private static string Json(string themeField)

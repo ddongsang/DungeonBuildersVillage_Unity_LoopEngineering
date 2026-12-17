@@ -57,7 +57,7 @@ namespace DBV.Core.Dungeon
         /// <summary>에디터 월드 뷰/미니맵용 슬롯 좌표(선택). null이면 DungeonLayout.Resolve가 자동 배치한다. 플레이/솔버/비용에는 영향이 없다.</summary>
         public LayoutData Layout;
 
-        /// <summary>방 컨셉(선택, combat-and-look.md §4.4): "stone"/"forest"/"water", null은 석조. 화면 전용이라 플레이/솔버/비용/증명에 영향이 없다.</summary>
+        /// <summary>방 컨셉(선택, docs/specs/_archive/combat-and-look.md §4.4): "stone"/"forest"/"water", null은 석조. 화면 전용이라 플레이/솔버/비용/증명에 영향이 없다.</summary>
         public string Theme;
         public List<string> Tiles;
         public List<EntityData> Entities;

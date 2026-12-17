@@ -7,7 +7,7 @@ using UnityEngine;
 namespace DBV.Unity.EditTests
 {
     /// <summary>
-    /// docs/specs/combat-and-look.md §4.4, §5 조건 6: 컨셉과 전투가 새로 쓰는 ArtManifest ID가 모두 실제 카탈로그(메뉴 DBV/Art/Build Catalog)에
+    /// docs/specs/_archive/combat-and-look.md §4.4, §5 조건 6: 컨셉과 전투가 새로 쓰는 ArtManifest ID가 모두 실제 카탈로그(메뉴 DBV/Art/Build Catalog)에
     /// 프리팹과 함께 있고, 장식은 칸 규칙에 영향이 없는 자리에만 결정적으로 놓인다.
     /// </summary>
     public class ThemeArtTests
@@ -78,7 +78,7 @@ namespace DBV.Unity.EditTests
                 Assert.AreNotEqual(Vector4.zero, sprite.border, id + " has 9-slice borders (menu DBV/Art/Import UI Sprites)");
             }
 
-            Assert.GreaterOrEqual(UiTheme.FontBody, 16, "combat-and-look.md §4.6");
+            Assert.GreaterOrEqual(UiTheme.FontBody, 16, "docs/specs/_archive/combat-and-look.md §4.6");
             Assert.GreaterOrEqual(UiTheme.FontStatus, 16);
         }
 

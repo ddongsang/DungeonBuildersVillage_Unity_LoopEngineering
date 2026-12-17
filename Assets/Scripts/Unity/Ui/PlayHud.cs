@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 플레이 HUD (docs/specs/combat-and-look.md §4.6): 왼쪽 위 패널(체력 막대, 열쇠/폭탄/이동), 아래 조작 안내, 상호작용 안내,
+    /// 플레이 HUD (docs/specs/_archive/combat-and-look.md §4.6): 왼쪽 위 패널(체력 막대, 열쇠/폭탄/이동), 아래 조작 안내, 상호작용 안내,
     /// 가운데 클리어/사망 화면. OnGUI 대신 uGUI이고 스킨은 Kenney 스프라이트(ArtManifest ui.*)와 UiTheme 색이다. 규칙은 없다.
     /// PlayMode 시험은 UnityEngine.UI를 참조하지 않으므로 상태는 문자열/수 속성으로 읽는다.
     /// </summary>

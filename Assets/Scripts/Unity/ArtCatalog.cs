@@ -106,7 +106,7 @@ namespace DBV.Unity
             _entries = new List<Entry>(entries);
         }
 
-        /// <summary>캐릭터 동작 클립(combat-and-look.md §4.5). ID는 ArtManifest의 anim.*.</summary>
+        /// <summary>캐릭터 동작 클립(docs/specs/_archive/combat-and-look.md §4.5). ID는 ArtManifest의 anim.*.</summary>
         [Serializable]
         public sealed class ClipEntry
         {
@@ -137,7 +137,7 @@ namespace DBV.Unity
             return false;
         }
 
-        /// <summary>UI 스프라이트(combat-and-look.md §4.6). ID는 ArtManifest의 ui.*.</summary>
+        /// <summary>UI 스프라이트(docs/specs/_archive/combat-and-look.md §4.6). ID는 ArtManifest의 ui.*.</summary>
         [Serializable]
         public sealed class SpriteEntry
         {

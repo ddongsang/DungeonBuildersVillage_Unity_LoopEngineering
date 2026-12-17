@@ -51,7 +51,7 @@ namespace DBV.Core.Dungeon.Edit
         }
 
         /// <summary>
-        /// 퍼즐 상태가 이전과 같아지는 구간을 잘라낸 행동 목록 (docs/specs/combat-and-look.md §4.1). 왔다 갔다 한 이동이 사라지고
+        /// 퍼즐 상태가 이전과 같아지는 구간을 잘라낸 행동 목록 (docs/specs/_archive/combat-and-look.md §4.1). 왔다 갔다 한 이동이 사라지고
         /// 마지막 상태는 원래 목록과 같다. 재생 중 거부되는 행동이 있으면(검증하지 않은 입력) 원래 목록을 그대로 돌려준다.
         /// </summary>
         public static List<PlayAction> Compact(DungeonData dungeon, IList<PlayAction> moves)

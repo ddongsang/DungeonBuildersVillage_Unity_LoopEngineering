@@ -6,7 +6,7 @@ using UnityEngine;
 namespace DBV.EditorTools
 {
     /// <summary>
-    /// 메뉴 DBV/Art/Measure Combat Art: 전투와 화면 작업(docs/specs/combat-and-look.md §4.4~4.5)에 쓰는 모델의 경계 상자를 재서
+    /// 메뉴 DBV/Art/Measure Combat Art: 전투와 화면 작업(docs/specs/_archive/combat-and-look.md §4.4~4.5)에 쓰는 모델의 경계 상자를 재서
     /// Logs/cli/model-bounds-combat.txt에 쓴다. ArtCatalogBuilder 표의 배율과 오프셋을 정할 때 쓴다(배치모드 -executeMethod 가능).
     /// </summary>
     public static class ArtMeasureMenu

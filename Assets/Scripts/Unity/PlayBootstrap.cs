@@ -11,7 +11,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 던전 1개를 플레이하는 진입점 (docs/specs/_archive/m4-unity-view.md §4.3, 자유 이동과 전투는 docs/specs/combat-and-look.md).
+    /// 던전 1개를 플레이하는 진입점 (docs/specs/_archive/m4-unity-view.md §4.3, 자유 이동과 전투는 docs/specs/_archive/combat-and-look.md).
     /// 규칙은 전부 DungeonSession/PlayerMotion/CombatSession(Core)이 답하고, 이 클래스는 입력을 틱으로 바꾸고 결과를 화면에 반영만 한다.
     /// </summary>
     public sealed class PlayBootstrap : MonoBehaviour
@@ -228,7 +228,7 @@ namespace DBV.Unity
             }
         }
 
-        /// <summary>플레이어의 방향과 무적 깜빡임(코드 효과, combat-and-look.md §4.5).</summary>
+        /// <summary>플레이어의 방향과 무적 깜빡임(코드 효과, docs/specs/_archive/combat-and-look.md §4.5).</summary>
         private void UpdatePlayerLook(float dt)
         {
             if (_player == null || Motion == null)
@@ -548,7 +548,7 @@ namespace DBV.Unity
                     case SessionEventType.EntityGone:
                         if (_enemyIds.Contains(e.EntityId))
                         {
-                            break; // 적의 생사는 전투 계층이 가진다(combat-and-look.md §4.3): 칸 규칙의 처치는 화면에서 무시한다.
+                            break; // 적의 생사는 전투 계층이 가진다(docs/specs/_archive/combat-and-look.md §4.3): 칸 규칙의 처치는 화면에서 무시한다.
                         }
 
                         _viewState.Gone.Add(e.EntityId);
@@ -580,7 +580,7 @@ namespace DBV.Unity
             RefreshHud();
         }
 
-        /// <summary>클리어한 행동까지의 기록에서 왕복 구간을 잘라 증명을 만든다(combat-and-look.md §4.1).</summary>
+        /// <summary>클리어한 행동까지의 기록에서 왕복 구간을 잘라 증명을 만든다(docs/specs/_archive/combat-and-look.md §4.1).</summary>
         private void RecordClearedProof(int historyCount)
         {
             int count = Mathf.Min(historyCount, Session.History.Count);
@@ -655,7 +655,7 @@ namespace DBV.Unity
                 _light.type = LightType.Directional;
             }
 
-            // 방향광 그림자(combat-and-look.md §4.5, 코드로 설정. 파이프라인 에셋은 그림자를 이미 지원한다).
+            // 방향광 그림자(docs/specs/_archive/combat-and-look.md §4.5, 코드로 설정. 파이프라인 에셋은 그림자를 이미 지원한다).
             _light.shadows = LightShadows.Soft;
             _light.shadowStrength = ShadowStrength;
 
@@ -716,7 +716,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 카메라 FXAA와 색 보정(combat-and-look.md §4.5). 파이프라인 에셋은 건드리지 않고
+        /// 카메라 FXAA와 색 보정(docs/specs/_archive/combat-and-look.md §4.5). 파이프라인 에셋은 건드리지 않고
         /// 카메라 추가 데이터와 실행 중에 만든 전역 볼륨으로만 설정한다.
         /// </summary>
         private void EnsurePostProcess()
@@ -765,7 +765,7 @@ namespace DBV.Unity
         /// <summary>방향광(시험용).</summary>
         public Light SunLight { get { return _light; } }
 
-        /// <summary>방 컨셉의 주변광, 배경색, 방향광 색(combat-and-look.md §4.4). 방을 새로 그릴 때 한 번.</summary>
+        /// <summary>방 컨셉의 주변광, 배경색, 방향광 색(docs/specs/_archive/combat-and-look.md §4.4). 방을 새로 그릴 때 한 번.</summary>
         private void ApplyThemeLight(string theme)
         {
             ArtManifest.ThemeLook look = ArtManifest.LookFor(theme);

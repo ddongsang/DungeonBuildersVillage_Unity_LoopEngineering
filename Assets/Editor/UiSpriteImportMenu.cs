@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DBV.EditorTools
 {
     /// <summary>
-    /// 메뉴 DBV/Art/Import UI Sprites: Kenney UI Pack(Grey, Double) PNG를 9-slice 스프라이트로 임포트한다(docs/specs/combat-and-look.md §4.6).
+    /// 메뉴 DBV/Art/Import UI Sprites: Kenney UI Pack(Grey, Double) PNG를 9-slice 스프라이트로 임포트한다(docs/specs/_archive/combat-and-look.md §4.6).
     /// .meta를 손으로 고치지 않으려는 도구다. 배치모드 -executeMethod로도 돌린다. 테두리는 그림의 모서리 크기에 맞춘 값 [임시].
     /// </summary>
     public static class UiSpriteImportMenu

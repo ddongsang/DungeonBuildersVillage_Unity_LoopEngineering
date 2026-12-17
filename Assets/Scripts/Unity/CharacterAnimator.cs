@@ -5,7 +5,7 @@ using UnityEngine.Playables;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 캐릭터 동작 (docs/specs/combat-and-look.md §4.5): 대기, 걷기, 공격, 피격, 쓰러짐을 Playables로 섞어 튼다.
+    /// 캐릭터 동작 (docs/specs/_archive/combat-and-look.md §4.5): 대기, 걷기, 공격, 피격, 쓰러짐을 Playables로 섞어 튼다.
     /// 클립은 ArtManifest ID(anim.*)로만 찾는다. 컨트롤러 에셋이 없고, 클립이나 스킨 메시가 없으면 붙지 않는다(그때는 코드 효과만 남는다).
     /// 규칙은 없다: 바라는 자세(Request)를 매 프레임 받아 우선순위에 따라 바꾼다.
     /// </summary>

@@ -28,7 +28,7 @@ namespace DBV.Core.Dungeon
         InvalidFacing,
         FacingNotAllowed,
 
-        /// <summary>방 theme이 stone/forest/water가 아니다(combat-and-look.md §4.4).</summary>
+        /// <summary>방 theme이 stone/forest/water가 아니다(docs/specs/_archive/combat-and-look.md §4.4).</summary>
         InvalidTheme
     }
 

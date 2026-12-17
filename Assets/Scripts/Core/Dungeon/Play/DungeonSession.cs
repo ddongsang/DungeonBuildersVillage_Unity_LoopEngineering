@@ -243,7 +243,7 @@ namespace DBV.Core.Dungeon.Play
             return result;
         }
 
-        /// <summary>지금 칸에서 dir로 한 칸 이동이 가능한가. 상태를 바꾸지 않는다(TryMove와 같은 규칙, combat-and-look.md §4.1).</summary>
+        /// <summary>지금 칸에서 dir로 한 칸 이동이 가능한가. 상태를 바꾸지 않는다(TryMove와 같은 규칙, docs/specs/_archive/combat-and-look.md §4.1).</summary>
         public bool CanMove(MoveDirection dir)
         {
             return _model.CanStep(_state, dir);

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace DBV.EditorTools
 {
     /// <summary>
-    /// 테스트용 Windows 빌드 (docs/specs/combat-and-look.md §4.7). 메뉴 DBV/Build/Windows 또는 배치모드
+    /// 테스트용 Windows 빌드 (docs/specs/_archive/combat-and-look.md §4.7). 메뉴 DBV/Build/Windows 또는 배치모드
     /// <c>-executeMethod DBV.EditorTools.BuildMenu.BuildWindows</c>. 출력은 Builds/Windows/(git 제외).
     /// 씬은 마을(시작) → 에디터 → 플레이 순서로 명시한다(ProjectSettings를 바꾸지 않는다). 실패하면 배치모드 종료 코드 1.
     /// </summary>
@@ -42,7 +42,7 @@ namespace DBV.EditorTools
             if (Application.isBatchMode)
             {
                 int code = summary.result == BuildResult.Succeeded ? 0 : 1;
-                // 판정 문구(combat-and-look.md §5 조건 8): 테스트 실행과 같은 형식으로 남긴다.
+                // 판정 문구(docs/specs/_archive/combat-and-look.md §5 조건 8): 테스트 실행과 같은 형식으로 남긴다.
                 Debug.Log("Exiting with code " + code);
                 EditorApplication.Exit(code);
             }

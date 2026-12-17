@@ -10,7 +10,7 @@ using NUnit.Framework;
 namespace DBV.Core.Tests.Dungeon.Play
 {
     /// <summary>
-    /// docs/specs/combat-and-look.md §6 이동, §5 조건 1과 2. 칸 이동(PlayerMotion 옛 시험)은 이 명세로 대체됐다.
+    /// docs/specs/_archive/combat-and-look.md §6 이동, §5 조건 1과 2. 칸 이동(PlayerMotion 옛 시험)은 이 명세로 대체됐다.
     /// </summary>
     public class PlayerMotionTests
     {

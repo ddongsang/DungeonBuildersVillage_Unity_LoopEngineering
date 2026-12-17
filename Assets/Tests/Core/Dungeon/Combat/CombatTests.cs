@@ -10,7 +10,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Combat
 {
-    /// <summary>docs/specs/combat-and-look.md §6 전투와 불변식, §4.3 연결, §8-1(적은 블록 밀기와 링크 도착을 막지 않는다).</summary>
+    /// <summary>docs/specs/_archive/combat-and-look.md §6 전투와 불변식, §4.3 연결, §8-1(적은 블록 밀기와 링크 도착을 막지 않는다).</summary>
     public class CombatTests
     {
         private sealed class Rig

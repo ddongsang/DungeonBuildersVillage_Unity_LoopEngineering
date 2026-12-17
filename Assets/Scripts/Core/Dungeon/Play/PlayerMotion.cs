@@ -18,7 +18,7 @@ namespace DBV.Core.Dungeon.Play
     }
 
     /// <summary>
-    /// 자유 이동 (docs/specs/combat-and-look.md §4.1). 8방향 실시간 이동을 칸 규칙 호출로 바꾸는 정수 틱 상태기계.
+    /// 자유 이동 (docs/specs/_archive/combat-and-look.md §4.1). 8방향 실시간 이동을 칸 규칙 호출로 바꾸는 정수 틱 상태기계.
     /// 좌표는 현재 방 기준 고정소수점(1칸 = PlayTuning.CellUnits, 칸 (x, y)는 [x*1000, x*1000+999]).
     /// 플레이어의 칸은 DungeonSession.Position이고, 중심이 옆 칸으로 넘어가는 순간 TryMove를 한 번 부른다.
     /// 몸(정사각형, 반지름 PlayerRadius)은 X축과 Y축을 따로 움직이고 앞쪽 가장자리가 새 칸에 들어갈 때만 막힘을 본다.

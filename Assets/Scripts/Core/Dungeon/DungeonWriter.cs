@@ -94,7 +94,7 @@ namespace DBV.Core.Dungeon
                     ", \"y\": " + r.Layout.Y.ToString(CultureInfo.InvariantCulture) + " }", true);
             }
 
-            // 방 컨셉(combat-and-look.md §4.4): 석조(기본)는 쓰지 않아 기존 던전의 ContentHash가 변하지 않는다.
+            // 방 컨셉(docs/specs/_archive/combat-and-look.md §4.4): 석조(기본)는 쓰지 않아 기존 던전의 ContentHash가 변하지 않는다.
             string theme = RoomTheme.ForFile(r.Theme);
             if (theme != null)
             {

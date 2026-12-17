@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/combat-and-look.md §4.5: 실제 카탈로그의 캐릭터 모델에 Rig_Medium 동작이 붙어 뼈가 움직이는가.
+    /// docs/specs/_archive/combat-and-look.md §4.5: 실제 카탈로그의 캐릭터 모델에 Rig_Medium 동작이 붙어 뼈가 움직이는가.
     /// 붙지 않으면(리깅 불일치) 이 시험이 실패하고 코드 효과로 대신하라는 신호다.
     /// </summary>
     public class CharacterAnimationTests
@@ -136,7 +136,7 @@ namespace DBV.Unity.PlayTests
             Assert.IsTrue(b.Initialize(Json, null));
             yield return null;
             Assert.IsNotNull(b.ViewCamera);
-            Assert.IsTrue(b.CameraUsesFxaa, "camera FXAA and post-processing (combat-and-look.md §4.5)");
+            Assert.IsTrue(b.CameraUsesFxaa, "camera FXAA and post-processing (docs/specs/_archive/combat-and-look.md §4.5)");
             Assert.IsTrue(b.ColorGradeActive, "global color-grade volume");
         }
     }

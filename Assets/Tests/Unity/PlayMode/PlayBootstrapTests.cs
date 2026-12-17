@@ -134,7 +134,7 @@ namespace DBV.Unity.PlayTests
         [UnityTest]
         public IEnumerator BlockedDirection_StopsTheBodyAtTheWall()
         {
-            // combat-and-look.md §6: 칸 이동 전제(위치 그대로)를 대체한다. 자유 이동에서는 몸이 벽에 닿을 때까지 간다.
+            // docs/specs/_archive/combat-and-look.md §6: 칸 이동 전제(위치 그대로)를 대체한다. 자유 이동에서는 몸이 벽에 닿을 때까지 간다.
             PlayBootstrap b = Boot();
             yield return null;
             Vector3 before = b.PlayerObject.transform.localPosition;

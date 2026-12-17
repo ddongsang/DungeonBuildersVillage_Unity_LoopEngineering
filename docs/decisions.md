@@ -28,7 +28,7 @@
 **Trade-offs accepted**: 적끼리 겹쳐 보일 수 있다. 보스 동작이 기본 적과 같아 구분이 약하다. 크기·배율 값은 사람 점검으로만 조정된다(`UiTheme`/`CharacterAnimator`/`CombatTuning` 한 곳).
 
 ## 2026-12-17: FXAA·색 보정은 DBV.Unity에 URP 참조를 넣어 코드로 설정
-**Context**: 명세 `combat-and-look.md` §4.5는 카메라 FXAA와 색 보정을 `Assets/Settings`·`ProjectSettings`를 바꾸지 않고 코드로 설정하라고 하는데, `DBV.Unity.asmdef`에 URP 참조가 없었다(`PROPOSALS.md` P-CL-2).
+**Context**: 명세 `docs/specs/_archive/combat-and-look.md` §4.5는 카메라 FXAA와 색 보정을 `Assets/Settings`·`ProjectSettings`를 바꾸지 않고 코드로 설정하라고 하는데, `DBV.Unity.asmdef`에 URP 참조가 없었다(`PROPOSALS.md` P-CL-2).
 **Decision**: `DBV.Unity.asmdef`에 `Unity.RenderPipelines.Core.Runtime`과 `Unity.RenderPipelines.Universal.Runtime`을 더한다. `PlayBootstrap.EnsurePostProcess`가 카메라의 `UniversalAdditionalCameraData`(FXAA, 후처리)와 실행 중 만든 전역 `Volume`(ColorAdjustments)을 켠다. 시험 어셈블리에는 URP 참조를 넣지 않고 확인용 속성으로 검사한다.
 **Alternatives considered**: 리플렉션으로 설정하고 타입이 없으면 건너뛰기(asmdef 무변경이지만 오타나 API 변경이 조용히 무시된다). 파이프라인 에셋과 Volume 에셋을 직접 편집(명세가 금지).
 **Why this**: 컴파일러가 URP API를 검사하고 코드가 짧다. 렌더 파이프라인 설정 파일을 건드리지 않아 빌드·시험이 그 파일을 다시 저장하는 문제와 섞이지 않는다.
@@ -48,7 +48,7 @@
 
 ## 2026-12-16: 플레이는 자유 이동과 실시간 전투, 판정은 칸 규칙
 **Context**: GDD는 실시간 액션 전투가 [확정]인데 마일스톤에 전투 항목이 없어, 칸 이동과 "닿으면 적 제거"만 구현돼 있었다. 다른 사람에게 테스트를 맡길 수 없는 상태였다.
-**Decision**: 플레이는 8방향 자유 이동과 전투로 바꾸고, 칸 경계를 넘을 때 칸 규칙에 4방향 이동으로 넘긴다(솔버, 클리어 증명 형식 유지). 적은 블록 밀기와 링크 도착을 막지 않는다. 사망하면 던전 처음부터. 에디터 저장도 전투를 하며 깨야 한다. 방마다 화면 전용 컨셉(석조/숲/수중)을 둔다. 상세는 `specs/combat-and-look.md`.
+**Decision**: 플레이는 8방향 자유 이동과 전투로 바꾸고, 칸 경계를 넘을 때 칸 규칙에 4방향 이동으로 넘긴다(솔버, 클리어 증명 형식 유지). 적은 블록 밀기와 링크 도착을 막지 않는다. 사망하면 던전 처음부터. 에디터 저장도 전투를 하며 깨야 한다. 방마다 화면 전용 컨셉(석조/숲/수중)을 둔다. 상세는 `specs/_archive/combat-and-look.md`.
 **Alternatives considered**: 플레이어 칸 이동 유지(사용자가 거절: 칸 단위는 검증용). 출현 칸에 흔적을 남겨 블록을 계속 막기.
 **Why this**: 퍼즐 판정과 검증 자산을 그대로 두고 손맛만 실시간으로 바꿀 수 있다.
 **Trade-offs accepted**: 액션 난이도는 여전히 검증하지 못한다(제작자 직접 클리어가 보증). 클리어 증명은 전투를 담지 않는다.

@@ -8,7 +8,7 @@ namespace DBV.Unity
     {
         /// <summary>
         /// 지금 누르고 있는 이동(그리드 기준 축마다 -1/0/1, +x 오른쪽, +y 아래). 두 방향을 같이 누르면 대각선이고 반대 방향은 상쇄된다
-        /// (docs/specs/combat-and-look.md §4.1, 8방향).
+        /// (docs/specs/_archive/combat-and-look.md §4.1, 8방향).
         /// </summary>
         void ReadMove(out int x, out int y);
 
@@ -18,7 +18,7 @@ namespace DBV.Unity
         /// <summary>상호작용(F) 입력이 있었는지 알려 주고 플래그를 지운다(docs/specs/_archive/m4-1-play-ux.md §4.2).</summary>
         bool ConsumeInteract();
 
-        /// <summary>공격 입력이 있었는지 알려 주고 플래그를 지운다(docs/specs/combat-and-look.md §4.2).</summary>
+        /// <summary>공격 입력이 있었는지 알려 주고 플래그를 지운다(docs/specs/_archive/combat-and-look.md §4.2).</summary>
         bool ConsumeAttack();
 
         void Enable();
@@ -59,7 +59,7 @@ namespace DBV.Unity
             _interact.AddBinding("<Gamepad>/buttonNorth");
             _interact.performed += ctx => _interactRequested = true;
 
-            // 공격은 Space, J, 게임패드 West(X/□) (combat-and-look.md §4.2).
+            // 공격은 Space, J, 게임패드 West(X/□) (docs/specs/_archive/combat-and-look.md §4.2).
             _attack = new InputAction("Attack", InputActionType.Button);
             _attack.AddBinding("<Keyboard>/space");
             _attack.AddBinding("<Keyboard>/j");

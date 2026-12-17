@@ -41,7 +41,7 @@ namespace DBV.Unity
         public const string MarkerCursor = "marker.cursor";
         public const string MarkerPending = "marker.pending";
         public const string MarkerSelection = "marker.selection";
-        /// <summary>쓰러진 보스의 출현 칸에 남는 징표(combat-and-look.md §4.3). 밟으면 사라진다.</summary>
+        /// <summary>쓰러진 보스의 출현 칸에 남는 징표(docs/specs/_archive/combat-and-look.md §4.3). 밟으면 사라진다.</summary>
         public const string MarkerBossToken = "marker.boss_token";
         public const string Player = "player";
         public const string VillageGround = "village.ground";
@@ -120,7 +120,7 @@ namespace DBV.Unity
                 { MarkerPending, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.2f, 0.9f), new Vector3(0.5f, 0.03f, 0.5f), 0.09f) },
                 // 선택된 엔티티 표식(entity-facing §4.5): 커서보다 조금 큰 노란 원판이라 커서 아래로 테두리가 보인다.
                 { MarkerSelection, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.9f, 0.1f), new Vector3(1.1f, 0.02f, 1.1f), 0.04f) },
-                // 보스 징표(combat-and-look.md §4.3): 금빛 상자.
+                // 보스 징표(docs/specs/_archive/combat-and-look.md §4.3): 금빛 상자.
                 { MarkerBossToken, new PlaceholderSpec(cube, new Color(1f, 0.8f, 0.2f), new Vector3(0.5f, 0.4f, 0.4f), 0.2f) },
                 { Player, new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.2f, 0.6f, 1f), new Vector3(0.6f, 0.5f, 0.6f), 0.5f) },
                 { "entity.key_small", new PlaceholderSpec(PrimitiveType.Sphere, new Color(1f, 0.9f, 0.2f), new Vector3(0.4f, 0.4f, 0.4f), 0.4f) },
@@ -137,7 +137,7 @@ namespace DBV.Unity
                 { "entity.block_reset", new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.55f, 0.1f), new Vector3(0.55f, 0.6f, 0.55f), 0.6f) },
                 { "entity.enemy_basic", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.85f, 0.25f, 0.25f), new Vector3(0.5f, 0.4f, 0.5f), 0.4f) },
                 { "entity.boss", new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.6f, 0.1f, 0.5f), new Vector3(0.9f, 0.7f, 0.9f), 0.7f) },
-                // 방 컨셉(combat-and-look.md §4.4) [임시]: 아트가 없을 때의 색 상자.
+                // 방 컨셉(docs/specs/_archive/combat-and-look.md §4.4) [임시]: 아트가 없을 때의 색 상자.
                 { TileFloorStoneB, new PlaceholderSpec(cube, new Color(0.58f, 0.55f, 0.48f), new Vector3(1f, 0.1f, 1f), -0.05f) },
                 { TileFloorStoneC, new PlaceholderSpec(cube, new Color(0.56f, 0.6f, 0.48f), new Vector3(1f, 0.1f, 1f), -0.05f) },
                 { TileFloorForest, new PlaceholderSpec(cube, new Color(0.35f, 0.6f, 0.3f), new Vector3(1f, 0.1f, 1f), -0.05f) },
@@ -237,7 +237,7 @@ namespace DBV.Unity
             d.Add(id, new PlaceholderSpec(PrimitiveType.Capsule, color, new Vector3(width, height * 0.5f, width), height * 0.5f));
         }
 
-        // ---- 방 컨셉 (docs/specs/combat-and-look.md §4.4) ----
+        // ---- 방 컨셉 (docs/specs/_archive/combat-and-look.md §4.4) ----
 
         public const string TileFloorStoneB = "tile.floor.stone_b";
         public const string TileFloorStoneC = "tile.floor.stone_c";
@@ -421,7 +421,7 @@ namespace DBV.Unity
         private static ArtCatalog _catalog;
         private static bool _catalogLoaded;
 
-        // ---- 캐릭터 동작 (combat-and-look.md §4.5, Rig_Medium_*) ----
+        // ---- 캐릭터 동작 (docs/specs/_archive/combat-and-look.md §4.5, Rig_Medium_*) ----
         public const string AnimIdle = "anim.idle";
         public const string AnimWalk = "anim.walk";
         public const string AnimAttack = "anim.attack";
@@ -439,7 +439,7 @@ namespace DBV.Unity
             return catalog != null && catalog.TryGetClip(id, out clip) ? clip : null;
         }
 
-        // ---- UI 스킨 (combat-and-look.md §4.6, Kenney UI Pack Grey) ----
+        // ---- UI 스킨 (docs/specs/_archive/combat-and-look.md §4.6, Kenney UI Pack Grey) ----
         public const string UiButton = "ui.button";
         public const string UiButtonFlat = "ui.button_flat";
         public const string UiPanel = "ui.panel";

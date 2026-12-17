@@ -4,7 +4,7 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-전투와 화면(`docs/specs/combat-and-look.md`, GDD M6.5) 완료 조건 1~8 충족, FXAA·색 보정 반영, 1차 사람 점검 의견 반영. 남은 것: 나머지 사람 점검(전투 난이도 전반, 캐릭터 동작, 컨셉별 모양), 그다음 `archive-spec`.
+전투와 화면(GDD M6.5) 구현과 사람 점검 완료, 명세는 `docs/specs/_archive/combat-and-look.md`로 보관(2026-12-17). 다음 마일스톤은 GDD에서 정한다.
 
 ## Recently done
 - 2026-12-17: FXAA·색 보정과 1차 사람 점검 반영(대화 모드). 사용자 승인으로 `DBV.Unity.asmdef`에 URP 참조 2개 추가(P-CL-2 a안), `PlayBootstrap.EnsurePostProcess`가 카메라 FXAA와 실행 중 만든 전역 Volume(ColorAdjustments 대비 12, 채도 10, 노출 0.1, [임시])을 켠다. 사람 점검 의견: 밀린 블록이 화면에서 13틱 미끄러짐(`RoomView.StepSlides`, 규칙은 그대로), 보스 베기·내려찍기 예고 0.7·1.2초와 쉼 1.2초(명세 §6 표 갱신), 에디터 도구 메뉴를 탭 4개(그리기, 놓기, 방, 파일·실행)로 나누고 언어 버튼과 테스트 끝내기 버튼을 오른쪽 위로 옮겨 겹침 해소. 검증: `test-core.ps1` 968/968, EditMode 1207/1207, PlayMode 173/173.
@@ -13,7 +13,7 @@
 - 2026-12-16: 전투와 화면 준비(대화 모드). 명세 승인(자유 이동, 실시간 전투, 방 컨셉, 모델·UI, Windows 빌드), GDD M6.5 추가, 무료 아트 반입. 코드 변경 없음. 검증: EditMode 1173/1173(PlayMode는 코드 변경이 없어 돌리지 않음).
 
 ## Next up
-- [ ] 나머지 사람 점검(에디터 또는 다시 빌드한 실행 파일, 지금 `Builds/Windows`는 FXAA 이전 빌드): 조작감(속도 4칸/초, 모서리 보정), 전투 난이도, 캐릭터 동작 어색함, 컨셉별 모양, UI 스킨과 글자 크기. 통과하면 `archive-spec`으로 명세 보관
+- [ ] 테스터에게 넘기기 전 Windows 빌드를 다시 만든다(지금 `Builds/Windows`는 FXAA·1차 점검 반영 이전 빌드, 메뉴 DBV/Build/Windows 또는 `BuildMenu.BuildWindows` 배치모드)
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목. 다중 던전 소비 비율 판정이 INFO인 것도 이 싱크가 들어오면 다시 판정한다)

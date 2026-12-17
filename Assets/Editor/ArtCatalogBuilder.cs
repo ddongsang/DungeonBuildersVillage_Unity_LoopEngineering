@@ -55,10 +55,10 @@ namespace DBV.EditorTools
         private static readonly Row[] Table =
         {
             // 벽: 바닥 타일을 세로로 늘려 1칸 블록으로 쓴다(원본 y -0.1~0.05 → 0~1). 높이는 ArtManifest가 규칙대로 다시 맞춘다.
-            // 석조 벽(combat-and-look.md §4.5): 늘린 바닥 타일 대신 돌 블록(BlockBits stone, 2.02 정육면체, 원점이 가운데)을 1칸에 맞춘다.
+            // 석조 벽(docs/specs/_archive/combat-and-look.md §4.5): 늘린 바닥 타일 대신 돌 블록(BlockBits stone, 2.02 정육면체, 원점이 가운데)을 1칸에 맞춘다.
             // 원점이 가운데라 오프셋 0.5를 높이 배율과 함께 곱해 바닥이 0에 오게 한다(ArtPrefabInstance.ApplyFactor).
             R("tile.wall", Blk + "stone.fbx", 0.495f, 0f, 0.5f, 0f, true),
-            // 방 컨셉(combat-and-look.md §4.4). 치수는 Logs/cli/model-bounds-combat.txt(메뉴 DBV/Art/Measure Combat Art).
+            // 방 컨셉(docs/specs/_archive/combat-and-look.md §4.4). 치수는 Logs/cli/model-bounds-combat.txt(메뉴 DBV/Art/Measure Combat Art).
             R("tile.floor.stone_b", Dun + "floor_tile_small_broken_A.fbx", 0.5f, 0f, -0.025f, 0f, true),
             R("tile.floor.stone_c", Dun + "floor_tile_small_weeds_A.fbx", 0.5f, 0f, -0.025f, 0f, true),
             R("tile.floor.forest", Blk + "grass.fbx", 0.5f, 0f, -0.5f, 0f, true),
@@ -145,7 +145,7 @@ namespace DBV.EditorTools
 
         private const string Anim = "Assets/Art/KayKit/Characters/Animations/";
 
-        // 캐릭터 동작(combat-and-look.md §4.5): ID, 애니메이션 FBX, 그 안의 테이크 이름.
+        // 캐릭터 동작(docs/specs/_archive/combat-and-look.md §4.5): ID, 애니메이션 FBX, 그 안의 테이크 이름.
         private static readonly string[,] ClipTable =
         {
             { ArtManifest.AnimIdle, Anim + "Rig_Medium_General.fbx", "Idle_A" },
@@ -185,7 +185,7 @@ namespace DBV.EditorTools
 
         private const string Ui = "Assets/Art/Kenney/UI/";
 
-        // UI 스킨(combat-and-look.md §4.6). 먼저 메뉴 DBV/Art/Import UI Sprites로 스프라이트 임포트를 맞춘다.
+        // UI 스킨(docs/specs/_archive/combat-and-look.md §4.6). 먼저 메뉴 DBV/Art/Import UI Sprites로 스프라이트 임포트를 맞춘다.
         private static readonly string[,] SpriteTable =
         {
             { ArtManifest.UiButton, Ui + "button_rectangle_depth_flat.png" },

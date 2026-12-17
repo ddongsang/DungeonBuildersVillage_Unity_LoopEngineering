@@ -1,7 +1,7 @@
 namespace DBV.Core.Dungeon.Play
 {
     /// <summary>
-    /// 자유 이동 수치 (docs/specs/combat-and-look.md §4.1, §7). 좌표는 정수 고정소수점이고 1칸 = CellUnits.
+    /// 자유 이동 수치 (docs/specs/_archive/combat-and-look.md §4.1, §7). 좌표는 정수 고정소수점이고 1칸 = CellUnits.
     /// 시간 단위는 고정 틱(TicksPerSecond). 값은 모두 [임시].
     /// </summary>
     public static class PlayTuning

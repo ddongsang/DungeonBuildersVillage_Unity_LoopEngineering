@@ -6,7 +6,7 @@ using DBV.Core.Dungeon.Play;
 namespace DBV.Core.Dungeon.Combat
 {
     /// <summary>
-    /// 실시간 전투 (docs/specs/combat-and-look.md §4.2, §4.3). 자유 이동(PlayerMotion)과 같은 틱에 돌고, 적의 생사는 여기서만 가진다.
+    /// 실시간 전투 (docs/specs/_archive/combat-and-look.md §4.2, §4.3). 자유 이동(PlayerMotion)과 같은 틱에 돌고, 적의 생사는 여기서만 가진다.
     /// 결정적: 고정 틱, 정수 좌표, 난수는 IRandom만. 같은 시드와 입력열이면 같은 결과.
     /// 칸 규칙(DungeonSession)의 "적 칸에 들어가면 처치"는 그대로 두고 화면은 이 계층의 생사를 따른다.
     /// </summary>

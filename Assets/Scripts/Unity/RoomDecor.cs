@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 방 컨셉 장식의 자리 (docs/specs/combat-and-look.md §4.4). 칸 규칙에 영향이 없는 자리에만 놓는다:
+    /// 방 컨셉 장식의 자리 (docs/specs/_archive/combat-and-look.md §4.4). 칸 규칙에 영향이 없는 자리에만 놓는다:
     /// 키 큰 장식은 방 바깥의 먼 두 변(카메라 반대쪽, 위 줄 y = -1과 오른쪽 열 x = w), 낮은 장식은 엔티티/시작/목표/링크가 없는 바닥 칸.
     /// 모두 칸 좌표의 해시로 결정적으로 정한다(같은 방이면 늘 같은 장식).
     /// </summary>

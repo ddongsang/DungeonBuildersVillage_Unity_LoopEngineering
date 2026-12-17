@@ -5,7 +5,7 @@ using DBV.Core.Dungeon.Solver;
 namespace DBV.Core.Dungeon.Play
 {
     /// <summary>
-    /// 칸 단위 행동 목록(솔버 경로, 증명)을 자유 이동 입력으로 바꾼다 (docs/specs/combat-and-look.md §5 조건 2).
+    /// 칸 단위 행동 목록(솔버 경로, 증명)을 자유 이동 입력으로 바꾼다 (docs/specs/_archive/combat-and-look.md §5 조건 2).
     /// 지금 행동의 방향을 누르고 있다가 세션 기록이 늘면 다음 행동으로 넘어간다. 시험과 재생 시연이 쓴다.
     /// </summary>
     public sealed class PathFollower

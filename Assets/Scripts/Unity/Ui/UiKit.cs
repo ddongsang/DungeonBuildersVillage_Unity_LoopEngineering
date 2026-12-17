@@ -68,7 +68,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 이미지에 Kenney UI 9-slice 스프라이트를 입힌다(combat-and-look.md §4.6). 색은 그대로 곱해진다(회색 그림 × UiTheme 색).
+        /// 이미지에 Kenney UI 9-slice 스프라이트를 입힌다(docs/specs/_archive/combat-and-look.md §4.6). 색은 그대로 곱해진다(회색 그림 × UiTheme 색).
         /// sliceScale은 모서리를 줄이는 배율(Double 팩이라 크다). 카탈로그에 스프라이트가 없으면 단색 사각형으로 둔다.
         /// </summary>
         public static void Skin(Image img, string spriteId, float sliceScale)

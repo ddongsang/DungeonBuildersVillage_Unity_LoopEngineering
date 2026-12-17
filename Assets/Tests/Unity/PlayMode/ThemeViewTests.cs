@@ -10,7 +10,7 @@ using CoreResources = DBV.Core.Economy.Resources;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/combat-and-look.md §4.4: 방 컨셉이 플레이 화면(타일, 장식, 빛)과 에디터 버튼에 배선됐는가.</summary>
+    /// <summary>docs/specs/_archive/combat-and-look.md §4.4: 방 컨셉이 플레이 화면(타일, 장식, 빛)과 에디터 버튼에 배선됐는가.</summary>
     public class ThemeViewTests
     {
         private GameObject _root;

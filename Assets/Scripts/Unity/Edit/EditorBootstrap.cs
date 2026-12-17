@@ -861,7 +861,7 @@ namespace DBV.Unity
 
             RefreshMinimap();
         }
-        /// <summary>현재 방의 컨셉을 석조 → 숲 → 수중 순으로 바꾼다(combat-and-look.md §4.4, 실행 취소 대상).</summary>
+        /// <summary>현재 방의 컨셉을 석조 → 숲 → 수중 순으로 바꾼다(docs/specs/_archive/combat-and-look.md §4.4, 실행 취소 대상).</summary>
         public void CycleRoomTheme()
         {
             if (Mode != EditorMode.Edit || Editor == null || DialogOpen)

@@ -51,7 +51,7 @@ namespace DBV.Unity
 
         private readonly Transform _root;
         private readonly Transform _decor; // 라벨, 포털 링/기둥. ObjectCount에 세지 않는다.
-        private readonly Transform _scenery; // 방 컨셉 장식(combat-and-look.md §4.4). ObjectCount와 DecorCount에 세지 않는다.
+        private readonly Transform _scenery; // 방 컨셉 장식(docs/specs/_archive/combat-and-look.md §4.4). ObjectCount와 DecorCount에 세지 않는다.
         private readonly Dictionary<string, GameObject> _entities = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, EntityType> _types = new Dictionary<string, EntityType>();
         private readonly Dictionary<string, GameObject> _entityLabels = new Dictionary<string, GameObject>();

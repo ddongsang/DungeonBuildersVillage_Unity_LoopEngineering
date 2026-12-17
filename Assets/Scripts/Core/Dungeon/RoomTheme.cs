@@ -1,7 +1,7 @@
 namespace DBV.Core.Dungeon
 {
     /// <summary>
-    /// 방 컨셉 (docs/specs/combat-and-look.md §4.4). 방의 선택 필드 <c>theme</c>이고 **화면 전용**이다: 플레이, 솔버, 비용, 클리어 증명에 영향이 없다.
+    /// 방 컨셉 (docs/specs/_archive/combat-and-look.md §4.4). 방의 선택 필드 <c>theme</c>이고 **화면 전용**이다: 플레이, 솔버, 비용, 클리어 증명에 영향이 없다.
     /// 생략(null)은 석조와 같다. Writer는 석조이면 쓰지 않아 기존 던전의 ContentHash가 변하지 않는다.
     /// </summary>
     public static class RoomTheme

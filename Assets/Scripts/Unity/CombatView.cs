@@ -6,7 +6,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 전투 계층을 화면에 옮긴다 (docs/specs/combat-and-look.md §4.2, §4.5). 규칙은 없다: CombatSession의 위치/상태를 그대로 그린다.
+    /// 전투 계층을 화면에 옮긴다 (docs/specs/_archive/combat-and-look.md §4.2, §4.5). 규칙은 없다: CombatSession의 위치/상태를 그대로 그린다.
     /// 적 오브젝트는 RoomView가 만든 엔티티 오브젝트를 움직이고, 예고 범위와 보스 징표는 따로 만든다(RoomView.ObjectCount에 세지 않는다).
     /// </summary>
     public sealed class CombatView

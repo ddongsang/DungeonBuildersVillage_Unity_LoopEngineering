@@ -368,7 +368,7 @@ namespace DBV.Core.Dungeon.Edit
         }
 
         /// <summary>
-        /// 방 컨셉을 바꾼다(combat-and-look.md §4.4, 실행 취소 대상). 석조는 null로 저장한다(파일에 쓰지 않는 기본값).
+        /// 방 컨셉을 바꾼다(docs/specs/_archive/combat-and-look.md §4.4, 실행 취소 대상). 석조는 null로 저장한다(파일에 쓰지 않는 기본값).
         /// 같은 컨셉이면 상태 변화 없는 성공. 모르는 값은 InvalidTheme.
         /// </summary>
         public EditResult SetRoomTheme(string roomId, string theme)

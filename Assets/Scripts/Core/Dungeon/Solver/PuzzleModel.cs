@@ -413,7 +413,7 @@ namespace DBV.Core.Dungeon.Solver
 
             return changed ? next : null;
         }
-        // --- 자유 이동용 조회 (docs/specs/combat-and-look.md §4.1). 상태를 바꾸지 않는다 ---
+        // --- 자유 이동용 조회 (docs/specs/_archive/combat-and-look.md §4.1). 상태를 바꾸지 않는다 ---
 
         /// <summary>한 칸 이동이 가능한가(TryStep과 같은 규칙, 상태는 그대로).</summary>
         public bool CanStep(int[] s, MoveDirection dir)
@@ -561,7 +561,7 @@ namespace DBV.Core.Dungeon.Solver
                             break;
                         case EntityType.EnemyBasic:
                         case EntityType.Boss:
-                            // 적은 링크 도착을 막지 않는다(combat-and-look.md §8-1): 걸어 들어갈 때처럼 처치한 것으로 본다.
+                            // 적은 링크 도착을 막지 않는다(docs/specs/_archive/combat-and-look.md §8-1): 걸어 들어갈 때처럼 처치한 것으로 본다.
                             SetGone(s, e);
                             break;
                         case EntityType.DoorLocked:
@@ -637,7 +637,7 @@ namespace DBV.Core.Dungeon.Solver
             {
                 foreach (int e in list)
                 {
-                    // 적은 블록 밀기를 막지 않는다(combat-and-look.md §8-1). 블록이 올라가도 적은 그대로 남는다.
+                    // 적은 블록 밀기를 막지 않는다(docs/specs/_archive/combat-and-look.md §8-1). 블록이 올라가도 적은 그대로 남는다.
                     if (!IsGone(s, e) && _types[e] != EntityType.EnemyBasic && _types[e] != EntityType.Boss)
                     {
                         return false;

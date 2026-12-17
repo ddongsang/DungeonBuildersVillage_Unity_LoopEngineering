@@ -10,7 +10,7 @@ using UnityEngine.TestTools;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/combat-and-look.md §4.2~§4.5, §5 조건 5: 전투 계층이 화면에 배선됐는가. AutoTick=false, 입력은 Tick(x, y, attack)로 직접 넣는다.
+    /// docs/specs/_archive/combat-and-look.md §4.2~§4.5, §5 조건 5: 전투 계층이 화면에 배선됐는가. AutoTick=false, 입력은 Tick(x, y, attack)로 직접 넣는다.
     /// </summary>
     public class CombatViewTests
     {

@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/combat-and-look.md §4.6: 플레이 HUD가 uGUI로 체력 막대, 열쇠/이동, 조작 안내, 클리어/사망 화면을 보인다.</summary>
+    /// <summary>docs/specs/_archive/combat-and-look.md §4.6: 플레이 HUD가 uGUI로 체력 막대, 열쇠/이동, 조작 안내, 클리어/사망 화면을 보인다.</summary>
     public class PlayHudTests
     {
         private const string Room = "{\"schemaVersion\":1,\"id\":\"t\",\"name\":\"t\",\"author\":{\"id\":\"u\",\"name\":\"u\"},\"rooms\":[" +
