@@ -4,16 +4,16 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-전투와 화면(`docs/specs/combat-and-look.md`, GDD M6.5) 완료 조건 1~8 충족. 남은 것: FXAA·색 보정(DBV.Unity asmdef에 URP 참조 추가가 필요, 사용자 승인됨, 루프에서는 권한 분류기에 막힘)과 사람 점검, 그다음 `archive-spec`.
+전투와 화면(`docs/specs/combat-and-look.md`, GDD M6.5) 완료 조건 1~8 충족, FXAA·색 보정 반영, 1차 사람 점검 의견 반영. 남은 것: 나머지 사람 점검(전투 난이도 전반, 캐릭터 동작, 컨셉별 모양), 그다음 `archive-spec`.
 
 ## Recently done
+- 2026-12-17: FXAA·색 보정과 1차 사람 점검 반영(대화 모드). 사용자 승인으로 `DBV.Unity.asmdef`에 URP 참조 2개 추가(P-CL-2 a안), `PlayBootstrap.EnsurePostProcess`가 카메라 FXAA와 실행 중 만든 전역 Volume(ColorAdjustments 대비 12, 채도 10, 노출 0.1, [임시])을 켠다. 사람 점검 의견: 밀린 블록이 화면에서 13틱 미끄러짐(`RoomView.StepSlides`, 규칙은 그대로), 보스 베기·내려찍기 예고 0.7·1.2초와 쉼 1.2초(명세 §6 표 갱신), 에디터 도구 메뉴를 탭 4개(그리기, 놓기, 방, 파일·실행)로 나누고 언어 버튼과 테스트 끝내기 버튼을 오른쪽 위로 옮겨 겹침 해소. 검증: `test-core.ps1` 968/968, EditMode 1207/1207, PlayMode 173/173.
 - 2026-12-17: 전투와 화면 마무리(루프 재개, Opus, 완료). 사용자 지시로 적과 플레이어 몸 충돌(`8e0ab00`, 겹쳐 가까워지는 이동 거부), D 캐릭터 동작과 그림자(`084263a`, Playables `CharacterAnimator`가 Rig_Medium 클립을 기사·스켈레톤에 연결, 쓰러진 적은 0.8초 뒤 사라짐), E UI 스킨(`5bad560`, Kenney 9-slice 스프라이트 `ui.*`, uGUI `PlayHud`, 본문 글자 16), F 빌드(`0b69cae`+`816b983`, `BuildMenu.BuildWindows`, `docs/TESTER_GUIDE.md`). 기대값 변경: 처치된 적은 쓰러짐 뒤 사라짐, `UiThemeTests` FontSmall 12→14, 칸 규칙 적 처치 시험은 적을 붙잡아 둠. 검증: `test-core.ps1` 968/968, Core 순수성 일치 0, EditMode 1207/1207, PlayMode 170/170, 배치모드 빌드 `Exiting with code 0` + `Builds/Windows/DungeonBuildersVillage.exe`.
 - 2026-12-17: 전투와 화면 A·B·C(루프, Opus, 마감 정지). A 자유 이동 `e1f0cc5`(정수 좌표 `PlayerMotion` 교체, 축별 충돌·되돌아갈 때 여유값 100·블록 밀기 13틱, `ClearProof.Compact`, `PathFollower`), B 전투 `92e8d76`+`13ada04`(`Core/Dungeon/Combat`, 보스 목표 칸 막기와 징표, §8-1 솔버 반영, 솔버 샘플 판정 변화 없음), C 방 컨셉 `43cd523`+`aa21df1`(`theme` 필드, 에디터 버튼, 컨셉별 타일·장식·빛, 석조 벽을 돌 블록으로, 카탈로그 78개). 기대값 변경: 칸 이동 시험을 자유 이동 시험으로 대체(§6), 비정상 샘플의 모르는 방 필드 `theme`→`mood`. 검증: `test-core.ps1` 966/966, EditMode 1204/1204, PlayMode 164/164. 5시간 한도로 멈춘 사이 마감(05:00)이 지나 D는 시작하지 않음.
 - 2026-12-16: 전투와 화면 준비(대화 모드). 명세 승인(자유 이동, 실시간 전투, 방 컨셉, 모델·UI, Windows 빌드), GDD M6.5 추가, 무료 아트 반입. 코드 변경 없음. 검증: EditMode 1173/1173(PlayMode는 코드 변경이 없어 돌리지 않음).
 
 ## Next up
-- [ ] FXAA·색 보정: DBV.Unity asmdef에 `Unity.RenderPipelines.Core.Runtime`/`Universal.Runtime` 참조 추가(사용자 승인 P-CL-2) 후 `PlayBootstrap.EnsureCameraAndLight`에서 카메라 안티앨리어싱과 런타임 Volume(ColorAdjustments)을 설정
-- [ ] 사람 점검(빌드 `Builds/Windows/DungeonBuildersVillage.exe` 또는 에디터): 조작감(속도 4칸/초, 모서리 보정, 블록 밀기 지연, 적 몸에 막힘), 전투 난이도, 캐릭터 동작 어색함, 컨셉별 모양, UI 스킨과 글자 크기. 통과하면 `archive-spec`으로 명세 보관
+- [ ] 나머지 사람 점검(에디터 또는 다시 빌드한 실행 파일, 지금 `Builds/Windows`는 FXAA 이전 빌드): 조작감(속도 4칸/초, 모서리 보정), 전투 난이도, 캐릭터 동작 어색함, 컨셉별 모양, UI 스킨과 글자 크기. 통과하면 `archive-spec`으로 명세 보관
 - [ ] P-CL-1(루프가 정한 값)과 P-CL-2를 `decisions.md`로 옮길지 대화 모드에서 정리
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
@@ -24,7 +24,7 @@
 - 시뮬레이터는 "수령 → 정산", 게임은 "정산만" 순서다. 게임 순서로 재면 `multi.idle.dormant_ratio`가 0.27로 허용 범위(0.20 미만)를 넘는다. 지금 시험 통과는 게임이 범위를 지킨다는 뜻이 아니다. 플레이해 본 뒤 정하기로 함.
 - 영문 Barlow Condensed 자간이 좁다(사용자 의견, 일단 유지). 영문도 Noto로 바꿀지, 자간 효과를 만들지는 ①b 이후 결정.
 - 루프 중 5시간 한도 도달 후 자동 재개는 2026-12-17에도 일어나지 않았다(사용자가 07:11에 직접 물어 재개, 그 사이 마감 05:00이 지나 마감 정지). 밤 루프는 한도가 마감 전에 풀리는지 보고 시작하거나 마감을 늦춰 준다.
-- `PlayBootstrap.Peaceful`(전투 정지 시험 훅)과 DBV.Unity에 URP 참조가 없는 문제는 `docs/PROPOSALS.md` P-CL-1, P-CL-2. asmdef 수정은 사용자가 승인했지만 루프 중 Bash 편집이 자동 모드 분류기에 막혔다(2026-12-17). 사용자 확인 창에서 허용하거나 대화 모드에서 한다.
+- `PlayBootstrap.Peaceful`(전투 정지 시험 훅)은 `docs/PROPOSALS.md` P-CL-1. P-CL-2(URP 참조)는 2026-12-17 사용자 승인으로 적용됨, `decisions.md` 이동만 남음.
 - 배치모드 빌드와 시험 실행은 `Assets/Settings/*.asset`과 `ProjectSettings/*.asset`을 Unity가 다시 저장한다. 명세상 바꾸지 않으므로 커밋하지 말고 `git checkout -- <파일>`로 되돌린다.
 - 낭비 봇의 무한 누적(최대 레벨 이후)은 던전 확장 싱크가 들어올 때까지 검증하지 않음(`decisions.md` 2026-11-19). 방 추가만으로는 싱크가 못 된다(방 30개 한도).
 - 솔버가 `Unknown`을 내고 증명이 유효한 가져오기 경로는 시험용 샘플이 없어 검증하지 못했다.
