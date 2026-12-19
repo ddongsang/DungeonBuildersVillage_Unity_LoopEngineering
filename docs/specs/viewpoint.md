@@ -60,15 +60,21 @@
 |---|---|---|
 | 프리셋 피치 | Quarter 35, Top 55/60/65 | `ViewPreset` 표 |
 | 원근 시야각 | 30 | `ViewPreset` 표 |
-| 기본 프리셋 | 사람이 고를 때까지 `Quarter`(현재 동작 유지) | `ViewSetting.Default` |
+| 기본 프리셋 | `Top60Persp`(2026-12-19 결정) | `ViewSetting.Default` |
+| 플레이 카메라 기준 방 | 9x7(이 방이 꽉 차는 거리로 고정) | `QuarterViewCamera.ReferenceRoomW/H` |
+| 따라가기 빠르기 | 6/초 | `QuarterViewCamera.FollowSharpness` |
 | 비교용 순환 키 | `F3`, 개발 빌드에서만 | `PlayBootstrap`, `EditorBootstrap` |
-| 프리셋별 벽 높이 | 모두 0.5 | `ViewPreset.NormalWallHeight` |
+| 벽 높이 | 모두 0.5 | `RoomLayout.NormalWallHeight` |
 
 ## 8. Open Questions
 - [x] Q1. 에디터 월드 뷰와 미니맵도 플레이와 같은 시점을 따른다(2026-12-17 사용자 결정). 미니맵 45° 회전은 요 0이면 푼다.
 - [x] Q2. 원근 후보는 한 개만 비교에 넣는다(2026-12-17 권장안 승인).
 - [x] Q3. 고른 뒤에도 순환 키 `F3`은 개발 빌드(에디터, `Debug.isDebugBuild`)에서만 동작하게 남긴다(2026-12-17 사용자 결정).
 - [x] Q4. 시점별 벽 높이는 처음엔 공통 0.5, 점검 결과로 정한다(2026-12-17 권장안 승인).
+- [x] Q5. 기본 시점은 원근(정면, 피치 60, 시야각 30)이다(2026-12-19 사람 점검).
+- [x] Q6. 플레이 카메라 거리는 방 크기와 상관없이 9x7 기준으로 고정한다. 더 큰 방에서는 플레이어를 부드럽게 따라가고 방 끝에서 멈춘다(2026-12-19 사용자 결정). §4.4의 방 전체 맞춤은 에디터와 기준 방 계산에만 쓴다.
+- [x] Q7. 에디터의 칸 선택은 벽과 엔티티 모델에 시선을 먼저 맞추고, 없으면 바닥 칸을 고른다(2026-12-19 사용자 결정).
+- [x] Q8. 벽 높이 차등을 없앤다. 가까운 변 낮추기와 플레이어 앞 컷어웨이를 모두 지우고 모든 벽을 0.5로 둔다(2026-12-19 사용자 결정). §4.3과 §5 조건 4는 이 결정으로 대체한다.
 
 ## 9. 제약
 Core는 건드리지 않는다. 새 `new Color(`는 `UiTheme`에만. 시각 오브젝트는 `ArtManifest` ID로만. `*.asmdef`, `manifest.json`, `ProjectSettings` 변경 없음. 정적 상태(`ViewSetting.Current`)를 바꾸는 시험은 `try/finally`로 되돌린다.
