@@ -72,7 +72,7 @@ namespace DBV.Unity
 
         private const float RoomInset = 3f;
 
-        // 지금 시점(ViewSetting)에서 따온 값: 격자를 돌리는 각도의 cos/sin과 세로 눌림(docs/specs/viewpoint.md §4.1, Q1).
+        // 지금 시점(ViewSetting)에서 따온 값: 격자를 돌리는 각도의 cos/sin과 세로 눌림(docs/specs/_archive/viewpoint.md §4.1, Q1).
         private float _cos = 0.70710678f;
         private float _sin = 0.70710678f;
         private float _squash = Squash;

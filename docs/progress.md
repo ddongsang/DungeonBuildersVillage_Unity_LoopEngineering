@@ -4,7 +4,7 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M6.6 시점 완료(2026-12-19 사람 점검). 다음: `viewpoint.md`를 `archive-spec`으로 보관한 뒤 M6.7(전투 손맛) 명세 작성.
+M6.6 시점 완료(2026-12-19 사람 점검), 명세는 `docs/specs/_archive/viewpoint.md`로 보관. 다음: M6.7(전투 손맛) 명세 작성.
 
 ## Recently done
 - 2026-12-19: M6.6 시점 마무리(대화 모드). 기본 시점 원근 60°(`Top60Persp`), 플레이 카메라는 9x7 기준 고정 거리로 큰 방에서 플레이어를 따라감, 에디터 선택은 모델 우선, 낮은 벽·컷어웨이 제거. GDD §4·§9 개정(`0e634c4`). 점검용 던전 `zz-viewtest`는 로컬 초안 폴더에만 있음. 검증: `test-core.ps1` 968/968, EditMode 1220/1220, PlayMode 176/176.
@@ -13,7 +13,6 @@ M6.6 시점 완료(2026-12-19 사람 점검). 다음: `viewpoint.md`를 `archive
 - 2026-12-17: 전투와 화면 마무리(루프 재개, Opus, 완료). 사용자 지시로 적과 플레이어 몸 충돌(`8e0ab00`, 겹쳐 가까워지는 이동 거부), D 캐릭터 동작과 그림자(`084263a`, Playables `CharacterAnimator`가 Rig_Medium 클립을 기사·스켈레톤에 연결, 쓰러진 적은 0.8초 뒤 사라짐), E UI 스킨(`5bad560`, Kenney 9-slice 스프라이트 `ui.*`, uGUI `PlayHud`, 본문 글자 16), F 빌드(`0b69cae`+`816b983`, `BuildMenu.BuildWindows`, `docs/TESTER_GUIDE.md`). 기대값 변경: 처치된 적은 쓰러짐 뒤 사라짐, `UiThemeTests` FontSmall 12→14, 칸 규칙 적 처치 시험은 적을 붙잡아 둠. 검증: `test-core.ps1` 968/968, Core 순수성 일치 0, EditMode 1207/1207, PlayMode 170/170, 배치모드 빌드 `Exiting with code 0` + `Builds/Windows/DungeonBuildersVillage.exe`.
 
 ## Next up
-- [ ] `viewpoint.md` 보관(`archive-spec`)
 - [ ] M6.7 전투 손맛 명세 작성
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다

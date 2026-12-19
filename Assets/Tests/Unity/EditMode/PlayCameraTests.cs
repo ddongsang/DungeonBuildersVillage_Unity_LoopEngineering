@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>플레이 카메라의 고정 거리와 따라가기, 모델 선택 시선(docs/specs/viewpoint.md §8 Q6).</summary>
+    /// <summary>플레이 카메라의 고정 거리와 따라가기, 모델 선택 시선(docs/specs/_archive/viewpoint.md §8 Q6).</summary>
     public sealed class PlayCameraTests
     {
         [SetUp]

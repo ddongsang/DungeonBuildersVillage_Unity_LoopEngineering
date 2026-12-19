@@ -9,7 +9,7 @@ namespace DBV.Unity
         public Quaternion Rotation;
         public float OrthoSize;
 
-        /// <summary>원근 카메라인가(docs/specs/viewpoint.md §4.4). 그렇다면 OrthoSize는 초점 평면에서 화면 세로의 절반 길이다.</summary>
+        /// <summary>원근 카메라인가(docs/specs/_archive/viewpoint.md §4.4). 그렇다면 OrthoSize는 초점 평면에서 화면 세로의 절반 길이다.</summary>
         public bool Perspective;
 
         public float FieldOfView;
@@ -18,7 +18,7 @@ namespace DBV.Unity
     /// <summary>방 안 칸 좌표와 월드 좌표의 대응, 벽 높이 규칙. 타일 (x, y) -> 월드 (x, 0, -y).</summary>
     public static class RoomLayout
     {
-        /// <summary>벽 높이 [임시]. 모든 벽이 같다(2026-12-19 결정, docs/specs/viewpoint.md §8 Q8). M4 점검에서 1.0을 0.5로 낮췄다.</summary>
+        /// <summary>벽 높이 [임시]. 모든 벽이 같다(2026-12-19 결정, docs/specs/_archive/viewpoint.md §8 Q8). M4 점검에서 1.0을 0.5로 낮췄다.</summary>
         public const float NormalWallHeight = 0.5f;
 
 

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 던전 시점 한 벌(docs/specs/viewpoint.md §4.1). 값만 갖는다. 피치는 아래로 기울인 각도, 요는 방을 비스듬히 보는 각도(0이면 정면, 위쪽이 북쪽).
+    /// 던전 시점 한 벌(docs/specs/_archive/viewpoint.md §4.1). 값만 갖는다. 피치는 아래로 기울인 각도, 요는 방을 비스듬히 보는 각도(0이면 정면, 위쪽이 북쪽).
     /// 원근이면 FieldOfView(세로 시야각)를 쓴다.
     /// </summary>
     public sealed class ViewPreset
@@ -61,7 +61,7 @@ namespace DBV.Unity
     /// </summary>
     public static class ViewSetting
     {
-        /// <summary>2026-12-19 사람 점검에서 고른 시점: 원근, 정면, 피치 60(docs/specs/viewpoint.md §8 Q5).</summary>
+        /// <summary>2026-12-19 사람 점검에서 고른 시점: 원근, 정면, 피치 60(docs/specs/_archive/viewpoint.md §8 Q5).</summary>
         public static ViewPreset Default
         {
             get { return ViewPresets.Top60Persp; }
@@ -122,7 +122,7 @@ namespace DBV.Unity
         Left = 3
     }
 
-    /// <summary>요에 따른 이동 키 배치(순수 함수, docs/specs/viewpoint.md §4.2).</summary>
+    /// <summary>요에 따른 이동 키 배치(순수 함수, docs/specs/_archive/viewpoint.md §4.2).</summary>
     public static class ViewKeyMap
     {
         /// <summary>화면 기준 키 방향이 가리키는 격자 방향. 요 0이면 위 = 북(Up), 요 45면 위 = 동(Right)이다(키 배치를 요만큼 돌린다).</summary>

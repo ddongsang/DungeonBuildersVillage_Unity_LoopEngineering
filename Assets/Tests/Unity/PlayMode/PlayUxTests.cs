@@ -203,7 +203,7 @@ namespace DBV.Unity.PlayTests
             StringAssert.Contains("F: interact", b.HudText);
         }
 
-        // ---- 따라가는 카메라 (docs/specs/viewpoint.md §8 Q6) ----
+        // ---- 따라가는 카메라 (docs/specs/_archive/viewpoint.md §8 Q6) ----
 
         [UnityTest]
         public IEnumerator LargeRoom_TheCameraFollowsThePlayer_AtAFixedHeight()
@@ -227,7 +227,7 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(start.z, moved.z, 0.001f);
         }
 
-        // ---- 벽 높이 (docs/specs/viewpoint.md §8 Q8) ----
+        // ---- 벽 높이 (docs/specs/_archive/viewpoint.md §8 Q8) ----
 
         [UnityTest]
         public IEnumerator Walls_AllStandAtTheSameHeight_EvenNextToThePlayer()
@@ -256,7 +256,7 @@ namespace DBV.Unity.PlayTests
             }
         }
 
-        // ---- 시점 전환 (docs/specs/viewpoint.md) ----
+        // ---- 시점 전환 (docs/specs/_archive/viewpoint.md) ----
 
         [UnityTest]
         public IEnumerator ViewChange_ReAimsTheCamera()

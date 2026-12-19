@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/viewpoint.md §5 조건 3~5: 모든 시점 후보에서 카메라 맞춤, 벽 가림, 칸 집기가 맞는다.</summary>
+    /// <summary>docs/specs/_archive/viewpoint.md §5 조건 3~5: 모든 시점 후보에서 카메라 맞춤, 벽 가림, 칸 집기가 맞는다.</summary>
     public class ViewCameraTests
     {
         private static readonly int[][] RoomSizes = { new[] { 1, 1 }, new[] { 5, 3 }, new[] { 9, 7 }, new[] { 16, 12 }, new[] { 3, 12 } };

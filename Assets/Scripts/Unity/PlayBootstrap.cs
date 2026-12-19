@@ -197,7 +197,7 @@ namespace DBV.Unity
 
         private void LateUpdate()
         {
-            // 시점 비교용 순환 키(docs/specs/viewpoint.md §4.1): 에디터와 개발 빌드에서만 [임시].
+            // 시점 비교용 순환 키(docs/specs/_archive/viewpoint.md §4.1): 에디터와 개발 빌드에서만 [임시].
             if (ViewSetting.CycleAllowed && Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame)
             {
                 ViewSetting.Cycle();

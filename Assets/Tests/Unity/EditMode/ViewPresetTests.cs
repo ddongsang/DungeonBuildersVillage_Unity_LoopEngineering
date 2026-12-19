@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/viewpoint.md §5 조건 2: 시점 값과 키 배치 표.</summary>
+    /// <summary>docs/specs/_archive/viewpoint.md §5 조건 2: 시점 값과 키 배치 표.</summary>
     public class ViewPresetTests
     {
         [TearDown]
