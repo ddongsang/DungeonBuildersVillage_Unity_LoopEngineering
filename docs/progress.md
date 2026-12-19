@@ -4,17 +4,17 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-시점(GDD M6.6) 구현 ①~③ 완료(2026-12-17 루프, `9f99064`). 남은 것: 사람이 `F3`으로 시점 후보를 비교해 하나 고르기(명세 §5 조건 7), 고른 값을 `ViewSetting.Default`에 반영, GDD §4 개정 초안 승인. 그 뒤 명세를 `archive-spec`으로 보관하고 M6.7(전투 손맛)로 간다.
+M6.6 시점 완료(2026-12-19 사람 점검). 다음: `viewpoint.md`를 `archive-spec`으로 보관한 뒤 M6.7(전투 손맛) 명세 작성.
 
 ## Recently done
+- 2026-12-19: M6.6 시점 마무리(대화 모드). 기본 시점 원근 60°(`Top60Persp`), 플레이 카메라는 9x7 기준 고정 거리로 큰 방에서 플레이어를 따라감, 에디터 선택은 모델 우선, 낮은 벽·컷어웨이 제거. GDD §4·§9 개정(`0e634c4`). 점검용 던전 `zz-viewtest`는 로컬 초안 폴더에만 있음. 검증: `test-core.ps1` 968/968, EditMode 1220/1220, PlayMode 176/176.
 - 2026-12-17: 시점 구현 ①~③(루프, Sonnet, 정상 종료). `ViewPreset`/`ViewSetting`/`ViewKeyMap`(`Assets/Scripts/Unity/ViewPreset.cs`, 후보 Quarter·Top55·Top60·Top65·Top60Persp, 기본 Quarter라 동작 불변)을 만들고 카메라(`QuarterViewCamera`, 원근 맞춤 포함), 벽 가림(요 0이면 남쪽 변만 낮춤, 컷어웨이는 남쪽 3칸 폭), 월드 라벨(`LabelFacing`), 키 배치, 에디터 월드 뷰·집기(`EditPointer`), 미니맵(`EditorMinimap.ApplyView`)이 모두 현재 시점을 읽게 했다. `F3` 순환 키는 에디터·개발 빌드에서만. 기대값 변경 없음. 검증: `test-core.ps1` 968/968, Core 변경 0, EditMode 1223/1223(+16), PlayMode 175/175(+2), 커밋 `9f99064`.
 - 2026-12-17: FXAA·색 보정과 1차 사람 점검 반영(대화 모드). 사용자 승인으로 `DBV.Unity.asmdef`에 URP 참조 2개 추가(P-CL-2 a안), `PlayBootstrap.EnsurePostProcess`가 카메라 FXAA와 실행 중 만든 전역 Volume(ColorAdjustments 대비 12, 채도 10, 노출 0.1, [임시])을 켠다. 사람 점검 의견: 밀린 블록이 화면에서 13틱 미끄러짐(`RoomView.StepSlides`, 규칙은 그대로), 보스 베기·내려찍기 예고 0.7·1.2초와 쉼 1.2초(명세 §6 표 갱신), 에디터 도구 메뉴를 탭 4개(그리기, 놓기, 방, 파일·실행)로 나누고 언어 버튼과 테스트 끝내기 버튼을 오른쪽 위로 옮겨 겹침 해소. 검증: `test-core.ps1` 968/968, EditMode 1207/1207, PlayMode 173/173.
 - 2026-12-17: 전투와 화면 마무리(루프 재개, Opus, 완료). 사용자 지시로 적과 플레이어 몸 충돌(`8e0ab00`, 겹쳐 가까워지는 이동 거부), D 캐릭터 동작과 그림자(`084263a`, Playables `CharacterAnimator`가 Rig_Medium 클립을 기사·스켈레톤에 연결, 쓰러진 적은 0.8초 뒤 사라짐), E UI 스킨(`5bad560`, Kenney 9-slice 스프라이트 `ui.*`, uGUI `PlayHud`, 본문 글자 16), F 빌드(`0b69cae`+`816b983`, `BuildMenu.BuildWindows`, `docs/TESTER_GUIDE.md`). 기대값 변경: 처치된 적은 쓰러짐 뒤 사라짐, `UiThemeTests` FontSmall 12→14, 칸 규칙 적 처치 시험은 적을 붙잡아 둠. 검증: `test-core.ps1` 968/968, Core 순수성 일치 0, EditMode 1207/1207, PlayMode 170/170, 배치모드 빌드 `Exiting with code 0` + `Builds/Windows/DungeonBuildersVillage.exe`.
-- 2026-12-17: 전투와 화면 A·B·C(루프, Opus, 마감 정지). A 자유 이동 `e1f0cc5`(정수 좌표 `PlayerMotion` 교체, 축별 충돌·되돌아갈 때 여유값 100·블록 밀기 13틱, `ClearProof.Compact`, `PathFollower`), B 전투 `92e8d76`+`13ada04`(`Core/Dungeon/Combat`, 보스 목표 칸 막기와 징표, §8-1 솔버 반영, 솔버 샘플 판정 변화 없음), C 방 컨셉 `43cd523`+`aa21df1`(`theme` 필드, 에디터 버튼, 컨셉별 타일·장식·빛, 석조 벽을 돌 블록으로, 카탈로그 78개). 기대값 변경: 칸 이동 시험을 자유 이동 시험으로 대체(§6), 비정상 샘플의 모르는 방 필드 `theme`→`mood`. 검증: `test-core.ps1` 966/966, EditMode 1204/1204, PlayMode 164/164. 5시간 한도로 멈춘 사이 마감(05:00)이 지나 D는 시작하지 않음.
-- 2026-12-16: 전투와 화면 준비(대화 모드). 명세 승인(자유 이동, 실시간 전투, 방 컨셉, 모델·UI, Windows 빌드), GDD M6.5 추가, 무료 아트 반입. 코드 변경 없음. 검증: EditMode 1173/1173(PlayMode는 코드 변경이 없어 돌리지 않음).
 
 ## Next up
-- [ ] M6.6 사람 점검: 에디터나 개발 빌드에서 같은 던전을 `F3`으로 돌려 보며 시점을 고른다(`docs/specs/viewpoint.md` §5-7). 고른 뒤 `ViewSetting.Default` 변경, GDD §4 개정(`PROPOSALS.md` P-VP-1), 명세 보관
+- [ ] `viewpoint.md` 보관(`archive-spec`)
+- [ ] M6.7 전투 손맛 명세 작성
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목. 다중 던전 소비 비율 판정이 INFO인 것도 이 싱크가 들어오면 다시 판정한다)
@@ -32,7 +32,7 @@
 - 던전 이름 입력은 UI 전반을 다룰 때 함께 정한다(`m5-editor.md` §7). UI 라벨 언어는 M6.3에서 한/영 둘 다로 결정됨.
 
 ## Notes for future me
-- 시점 구조(M6.6): 값은 `ViewPresets`, 현재 값은 `ViewSetting.Current`(바뀌면 `Version`이 오름. 화면은 Version을 보고 다시 맞춘다: `PlayBootstrap.SyncView`, `EditorBootstrap.TickCamera`, 에디터 방 키에 `|v<Version>`, `LabelFacing`). 키는 화면 기준(`ScreenKey`)이고 격자 방향은 `ViewKeyMap.Map(키, 요)`가 읽을 때 정한다. 시점을 바꾸는 시험은 `TearDown`에서 `ViewSetting.Reset()`을 부른다. 원근 후보는 `CameraFrame.Perspective`이며 `OrthoSize`는 초점 평면의 화면 세로 절반이다(`EditPointer.TryScreenToGround`도 원근을 안다). 마을 카메라는 별개(`VillageView`).
+- 시점 구조(M6.6): 값은 `ViewPresets`, 현재 값은 `ViewSetting.Current`(바뀌면 `Version`이 오름. 화면은 Version을 보고 다시 맞춘다: `PlayBootstrap.UpdateCamera`(매 프레임, `QuarterViewCamera.PlayFocus`/`PlayFrame`), `EditorBootstrap.TickCamera`, 에디터 방 키에 `|v<Version>`, `LabelFacing`). 키는 화면 기준(`ScreenKey`)이고 격자 방향은 `ViewKeyMap.Map(키, 요)`가 읽을 때 정한다. 시점을 바꾸는 시험은 `TearDown`에서 `ViewSetting.Reset()`을 부른다. 원근 후보는 `CameraFrame.Perspective`이며 `OrthoSize`는 초점 평면의 화면 세로 절반이다(`EditPointer.TryScreenToGround`도 원근을 안다). 마을 카메라는 별개(`VillageView`). 에디터 선택은 `EditGridView.TryPickModel`이 먼저, 지면은 그다음이다.
 - 건설 시간 구조: 레벨은 `TryCompleteBuild`에서만 오른다(완료는 먼저 이전 레벨로 `Collect`). 시험에서 예전 즉시 건설이 필요하면 `new VillageModel(ledger, clock, BuildTimeTable.Instant)`와 `VillageTestKit.TryLevelUp`(Core 시험 전용 확장). Unity 시험은 `buildTimes: BuildTimeTable.Instant`와 `VillageGameTestKit.TryLevelUp`을 쓴다. `ManualClock`은 뒤로 못 가므로 시계 역행 시험은 시험용 `IClock`을 쓴다. 봇의 `BuyEverything`은 레벨이 낮은 건물을 먼저 시도한다(슬롯 1개라 늘 벌목장만 오르는 것을 막음).
 - 던전 운영 구조: 연결은 `VillageGame`(`SettleDue`는 지갑으로만 정산, `Collect`는 수령 후 정산). 운영 상태는 `village.json`에 함께 저장하고 요율은 저장본에서 다시 계산한다. 저장본을 읽지 못하는 던전은 요율 0, 탐험과 재개 불가(명세에 없는 임시 결정).
 - 다중 던전 구조: 정산은 `DungeonOperations.SettleAll`(키는 던전 키, `Order`가 우선순위). 시뮬레이터는 `MultiDungeonSimulator.Run(kind, n)`/`RunAtLimit()`/`Judge`. 구매 규칙은 `EconomySimulator.TryOptimalPurchases(village, ledger, buildCost)`를 두 시뮬레이터가 같이 쓴다. 방치 다중 봇은 첫 접속(24시간)에 던전 여러 개를 한꺼번에 짓는 모양이라 실제 플레이와 다르다. 최적 다중 봇의 휴면은 다음 던전을 위해 유지비를 남겨 두지 않는 봇 습관에서 나온다. `SetRates`는 정산을 다 끝낸 직후에만 부를 수 있다(남은 시간이 있으면 예외).
