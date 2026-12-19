@@ -27,6 +27,79 @@ namespace DBV.Unity
             public Transform Labels;
             public string Key;
             public float Tint = 1f;
+            public readonly List<PickBox> Picks = new List<PickBox>();
+        }
+
+        /// <summary>바닥 위로 솟은 것 하나의 선택 상자(월드 좌표)와 그 칸.</summary>
+        private struct PickBox
+        {
+            public Bounds Box;
+            public int X;
+            public int Y;
+        }
+
+        /// <summary>윗면이 이보다 낮으면 바닥으로 보고 선택 상자를 만들지 않는다(바닥 칸은 지면 교차로 고른다) [임시].</summary>
+        private const float PickMinTop = 0.1f;
+
+        /// <summary>
+        /// 시선에 가장 먼저 닿는 벽이나 엔티티의 칸. 모델은 바닥 칸보다 화면 위쪽에 보이므로 지면보다 먼저 본다.
+        /// </summary>
+        public bool TryPickModel(Ray ray, out string roomId, out int x, out int y)
+        {
+            roomId = null;
+            x = -1;
+            y = -1;
+            float best = float.MaxValue;
+            foreach (KeyValuePair<string, RoomNode> kv in _nodes)
+            {
+                List<PickBox> picks = kv.Value.Picks;
+                for (int i = 0; i < picks.Count; i++)
+                {
+                    float distance;
+                    if (picks[i].Box.IntersectRay(ray, out distance) && distance < best)
+                    {
+                        best = distance;
+                        roomId = kv.Key;
+                        x = picks[i].X;
+                        y = picks[i].Y;
+                    }
+                }
+            }
+
+            return roomId != null;
+        }
+
+        /// <summary>모델의 실제 크기를 칸 너비로 자른 상자를 더한다(옆 칸으로 삐져나온 부분은 옆 칸을 가로채지 않는다).</summary>
+        private static void AddPick(RoomNode node, GameObject go, int x, int y)
+        {
+            Renderer[] renderers = go.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0)
+            {
+                return;
+            }
+
+            Bounds b = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+            {
+                b.Encapsulate(renderers[i].bounds);
+            }
+
+            if (b.max.y <= PickMinTop)
+            {
+                return;
+            }
+
+            Vector3 cell = node.Root.transform.TransformPoint(RoomLayout.CellToWorld(x, y));
+            var min = new Vector3(Mathf.Max(b.min.x, cell.x - 0.5f), Mathf.Max(b.min.y, 0f), Mathf.Max(b.min.z, cell.z - 0.5f));
+            var max = new Vector3(Mathf.Min(b.max.x, cell.x + 0.5f), b.max.y, Mathf.Min(b.max.z, cell.z + 0.5f));
+            if (min.x >= max.x || min.z >= max.z)
+            {
+                return;
+            }
+
+            var box = new Bounds();
+            box.SetMinMax(min, max);
+            node.Picks.Add(new PickBox { Box = box, X = x, Y = y });
         }
 
         private readonly Transform _root;
@@ -378,8 +451,12 @@ namespace DBV.Unity
                         continue;
                     }
 
-                    float height = c == TileLegend.Wall ? RoomLayout.WallHeight(x, y, room.Size.W, room.Size.H) : -1f;
-                    ArtManifest.Create(id, "tile", cells, RoomLayout.CellToWorld(x, y), height);
+                    float height = c == TileLegend.Wall ? RoomLayout.NormalWallHeight : -1f;
+                    GameObject tile = ArtManifest.Create(id, "tile", cells, RoomLayout.CellToWorld(x, y), height);
+                    if (c == TileLegend.Wall)
+                    {
+                        AddPick(node, tile, x, y);
+                    }
                 }
             }
 
@@ -391,6 +468,8 @@ namespace DBV.Unity
                 {
                     ArtManifest.AddYaw(entityGo, EntityFacing.Resolve(room, e));
                 }
+
+                AddPick(node, entityGo, e.Pos.X, e.Pos.Y);
 
                 LabelInfo info;
                 if (labels != null && labels.Entities.TryGetValue(e.Id, out info))
@@ -468,7 +547,7 @@ namespace DBV.Unity
             var sb = new StringBuilder();
             sb.Append(place.SlotX).Append(',').Append(place.SlotY).Append('|').Append(room.Size.W).Append('x').Append(room.Size.H);
             sb.Append('|').Append(RoomTheme.Resolve(room.Theme)); // 컨셉이 바뀌면 방 뷰를 다시 만든다
-            sb.Append("|v").Append(ViewSetting.Version); // 시점이 바뀌면 벽 높이와 라벨 방향이 달라지므로 다시 만든다
+            sb.Append("|v").Append(ViewSetting.Version); // 시점이 바뀌면 라벨 방향이 달라지므로 다시 만든다
             foreach (string row in room.Tiles)
             {
                 sb.Append('|').Append(row);

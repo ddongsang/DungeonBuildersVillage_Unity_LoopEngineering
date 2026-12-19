@@ -39,27 +39,12 @@ namespace DBV.Unity
     /// <summary>현재 방 하나를 프리미티브로 만들고 갱신한다. 방이 바뀌면 이전 오브젝트를 없애고 새로 만든다(방은 최대 16x12).</summary>
     public sealed class RoomView
     {
-        /// <summary>컷어웨이로 높이가 바뀌는 벽 한 칸.</summary>
-        private sealed class WallCell
-        {
-            public GameObject Go;
-            public int X;
-            public int Y;
-            public float Current;
-            public float Target;
-        }
-
         private readonly Transform _root;
         private readonly Transform _decor; // 라벨, 포털 링/기둥. ObjectCount에 세지 않는다.
         private readonly Transform _scenery; // 방 컨셉 장식(docs/specs/_archive/combat-and-look.md §4.4). ObjectCount와 DecorCount에 세지 않는다.
         private readonly Dictionary<string, GameObject> _entities = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, EntityType> _types = new Dictionary<string, EntityType>();
         private readonly Dictionary<string, GameObject> _entityLabels = new Dictionary<string, GameObject>();
-        private readonly List<WallCell> _walls = new List<WallCell>();
-        private int _roomW;
-        private int _roomH;
-        private int _playerX = int.MinValue;
-        private int _playerY = int.MinValue;
 
         public RoomView(Transform parent)
         {
@@ -167,8 +152,6 @@ namespace DBV.Unity
             Clear();
             RoomId = room.Id;
             Theme = RoomTheme.Resolve(room.Theme);
-            _roomW = room.Size.W;
-            _roomH = room.Size.H;
             for (int y = 0; y < room.Size.H; y++)
             {
                 for (int x = 0; x < room.Size.W; x++)
@@ -180,12 +163,8 @@ namespace DBV.Unity
                         continue;
                     }
 
-                    float height = c == TileLegend.Wall ? RoomLayout.WallHeight(x, y, room.Size.W, room.Size.H) : -1f;
-                    GameObject tile = ArtManifest.Create(id, "tile", _root, RoomLayout.CellToWorld(x, y), height);
-                    if (c == TileLegend.Wall)
-                    {
-                        _walls.Add(new WallCell { Go = tile, X = x, Y = y, Current = height, Target = height });
-                    }
+                    float height = c == TileLegend.Wall ? RoomLayout.NormalWallHeight : -1f;
+                    ArtManifest.Create(id, "tile", _root, RoomLayout.CellToWorld(x, y), height);
                 }
             }
 
@@ -303,83 +282,11 @@ namespace DBV.Unity
             ArtManifest.Create(beamId, "portal beam", _decor, cell);
         }
 
-        // --- 벽 컷어웨이 (docs/specs/_archive/m4-1-play-ux.md §4.1) ---
-
-        /// <summary>
-        /// 플레이어 칸이 바뀌면 벽의 목표 높이를 다시 계산한다(칸이 같으면 아무것도 하지 않는다). snap이면 보간 없이 바로 맞춘다(방을 새로 만들었을 때).
-        /// </summary>
-        public void SetPlayerCell(int x, int y, bool snap)
-        {
-            if (!snap && x == _playerX && y == _playerY)
-            {
-                return;
-            }
-
-            _playerX = x;
-            _playerY = y;
-            foreach (WallCell w in _walls)
-            {
-                w.Target = RoomLayout.WallHeight(w.X, w.Y, _roomW, _roomH, x, y);
-                if (snap && w.Current != w.Target)
-                {
-                    w.Current = w.Target;
-                    ArtManifest.SetHeight(w.Go, w.Current);
-                }
-            }
-        }
-
-        /// <summary>시점이 바뀌었을 때: 같은 플레이어 칸으로 벽 목표를 다시 계산하고 바로 맞춘다.</summary>
-        public void RefreshWalls()
-        {
-            SetPlayerCell(_playerX, _playerY, true);
-        }
-
-        /// <summary>목표 높이를 향해 벽 높이를 dt초만큼 옮긴다. 바뀐 벽만 만진다.</summary>
-        public void AnimateWalls(float dt)
-        {
-            foreach (WallCell w in _walls)
-            {
-                if (w.Current != w.Target)
-                {
-                    w.Current = RoomLayout.StepWallHeight(w.Current, w.Target, dt);
-                    ArtManifest.SetHeight(w.Go, w.Current);
-                }
-            }
-        }
-
         /// <summary>엔티티 id의 오브젝트(테스트용). 이 방에 없으면 null.</summary>
         public GameObject EntityObject(string id)
         {
             GameObject go;
             return _entities.TryGetValue(id, out go) ? go : null;
-        }
-
-        /// <summary>벽 (x, y)의 지금 높이. 벽이 아니면 -1(테스트용).</summary>
-        public float WallHeightNow(int x, int y)
-        {
-            foreach (WallCell w in _walls)
-            {
-                if (w.X == x && w.Y == y)
-                {
-                    return w.Current;
-                }
-            }
-
-            return -1f;
-        }
-
-        /// <summary>벽 (x, y)의 목표 높이. 벽이 아니면 -1(테스트용).</summary>
-        public float WallHeightTarget(int x, int y)
-        {
-            foreach (WallCell w in _walls)
-            {
-                if (w.X == x && w.Y == y)
-                {
-                    return w.Target;
-                }
-            }
-
-            return -1f;
         }
 
         /// <summary>엔티티가 사라졌다(줍기, 문 열림, 벽 부서짐, 처치). 스위치는 눌린 모양으로 납작해진다.</summary>
@@ -529,9 +436,6 @@ namespace DBV.Unity
             _entities.Clear();
             _types.Clear();
             _entityLabels.Clear();
-            _walls.Clear();
-            _playerX = int.MinValue;
-            _playerY = int.MinValue;
             RoomId = null;
         }
     }

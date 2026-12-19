@@ -98,53 +98,6 @@ namespace DBV.Unity.EditTests
         }
 
         [Test]
-        public void WallHeight_FrontView_OnlyTheSouthRowIsLow()
-        {
-            ViewSetting.Current = ViewPresets.Top60;
-            int w = 7;
-            int h = 5;
-            for (int x = 0; x < w; x++)
-            {
-                for (int y = 0; y < h; y++)
-                {
-                    float expected = y == h - 1 ? RoomLayout.LowWallHeight : RoomLayout.NormalWallHeight;
-                    Assert.AreEqual(expected, RoomLayout.WallHeight(x, y, w, h), 1e-5f, x + "," + y);
-                }
-            }
-        }
-
-        [Test]
-        public void Cutaway_FrontView_CoversTheRowsSouthOfThePlayer_WithOneCellOnEachSide()
-        {
-            ViewSetting.Current = ViewPresets.Top60;
-            int px = 5;
-            int py = 4;
-            for (int dx = -1; dx <= 1; dx++)
-            {
-                for (int dy = 0; dy <= RoomLayout.CutawayReach; dy++)
-                {
-                    Assert.IsTrue(RoomLayout.InCutaway(px + dx, py + dy, px, py), dx + "," + dy);
-                }
-            }
-
-            Assert.IsFalse(RoomLayout.InCutaway(px - 2, py, px, py), "two cells to the west");
-            Assert.IsFalse(RoomLayout.InCutaway(px + 2, py, px, py), "two cells to the east");
-            Assert.IsFalse(RoomLayout.InCutaway(px, py - 1, px, py), "north of the player");
-            Assert.IsFalse(RoomLayout.InCutaway(px, py + RoomLayout.CutawayReach + 1, px, py), "too far south");
-        }
-
-        [Test]
-        public void WallHeightAndCutaway_QuarterView_AreTheMilestone4Rules()
-        {
-            ViewSetting.Current = ViewPresets.Quarter;
-            Assert.AreEqual(RoomLayout.LowWallHeight, RoomLayout.WallHeight(0, 2, 7, 5), 1e-5f, "west column is low");
-            Assert.AreEqual(RoomLayout.LowWallHeight, RoomLayout.WallHeight(3, 4, 7, 5), 1e-5f, "south row is low");
-            Assert.AreEqual(RoomLayout.NormalWallHeight, RoomLayout.WallHeight(6, 2, 7, 5), 1e-5f, "east column is normal");
-            Assert.IsTrue(RoomLayout.InCutaway(3, 6, 5, 4), "-2,+2 is in the cutaway");
-            Assert.IsFalse(RoomLayout.InCutaway(6, 4, 5, 4), "+1,0 is not");
-        }
-
-        [Test]
         public void PickingARoundTrip_EveryPreset_ReturnsTheCellThatWasProjected()
         {
             const float vw = 1600f;

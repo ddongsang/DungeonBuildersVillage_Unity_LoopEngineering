@@ -206,30 +206,30 @@ namespace DBV.Unity
             Pump(Time.deltaTime);
         }
 
-        private int _viewVersion = -1;
+        private int _cameraRoomW;
+        private int _cameraRoomH;
+        private Vector3 _cameraFocus;
 
-        /// <summary>시점이 바뀌었으면 카메라와 벽 높이를 새 시점에 맞춘다.</summary>
-        private void SyncView()
+        /// <summary>카메라를 지금 방과 플레이어에 맞춘다. snap이면 바로 옮기고, 아니면 dt만큼 부드럽게 따라간다.</summary>
+        private void UpdateCamera(float dt, bool snap)
         {
-            if (_viewVersion == ViewSetting.Version)
+            if (_camera == null || _cameraRoomW <= 0)
             {
                 return;
             }
 
-            _viewVersion = ViewSetting.Version;
-            foreach (RoomData room in Session.Dungeon.Rooms)
-            {
-                if (room.Id == _roomView.RoomId)
-                {
-                    QuarterViewCamera.Apply(_camera, room.Size.W, room.Size.H);
-                    _roomView.RefreshWalls();
-                    return;
-                }
-            }
+            Vector3 player = _player != null && Session.RoomId == _roomView.RoomId
+                ? UnitsToWorld(Motion.X, Motion.Y)
+                : new Vector3((_cameraRoomW - 1) * 0.5f, 0f, -(_cameraRoomH - 1) * 0.5f);
+            Vector3 target = QuarterViewCamera.PlayFocus(_cameraRoomW, _cameraRoomH, player);
+            float t = snap ? 1f : 1f - Mathf.Exp(-QuarterViewCamera.FollowSharpness * Mathf.Max(0f, dt));
+            _cameraFocus = Vector3.Lerp(_cameraFocus, target, t);
+            QuarterViewCamera.Apply(_camera, QuarterViewCamera.PlayFrame(_cameraFocus, _camera.aspect));
+            _camera.farClipPlane = 100f;
         }
 
         /// <summary>
-        /// 프레임마다 하는 화면 갱신: 플레이어 위치, 벽 컷어웨이 목표(칸이 바뀔 때만), 벽 높이 보간. 테스트는 dt를 직접 주고 부른다.
+        /// 프레임마다 하는 화면 갱신: 플레이어 위치, 카메라, 전투 표시. 테스트는 dt를 직접 주고 부른다.
         /// </summary>
         public void Pump(float dt)
         {
@@ -239,13 +239,7 @@ namespace DBV.Unity
                 return;
             }
 
-            SyncView();
-            if (Session.RoomId == _roomView.RoomId)
-            {
-                _roomView.SetPlayerCell(Motion.CenterCellX, Motion.CenterCellY, false);
-            }
-
-            _roomView.AnimateWalls(dt);
+            UpdateCamera(dt, false);
             if (!Peaceful)
             {
                 _combatView.Sync(_roomView, Combat, dt);
@@ -327,7 +321,7 @@ namespace DBV.Unity
 
         /// <summary>
         /// 상호작용(F)을 한다. 이동 중이거나 규칙이 거부하면(접촉 중이 아님, 바뀔 것이 없음, 옮길 빈 칸이 없음) 아무 일도 없다.
-        /// 규칙은 Core가 답하고 이 메서드는 이벤트를 화면에 반영만 한다: 돌아간 블록을 옮기고 플레이어가 옮겨졌으면 벽 컷어웨이를 다시 맞춘다.
+        /// 규칙은 Core가 답하고 이 메서드는 이벤트를 화면에 반영만 한다: 돌아간 블록을 옮기고 플레이어 위치를 맞춘다.
         /// </summary>
         public bool Interact()
         {
@@ -650,10 +644,9 @@ namespace DBV.Unity
                 {
                     _roomView.Build(d, room, _viewState);
                     _combatView.Rebuild(room.Id);
-                    bool here = Session.RoomId == room.Id;
-                    _roomView.SetPlayerCell(here ? Motion.CenterCellX : -100, here ? Motion.CenterCellY : -100, true);
-                    QuarterViewCamera.Apply(_camera, room.Size.W, room.Size.H);
-                    _viewVersion = ViewSetting.Version;
+                    _cameraRoomW = room.Size.W;
+                    _cameraRoomH = room.Size.H;
+                    UpdateCamera(0f, true);
                     ApplyThemeLight(room.Theme);
                     return;
                 }

@@ -222,6 +222,20 @@ namespace DBV.Unity
         public static bool TryScreenToGround(CameraFrame frame, Vector2 screenPoint, float viewportW, float viewportH, out Vector3 ground)
         {
             ground = Vector3.zero;
+            Ray ray;
+            if (!TryScreenToRay(frame, screenPoint, viewportW, viewportH, out ray) || ray.direction.y > -1e-5f)
+            {
+                return false;
+            }
+
+            ground = ray.origin + ray.direction * (-ray.origin.y / ray.direction.y);
+            return true;
+        }
+
+        /// <summary>화면 점을 지나는 시선. 직교면 화면 평면에서 앞으로, 원근이면 카메라 위치에서 나간다.</summary>
+        public static bool TryScreenToRay(CameraFrame frame, Vector2 screenPoint, float viewportW, float viewportH, out Ray ray)
+        {
+            ray = default(Ray);
             if (viewportW <= 0f || viewportH <= 0f)
             {
                 return false;
@@ -233,28 +247,14 @@ namespace DBV.Unity
             Vector3 right = frame.Rotation * Vector3.right;
             Vector3 up = frame.Rotation * Vector3.up;
             Vector3 forward = frame.Rotation * Vector3.forward;
-            if (Mathf.Abs(forward.y) < 1e-5f)
-            {
-                return false;
-            }
-
             if (frame.Perspective)
             {
-                // 원근: 카메라 위치에서 화면 점을 지나는 광선이 지면과 만나는 곳.
                 float tanV = Mathf.Tan(frame.FieldOfView * 0.5f * Mathf.Deg2Rad);
-                Vector3 dir = forward + right * (nx * tanV * aspect) + up * (ny * tanV);
-                if (dir.y > -1e-5f)
-                {
-                    return false;
-                }
-
-                ground = frame.Position + dir * (-frame.Position.y / dir.y);
+                ray = new Ray(frame.Position, forward + right * (nx * tanV * aspect) + up * (ny * tanV));
                 return true;
             }
 
-            Vector3 origin = frame.Position + right * (nx * frame.OrthoSize * aspect) + up * (ny * frame.OrthoSize);
-            float t = -origin.y / forward.y;
-            ground = origin + forward * t;
+            ray = new Ray(frame.Position + right * (nx * frame.OrthoSize * aspect) + up * (ny * frame.OrthoSize), forward);
             return true;
         }
     }

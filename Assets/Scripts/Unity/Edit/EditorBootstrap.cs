@@ -548,8 +548,16 @@ namespace DBV.Unity
 
             float w = _camera.pixelWidth;
             float h = _camera.pixelHeight;
+            CameraFrame frame = _rig.Frame();
+            Ray ray;
+            if (_view != null && EditPointer.TryScreenToRay(frame, screenPoint, w, h, out ray)
+                && _view.TryPickModel(ray, out roomId, out x, out y))
+            {
+                return true;
+            }
+
             Vector3 ground;
-            if (!EditPointer.TryScreenToGround(_rig.Frame(), screenPoint, w, h, out ground))
+            if (!EditPointer.TryScreenToGround(frame, screenPoint, w, h, out ground))
             {
                 return false;
             }

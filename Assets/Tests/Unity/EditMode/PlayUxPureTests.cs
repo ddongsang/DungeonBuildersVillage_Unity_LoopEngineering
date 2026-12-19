@@ -5,79 +5,20 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/_archive/m4-1-play-ux.md §4.1(벽 컷어웨이 계산), §4.3(구분), §4.4(포털), §5 조건 6, 7.</summary>
+    /// <summary>docs/specs/_archive/m4-1-play-ux.md §4.3(구분), §4.4(포털), §5 조건 6, 7.</summary>
     public class PlayUxPureTests
     {
-        // ---- 벽 컷어웨이 ----
-
-        [Test]
-        public void Cutaway_CoversTheQuadrantTowardTheCamera_WithTheBoundariesIncluded()
+        // 쿼터뷰 프리셋의 동작을 검사한다. 기본 시점과 무관하게 명시한다.
+        [SetUp]
+        public void UseQuarterView()
         {
-            int px = 5, py = 4;
-            // 카메라 쪽 사분면: x는 같거나 작고(-2..0), y는 같거나 크다(0..+2).
-            for (int dx = -RoomLayout.CutawayReach; dx <= 0; dx++)
-            {
-                for (int dy = 0; dy <= RoomLayout.CutawayReach; dy++)
-                {
-                    Assert.IsTrue(RoomLayout.InCutaway(px + dx, py + dy, px, py), dx + "," + dy);
-                }
-            }
-
-            Assert.IsFalse(RoomLayout.InCutaway(px - 3, py, px, py), "one cell too far to the camera's left");
-            Assert.IsFalse(RoomLayout.InCutaway(px, py + 3, px, py), "one cell too far toward the camera's bottom");
-            Assert.IsFalse(RoomLayout.InCutaway(px + 1, py, px, py), "behind the player (+x)");
-            Assert.IsFalse(RoomLayout.InCutaway(px, py - 1, px, py), "behind the player (-y)");
-            Assert.IsFalse(RoomLayout.InCutaway(px + 1, py + 1, px, py), "the other side diagonal");
+            ViewSetting.Current = ViewPresets.Quarter;
         }
 
-        [Test]
-        public void WallHeight_WithAPlayer_LowersOnlyTheWallsInTheCutaway_AndNeverRaises()
+        [TearDown]
+        public void ResetViewSetting()
         {
-            int w = 9, h = 7;
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    float plain = RoomLayout.WallHeight(x, y, w, h);
-                    float withPlayer = RoomLayout.WallHeight(x, y, w, h, 5, 3);
-                    if (RoomLayout.InCutaway(x, y, 5, 3))
-                    {
-                        Assert.AreEqual(System.Math.Min(plain, RoomLayout.CutawayWallHeight), withPlayer, 1e-5f, x + "," + y);
-                    }
-                    else
-                    {
-                        Assert.AreEqual(plain, withPlayer, 1e-5f, x + "," + y);
-                    }
-
-                    Assert.LessOrEqual(withPlayer, plain + 1e-5f, "the cutaway never raises a wall");
-                }
-            }
-
-            Assert.Less(RoomLayout.CutawayWallHeight, RoomLayout.LowWallHeight, "the cutaway is lower than even the near-edge walls");
-            Assert.AreEqual(0.5f, RoomLayout.NormalWallHeight, 1e-5f, "M4.1 lowered the ordinary wall height");
-        }
-
-        [Test]
-        public void StepWallHeight_MovesTowardTheTarget_WithoutOvershooting_InAboutATenthOfASecond()
-        {
-            float h = RoomLayout.NormalWallHeight;
-            float target = RoomLayout.CutawayWallHeight;
-            float t = 0f;
-            const float dt = 1f / 60f;
-            while (h != target && t < 2f)
-            {
-                float next = RoomLayout.StepWallHeight(h, target, dt);
-                Assert.GreaterOrEqual(next, target - 1e-6f, "no overshoot");
-                Assert.LessOrEqual(next, h + 1e-6f, "monotonic");
-                h = next;
-                t += dt;
-            }
-
-            Assert.AreEqual(target, h, 1e-5f);
-            Assert.Less(t, 0.2f, "settles quickly");
-            Assert.Greater(t, 0.05f, "but is visibly smooth, not a pop");
-            Assert.AreEqual(target, RoomLayout.StepWallHeight(target, target, dt), 1e-6f, "at the target it stays");
-            Assert.AreEqual(0.3f, RoomLayout.StepWallHeight(0.3f, 0.3f, 0f), 1e-6f, "dt 0 changes nothing");
+            ViewSetting.Reset();
         }
 
         // ---- 구분(플레이스홀더) ----

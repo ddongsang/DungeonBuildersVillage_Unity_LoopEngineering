@@ -9,6 +9,19 @@ namespace DBV.Unity.EditTests
     /// <summary>docs/specs/_archive/m5-1-editor-ux.md §5 조건 6: 월드 -> 방/칸 변환(여러 슬롯, 경계), 슬롯 겹침 없음, 보이는 방 판정.</summary>
     public class EditWorldTests
     {
+        // 쿼터뷰 프리셋의 동작을 검사한다. 기본 시점과 무관하게 명시한다.
+        [SetUp]
+        public void UseQuarterView()
+        {
+            ViewSetting.Current = ViewPresets.Quarter;
+        }
+
+        [TearDown]
+        public void ResetViewSetting()
+        {
+            ViewSetting.Reset();
+        }
+
         private const float ViewW = 1600f;
         private const float ViewH = 900f;
 

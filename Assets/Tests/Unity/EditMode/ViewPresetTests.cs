@@ -63,10 +63,10 @@ namespace DBV.Unity.EditTests
         }
 
         [Test]
-        public void Presets_DefaultIsTheQuarterView_AndDiagonalFollowsYaw()
+        public void Presets_DefaultIsThePerspectiveView_AndDiagonalFollowsYaw()
         {
-            Assert.AreSame(ViewPresets.Quarter, ViewSetting.Default);
-            Assert.AreSame(ViewPresets.Quarter, ViewSetting.Current);
+            Assert.AreSame(ViewPresets.Top60Persp, ViewSetting.Default);
+            Assert.AreSame(ViewPresets.Top60Persp, ViewSetting.Current);
             Assert.AreEqual(35f, ViewPresets.Quarter.Pitch, 1e-5f);
             Assert.AreEqual(45f, ViewPresets.Quarter.Yaw, 1e-5f);
             Assert.IsTrue(ViewPresets.Quarter.Diagonal);
@@ -87,6 +87,7 @@ namespace DBV.Unity.EditTests
         [Test]
         public void Cycle_VisitsEveryPresetAndComesBack_AndBumpsTheVersion()
         {
+            ViewSetting.Current = ViewPresets.All[0]; // 순환의 첫 후보에서 시작한다
             int version = ViewSetting.Version;
             for (int i = 1; i <= ViewPresets.All.Length; i++)
             {

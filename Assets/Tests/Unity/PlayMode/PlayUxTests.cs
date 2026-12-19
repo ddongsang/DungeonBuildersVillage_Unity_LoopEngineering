@@ -15,7 +15,7 @@ using UnityEngine.TestTools;
 namespace DBV.Unity.PlayTests
 {
     /// <summary>
-    /// docs/specs/_archive/m4-1-play-ux.md §5 조건 8: 밀기 블록 리셋(F), 벽 컷어웨이, 포털과 라벨. AutoTick=false, 입력은 Tick/Interact/Pump로 직접 넣는다.
+    /// docs/specs/_archive/m4-1-play-ux.md §5 조건 8: 밀기 블록 리셋(F), 벽 높이, 포털과 라벨. AutoTick=false, 입력은 Tick/Interact/Pump로 직접 넣는다.
     /// </summary>
     public class PlayUxTests
     {
@@ -37,8 +37,8 @@ namespace DBV.Unity.PlayTests
   ""goal"": { ""room"": ""r1"", ""pos"": [1, 1], ""type"": ""exit"" }
 }";
 
-        // 7x7 열린 방 + 안쪽 벽 (2,4)와 (4,2). 시작 (3,3): (2,4)는 카메라 쪽 컷어웨이 안, (4,2)는 밖이다.
-        private const string CutawayRoom = @"{
+        // 7x7 열린 방 + 안쪽 벽 (2,4)와 (4,2). 시작 (3,3).
+        private const string WalledRoom = @"{
   ""schemaVersion"": 1, ""id"": ""d-cut"", ""name"": ""cutaway"", ""author"": { ""id"": ""u1"", ""name"": ""a"" },
   ""rooms"": [ { ""id"": ""r1"", ""size"": { ""w"": 7, ""h"": 7 },
     ""tiles"": [ ""#######"", ""#.....#"", ""#...#.#"", ""#.....#"", ""#.#...#"", ""#.....#"", ""#######"" ], ""entities"": [] } ],
@@ -203,63 +203,75 @@ namespace DBV.Unity.PlayTests
             StringAssert.Contains("F: interact", b.HudText);
         }
 
-        // ---- 벽 컷어웨이 ----
+        // ---- 따라가는 카메라 (docs/specs/viewpoint.md §8 Q6) ----
 
         [UnityTest]
-        public IEnumerator Cutaway_LowersTheWallInFrontOfThePlayer_ThenRestoresItWhenThePlayerLeaves()
+        public IEnumerator LargeRoom_TheCameraFollowsThePlayer_AtAFixedHeight()
         {
-            PlayBootstrap b = Boot(CutawayRoom);
+            string row = "................";
+            string rows = string.Join(",", System.Linq.Enumerable.Repeat("\"" + row + "\"", 12));
+            PlayBootstrap b = Boot("{\"schemaVersion\":1,\"id\":\"d-big\",\"name\":\"big\",\"author\":{\"id\":\"u1\",\"name\":\"a\"},"
+                + "\"rooms\":[{\"id\":\"r1\",\"size\":{\"w\":16,\"h\":12},\"tiles\":[" + rows + "],\"entities\":[]}],\"links\":[],"
+                + "\"start\":{\"room\":\"r1\",\"pos\":[4,3]},\"goal\":{\"room\":\"r1\",\"pos\":[15,11],\"type\":\"exit\"}}");
             yield return null;
-            // 시작 (3,3): 안쪽 벽 (2,4)는 컷어웨이 안(dx -1, dy +1), (4,2)는 밖(dx +1, dy -1).
-            Assert.AreEqual(RoomLayout.CutawayWallHeight, b.Room.WallHeightNow(2, 4), 1e-4f, "snapped when the room is built");
-            Assert.AreEqual(RoomLayout.NormalWallHeight, b.Room.WallHeightNow(4, 2), 1e-4f);
+            Vector3 start = b.ViewCamera.transform.position;
+            for (int i = 0; i < 100; i++)
+            {
+                b.Tick(1, 0);
+                b.Pump(0.02f);
+            }
 
-            // 위로 두 칸: 플레이어 (3,1). (2,4)는 dy=3으로 범위 밖이 되어 목표가 보통 높이로 돌아온다.
-            Act(b, PlayAction.Up);
-            Act(b, PlayAction.Up);
-            b.Pump(0f);
-            Assert.AreEqual(RoomLayout.NormalWallHeight, b.Room.WallHeightTarget(2, 4), 1e-4f, "the target is recalculated when the cell changes");
-            float before = b.Room.WallHeightNow(2, 4);
-            b.Pump(0.01f);
-            float mid = b.Room.WallHeightNow(2, 4);
-            Assert.Greater(mid, before, "the wall rises smoothly, not in one pop");
-            Assert.Less(mid, RoomLayout.NormalWallHeight);
-            b.Pump(1f);
-            Assert.AreEqual(RoomLayout.NormalWallHeight, b.Room.WallHeightNow(2, 4), 1e-4f);
+            Vector3 moved = b.ViewCamera.transform.position;
+            Assert.Greater(moved.x, start.x + 1f, "the camera follows to the east");
+            Assert.AreEqual(start.y, moved.y, 0.001f, "the height does not change");
+            Assert.AreEqual(start.z, moved.z, 0.001f);
         }
 
+        // ---- 벽 높이 (docs/specs/viewpoint.md §8 Q8) ----
+
         [UnityTest]
-        public IEnumerator Cutaway_DoesNotRecalculate_WhileThePlayerStaysInTheSameCell()
+        public IEnumerator Walls_AllStandAtTheSameHeight_EvenNextToThePlayer()
         {
-            PlayBootstrap b = Boot(CutawayRoom);
+            PlayBootstrap b = Boot(WalledRoom);
             yield return null;
-            float target = b.Room.WallHeightTarget(2, 4);
-            for (int i = 0; i < 5; i++)
+            var tops = new List<float>();
+            foreach (Renderer r in b.GetComponentsInChildren<Renderer>())
             {
-                b.Pump(0.016f);
-                Assert.AreEqual(target, b.Room.WallHeightTarget(2, 4), 1e-6f);
-                Assert.AreEqual(target, b.Room.WallHeightNow(2, 4), 1e-6f, "nothing animates when nothing changed");
+                Transform t = r.transform;
+                while (t.parent != null && t.parent.name != "RoomView")
+                {
+                    t = t.parent;
+                }
+
+                if (t.parent != null && t.name == "tile" && r.bounds.max.y > 0.1f)
+                {
+                    tops.Add(r.bounds.max.y);
+                }
+            }
+
+            Assert.AreEqual(26, tops.Count, "24 border walls and 2 inner walls");
+            foreach (float top in tops)
+            {
+                Assert.AreEqual(tops[0], top, 0.01f);
             }
         }
 
         // ---- 시점 전환 (docs/specs/viewpoint.md) ----
 
         [UnityTest]
-        public IEnumerator ViewChange_ReAimsTheCamera_AndReworksTheWallHeights()
+        public IEnumerator ViewChange_ReAimsTheCamera()
         {
-            PlayBootstrap b = Boot(CutawayRoom);
+            ViewSetting.Current = ViewPresets.Quarter;
+            PlayBootstrap b = Boot(WalledRoom);
             yield return null;
             Camera cam = UnityEngine.Object.FindFirstObjectByType<Camera>();
             Assert.IsNotNull(cam);
             Assert.AreEqual(35f, cam.transform.eulerAngles.x, 0.01f, "starts as the quarter view");
-            Assert.AreEqual(RoomLayout.LowWallHeight, b.Room.WallHeightNow(0, 3), 1e-4f, "the west column is a near edge in the quarter view");
 
             ViewSetting.Current = ViewPresets.Top60;
             b.Pump(0f);
             Assert.AreEqual(60f, cam.transform.eulerAngles.x, 0.01f);
             Assert.AreEqual(0f, cam.transform.eulerAngles.y, 0.01f);
-            Assert.AreEqual(RoomLayout.NormalWallHeight, b.Room.WallHeightNow(0, 3), 1e-4f, "in the front view only the south row is low");
-            Assert.AreEqual(RoomLayout.LowWallHeight, b.Room.WallHeightNow(3, 6), 1e-4f);
 
             ViewSetting.Current = ViewPresets.Top60Persp;
             b.Pump(0f);
@@ -269,7 +281,6 @@ namespace DBV.Unity.PlayTests
             ViewSetting.Current = ViewPresets.Quarter;
             b.Pump(0f);
             Assert.IsTrue(cam.orthographic);
-            Assert.AreEqual(RoomLayout.LowWallHeight, b.Room.WallHeightNow(0, 3), 1e-4f, "back to the quarter rules");
         }
 
         // ---- 포털과 라벨 ----

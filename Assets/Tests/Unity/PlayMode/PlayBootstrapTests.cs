@@ -164,8 +164,10 @@ namespace DBV.Unity.PlayTests
 
             Assert.AreEqual("r3", b.Room.RoomId);
             Assert.AreEqual(ExpectedObjects(b), b.Room.ObjectCount);
-            CameraFrame f = QuarterViewCamera.Frame(9, 5, b.ViewCamera.aspect); // r3는 9x5
-            Assert.AreEqual(f.OrthoSize, b.ViewCamera.orthographicSize, 0.001f);
+            // 카메라 거리는 9x7 기준으로 고정이고, 기준보다 작은 r3(9x5)는 방 중앙을 본다(docs/specs/viewpoint.md §8 Q6).
+            CameraFrame f = QuarterViewCamera.PlayFrame(new Vector3(4f, 0f, -2f), b.ViewCamera.aspect);
+            Assert.AreEqual(f.Perspective, !b.ViewCamera.orthographic);
+            Assert.AreEqual(f.Position.y, b.ViewCamera.transform.position.y, 0.001f);
             Assert.AreEqual(f.Position.x, b.ViewCamera.transform.position.x, 0.001f);
             Assert.AreEqual(f.Position.z, b.ViewCamera.transform.position.z, 0.001f);
         }

@@ -369,7 +369,7 @@ namespace DBV.Unity.PlayTests
             b.UpdateEditor();
             pointer.ScrollY = 0f;
             Assert.Less(b.CameraRig.OrthoSize, size);
-            Assert.AreEqual(b.CameraRig.OrthoSize, b.ViewCamera.orthographicSize, 0.001f, "the camera follows the rig");
+            Assert.AreEqual(b.CameraRig.Frame().Position.y, b.ViewCamera.transform.position.y, 0.001f, "the camera follows the rig");
         }
 
         [UnityTest]
@@ -459,6 +459,7 @@ namespace DBV.Unity.PlayTests
         [UnityTest]
         public IEnumerator ViewChange_RedrawsTheMinimapAndKeepsTheDragOneToOne()
         {
+            ViewSetting.Current = ViewPresets.Quarter;
             EditorBootstrap b = Boot();
             yield return null;
             Assert.IsTrue(b.AddRoomAtSlot(4, 2).Ok);
@@ -495,6 +496,39 @@ namespace DBV.Unity.PlayTests
             {
                 ViewSetting.Reset();
             }
+        }
+
+        [UnityTest]
+        public IEnumerator Pick_OnTopOfAModel_PicksTheModelCell_NotTheFloorBehindIt()
+        {
+            EditorBootstrap b = Boot();
+            yield return null;
+            b.TickCamera(0f);
+            DungeonData d = b.Editor.Snapshot();
+            RoomData room = d.Rooms[0];
+            RoomPlacement place;
+            Assert.IsTrue(EditWorld.TryFind(EditWorld.Placements(d), room.Id, out place));
+
+            int checkedWalls = 0;
+            for (int x = 0; x < room.Size.W; x++)
+            {
+                if (room.Tiles[0][x] != TileLegend.Wall)
+                {
+                    continue;
+                }
+
+                // 북쪽 벽 윗면의 먼 가장자리: 지면으로 그으면 방 밖이지만, 화면에서는 이 벽 위다.
+                Vector3 top = EditWorld.CellToWorld(place, x, 0) + new Vector3(0f, RoomLayout.NormalWallHeight - 0.02f, 0.4f);
+                string roomId;
+                int cx, cy;
+                Assert.IsTrue(b.TryPick(b.ViewCamera.WorldToScreenPoint(top), out roomId, out cx, out cy), "wall " + x);
+                Assert.AreEqual(room.Id, roomId);
+                Assert.AreEqual(x, cx);
+                Assert.AreEqual(0, cy);
+                checkedWalls++;
+            }
+
+            Assert.Greater(checkedWalls, 0, "the room has walls on its north row");
         }
 
         [UnityTest]

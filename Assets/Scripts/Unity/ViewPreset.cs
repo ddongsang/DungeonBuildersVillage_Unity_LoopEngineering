@@ -46,7 +46,7 @@ namespace DBV.Unity
         /// <summary>원근 후보: 정면 피치 60, 세로 시야각 30 [임시].</summary>
         public static readonly ViewPreset Top60Persp = new ViewPreset("Top60Persp", 60f, 0f, true, 30f, Mathf.Sin(60f * Mathf.Deg2Rad));
 
-        /// <summary>순환 순서(첫 번째가 기본).</summary>
+        /// <summary>순환 순서. 기본 시점은 ViewSetting.Default가 정한다.</summary>
         public static readonly ViewPreset[] All = { Quarter, Top55, Top60, Top65, Top60Persp };
 
         private static ViewPreset Top(string name, float pitch)
@@ -61,10 +61,10 @@ namespace DBV.Unity
     /// </summary>
     public static class ViewSetting
     {
-        /// <summary>사람이 시점을 고르기 전까지는 쿼터뷰(현재 동작 유지) [임시].</summary>
+        /// <summary>2026-12-19 사람 점검에서 고른 시점: 원근, 정면, 피치 60(docs/specs/viewpoint.md §8 Q5).</summary>
         public static ViewPreset Default
         {
-            get { return ViewPresets.Quarter; }
+            get { return ViewPresets.Top60Persp; }
         }
 
         private static ViewPreset _current;

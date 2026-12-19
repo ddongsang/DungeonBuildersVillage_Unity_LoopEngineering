@@ -18,20 +18,9 @@ namespace DBV.Unity
     /// <summary>방 안 칸 좌표와 월드 좌표의 대응, 벽 높이 규칙. 타일 (x, y) -> 월드 (x, 0, -y).</summary>
     public static class RoomLayout
     {
-        /// <summary>카메라에 가까운 변의 벽 높이 [임시].</summary>
-        public const float LowWallHeight = 0.25f;
-
-        /// <summary>보통 벽 높이 [임시]. 이전 1.0이었으나 M4 점검에서 쿼터뷰 가림이 많다고 해 0.5로 낮췄다(docs/specs/_archive/m4-1-play-ux.md §4.1).</summary>
+        /// <summary>벽 높이 [임시]. 모든 벽이 같다(2026-12-19 결정, docs/specs/viewpoint.md §8 Q8). M4 점검에서 1.0을 0.5로 낮췄다.</summary>
         public const float NormalWallHeight = 0.5f;
 
-        /// <summary>플레이어 앞(카메라 쪽) 컷어웨이 안의 벽 높이 [임시].</summary>
-        public const float CutawayWallHeight = 0.2f;
-
-        /// <summary>컷어웨이 범위(칸) [임시]: 플레이어 칸 기준 카메라 쪽 사분면 -Reach..0, 0..Reach.</summary>
-        public const int CutawayReach = 2;
-
-        /// <summary>벽 높이가 목표로 변하는 속도(월드 단위/초) [임시]. 0.3 차이를 0.1초에 바꾼다.</summary>
-        public const float WallHeightSpeed = 3f;
 
         /// <summary>
         /// 문/폭탄 벽처럼 통로를 막는 판 모양 모델의 회전(도) [임시]. 판은 기본으로 x축 방향으로 넓다. 좌우 칸이 둘 다 벽이면 0,
@@ -45,45 +34,6 @@ namespace DBV.Unity
         public static Vector3 CellToWorld(int x, int y)
         {
             return new Vector3(x, 0f, -y);
-        }
-
-        /// <summary>
-        /// 카메라가 방의 왼쪽 아래(x가 작고 y가 큰) 모서리 쪽에 있으므로, 그 두 변(x == 0 열, y == h-1 행)의 벽은 낮게 그린다.
-        /// </summary>
-        public static float WallHeight(int x, int y, int roomW, int roomH)
-        {
-            // 모서리 시점(요 45)은 가까운 두 변을, 정면 시점(요 0)은 남쪽 변 하나만 낮춘다(docs/specs/viewpoint.md §4.3).
-            bool near = ViewSetting.Current.Diagonal ? (x == 0 || y == roomH - 1) : y == roomH - 1;
-            return near ? LowWallHeight : NormalWallHeight;
-        }
-
-        /// <summary>
-        /// 플레이어 칸 (playerX, playerY) 기준 카메라 쪽 사분면(-x, +y 방향)에서 -Reach ≤ dx ≤ 0, 0 ≤ dy ≤ Reach 인 벽은 더 낮춘다(컷어웨이).
-        /// 보이는 방식일 뿐 이동, 충돌, 솔버에 영향이 없다(docs/specs/_archive/m4-1-play-ux.md §4.1).
-        /// </summary>
-        public static bool InCutaway(int x, int y, int playerX, int playerY)
-        {
-            int dx = x - playerX;
-            int dy = y - playerY;
-            if (!ViewSetting.Current.Diagonal)
-            {
-                // 정면 시점: 플레이어 칸의 남쪽(카메라 쪽) 줄과 좌우 한 칸씩.
-                return dx >= -1 && dx <= 1 && dy >= 0 && dy <= CutawayReach;
-            }
-
-            return dx >= -CutawayReach && dx <= 0 && dy >= 0 && dy <= CutawayReach;
-        }
-
-        public static float WallHeight(int x, int y, int roomW, int roomH, int playerX, int playerY)
-        {
-            float h = WallHeight(x, y, roomW, roomH);
-            return InCutaway(x, y, playerX, playerY) ? System.Math.Min(h, CutawayWallHeight) : h;
-        }
-
-        /// <summary>현재 높이를 목표 높이로 dt초만큼 옮긴다(넘치지 않는다).</summary>
-        public static float StepWallHeight(float current, float target, float dt)
-        {
-            return Mathf.MoveTowards(current, target, WallHeightSpeed * Mathf.Max(0f, dt));
         }
     }
 
@@ -155,6 +105,36 @@ namespace DBV.Unity
                 frame.OrthoSize = Mathf.Max(halfH, halfW / aspect);
             }
 
+            return frame;
+        }
+
+        /// <summary>플레이 카메라의 거리 기준 방 크기. 방 크기와 상관없이 이 크기의 방이 꽉 차는 거리로 고정한다 [임시].</summary>
+        public const int ReferenceRoomW = 9;
+
+        public const int ReferenceRoomH = 7;
+
+        /// <summary>플레이 카메라가 플레이어를 따라붙는 빠르기(1/초, 클수록 바짝 붙는다) [임시].</summary>
+        public const float FollowSharpness = 6f;
+
+        /// <summary>
+        /// 플레이 카메라가 바라볼 지면 점. 기준보다 큰 방에서는 플레이어를 따라가되 방 끝에서 멈추고,
+        /// 기준 이하인 축은 방 중앙에 고정한다.
+        /// </summary>
+        public static Vector3 PlayFocus(int roomW, int roomH, Vector3 player)
+        {
+            float cx = (roomW - 1) * 0.5f;
+            float cz = -(roomH - 1) * 0.5f;
+            float ex = Mathf.Max(0f, (roomW - ReferenceRoomW) * 0.5f);
+            float ez = Mathf.Max(0f, (roomH - ReferenceRoomH) * 0.5f);
+            return new Vector3(Mathf.Clamp(player.x, cx - ex, cx + ex), 0f, Mathf.Clamp(player.z, cz - ez, cz + ez));
+        }
+
+        /// <summary>플레이용 프레임: 기준 방의 프레임을 focus로 평행 이동한다. 거리와 크기는 방 크기에 따라 달라지지 않는다.</summary>
+        public static CameraFrame PlayFrame(Vector3 focus, float aspect)
+        {
+            CameraFrame frame = Frame(ReferenceRoomW, ReferenceRoomH, aspect);
+            var center = new Vector3((ReferenceRoomW - 1) * 0.5f, 0f, -(ReferenceRoomH - 1) * 0.5f);
+            frame.Position += new Vector3(focus.x, 0f, focus.z) - center;
             return frame;
         }
 

@@ -7,6 +7,19 @@ namespace DBV.Unity.EditTests
     /// <summary>docs/specs/_archive/m4-unity-view.md §5 조건 9: 카메라 Frame과 벽 높이는 순수 함수라 EditMode에서 검증한다.</summary>
     public class QuarterViewCameraTests
     {
+        // 쿼터뷰 프리셋의 동작을 검사한다. 기본 시점과 무관하게 명시한다.
+        [SetUp]
+        public void UseQuarterView()
+        {
+            ViewSetting.Current = ViewPresets.Quarter;
+        }
+
+        [TearDown]
+        public void ResetViewSetting()
+        {
+            ViewSetting.Reset();
+        }
+
         private static readonly int[][] RoomSizes =
         {
             new[] { 5, 3 }, new[] { 9, 7 }, new[] { 9, 5 }, new[] { 16, 12 }, new[] { 1, 1 }, new[] { 3, 12 }
@@ -82,23 +95,6 @@ namespace DBV.Unity.EditTests
             CameraFrame b = QuarterViewCamera.Frame(9, 7, 1.5f);
             Assert.AreEqual(a.Position, b.Position);
             Assert.AreEqual(a.OrthoSize, b.OrthoSize);
-        }
-
-        [Test]
-        public void WallHeight_LowOnlyOnTheTwoNearEdges()
-        {
-            int w = 9, h = 7;
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    bool near = x == 0 || y == h - 1;
-                    float expected = near ? RoomLayout.LowWallHeight : RoomLayout.NormalWallHeight;
-                    Assert.AreEqual(expected, RoomLayout.WallHeight(x, y, w, h), 0.0001f, x + "," + y);
-                }
-            }
-
-            Assert.Less(RoomLayout.LowWallHeight, RoomLayout.NormalWallHeight);
         }
 
         [Test]

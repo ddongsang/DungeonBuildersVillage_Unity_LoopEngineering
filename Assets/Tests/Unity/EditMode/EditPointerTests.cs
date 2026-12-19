@@ -7,6 +7,19 @@ namespace DBV.Unity.EditTests
     /// <summary>docs/specs/_archive/m5-editor.md §5 조건 14: 화면 -> 칸 변환은 카메라 프레임의 역변환이다.</summary>
     public class EditPointerTests
     {
+        // 쿼터뷰 프리셋의 동작을 검사한다. 기본 시점과 무관하게 명시한다.
+        [SetUp]
+        public void UseQuarterView()
+        {
+            ViewSetting.Current = ViewPresets.Quarter;
+        }
+
+        [TearDown]
+        public void ResetViewSetting()
+        {
+            ViewSetting.Reset();
+        }
+
         private const float ViewW = 1600f;
         private const float ViewH = 900f;
 
