@@ -511,6 +511,10 @@ namespace DBV.Unity
                 if (left > 0)
                 {
                     _dying[e.Id] = left;
+                    if (left <= FeelTuning.SinkTicks)
+                    {
+                        _feel.Sink(_roomView.EntityObject(e.Id), (float)left / FeelTuning.SinkTicks);
+                    }
                 }
                 else
                 {

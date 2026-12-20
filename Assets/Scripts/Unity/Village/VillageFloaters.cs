@@ -26,10 +26,33 @@ namespace DBV.Unity
 
         private readonly Transform _root;
         private readonly List<Floater> _items = new List<Floater>();
+        private readonly float _seconds;
+        private readonly float _rise;
+        private readonly float _scale;
+        private readonly bool _villageRotation;
 
         public VillageFloaters(Transform root)
+            : this(root, FloatSeconds, FloatRise, TextScale)
+        {
+            _villageRotation = true;
+        }
+
+        /// <summary>다른 화면용(던전의 피해 숫자). 글자는 지금 시점의 카메라를 향한다(WorldLabels).</summary>
+        public VillageFloaters(Transform root, float seconds, float rise, float scale)
         {
             _root = root;
+            _seconds = seconds;
+            _rise = rise;
+            _scale = scale;
+        }
+
+        /// <summary>모두 지운다.</summary>
+        public void Clear()
+        {
+            for (int i = _items.Count - 1; i >= 0; i--)
+            {
+                Remove(i);
+            }
         }
 
         public int Count
@@ -52,8 +75,12 @@ namespace DBV.Unity
             }
 
             GameObject go = WorldLabels.Make(_root, text, false, world, 0f);
-            go.transform.rotation = Quaternion.Euler(VillageView.PitchDegrees, 0f, 0f);
-            go.transform.localScale = Vector3.one * TextScale;
+            if (_villageRotation)
+            {
+                go.transform.rotation = Quaternion.Euler(VillageView.PitchDegrees, 0f, 0f);
+            }
+
+            go.transform.localScale = Vector3.one * _scale;
             TextMesh tm = go.GetComponent<TextMesh>();
             tm.color = color;
             _items.Add(new Floater
@@ -62,7 +89,7 @@ namespace DBV.Unity
                 Text = tm,
                 Start = go.transform.localPosition,
                 Born = now,
-                Life = FloatSeconds * lifeScale,
+                Life = _seconds * lifeScale,
                 Color = color
             });
         }
@@ -85,7 +112,7 @@ namespace DBV.Unity
                     t = 0f;
                 }
 
-                f.Object.transform.localPosition = f.Start + new Vector3(0f, FloatRise * t, 0f);
+                f.Object.transform.localPosition = f.Start + new Vector3(0f, _rise * t, 0f);
                 Color c = f.Color;
                 c.a = f.Color.a * (1f - t * t);
                 f.Text.color = c;

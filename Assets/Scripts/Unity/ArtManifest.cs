@@ -49,6 +49,8 @@ namespace DBV.Unity
         public const string FxTelegraphDisc = "fx.telegraph_disc";
         /// <summary>맞은 자리에서 퍼지는 고리(docs/specs/m6-7-combat-feel.md §4.2). 메시는 코드로 만든다.</summary>
         public const string FxShockwave = "fx.shockwave";
+        /// <summary>처치 때 튀는 조각(docs/specs/m6-7-combat-feel.md §4.3).</summary>
+        public const string FxShard = "fx.shard";
         public const string VillageGround = "village.ground";
         public const string VillageBackdropId = "village.backdrop";
         public const string VillageLumberYard = "village.lumber_yard";
@@ -130,6 +132,7 @@ namespace DBV.Unity
                 { FxTelegraphBox, new PlaceholderSpec(cube, new Color(1f, 1f, 1f), new Vector3(1f, 0.002f, 1f), 0f) },
                 { FxTelegraphDisc, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 1f, 1f), new Vector3(1f, 0.001f, 1f), 0f) },
                 { FxShockwave, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 1f, 1f), new Vector3(1f, 1f, 1f), 0f) },
+                { FxShard, new PlaceholderSpec(cube, new Color(1f, 1f, 1f), new Vector3(0.15f, 0.15f, 0.15f), 0f) },
                 { Player, new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.2f, 0.6f, 1f), new Vector3(0.6f, 0.5f, 0.6f), 0.5f) },
                 { "entity.key_small", new PlaceholderSpec(PrimitiveType.Sphere, new Color(1f, 0.9f, 0.2f), new Vector3(0.4f, 0.4f, 0.4f), 0.4f) },
                 { "entity.key_boss", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.9f, 0.2f, 0.2f), new Vector3(0.5f, 0.5f, 0.5f), 0.4f) },

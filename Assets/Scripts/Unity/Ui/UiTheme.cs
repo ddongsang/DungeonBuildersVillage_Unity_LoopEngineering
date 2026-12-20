@@ -32,6 +32,10 @@ namespace DBV.Unity
         public static readonly Color TelegraphStrike = new Color(1f, 0.92f, 0.35f, 1f);
         /// <summary>맞은 자리의 쇼크웨이브 고리 [임시].</summary>
         public static readonly Color Shockwave = new Color(1f, 0.95f, 0.8f, 1f);
+        /// <summary>피해 숫자와 처치 조각 [임시].</summary>
+        public static readonly Color DamageToEnemy = new Color(1f, 1f, 1f, 1f);
+        public static readonly Color DamageToPlayer = new Color(1f, 0.35f, 0.3f, 1f);
+        public static readonly Color Shard = new Color(0.85f, 0.85f, 0.8f, 1f);
 
         /// <summary>화면을 어둡게 덮는 막과 도구 패널 바탕에 쓰는 반투명 검정.</summary>
         public static readonly Color Dim = new Color(0f, 0f, 0f, 0.55f);

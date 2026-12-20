@@ -22,5 +22,20 @@ namespace DBV.Unity
         public const float ShockwaveRadius = 1.5f;
         public const float ShockwaveSeconds = 0.3f;
         public const float ShockwaveHeight = 0.06f;
+
+        public const float NumberSeconds = 0.8f;
+        public const float NumberRise = 1f;
+        public const float NumberScale = 1.5f;
+        public const float NumberHeight = 1.2f;
+
+        public const int ShardsNormal = 6;
+        public const int ShardsBoss = 12;
+        public const float ShardSeconds = 0.5f;
+        public const float ShardDistance = 1.2f;
+        public const float ShardArc = 0.8f;
+
+        /// <summary>쓰러진 적이 줄어들며 가라앉는 마지막 구간(틱)과 깊이(칸).</summary>
+        public const int SinkTicks = 15;
+        public const float SinkDepth = 0.3f;
     }
 }

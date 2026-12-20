@@ -32,6 +32,34 @@ namespace DBV.Unity
             public float Age;
         }
 
+        private sealed class Shard
+        {
+            public GameObject Go;
+            public Vector3 Start;
+            public Vector3 Direction;
+            public float Age;
+        }
+
+        private sealed class Sinking
+        {
+            public Transform Target;
+            public Vector3 BaseScale;
+            public Vector3 BasePosition;
+        }
+
+        /// <summary>조각이 튀는 방향(고정). 일반 적은 하나 걸러 쓴다.</summary>
+        private static readonly Vector2[] ShardDirections =
+        {
+            new Vector2(1f, 0f), new Vector2(0.87f, 0.5f), new Vector2(0.5f, 0.87f), new Vector2(0f, 1f), new Vector2(-0.5f, 0.87f),
+            new Vector2(-0.87f, 0.5f), new Vector2(-1f, 0f), new Vector2(-0.87f, -0.5f), new Vector2(-0.5f, -0.87f), new Vector2(0f, -1f),
+            new Vector2(0.5f, -0.87f), new Vector2(0.87f, -0.5f)
+        };
+
+        private readonly List<Shard> _shards = new List<Shard>();
+        private readonly List<Sinking> _sinking = new List<Sinking>();
+        private readonly VillageFloaters _numbers;
+        private float _time;
+
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -47,6 +75,60 @@ namespace DBV.Unity
         {
             _root = new GameObject("CombatFeel").transform;
             _root.SetParent(parent, false);
+            _numbers = new VillageFloaters(_root, FeelTuning.NumberSeconds, FeelTuning.NumberRise, FeelTuning.NumberScale);
+        }
+
+        /// <summary>떠 있는 피해 숫자 수.</summary>
+        public int NumberCount { get { return _numbers.Count; } }
+
+        /// <summary>i번째(가장 오래된 것이 0) 피해 숫자.</summary>
+        public string NumberAt(int index)
+        {
+            return _numbers.TextAt(index);
+        }
+
+        public int ShardCount
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < _shards.Count; i++)
+                {
+                    if (_shards[i].Go.activeSelf)
+                    {
+                        n++;
+                    }
+                }
+
+                return n;
+            }
+        }
+
+        /// <summary>쓰러진 적을 줄이며 가라앉힌다. remaining은 1(시작)에서 0(사라짐)까지.</summary>
+        public void Sink(GameObject target, float remaining)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            Sinking s = null;
+            for (int i = 0; i < _sinking.Count && s == null; i++)
+            {
+                if (_sinking[i].Target == target.transform)
+                {
+                    s = _sinking[i];
+                }
+            }
+
+            if (s == null)
+            {
+                s = new Sinking { Target = target.transform, BaseScale = target.transform.localScale, BasePosition = target.transform.localPosition };
+                _sinking.Add(s);
+            }
+
+            s.Target.localScale = s.BaseScale * remaining;
+            s.Target.localPosition = s.BasePosition + new Vector3(0f, -FeelTuning.SinkDepth * (1f - remaining), 0f);
         }
 
         /// <summary>남은 히트 스톱 틱.</summary>
@@ -125,14 +207,64 @@ namespace DBV.Unity
                 if (ev.Type == CombatEventType.EnemyHit)
                 {
                     FeelSituation s = e.IsBoss ? FeelSituation.HitBoss : FeelSituation.HitNormal;
-                    Play(s, room.EntityObject(e.Id), e.Alive ? FeelTuning.HitStopHit : FeelTuning.HitStopKill, FeelTuning.ShakeOther);
+                    GameObject enemy = room.EntityObject(e.Id);
+                    Play(s, enemy, e.Alive ? FeelTuning.HitStopHit : FeelTuning.HitStopKill, FeelTuning.ShakeOther);
+                    if (enemy != null)
+                    {
+                        Number(enemy.transform.localPosition, ev.Amount, UiTheme.DamageToEnemy);
+                        if (!e.Alive)
+                        {
+                            Burst(enemy.transform.localPosition, e.IsBoss);
+                        }
+                    }
                 }
                 else
                 {
                     bool slam = e.IsBoss && e.Attack == EnemyAttack.Slam;
                     FeelSituation s = !e.IsBoss ? FeelSituation.HurtByNormal : slam ? FeelSituation.HurtByBossSlam : FeelSituation.HurtByBossSlash;
                     Play(s, player, FeelTuning.HitStopHurt, slam ? FeelTuning.ShakeSlam : FeelTuning.ShakeOther);
+                    if (player != null)
+                    {
+                        Number(player.transform.localPosition, ev.Amount, UiTheme.DamageToPlayer);
+                    }
                 }
+            }
+        }
+
+        private void Number(Vector3 at, int amount, Color color)
+        {
+            _numbers.Spawn(new Vector3(at.x, FeelTuning.NumberHeight, at.z), amount.ToString(), color, _time);
+        }
+
+        private void Burst(Vector3 at, bool boss)
+        {
+            int count = boss ? FeelTuning.ShardsBoss : FeelTuning.ShardsNormal;
+            int stride = ShardDirections.Length / count;
+            for (int i = 0; i < count; i++)
+            {
+                Shard shard = null;
+                for (int j = 0; j < _shards.Count && shard == null; j++)
+                {
+                    if (!_shards[j].Go.activeSelf)
+                    {
+                        shard = _shards[j];
+                    }
+                }
+
+                if (shard == null)
+                {
+                    GameObject go = ArtManifest.Create(ArtManifest.FxShard, "shard", _root, Vector3.zero);
+                    ArtManifest.SetColor(go, UiTheme.Shard);
+                    shard = new Shard { Go = go };
+                    _shards.Add(shard);
+                }
+
+                Vector2 d = ShardDirections[i * stride];
+                shard.Start = new Vector3(at.x, 0.4f, at.z);
+                shard.Direction = new Vector3(d.x, 0f, d.y);
+                shard.Age = 0f;
+                shard.Go.transform.localPosition = shard.Start;
+                shard.Go.SetActive(true);
             }
         }
 
@@ -226,6 +358,28 @@ namespace DBV.Unity
 
                 Shape(w, t);
             }
+
+            _time += step;
+            _numbers.Tick(_time);
+            for (int i = 0; i < _shards.Count; i++)
+            {
+                Shard shard = _shards[i];
+                if (!shard.Go.activeSelf)
+                {
+                    continue;
+                }
+
+                shard.Age += step;
+                float t = shard.Age / FeelTuning.ShardSeconds;
+                if (t >= 1f)
+                {
+                    shard.Go.SetActive(false);
+                    continue;
+                }
+
+                shard.Go.transform.localPosition = shard.Start + shard.Direction * (FeelTuning.ShardDistance * t)
+                    + new Vector3(0f, FeelTuning.ShardArc * 4f * t * (1f - t), 0f);
+            }
         }
 
         /// <summary>진행 중인 효과를 모두 버리고 바꾼 값을 되돌린다(방 이동, 다시 시작).</summary>
@@ -251,6 +405,22 @@ namespace DBV.Unity
                 _waves[i].Go.SetActive(false);
             }
 
+            for (int i = 0; i < _shards.Count; i++)
+            {
+                _shards[i].Go.SetActive(false);
+            }
+
+            for (int i = 0; i < _sinking.Count; i++)
+            {
+                if (_sinking[i].Target != null)
+                {
+                    _sinking[i].Target.localScale = _sinking[i].BaseScale;
+                    _sinking[i].Target.localPosition = _sinking[i].BasePosition;
+                }
+            }
+
+            _sinking.Clear();
+            _numbers.Clear();
             HitStopTicks = 0;
             _shakeAmplitude = 0f;
         }
