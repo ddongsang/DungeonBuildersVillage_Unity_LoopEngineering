@@ -4,25 +4,22 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-잔액·휴면·시계 결함 수정 PR 검토. 다음: M6.7(전투 손맛) 명세 작성 또는 PR 검사 2단계.
+솔버 교차 검증 테스트 PR 검토. 다음: M6.7(전투 손맛) 진행 또는 PR 검사 3단계.
 
 ## Recently done
+- 2026-12-20: `DungeonSolver` 교차 검증 테스트(대화 모드, `test/solver-bruteforce`). 작은 무작위 던전 3만 건에서 독립 전수 탐색과 클리어 가능 여부, 최단 길이, 경로 유효성, 불가 사유가 모두 일치. 솔버 규칙 2곳을 일부러 틀리게 바꿔 실패하는 것을 확인. 검증: `test-core.ps1` 974/974, EditMode 1226/1226. PR #5 머지, AI 리뷰 코멘트 게시 확인(지적 0건).
 - 2026-12-20: Core 불변식 결함 3건 수정(대화 모드, `fix/core-invariants`). 저장 잔액은 `VillageSave.MaxBalance`로 깎고 수령은 입금 성공 뒤에 상태 갱신, 휴면 누적은 `TimeSpan.MaxValue`에서 멈춤, 재개 때 `lastSettle`은 뒤로 가지 않음. 분할 정산 테스트 추가. 검증: `test-core.ps1` 973/973, EditMode 1225/1225.
 - 2026-12-20: PR 검사 2단계(AI 리뷰 코멘트) 작성. `.github/workflows/ai-review.yml`, `.github/ai-review/render.ps1`(위험 점수와 의도·구조·테스트 신호등 표). 필수 검사 아님. 검증: 코멘트 생성 스크립트를 로컬에서 시험. GitHub 실행은 미확인.
 - 2026-12-20: PR #1 머지, GitHub에서 `core-check` 통과 코멘트 확인(968/968). `master`에 `core-check`를 머지 필수 검사로 지정. `git-commit` 스킬 push 규칙 갱신(사용자). 임시 PR #2로 실패 코멘트, 머지 차단, 통과 복구를 확인함.
 - 2026-12-20: PR 자동 검사 1단계(대화 모드). `.github/workflows/pr-check.yml` + `.github/pr-check/check.ps1`(Core 테스트, Core 순수성, `.meta` 짝, PR 코멘트). `master`는 PR 필수·force push 금지 룰셋, 작업 브랜치 push와 PR 생성은 에이전트, 머지는 사용자. 검증: 로컬에서 `check.ps1` 통과(968/968), 위반을 넣은 임시 사본에서 세 항목 실패 확인. GitHub 실행은 미확인.
-- 2026-12-19: M6.6 시점 마무리(대화 모드). 기본 시점 원근 60°(`Top60Persp`), 플레이 카메라는 9x7 기준 고정 거리로 큰 방에서 플레이어를 따라감, 에디터 선택은 모델 우선, 낮은 벽·컷어웨이 제거. GDD §4·§9 개정(`0e634c4`). 점검용 던전 `zz-viewtest`는 로컬 초안 폴더에만 있음. 검증: `test-core.ps1` 968/968, EditMode 1220/1220, PlayMode 176/176.
 
 ## Next up
-- [ ] PR 검사 2단계: 첫 AI 리뷰 코멘트 확인
 - [ ] PR 검사 3단계: 조건부 자동 머지(2단계가 안정된 뒤)
 - [ ] M6.7 전투 손맛 명세 작성
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
 - [ ] 던전 확장 싱크 설계(보류: 방 30개 한도로는 부족. 판정 창 72시간 한정 / 방 비용 누진 / 새 싱크 중 선택 필요, `ECONOMY.md` §5 낭비 봇 항목. 다중 던전 소비 비율 판정이 INFO인 것도 이 싱크가 들어오면 다시 판정한다)
 - [ ] 허용 목록 보강은 2026-11-27에 사용자가 적용함(`-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`). `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1`은 프롬프트 없이 통과(757/757)했으나 `defaultMode: auto`라 규칙 덕인지는 미확정. 첫 무인 루프에서 프롬프트가 안 뜨는지 확인하면 이 항목을 닫는다
-- [ ] `DungeonSolver`의 상태와 최단 경로 길이를 독립 전수 탐색과 비교하는 테스트(전체 범위 약 250줄, 별도 PR)
-
 ## Blocked / Open questions
 - 잔액의 서버 관리: 서버 종류, 도입 마일스톤, 서버가 맡을 계산 범위가 미정(`decisions.md` 2026-12-20).
 - 시뮬레이터는 "수령 → 정산", 게임은 "정산만" 순서다. 게임 순서로 재면 `multi.idle.dormant_ratio`가 0.27로 허용 범위(0.20 미만)를 넘는다. 지금 시험 통과는 게임이 범위를 지킨다는 뜻이 아니다. 플레이해 본 뒤 정하기로 함.
