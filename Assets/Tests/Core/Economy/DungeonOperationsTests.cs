@@ -166,6 +166,58 @@ namespace DBV.Core.Tests.Economy
 
         // ---- 불변식 ----
 
+        /// <summary>상한(24시간) 이내에서는 중간에 몇 번 정산하든 마지막에 한 번 정산한 것과 같다.</summary>
+        [Test]
+        public void SplitSettle_WithinCap_EqualsSingleSettle()
+        {
+            var random = new SplitMixRandom(20261220);
+            for (int n = 0; n < 2000; n++)
+            {
+                var start = new Resources(random.NextInt(0, 60), random.NextInt(0, 600), 0);
+                var once = new Rig(start);
+                var split = new Rig(start);
+
+                int count = random.NextInt(1, 5);
+                for (int d = 0; d < count; d++)
+                {
+                    var upkeep = new Resources(random.NextInt(0, 4), random.NextInt(0, 21), 0);
+                    var income = new Resources(0, 0, random.NextInt(0, 11));
+                    once.Ops.Add("d" + d, upkeep, income);
+                    split.Ops.Add("d" + d, upkeep, income);
+                    TimeSpan stagger = TimeSpan.FromMinutes(random.NextInt(0, 61));
+                    once.Clock.Advance(stagger);
+                    split.Clock.Advance(stagger);
+                }
+
+                int left = random.NextInt(0, 20 * 60 + 1); // 시작 어긋남(최대 4시간)을 더해도 24시간 이내
+                while (left > 0)
+                {
+                    int step = random.NextInt(1, Math.Min(left, 300) + 1);
+                    left -= step;
+                    once.Clock.Advance(TimeSpan.FromMinutes(step));
+                    split.Clock.Advance(TimeSpan.FromMinutes(step));
+                    split.Ops.SettleAll();
+                }
+
+                once.Ops.SettleAll();
+                split.Ops.SettleAll();
+
+                string at = "case " + n;
+                Assert.AreEqual(once.Ledger.Balances, split.Ledger.Balances, at);
+                foreach (string key in once.Ops.Order)
+                {
+                    DungeonOperation a = once.Ops.Get(key);
+                    DungeonOperation b = split.Ops.Get(key);
+                    Assert.AreEqual(a.State, b.State, at);
+                    Assert.AreEqual(a.DormantDuration(), b.DormantDuration(), at);
+                    // 휴면이면 lastSettle은 휴면을 알아챈 정산 시각에 따라 다르고, 재개할 때 덮어쓴다.
+                    if (a.State == OperationState.Active) Assert.AreEqual(a.LastSettle, b.LastSettle, at);
+                }
+
+                Assert.IsTrue(split.Ledger.VerifyConservation(), at);
+            }
+        }
+
         [Test]
         public void Deterministic_SameInputSameResult()
         {

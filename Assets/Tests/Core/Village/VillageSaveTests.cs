@@ -354,6 +354,46 @@ namespace DBV.Core.Tests.Village
         [Test]
         public void Bad_TrailingValue() { AssertRejected(Valid() + " {}", VillageSaveError.Malformed); }
 
+        /// <summary>한도를 넘는 잔액은 깎아서 읽고, 마을은 유지되며, 수령에서 예외가 나지 않는다.</summary>
+        [Test]
+        public void HugeBalance_IsClamped_AndCollectIsSafe()
+        {
+            string json = VillageSave.Write(new Resources(long.MaxValue, long.MaxValue, long.MaxValue), LumberLevel1());
+
+            Resources balances;
+            VillageSnapshot snapshot;
+            Assert.AreEqual(VillageSaveError.None, VillageSave.TryRead(json, out balances, out snapshot));
+            Assert.AreEqual(new Resources(VillageSave.MaxBalance, VillageSave.MaxBalance, VillageSave.MaxBalance), balances);
+            Assert.AreEqual(1, snapshot.Level(BuildingType.LumberYard));
+
+            var clock = new ManualClock(T0);
+            var village = VillageModel.Restore(new Ledger(clock, balances), clock, snapshot);
+            clock.Advance(TimeSpan.FromHours(1));
+            Assert.DoesNotThrow(() => village.Collect());
+        }
+
+        [Test]
+        public void Collect_CreditFails_KeepsPendingProduction()
+        {
+            var clock = new ManualClock(T0);
+            var village = VillageModel.Restore(new Ledger(clock, new Resources(long.MaxValue, 0, 0)), clock, LumberLevel1());
+            clock.Advance(TimeSpan.FromHours(1));
+            Resources pending = village.PendingProduction();
+
+            Assert.Throws<OverflowException>(() => village.Collect());
+
+            Assert.AreEqual(pending, village.PendingProduction());
+            Assert.AreEqual(T0, village.Snapshot().LastCollectUtc);
+        }
+
+        private static VillageSnapshot LumberLevel1()
+        {
+            var levels = new int[VillageModel.BuildingCount];
+            levels[(int)BuildingType.LumberYard] = 1;
+            return new VillageSnapshot(levels, new long[VillageModel.BuildingCount], T0,
+                new DateTime?[VillageModel.BuildingCount]);
+        }
+
         private static void AssertRejected(string json, VillageSaveError expected)
         {
             Resources b;

@@ -143,5 +143,44 @@ namespace DBV.Core.Tests.Economy
             Assert.AreEqual(ops.Get("a").DormantDuration(), restored.Get("a").DormantDuration());
             Assert.Throws<ArgumentException>(() => restored.Add("z", Upkeep, Income, ops.Get("z").Snapshot()));
         }
+
+        // ---- 극단값과 역행 시계 ----
+
+        [Test]
+        public void Restore_MaxAcceptedDormantSeconds_DurationAndResumeDoNotOverflow()
+        {
+            var clock = new ManualClock(T0);
+            var ledger = new Ledger(clock, new Resources(0, 100, 0));
+            var huge = new OperationSnapshot(true, T0, T0, TimeSpan.MaxValue.Ticks / TimeSpan.TicksPerSecond);
+            DungeonOperation op = DungeonOperation.Restore(ledger, clock, Upkeep, Income, huge);
+            clock.Advance(TimeSpan.FromHours(1));
+
+            Assert.AreEqual(TimeSpan.MaxValue, op.DormantDuration());
+            Assert.DoesNotThrow(() => op.Resume());
+            Assert.AreEqual(OperationState.Active, op.State, "paid, so it must be running");
+            Assert.DoesNotThrow(() => op.Snapshot());
+        }
+
+        [Test]
+        public void Resume_AfterClockRewind_DoesNotMoveLastSettleBack()
+        {
+            var clock = new RewindableClock(T0);
+            var ledger = new Ledger(clock, new Resources(0, 15, 0));
+            var op = new DungeonOperation(ledger, clock, Upkeep, Income);
+            clock.UtcNow = T0.AddHours(5);
+            op.Settle(); // 1시간분만 내고 휴면
+            Assert.AreEqual(OperationState.Dormant, op.State);
+            DateTime settled = op.LastSettle;
+
+            ledger.Credit(new Resources(0, 1000, 0), "gift");
+            clock.UtcNow = T0;
+            Assert.IsTrue(op.Resume());
+            Assert.AreEqual(settled, op.LastSettle);
+
+            Resources afterResume = ledger.Balances;
+            clock.UtcNow = settled;
+            op.Settle();
+            Assert.AreEqual(afterResume, ledger.Balances, "이미 정산한 시간은 다시 정산하지 않는다");
+        }
     }
 }
