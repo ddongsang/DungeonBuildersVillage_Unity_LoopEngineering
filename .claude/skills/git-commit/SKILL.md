@@ -1,11 +1,11 @@
 ---
 name: git-commit
-description: Stage and commit DungeonBuildersVillage changes with a well-crafted message, in conversation mode with explicit message approval. Triggered when the user says "커밋해줘", "커밋하자", "커밋", "지금까지 한 거 커밋", "백업", or similar commit phrases. Never pushes. In loop mode (/goal, /loop) the loop commits on its own under the rules in CLAUDE.md, using the same message format but skipping the approval step.
+description: Stage and commit DungeonBuildersVillage changes with a well-crafted message, in conversation mode with explicit message approval. Triggered when the user says "커밋해줘", "커밋하자", "커밋", "지금까지 한 거 커밋", "백업", or similar commit phrases. In conversation mode pushes the work branch and opens a PR after approval; never pushes master. In loop mode (/goal, /loop) the loop commits on its own under the rules in CLAUDE.md, using the same message format but skipping the approval step.
 ---
 
 # Git Commit Workflow
 
-Follow the steps in order. **Never push, never offer to push** — the user pushes manually. If the user explicitly asks you to push, that is the only exception.
+Follow the steps in order. **Push only the current work branch, after the approved commit (see CLAUDE.md "Branches and pull requests"). Never push master and never merge.** In loop mode, never push.
 
 ## Mode
 - **Conversation mode** (this skill invoked by the user): show the message and wait for approval (step 6).
@@ -65,7 +65,7 @@ ALWAYS show the proposed message(s) and wait for explicit confirmation ("좋아"
 Use a heredoc for multi-line messages. If a hook fails, fix the cause; never use `--no-verify`.
 
 ## 8. After the commit
-Report the hash and a one-line summary, then stop. No push offer.
+Report the hash and a one-line summary. In conversation mode, push the work branch and open or update its PR.
 
 ## Push back on these
 - Messages like `update`, `fix`, `wip`, `수정`, `버그픽스`, `asdf`.
@@ -75,4 +75,4 @@ Report the hash and a one-line summary, then stop. No push offer.
 - In loop mode: a commit while `test-core.ps1` has not passed this iteration. Do not commit; record it in the exit report.
 
 ## Never do without explicit approval each time
-`git push` (any form), `--force`, `git reset --hard`, `git rebase`, tagging/releasing, deleting branches.
+pushing anything other than the current work branch, `--force`, `git reset --hard`, `git rebase`, tagging/releasing, deleting branches.
