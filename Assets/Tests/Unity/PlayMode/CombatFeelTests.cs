@@ -30,6 +30,7 @@ namespace DBV.Unity.PlayTests
         [TearDown]
         public void TearDown()
         {
+            FeelSetting.Reset();
             if (_root != null)
             {
                 ViewObjects.Dispose(_root);

@@ -36,6 +36,14 @@ namespace DBV.Unity
         private ViewState _viewState;
         private RoomView _roomView;
         private CombatView _combatView;
+        private CombatFeel _feel;
+        private FeelPanel _feelPanel;
+
+        /// <summary>맞는 순간의 효과(시험용).</summary>
+        public CombatFeel Feel { get { return _feel; } }
+
+        /// <summary>효과 비교용 임시 패널. 에디터와 개발 빌드가 아니면 null.</summary>
+        public FeelPanel FeelToggles { get { return _feelPanel; } }
         private Renderer[] _playerRenderers;
         private Light _light;
         private CharacterAnimator _playerAnim;
@@ -169,6 +177,16 @@ namespace DBV.Unity
                 _combatView = new CombatView(transform);
             }
 
+            if (_feel == null)
+            {
+                _feel = new CombatFeel(transform);
+            }
+
+            if (_feelPanel == null && ViewSetting.CycleAllowed && !Peaceful)
+            {
+                _feelPanel = new FeelPanel(transform);
+            }
+
             if (_playHud == null)
             {
                 _playHud = new PlayHud(transform);
@@ -239,16 +257,39 @@ namespace DBV.Unity
                 return;
             }
 
+            float time = _feel.HitStopTicks > 0 ? 0f : dt; // 히트 스톱 중에는 동작도 멈춘다
             UpdateCamera(dt, false);
             if (!Peaceful)
             {
-                _combatView.Sync(_roomView, Combat, dt);
+                _combatView.Sync(_roomView, Combat, time);
             }
 
-            UpdatePlayerLook(dt);
+            UpdatePlayerLook(time);
+            _feel.Advance(dt);
+            ApplyShake();
             if (_playHud != null)
             {
                 _playHud.SetPrompt(InteractPromptVisible ? InteractPromptText : null);
+            }
+        }
+
+        /// <summary>흔들림은 따라가기 결과에만 더한다(초점 _cameraFocus에는 섞지 않는다).</summary>
+        private void ApplyShake()
+        {
+            Vector2 shake = _feel.ShakeOffset;
+            if (_camera != null && shake != Vector2.zero)
+            {
+                Transform t = _camera.transform;
+                t.position += t.right * shake.x + t.up * shake.y;
+            }
+        }
+
+        /// <summary>전투 이벤트의 맞는 순간 효과를 낸다(시험은 이벤트를 만들어 직접 부른다).</summary>
+        public void ApplyFeel(IReadOnlyList<CombatEvent> events)
+        {
+            if (!Peaceful)
+            {
+                _feel.Handle(events, Combat, _roomView, _player);
             }
         }
 
@@ -359,6 +400,11 @@ namespace DBV.Unity
                 return;
             }
 
+            if (_feel.ConsumeHitStop())
+            {
+                return; // 눌린 입력은 Consume하지 않아 다음 틱까지 남는다.
+            }
+
             if (_input.ConsumeRestart())
             {
                 Restart();
@@ -372,7 +418,9 @@ namespace DBV.Unity
 
             int x, y;
             _input.ReadMove(out x, out y);
+            _feel.StopsAllowed = true;
             Tick(x, y, _input.ConsumeAttack());
+            _feel.StopsAllowed = false;
         }
 
         /// <summary>한 방향을 누른 채로 한 틱(단순한 호출과 시험용). null이면 아무것도 누르지 않음.</summary>
@@ -419,6 +467,10 @@ namespace DBV.Unity
                 return;
             }
 
+            Combat.EnemyKnockback = FeelSetting.Get(FeelSituation.HitNormal, FeelEffect.Knockback);
+            Combat.PlayerKnockbackFromEnemy = FeelSetting.Get(FeelSituation.HurtByNormal, FeelEffect.Knockback);
+            Combat.PlayerKnockbackFromBossSlash = FeelSetting.Get(FeelSituation.HurtByBossSlash, FeelEffect.Knockback);
+            Combat.PlayerKnockbackFromBossSlam = FeelSetting.Get(FeelSituation.HurtByBossSlam, FeelEffect.Knockback);
             List<CombatEvent> combat = Combat.Tick(inputX, inputY, attack);
             for (int i = 0; i < combat.Count; i++)
             {
@@ -438,6 +490,7 @@ namespace DBV.Unity
             }
 
             ApplyMotionEvents(Motion.Events, historyBefore);
+            ApplyFeel(combat); // 방이 바뀌었다면 화면을 새로 그린 뒤에
             // 처치된 적은 전투 상태를 기준으로 화면에서 뺀다(이벤트가 아니라 상태와 맞춘다). 쓰러지는 동작을 EnemyFadeTicks 동안 보여 준 뒤 없앤다.
             IReadOnlyList<CombatEnemy> enemies = Combat.Enemies;
             for (int i = 0; i < enemies.Count; i++)
@@ -630,6 +683,11 @@ namespace DBV.Unity
 
         private void ShowRoom(string roomId)
         {
+            if (_feel != null)
+            {
+                _feel.Clear(); // 다시 그리기 전에 바꾼 값을 되돌린다
+            }
+
             // 쓰러지는 중이던 적은 방을 떠나면 바로 없앤 것으로 친다(새로 그릴 방에 다시 나타나지 않게).
             foreach (string id in _dying.Keys)
             {

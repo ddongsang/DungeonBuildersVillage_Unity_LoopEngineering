@@ -118,6 +118,22 @@ namespace DBV.Unity
             { "play.hud.hp", "HP {0}/{1}" },
             { "play.hud.dead", "You fell! Starting over from the entrance..." },
             { "play.prompt.reset", "F: Reset blocks" },
+            { "play.fx.open", "FX" },
+            { "play.fx.on", "ON" },
+            { "play.fx.off", "OFF" },
+            { "play.fx.row.hit_normal", "You hit a monster" },
+            { "play.fx.row.hit_boss", "You hit the boss" },
+            { "play.fx.row.hurt_normal", "A monster hits you" },
+            { "play.fx.row.hurt_slash", "Boss slash hits you" },
+            { "play.fx.row.hurt_slam", "Boss slam hits you" },
+            { "play.fx.col.hitstop", "Hit stop" },
+            { "play.fx.col.flash", "Flash" },
+            { "play.fx.col.knockback", "Knockback" },
+            { "play.fx.col.shake", "Shake" },
+            { "play.fx.col.shockwave", "Shockwave" },
+            { "play.fx.reset", "Defaults" },
+            { "play.fx.all_on", "All on" },
+            { "play.fx.all_off", "All off" },
         };
 
         internal static readonly Dictionary<string, string> Table = UiText.Merge(Base, UiTextEnEditor.Entries);

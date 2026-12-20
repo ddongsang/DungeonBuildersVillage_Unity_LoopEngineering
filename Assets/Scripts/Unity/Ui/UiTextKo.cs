@@ -118,6 +118,22 @@ namespace DBV.Unity
             { "play.hud.hp", "체력 {0}/{1}" },
             { "play.hud.dead", "쓰러졌다! 입구부터 다시 시작합니다..." },
             { "play.prompt.reset", "F: 블록 되돌리기" },
+            { "play.fx.open", "FX" },
+            { "play.fx.on", "켬" },
+            { "play.fx.off", "끔" },
+            { "play.fx.row.hit_normal", "일반 적을 때림" },
+            { "play.fx.row.hit_boss", "보스를 때림" },
+            { "play.fx.row.hurt_normal", "일반 적에게 맞음" },
+            { "play.fx.row.hurt_slash", "보스 평타에 맞음" },
+            { "play.fx.row.hurt_slam", "보스 내려찍기에 맞음" },
+            { "play.fx.col.hitstop", "히트 스톱" },
+            { "play.fx.col.flash", "흰 반짝" },
+            { "play.fx.col.knockback", "넉백" },
+            { "play.fx.col.shake", "흔들림" },
+            { "play.fx.col.shockwave", "쇼크웨이브" },
+            { "play.fx.reset", "기본값" },
+            { "play.fx.all_on", "모두 켬" },
+            { "play.fx.all_off", "모두 끔" },
         };
 
         internal static readonly Dictionary<string, string> Table = UiText.Merge(Base, UiTextKoEditor.Entries);

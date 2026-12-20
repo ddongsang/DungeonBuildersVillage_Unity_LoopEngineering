@@ -114,6 +114,18 @@ namespace DBV.Core.Dungeon.Combat
         /// <summary>넉백 중(입력을 받지 않는다).</summary>
         public bool KnockedBack { get { return _knockTicks > 0; } }
 
+        /// <summary>
+        /// 비교용 넉백 스위치(docs/specs/m6-7-combat-feel.md §4.4). 기본은 모두 켜짐. 끄면 밀려나는 거리만 0이고
+        /// 경직, 무적, 입력 잠금 틱은 그대로다.
+        /// </summary>
+        public bool EnemyKnockback { get; set; } = true;
+
+        public bool PlayerKnockbackFromEnemy { get; set; } = true;
+
+        public bool PlayerKnockbackFromBossSlash { get; set; } = true;
+
+        public bool PlayerKnockbackFromBossSlam { get; set; } = true;
+
         /// <summary>모든 방의 적(방 id는 CombatEnemy.RoomId). 현재 방의 적만 움직인다.</summary>
         public IReadOnlyList<CombatEnemy> Enemies { get { return _enemies; } }
 
@@ -338,8 +350,8 @@ namespace DBV.Core.Dungeon.Combat
             int fx, fy;
             Facing8(e.X - _motion.X, e.Y - _motion.Y, out fx, out fy);
             int per = fx != 0 && fy != 0 ? CombatTuning.KnockbackPerTick * PlayTuning.DiagonalPermille / 1000 : CombatTuning.KnockbackPerTick;
-            e.KnockX = fx * per;
-            e.KnockY = fy * per;
+            e.KnockX = EnemyKnockback ? fx * per : 0;
+            e.KnockY = EnemyKnockback ? fy * per : 0;
             e.KnockTicks = CombatTuning.KnockbackTicks;
             e.State = EnemyState.Stagger; // 예고 중이었으면 여기서 끊긴다.
             e.StateTicks = CombatTuning.EnemyStaggerTicks;
@@ -364,8 +376,10 @@ namespace DBV.Core.Dungeon.Combat
             }
 
             int per = fx != 0 && fy != 0 ? CombatTuning.KnockbackPerTick * PlayTuning.DiagonalPermille / 1000 : CombatTuning.KnockbackPerTick;
-            _knockX = fx * per;
-            _knockY = fy * per;
+            bool knock = !from.IsBoss ? PlayerKnockbackFromEnemy
+                : from.Attack == EnemyAttack.Slam ? PlayerKnockbackFromBossSlam : PlayerKnockbackFromBossSlash;
+            _knockX = knock ? fx * per : 0;
+            _knockY = knock ? fy * per : 0;
             _knockTicks = CombatTuning.KnockbackTicks;
             _events.Add(new CombatEvent { Type = CombatEventType.PlayerHurt, EnemyId = from.Id, Amount = amount });
             if (PlayerHp == 0)

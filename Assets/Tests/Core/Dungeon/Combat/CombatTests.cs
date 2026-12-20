@@ -377,5 +377,87 @@ namespace DBV.Core.Tests.Dungeon.Combat
             Assert.IsTrue(m.Moved, "the enemy on the arrival cell no longer blocks the link");
             Assert.AreEqual(new CellRef("r2", 1, 1), s.Position);
         }
+
+        // ---- docs/specs/m6-7-combat-feel.md §4.4 넉백 스위치 ----
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void KnockbackSwitch_EnemyMovesOnlyWhenOn(bool on)
+        {
+            Rig r = Make(Build(Open, 1, 2, 7, 1, "exit", E("e1", "enemy_basic", 3, 2)));
+            r.C.EnemyKnockback = on;
+            CombatEnemy e = r.C.Find("e1");
+            int x = e.X;
+            r.C.DamageForTest("e1", 1);
+            r.Run(CombatTuning.KnockbackTicks);
+            Assert.AreEqual(on, e.X != x);
+            Assert.AreEqual(CombatTuning.EnemyHp - 1, e.Hp);
+            Assert.AreEqual(EnemyState.Stagger, e.State);
+            Assert.AreEqual(CombatTuning.EnemyStaggerTicks - CombatTuning.KnockbackTicks, e.StateTicks);
+        }
+
+        [TestCase("enemy_basic", EnemyAttack.Slash)]
+        [TestCase("boss", EnemyAttack.Slash)]
+        [TestCase("boss", EnemyAttack.Slam)]
+        public void KnockbackSwitch_PlayerIsNotPushedByTheSwitchedOffAttack(string type, EnemyAttack attack)
+        {
+            int[] on = HurtOnce(type, attack, c => { });
+            int[] off = HurtOnce(type, attack, c =>
+            {
+                if (type != "boss")
+                {
+                    c.PlayerKnockbackFromEnemy = false;
+                }
+                else if (attack == EnemyAttack.Slam)
+                {
+                    c.PlayerKnockbackFromBossSlam = false;
+                }
+                else
+                {
+                    c.PlayerKnockbackFromBossSlash = false;
+                }
+            });
+            Assert.AreNotEqual(0, on[0], "pushed while on");
+            Assert.AreEqual(0, off[0], "not pushed while off");
+            Assert.AreEqual(on[1], off[1], "same hp");
+            Assert.AreEqual(on[2], off[2], "same invulnerability");
+        }
+
+        [Test]
+        public void KnockbackSwitch_DefaultsToOn()
+        {
+            Rig r = Make(Build(Open, 1, 2, 7, 1, "exit"));
+            Assert.IsTrue(r.C.EnemyKnockback && r.C.PlayerKnockbackFromEnemy);
+            Assert.IsTrue(r.C.PlayerKnockbackFromBossSlash && r.C.PlayerKnockbackFromBossSlam);
+        }
+
+        /// <summary>원하는 공격에 처음 맞을 때까지 돌리고 {밀려난 거리, 체력, 무적 틱}을 돌려준다. 보스의 공격 고르기는 시드를 바꿔 찾는다.</summary>
+        private static int[] HurtOnce(string type, EnemyAttack attack, System.Action<CombatSession> configure)
+        {
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                Rig r = Make(Build(Open, 1, 2, 7, 1, "exit", E("e1", type, 3, 2)), seed);
+                configure(r.C);
+                for (int t = 0; t < 600; t++)
+                {
+                    if (!r.Tick(0, 0).Any(v => v.Type == CombatEventType.PlayerHurt))
+                    {
+                        continue;
+                    }
+
+                    if (r.C.Find("e1").Attack != attack)
+                    {
+                        break;
+                    }
+
+                    int x = r.M.X, y = r.M.Y;
+                    r.Run(CombatTuning.KnockbackTicks);
+                    return new[] { System.Math.Abs(r.M.X - x) + System.Math.Abs(r.M.Y - y), r.C.PlayerHp, r.C.InvulnerableTicksLeft };
+                }
+            }
+
+            Assert.Fail("no " + attack + " landed");
+            return null;
+        }
     }
 }
