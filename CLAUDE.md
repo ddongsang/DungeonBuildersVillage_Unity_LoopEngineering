@@ -25,7 +25,7 @@ This project is used in two modes. The rules differ; identify the mode first.
 |---|---|---|
 | Who drives | Claude, unattended | The user, step by step |
 | Phase gates | None. The sensor (`test-core.ps1`) is the gate | Stop at each phase boundary for the user's review |
-| Commits | Small automatic commits, only when `test-core.ps1` passes | Only via the `git-commit` skill, with message approval |
+| Commits | Small automatic commits on a work branch, only when `test-core.ps1` passes. No push | On a work branch, only via the `git-commit` skill with message approval; then push and PR |
 | Questions | Never ask. Record in `docs/BLOCKED.md` / `docs/PROPOSALS.md` / `ASSET_REQUESTS.md` and report at exit | Ask the user directly |
 | Art needed | Placeholder + `ASSET_REQUESTS.md`, mark `blocked: art` | Ask the user |
 
@@ -33,7 +33,8 @@ This project is used in two modes. The rules differ; identify the mode first.
 - **Check in at each phase. Do not chain a multi-step task to completion.** Approving a plan authorizes the approach, not unattended execution of every downstream step. After writing or updating a design/spec doc, stop and let the user read it before writing any code; continue only on an explicit GO.
 - **Show a diff before applying** any change that touches more than one file.
 - **Ask before modifying**: `Packages/manifest.json`, `ProjectSettings/*.asset`, any `*.asmdef`, `.gitignore`, `.gitattributes`.
-- **Never run `git commit`, `git push`, or `git reset --hard` directly.** Commit through the `git-commit` skill (shows the message, waits for approval). **Never push and never offer to push**; the user pushes manually.
+- **Never run `git commit` or `git reset --hard` directly.** Commit through the `git-commit` skill (shows the message, waits for approval).
+- After an approved commit, push the work branch and open or update its PR (see "Branches and pull requests"). This overrides the "never push" wording in the `git-commit` skill.
 - When recommending a new Unity technology or package, present first: why it fits, benefits (learning and game value), costs/drawbacks, and fit assessment versus a custom implementation. Never just say "this is good, let's use it."
 - After a significant decision (architecture, package choice, scope cut, rejected alternative), propose an ADR-lite entry for `docs/decisions.md` immediately.
 
@@ -132,7 +133,15 @@ Adapted from FantasyManager_Unity, where these were validated.
 - **Commit message format**: `<type>: <summary, 50 chars, imperative, no period>`, then a blank line and a body explaining WHY. Body in Korean. Types: `feat` `fix` `refactor` `test` `docs` `content` `config` `chore`. Documentation goes in its own `docs:` commit, committed before the code commit it describes. Stage explicit paths; avoid `git add .` after the initial commit.
 - Never hand-edit or delete `.meta` files; commit them together with their assets. Never touch `Library/`, `Temp/`, `Logs/`, `UserSettings/`.
 - Never edit scene/prefab YAML as text. Write an Editor script or ask the human.
-- Never do without explicit approval: `git push` (any form), `--force`, `git reset --hard`, `git rebase`, tagging, deleting branches.
+- Never do without explicit approval: pushing anything other than the current work branch, `--force`, `git reset --hard`, `git rebase`, tagging, deleting branches.
+
+## Branches and pull requests (decided 2026-12-20)
+- Never commit on `master`. Start each task on a branch from an up-to-date `master`, named `<type>/<short-name>` with the commit types above.
+- Conversation mode: after the commit is approved, `git push -u origin <branch>`, then `gh pr create` against `master`. The PR body (Korean) says why and lists the local test results.
+- Loop mode: commit on a work branch only. No push, no PR; the user decides after reading the exit report.
+- **The user merges.** Never merge, approve or enable auto-merge, and never change repository settings or rulesets.
+- `.github/workflows/pr-check.yml` runs `.github/pr-check/check.ps1` (Core tests, Core purity, `.meta` pairs) on every PR and comments the result. It does not compile Unity code, so run `test-unity.ps1` locally when `DBV.Unity` changes.
+- Do not weaken these checks to make a PR pass (verifier integrity covers `.github/` too).
 
 ## Unity C# pitfalls (applies to `DBV.Unity`; Core must have none of these)
 - Never call `GameObject.Find`, `FindObjectsByType`, `Resources.Load`, or `GetComponent` inside `Update` or hot paths. Cache in `Awake`/`Start`.
