@@ -141,6 +141,7 @@ Adapted from FantasyManager_Unity, where these were validated.
 - Loop mode: commit on a work branch only. No push, no PR; the user decides after reading the exit report.
 - **The user merges.** Never merge, approve or enable auto-merge, and never change repository settings or rulesets.
 - `.github/workflows/pr-check.yml` runs `.github/pr-check/check.ps1` (Core tests, Core purity, `.meta` pairs) on every PR and comments the result. It does not compile Unity code, so run `test-unity.ps1` locally when `DBV.Unity` changes.
+- `.github/workflows/ai-review.yml` posts a Claude review comment with a risk score (Sonnet 5.5, subscription token, shares the weekly budget). It is not a required check. Verify its findings before acting on them.
 - Do not weaken these checks to make a PR pass (verifier integrity covers `.github/` too).
 
 ## Unity C# pitfalls (applies to `DBV.Unity`; Core must have none of these)
