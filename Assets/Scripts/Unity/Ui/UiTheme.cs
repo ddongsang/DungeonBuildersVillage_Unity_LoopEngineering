@@ -25,8 +25,11 @@ namespace DBV.Unity
         public static readonly Color Selected = new Color(0.8f, 0.65f, 0.2f, 1f);
         public static readonly Color PanelBackground = new Color(0.08f, 0.09f, 0.13f, 0.96f);
         public static readonly Color DialogBox = new Color(0.14f, 0.16f, 0.22f, 1f);
-        /// <summary>적의 공격 예고 범위(바닥 원판에 곱하는 붉은 틴트, docs/specs/_archive/combat-and-look.md §4.5) [임시].</summary>
-        public static readonly Color TelegraphTint = new Color(1f, 0.25f, 0.2f, 1f);
+        /// <summary>적의 공격 예고(docs/specs/m6-7-combat-feel.md §4.1) [임시]: 테두리, 바탕, 차오르는 채움, 타격 순간.</summary>
+        public static readonly Color TelegraphRim = new Color(1f, 0.2f, 0.15f, 1f);
+        public static readonly Color TelegraphBase = new Color(0.35f, 0.12f, 0.12f, 1f);
+        public static readonly Color TelegraphFill = new Color(0.85f, 0.18f, 0.12f, 1f);
+        public static readonly Color TelegraphStrike = new Color(1f, 0.92f, 0.35f, 1f);
 
         /// <summary>화면을 어둡게 덮는 막과 도구 패널 바탕에 쓰는 반투명 검정.</summary>
         public static readonly Color Dim = new Color(0f, 0f, 0f, 0.55f);
