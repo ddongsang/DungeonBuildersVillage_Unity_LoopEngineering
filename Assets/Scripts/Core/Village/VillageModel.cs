@@ -115,9 +115,10 @@ namespace DBV.Core.Village
             Resources produced = Compute(_clock.UtcNow, carry, out nextLastCollect);
             if (nextLastCollect == _lastCollect) return Resources.Zero;
 
+            // 입금이 실패하면 상태를 그대로 둬서 생산분을 잃지 않는다.
+            _ledger.Credit(produced, Reasons.VillageCollect);
             _lastCollect = nextLastCollect;
             Array.Copy(carry, _carry, BuildingCount);
-            _ledger.Credit(produced, Reasons.VillageCollect);
             return produced;
         }
 

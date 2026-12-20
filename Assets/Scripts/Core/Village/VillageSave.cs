@@ -47,6 +47,9 @@ namespace DBV.Core.Village
         public const int MaxLength = 64 * 1024;
 
         private const int MaxDepth = 8;
+
+        /// <summary>읽을 때 이보다 큰 잔액은 이 값으로 깎는다. 입금이 long을 넘지 않게 여유를 둔다 [임시].</summary>
+        public const long MaxBalance = long.MaxValue / 2;
         private const string TimeFormat = "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'";
 
         private static readonly string[] BuildingKeys = { "lumberYard", "quarry" }; // BuildingType 순서
@@ -185,7 +188,7 @@ namespace DBV.Core.Village
             DateTime lastCollect;
             if ((error = ReadTime(root, "lastCollectUtc", out lastCollect)) != VillageSaveError.None) return error;
 
-            var read = new Resources(wood, stone, gold);
+            var read = new Resources(Math.Min(wood, MaxBalance), Math.Min(stone, MaxBalance), Math.Min(gold, MaxBalance));
             var snap = new VillageSnapshot(levels, carry, lastCollect, buildEnds);
             if (read.HasNegative || !snap.IsValid()) return VillageSaveError.OutOfRange;
 
