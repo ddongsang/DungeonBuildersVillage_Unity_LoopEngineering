@@ -64,11 +64,11 @@ namespace DBV.Core.Tests.Dungeon.Combat
             return PlayerMotionTests.Entity(id, type, x, y, extra);
         }
 
-        private static Rig Make(DungeonData d, ulong seed = 1)
+        private static Rig Make(DungeonData d, ulong seed = 1, CombatDataTable table = null)
         {
             DungeonSession s = PlayerMotionTests.Session(d);
             var m = new PlayerMotion(s);
-            return new Rig { S = s, M = m, C = new CombatSession(s, m, new SplitMixRandom(seed)) };
+            return new Rig { S = s, M = m, C = new CombatSession(s, m, new SplitMixRandom(seed), table ?? CombatTestData.Table()) };
         }
 
         /// <summary>불변식(§6): 플레이어와 현재 방 적의 중심은 지나갈 수 있는 칸 안, 체력은 0 이상.</summary>
@@ -389,11 +389,11 @@ namespace DBV.Core.Tests.Dungeon.Combat
             CombatEnemy e = r.C.Find("e1");
             int x = e.X;
             r.C.DamageForTest("e1", 1);
-            r.Run(CombatTuning.KnockbackTicks);
+            r.Run(4); // player_basic의 KnockbackTicks
             Assert.AreEqual(on, e.X != x);
             Assert.AreEqual(CombatTuning.EnemyHp - 1, e.Hp);
             Assert.AreEqual(EnemyState.Stagger, e.State);
-            Assert.AreEqual(CombatTuning.EnemyStaggerTicks - CombatTuning.KnockbackTicks, e.StateTicks);
+            Assert.AreEqual(CombatTuning.EnemyStaggerTicks - 4, e.StateTicks);
         }
 
         [TestCase("enemy_basic", EnemyAttack.Slash)]
@@ -431,6 +431,138 @@ namespace DBV.Core.Tests.Dungeon.Combat
             Assert.IsTrue(r.C.PlayerKnockbackFromBossSlash && r.C.PlayerKnockbackFromBossSlam);
         }
 
+        // ---- docs/specs/m6-7-combat-feel.md §11 공격 데이터, 입력 잠금 제거, 넉백이 이동을 이긴다 ----
+
+        private static CombatDataTable Table(string attacks = null, string enemies = null)
+        {
+            return CombatDataTable.Parse(attacks ?? CombatTestData.Attacks, enemies ?? CombatTestData.Enemies, CombatTestData.Characters);
+        }
+
+        /// <summary>플레이어(4,2)가 서 있고 적이 (3,2)에서 다가와 처음 맞는 틱까지 돌린다(입력 없음).</summary>
+        private static Rig RunUntilHurt(CombatDataTable table)
+        {
+            Rig r = Make(Build(Open, 4, 2, 7, 1, "exit", E("e1", "enemy_basic", 3, 2)), 1, table);
+            for (int t = 0; t < 600; t++)
+            {
+                if (r.Tick(0, 0).Any(v => v.Type == CombatEventType.PlayerHurt))
+                {
+                    return r;
+                }
+            }
+
+            Assert.Fail("never hurt");
+            return null;
+        }
+
+        [TestCase("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,480,4\nboss_slash,600,4\nboss_slam,1200,8\nplayer_basic,500,4\n", 480)]
+        [TestCase("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,960,4\nboss_slash,600,4\nboss_slam,1200,8\nplayer_basic,500,4\n", 960)]
+        public void AttackData_TheKnockbackDistanceIsTheAttackersValue(string attacks, int distance)
+        {
+            Rig r = RunUntilHurt(Table(attacks));
+            int x = r.M.X;
+            r.Run(8);
+            Assert.AreEqual(distance, r.M.X - x);
+        }
+
+        [Test]
+        public void NoInputLock_PlayerCanMoveAndSwingWhileBeingPushed()
+        {
+            Rig r = RunUntilHurt(Table());
+            Assert.IsTrue(r.C.KnockedBack);
+            int y = r.M.Y;
+            List<CombatEvent> ev = r.Tick(0, 1, true);
+            Assert.AreEqual(y + PlayTuning.PlayerSpeed, r.M.Y, "input moves the player while pushed");
+            Assert.IsTrue(ev.Any(v => v.Type == CombatEventType.Swing), "attack input works while pushed");
+        }
+
+        [Test]
+        public void KnockbackBeatsMovement_HoldingTowardTheAttackerStillPushesBack()
+        {
+            Rig r = RunUntilHurt(Table());
+            int x = r.M.X;
+            r.Run(4, -1, 0); // 적 쪽(서쪽)으로 최대 입력
+            Assert.Greater(r.M.X - x, 0, "still pushed east");
+            int perTick = CombatTestData.Table().GetAttack("enemy_slash").KnockbackPerTick;
+            Assert.GreaterOrEqual(r.M.X - x, 4 * (perTick - PlayTuning.PlayerSpeed));
+        }
+
+        [Test]
+        public void EveryAttackInTheTableBeatsTheMaxMoveSpeed()
+        {
+            foreach (AttackData a in CombatTestData.Table().Attacks)
+            {
+                if (a.KnockbackUnits > 0)
+                {
+                    Assert.GreaterOrEqual(a.KnockbackPerTick * 100, PlayTuning.PlayerSpeed * CombatTuning.KnockbackMinPercentOfPlayerSpeed, a.Id);
+                }
+            }
+        }
+
+        [Test]
+        public void PushableIsDataNotAHardcodedBossCheck()
+        {
+            // 일반 몹을 밀리지 않는 데이터로 바꾸면 안 밀린다.
+            Rig r = Make(Build(Open, 1, 2, 7, 1, "exit", E("e1", "enemy_basic", 3, 2)), 1,
+                Table(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,false,enemy_slash,None\nboss,false,boss_slash,boss_slam\n"));
+            CombatEnemy e = r.C.Find("e1");
+            r.C.DamageForTest("e1", 1);
+            Assert.AreEqual(0, e.KnockTicks, "no knockback was scheduled");
+            Assert.AreNotEqual(EnemyState.Stagger, e.State);
+            Assert.AreEqual(CombatTuning.EnemyHp - 1, e.Hp);
+        }
+
+        [Test]
+        public void ABossWhoseSlamIsNoneNeverSlams()
+        {
+            CombatDataTable noSlam = Table(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,true,enemy_slash,None\nboss,false,boss_slash,None\n");
+            int slashes = 0;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                Rig r = Make(Build(Open, 4, 2, 7, 1, "exit", E("e1", "boss", 3, 2)), seed, noSlam);
+                CombatEnemy boss = r.C.Find("e1");
+                for (int t = 0; t < 400; t++)
+                {
+                    r.Tick(0, 0);
+                    Assert.AreNotEqual(EnemyAttack.Slam, boss.Attack, "seed " + seed + " tick " + t);
+                    if (boss.Attack == EnemyAttack.Slash)
+                    {
+                        slashes++;
+                    }
+                }
+            }
+
+            Assert.Greater(slashes, 0, "the boss still attacks, only with the slash");
+        }
+
+        [TestCase(EnemyAttack.Slash, 600)]
+        [TestCase(EnemyAttack.Slam, 1200)]
+        public void AttackData_TheBossPushesByItsOwnAttackDistance(EnemyAttack attack, int distance)
+        {
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                Rig r = Make(Build(Open, 4, 2, 7, 1, "exit", E("e1", "boss", 3, 2)), seed);
+                for (int t = 0; t < 600; t++)
+                {
+                    if (!r.Tick(0, 0).Any(v => v.Type == CombatEventType.PlayerHurt))
+                    {
+                        continue;
+                    }
+
+                    if (r.C.Find("e1").Attack != attack)
+                    {
+                        break;
+                    }
+
+                    int x = r.M.X, y = r.M.Y;
+                    r.Run(8);
+                    Assert.AreEqual(distance, System.Math.Abs(r.M.X - x) + System.Math.Abs(r.M.Y - y));
+                    return;
+                }
+            }
+
+            Assert.Fail("no " + attack + " landed");
+        }
+
         /// <summary>원하는 공격에 처음 맞을 때까지 돌리고 {밀려난 거리, 체력, 무적 틱}을 돌려준다. 보스의 공격 고르기는 시드를 바꿔 찾는다.</summary>
         private static int[] HurtOnce(string type, EnemyAttack attack, System.Action<CombatSession> configure)
         {
@@ -451,7 +583,7 @@ namespace DBV.Core.Tests.Dungeon.Combat
                     }
 
                     int x = r.M.X, y = r.M.Y;
-                    r.Run(CombatTuning.KnockbackTicks);
+                    r.Run(8);
                     return new[] { System.Math.Abs(r.M.X - x) + System.Math.Abs(r.M.Y - y), r.C.PlayerHp, r.C.InvulnerableTicksLeft };
                 }
             }

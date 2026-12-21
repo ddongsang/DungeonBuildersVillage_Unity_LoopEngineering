@@ -81,3 +81,4 @@
 - 2026-12-19: M6.6 시점 마무리(대화 모드). 기본 시점 원근 60°(`Top60Persp`), 플레이 카메라는 9x7 기준 고정 거리로 큰 방에서 플레이어를 따라감, 에디터 선택은 모델 우선, 낮은 벽·컷어웨이 제거. GDD §4·§9 개정(`0e634c4`). 점검용 던전 `zz-viewtest`는 로컬 초안 폴더에만 있음. 검증: `test-core.ps1` 968/968, EditMode 1220/1220, PlayMode 176/176.
 - 2026-12-20: PR #1 머지, GitHub에서 `core-check` 통과 코멘트 확인(968/968). `master`에 `core-check`를 머지 필수 검사로 지정. `git-commit` 스킬 push 규칙 갱신(사용자). 임시 PR #2로 실패 코멘트, 머지 차단, 통과 복구를 확인함.
 - 2026-12-20: PR 자동 검사 1단계(대화 모드). `.github/workflows/pr-check.yml` + `.github/pr-check/check.ps1`(Core 테스트, Core 순수성, `.meta` 짝, PR 코멘트). `master`는 PR 필수·force push 금지 룰셋, 작업 브랜치 push와 PR 생성은 에이전트, 머지는 사용자. 검증: 로컬에서 `check.ps1` 통과(968/968), 위반을 넣은 임시 사본에서 세 항목 실패 확인. GitHub 실행은 미확인.
+- 2026-12-20: PR 검사 2단계(AI 리뷰 코멘트) 작성. `.github/workflows/ai-review.yml`, `.github/ai-review/render.ps1`(위험 점수와 의도·구조·테스트 신호등 표). 필수 검사 아님. 검증: 코멘트 생성 스크립트를 로컬에서 시험. GitHub 실행은 미확인.

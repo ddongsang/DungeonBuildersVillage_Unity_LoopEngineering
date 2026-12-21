@@ -1,0 +1,3 @@
+# 플레이어 캐릭터. 스킬이 생기면 열을 더한다.
+Id,BasicAttackId
+player,player_basic

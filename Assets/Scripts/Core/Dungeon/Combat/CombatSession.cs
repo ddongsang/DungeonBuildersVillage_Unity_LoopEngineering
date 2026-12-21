@@ -18,6 +18,7 @@ namespace DBV.Core.Dungeon.Combat
         private readonly DungeonSession _session;
         private readonly PlayerMotion _motion;
         private readonly IRandom _random;
+        private readonly CombatDataTable _data;
         private readonly List<CombatEnemy> _enemies = new List<CombatEnemy>();
         private readonly List<CombatEvent> _events = new List<CombatEvent>();
         private readonly HashSet<string> _hitThisSwing = new HashSet<string>();
@@ -36,7 +37,7 @@ namespace DBV.Core.Dungeon.Combat
         private int _knockTicks;
         private int _deathTicks;
 
-        public CombatSession(DungeonSession session, PlayerMotion motion, IRandom random)
+        public CombatSession(DungeonSession session, PlayerMotion motion, IRandom random, CombatDataTable data)
         {
             if (session == null)
             {
@@ -48,6 +49,11 @@ namespace DBV.Core.Dungeon.Combat
                 throw new ArgumentNullException("motion");
             }
 
+            if (data == null)
+            {
+                throw new ArgumentNullException("data");
+            }
+
             if (random == null)
             {
                 throw new ArgumentNullException("random");
@@ -56,6 +62,7 @@ namespace DBV.Core.Dungeon.Combat
             _session = session;
             _motion = motion;
             _random = random;
+            _data = data;
             DungeonData d = session.Dungeon;
             foreach (RoomData room in d.Rooms)
             {
@@ -71,6 +78,7 @@ namespace DBV.Core.Dungeon.Combat
                     {
                         Id = e.Id,
                         IsBoss = boss,
+                        Data = data.GetEnemy(boss ? CombatDataTable.BossId : CombatDataTable.EnemyBasicId),
                         RoomId = room.Id,
                         SpawnX = e.Pos.X,
                         SpawnY = e.Pos.Y,
@@ -111,12 +119,12 @@ namespace DBV.Core.Dungeon.Combat
 
         public int SwingFaceY { get; private set; }
 
-        /// <summary>넉백 중(입력을 받지 않는다).</summary>
+        /// <summary>넉백 중(입력은 그대로 받고 밀림이 더해진다, §11.3).</summary>
         public bool KnockedBack { get { return _knockTicks > 0; } }
 
         /// <summary>
         /// 비교용 넉백 스위치(docs/specs/m6-7-combat-feel.md §4.4). 기본은 모두 켜짐. 끄면 밀려나는 거리만 0이고
-        /// 경직, 무적, 입력 잠금 틱은 그대로다.
+        /// 경직, 무적 틱은 그대로다.
         /// </summary>
         public bool EnemyKnockback { get; set; } = true;
 
@@ -178,7 +186,7 @@ namespace DBV.Core.Dungeon.Combat
                 return _events;
             }
 
-            if (attack && _cooldownTicks == 0 && !_motion.IsFollowing && _knockTicks == 0)
+            if (attack && _cooldownTicks == 0 && !_motion.IsFollowing)
             {
                 _swingTicks = CombatTuning.SwingTicks;
                 _cooldownTicks = CombatTuning.AttackCooldownTicks;
@@ -188,15 +196,12 @@ namespace DBV.Core.Dungeon.Combat
                 Emit(CombatEventType.Swing, null);
             }
 
+            // 넉백은 입력 이동에 더해진다(입력 잠금 없음). 틱당 밀림이 플레이어 최대 이동보다 커서(표 검사) 반대로 입력해도 밀린다.
+            _motion.Tick(inputX, inputY);
             if (_knockTicks > 0)
             {
-                _motion.Tick(0, 0);
                 _motion.Displace(_knockX, _knockY);
                 _knockTicks--;
-            }
-            else
-            {
-                _motion.Tick(inputX, inputY);
             }
 
             if (_session.RoomId != _lastRoom)
@@ -342,17 +347,18 @@ namespace DBV.Core.Dungeon.Combat
                 return;
             }
 
-            if (e.IsBoss)
+            if (!e.Data.Pushable)
             {
-                return; // 보스는 밀려나지 않고 예고도 끊기지 않는다.
+                return; // 밀리지 않는 몬스터(보스)는 예고도 끊기지 않는다.
             }
 
+            AttackData hit = _data.PlayerBasicAttack;
             int fx, fy;
             Facing8(e.X - _motion.X, e.Y - _motion.Y, out fx, out fy);
-            int per = fx != 0 && fy != 0 ? CombatTuning.KnockbackPerTick * PlayTuning.DiagonalPermille / 1000 : CombatTuning.KnockbackPerTick;
+            int per = fx != 0 && fy != 0 ? hit.KnockbackPerTick * PlayTuning.DiagonalPermille / 1000 : hit.KnockbackPerTick;
             e.KnockX = EnemyKnockback ? fx * per : 0;
             e.KnockY = EnemyKnockback ? fy * per : 0;
-            e.KnockTicks = CombatTuning.KnockbackTicks;
+            e.KnockTicks = hit.KnockbackTicks;
             e.State = EnemyState.Stagger; // 예고 중이었으면 여기서 끊긴다.
             e.StateTicks = CombatTuning.EnemyStaggerTicks;
             e.Attack = EnemyAttack.None;
@@ -375,12 +381,13 @@ namespace DBV.Core.Dungeon.Combat
                 fy = from.FaceY;
             }
 
-            int per = fx != 0 && fy != 0 ? CombatTuning.KnockbackPerTick * PlayTuning.DiagonalPermille / 1000 : CombatTuning.KnockbackPerTick;
+            AttackData hit = from.Attack == EnemyAttack.Slam ? _data.SlamOf(from.Data) : _data.SlashOf(from.Data);
+            int per = fx != 0 && fy != 0 ? hit.KnockbackPerTick * PlayTuning.DiagonalPermille / 1000 : hit.KnockbackPerTick;
             bool knock = !from.IsBoss ? PlayerKnockbackFromEnemy
                 : from.Attack == EnemyAttack.Slam ? PlayerKnockbackFromBossSlam : PlayerKnockbackFromBossSlash;
             _knockX = knock ? fx * per : 0;
             _knockY = knock ? fy * per : 0;
-            _knockTicks = CombatTuning.KnockbackTicks;
+            _knockTicks = hit.KnockbackTicks;
             _events.Add(new CombatEvent { Type = CombatEventType.PlayerHurt, EnemyId = from.Id, Amount = amount });
             if (PlayerHp == 0)
             {
@@ -513,7 +520,8 @@ namespace DBV.Core.Dungeon.Combat
             int ticks;
             if (e.IsBoss)
             {
-                e.Attack = _random.NextInt(0, 2) == 0 ? EnemyAttack.Slash : EnemyAttack.Slam;
+                // 내려찍기는 데이터가 허용할 때만 고른다(SlamAttackId가 None이면 베기만, 난수도 쓰지 않는다).
+                e.Attack = !e.Data.HasSlam || _random.NextInt(0, 2) == 0 ? EnemyAttack.Slash : EnemyAttack.Slam;
                 ticks = e.Attack == EnemyAttack.Slam ? CombatTuning.BossSlamTelegraphTicks : CombatTuning.BossSlashTelegraphTicks;
             }
             else
