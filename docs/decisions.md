@@ -14,6 +14,13 @@
 **Trade-offs accepted**: 
 ```
 
+## 2026-12-21: 전투 수치는 게임 CSV 데이터로 둔다 (`*Data`, `*Table`, `None`)
+**Context**: M6.7 2단계에서 넉백 거리를 공격마다 다르게 하기로 했다. 몬스터와 스킬이 늘면 공격별 값이 더 다양해진다. 값이 코드 상수나 던전 JSON에 있으면 늘리기 어렵거나, 신뢰할 수 없는 외부 파일이 규칙을 바꿀 수 있다.
+**Decision**: 넉백은 공격 데이터(`AttackData`)의 값이고 공격하는 쪽의 데이터(`EnemyData`, `CharacterData`)가 id로 가리킨다. 값은 게임이 가진 CSV(`Assets/Resources/Data/Combat/*.csv`, 첫 열 `Id`, 문자열 id)에 두고, Core의 `CombatDataTable.Parse`(문자열을 받음)가 해석하고 검사한다. 던전 JSON에는 넣지 않는다. 이름 규칙: `*Data` = 한 건의 값 묶음, `*Table` = id로 찾아 주는 모음. CSV 빈 칸은 어디서도 금지하고 "없음"은 예약어 `None`(`SlamAttackId`만 허용)으로 적는다. 코드가 데이터를 따른다(`None`인 보스는 내려찍기를 고르지 않음).
+**Alternatives considered**: 코드 상수 표(몬스터 2종뿐이라 가벼움), 던전 JSON에 넣기, 숫자 id(`0` = 없음), 빈 칸을 "없음"으로 허용하고 보스만 필수로 검사, ScriptableObject.
+**Why this**: 몬스터가 늘면 CSV 행만 더하면 되고 밸런스를 엑셀로 고칠 수 있다. 문자열 id는 던전의 적 타입(`enemy_basic`, `boss`)과 그대로 이어진다. 빈 칸 금지와 `None`으로 "빠뜨림"과 "없음"이 구분되고, 데이터가 동작을 정해 예외 검사가 흩어지지 않는다. Core는 파일을 읽지 않아 순수성이 유지된다.
+**Trade-offs accepted**: Resources 폴더와 CSV 파일 관리가 늘었다. 실제 CSV와 시험용 문자열(`CombatTestData`)이 따로 있어 어긋날 수 있다(EditMode의 `TheShippedValuesAreTheSpecValues`가 값 일부를 잡는다). 내려찍기는 아직 보스 전용이라 일반 몹에 넣으려면 예고·피해값도 데이터로 옮겨야 한다.
+
 ---
 
 ## 2026-12-20: 마을 잔액은 서버가 생기면 서버가 관리한다

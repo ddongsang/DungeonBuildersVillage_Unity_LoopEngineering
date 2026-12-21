@@ -41,4 +41,4 @@ GDD 수정안(사람 소유 문서라 루프는 고치지 않았다). `docs/desi
 - 넉백 시간이 공격마다 달라져서(4틱, 내려찍기 8틱) 옛 5틱(0.1초)과 다르다. 거리는 같다(500/600/1200).
 - `CombatSession` 생성자가 표를 필수로 받는다(기본 표 없음). 시험은 `CombatTestData`의 문자열을 쓰고, 실제 CSV는 EditMode 시험이 따로 검사한다. 두 값이 어긋나면 EditMode의 `TheShippedValuesAreTheSpecValues`가 잡는다.
 - 구 상수 `CombatTuning.KnockbackTicks/KnockbackPerTick`은 지웠다(쓰는 곳 없음).
-- `docs/decisions.md` 후보(루프는 쓰지 않음): "넉백 거리는 게임이 가진 CSV 표(`AttackData`)에 두고 던전 JSON에는 두지 않는다. 값 묶음은 `*Data`, 모음은 `*Table`로 이름 짓는다."
+- `docs/decisions.md`에는 2026-12-21 항목으로 옮겼다(사람 승인).
