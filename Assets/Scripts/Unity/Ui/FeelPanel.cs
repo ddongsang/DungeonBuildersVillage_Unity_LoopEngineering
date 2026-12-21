@@ -18,7 +18,8 @@ namespace DBV.Unity
 
         private static readonly string[] Columns =
         {
-            "play.fx.col.hitstop", "play.fx.col.flash", "play.fx.col.knockback", "play.fx.col.shake", "play.fx.col.shockwave"
+            "play.fx.col.hitstop", "play.fx.col.flash", "play.fx.col.knockback", "play.fx.col.shake", "play.fx.col.shockwave",
+            "play.fx.col.blink"
         };
 
         private const float RowHeight = 30f;
@@ -28,6 +29,16 @@ namespace DBV.Unity
 
         private readonly GameObject _panel;
         private readonly Button[,] _cells = new Button[FeelSetting.SituationCount, FeelSetting.EffectCount];
+        private readonly Button _scale;
+        private readonly Button[] _markers = new Button[FeelSetting.MarkerCount];
+        private readonly string[] _markerKeys = new string[FeelSetting.MarkerCount];
+        private static readonly Vector2 MarkerSize = new Vector2(150f, 26f);
+
+        /// <summary>쇼크웨이브 열을 뺀 화면 열 번호.</summary>
+        private static int Column(int effect)
+        {
+            return effect > (int)FeelEffect.Shockwave ? effect - 1 : effect;
+        }
 
         public FeelPanel(Transform parent)
         {
@@ -39,7 +50,7 @@ namespace DBV.Unity
             Place((RectTransform)open.transform, new Vector2(1f, 0.5f), new Vector2(-12f, 0f));
 
             RectTransform panel = UiKit.Rect("FxGrid", root);
-            panel.sizeDelta = new Vector2(LabelWidth + CellWidth * FeelSetting.EffectCount + Pad * 2f, RowHeight * (FeelSetting.SituationCount + 2) + Pad * 2f);
+            panel.sizeDelta = new Vector2(LabelWidth + CellWidth * (FeelSetting.EffectCount - 1) + Pad * 2f, RowHeight * (FeelSetting.SituationCount + 3) + Pad * 2f);
             Place(panel, new Vector2(1f, 0.5f), new Vector2(-20f - UiTheme.ButtonSmall.x, 0f));
             Image bg = panel.gameObject.AddComponent<Image>();
             bg.color = UiTheme.PanelBackground;
@@ -48,7 +59,12 @@ namespace DBV.Unity
 
             for (int e = 0; e < FeelSetting.EffectCount; e++)
             {
-                Cell(UiKit.Label("Col" + e, panel, font, UiTheme.FontSmall, TextAnchor.MiddleCenter), Columns[e], LabelWidth + CellWidth * e, 0, CellWidth);
+                if (e == (int)FeelEffect.Shockwave)
+                {
+                    continue; // 쇼크웨이브는 나중에 스킬 이펙트로 쓴다: 패널에서는 숨긴다.
+                }
+
+                Cell(UiKit.Label("Col" + e, panel, font, UiTheme.FontSmall, TextAnchor.MiddleCenter), Columns[e], LabelWidth + CellWidth * Column(e), 0, CellWidth);
             }
 
             for (int s = 0; s < FeelSetting.SituationCount; s++)
@@ -62,9 +78,25 @@ namespace DBV.Unity
                         () => ToggleCell(situation, effect));
                     cell.interactable = FeelSetting.IsAvailable(situation, effect);
                     Place((RectTransform)cell.transform, new Vector2(0f, 1f),
-                        new Vector2(Pad + LabelWidth + CellWidth * e + (CellWidth - UiTheme.ButtonSmall.x) * 0.5f, -Pad - RowHeight * (s + 1)));
+                        new Vector2(Pad + LabelWidth + CellWidth * Column(e) + (CellWidth - UiTheme.ButtonSmall.x) * 0.5f, -Pad - RowHeight * (s + 1)));
+                    cell.gameObject.SetActive(effect != FeelEffect.Shockwave);
                     _cells[s, e] = cell;
                 }
+            }
+
+            string[] markerKeys = { "play.fx.marker.normal", "play.fx.marker.boss_slash", "play.fx.marker.boss_slam" };
+            Cell(UiKit.Label("MarkerRow", panel, font, UiTheme.FontSmall, TextAnchor.MiddleLeft), "play.fx.marker", 0f, FeelSetting.SituationCount + 1, LabelWidth);
+            for (int m = 0; m < FeelSetting.MarkerCount; m++)
+            {
+                var marker = (FeelMarker)m;
+                _markers[m] = MakeButton("FxMarker" + m, panel, font, UiText.Get(markerKeys[m]), MarkerSize, UiTheme.Cancel, () =>
+                {
+                    FeelSetting.SetMarker(marker, !FeelSetting.GetMarker(marker));
+                    Refresh();
+                });
+                _markerKeys[m] = markerKeys[m];
+                Place((RectTransform)_markers[m].transform, new Vector2(0f, 1f),
+                    new Vector2(Pad + LabelWidth + (MarkerSize.x + 8f) * m, -Pad - RowHeight * (FeelSetting.SituationCount + 1)));
             }
 
             string[] footer = { "play.fx.reset", "play.fx.all_on", "play.fx.all_off" };
@@ -78,11 +110,32 @@ namespace DBV.Unity
                     Refresh();
                 });
                 Place((RectTransform)b.transform, new Vector2(0f, 1f),
-                    new Vector2(Pad + (UiTheme.ButtonToggle.x + 8f) * i, -Pad - RowHeight * (FeelSetting.SituationCount + 1)));
+                    new Vector2(Pad + (UiTheme.ButtonToggle.x + 8f) * i, -Pad - RowHeight * (FeelSetting.SituationCount + 2)));
             }
+
+            _scale = MakeButton("FxStopScale", panel, font, UiText.Format("play.fx.stop_scale", FeelSetting.HitStopScale), UiTheme.ButtonToggle,
+                UiTheme.Button, () =>
+                {
+                    FeelSetting.CycleHitStopScale();
+                    Refresh();
+                });
+            Place((RectTransform)_scale.transform, new Vector2(0f, 1f),
+                new Vector2(Pad + (UiTheme.ButtonToggle.x + 8f) * footer.Length, -Pad - RowHeight * (FeelSetting.SituationCount + 2)));
 
             _panel.SetActive(false);
             Refresh();
+        }
+
+        /// <summary>시험용: 바닥 표시 칸을 누른 것처럼 한다.</summary>
+        public void InvokeMarker(FeelMarker marker)
+        {
+            _markers[(int)marker].onClick.Invoke();
+        }
+
+        /// <summary>시험용: 히트 스톱 길이 버튼을 누른 것처럼 한다.</summary>
+        public void InvokeStopScale()
+        {
+            _scale.onClick.Invoke();
         }
 
         public bool IsOpen { get { return _panel.activeSelf; } }
@@ -113,6 +166,14 @@ namespace DBV.Unity
 
         private void Refresh()
         {
+            UiKit.SetButtonText(_scale, UiText.Format("play.fx.stop_scale", FeelSetting.HitStopScale));
+            for (int m = 0; m < FeelSetting.MarkerCount; m++)
+            {
+                bool shown = FeelSetting.GetMarker((FeelMarker)m);
+                _markers[m].targetGraphic.color = shown ? UiTheme.Selected : UiTheme.Cancel;
+                UiKit.SetButtonText(_markers[m], UiText.Format(_markerKeys[m], UiText.Get(shown ? "play.fx.on" : "play.fx.off")));
+            }
+
             for (int s = 0; s < FeelSetting.SituationCount; s++)
             {
                 for (int e = 0; e < FeelSetting.EffectCount; e++)

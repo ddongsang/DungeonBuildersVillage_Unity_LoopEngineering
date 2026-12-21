@@ -76,6 +76,7 @@ namespace DBV.Unity.PlayTests
         {
             PlayBootstrap b = Boot();
             yield return null;
+            FeelSetting.SetMarker(FeelMarker.NormalSlash, true);
             Pose(b, "e1", EnemyState.Telegraph, EnemyAttack.Slash, CombatTuning.EnemyTelegraphTicks);
             Vector3 rim = ScaleOf(b, "e1", "rim");
             Assert.AreEqual(2f * CombatTuning.EnemyStrikeHalfWidth / PlayTuning.CellUnits, rim.x, 1e-4f);
@@ -108,6 +109,7 @@ namespace DBV.Unity.PlayTests
         {
             PlayBootstrap b = Boot();
             yield return null;
+            FeelSetting.SetMarker(FeelMarker.NormalSlash, true);
             Pose(b, "e1", EnemyState.Telegraph, EnemyAttack.Slash, 10);
             Color warn = ColorOf(b, "e1", "fill");
             Pose(b, "e1", EnemyState.Strike, EnemyAttack.Slash, 3);

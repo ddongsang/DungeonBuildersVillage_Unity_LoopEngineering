@@ -64,18 +64,25 @@ namespace DBV.Unity.PlayTests
             {
                 var situation = (FeelSituation)s;
                 bool slam = situation == FeelSituation.HurtByBossSlam;
+                bool hit = situation == FeelSituation.HitNormal || situation == FeelSituation.HitBoss;
                 Assert.IsTrue(FeelSetting.Get(situation, FeelEffect.HitStop));
-                Assert.IsTrue(FeelSetting.Get(situation, FeelEffect.Flash));
+                Assert.AreEqual(hit, FeelSetting.Get(situation, FeelEffect.Flash), "flash on the hit rows only: it hides the blink");
                 Assert.AreEqual(situation != FeelSituation.HitBoss, FeelSetting.Get(situation, FeelEffect.Knockback));
                 Assert.AreEqual(slam, FeelSetting.Get(situation, FeelEffect.Shake));
-                Assert.AreEqual(slam, FeelSetting.Get(situation, FeelEffect.Shockwave));
+                Assert.IsFalse(FeelSetting.Get(situation, FeelEffect.Shockwave), "shockwave is kept for a future skill effect");
+                Assert.AreEqual(!hit, FeelSetting.Get(situation, FeelEffect.Blink));
             }
+
+            Assert.IsFalse(FeelSetting.GetMarker(FeelMarker.NormalSlash));
+            Assert.IsFalse(FeelSetting.GetMarker(FeelMarker.BossSlash));
+            Assert.IsTrue(FeelSetting.GetMarker(FeelMarker.BossSlam));
+            Assert.AreEqual(1, FeelSetting.HitStopScale);
 
             Assert.IsNotNull(b.FeelToggles, "the panel exists in the editor");
             Assert.IsFalse(b.FeelToggles.CellEnabled(FeelSituation.HitBoss, FeelEffect.Knockback));
             b.FeelToggles.InvokeCell(FeelSituation.HitNormal, FeelEffect.Flash);
             Assert.IsFalse(FeelSetting.Get(FeelSituation.HitNormal, FeelEffect.Flash));
-            Assert.IsTrue(FeelSetting.Get(FeelSituation.HurtByNormal, FeelEffect.Flash), "other rows are untouched");
+            Assert.IsTrue(FeelSetting.Get(FeelSituation.HitBoss, FeelEffect.Flash), "other rows are untouched");
             Emit(b, CombatEventType.EnemyHit, "e1");
             Assert.AreEqual(0, b.Feel.FlashCount, "a switched off effect does nothing");
             Assert.AreEqual(1, b.Feel.SquashCount);
@@ -83,7 +90,7 @@ namespace DBV.Unity.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator ShakeAndShockwave_OnlyForTheBossSlam()
+        public IEnumerator Shake_OnlyForTheBossSlam_AndShockwaveStaysOffByDefault()
         {
             PlayBootstrap b = Boot();
             yield return null;
@@ -96,13 +103,19 @@ namespace DBV.Unity.PlayTests
             Vector3 still = b.ViewCamera.transform.position;
             Hurt(b, "b1", EnemyAttack.Slam);
             Assert.AreNotEqual(Vector2.zero, b.Feel.ShakeOffset);
-            Assert.AreEqual(1, b.Feel.ShockwaveCount);
+            Assert.AreEqual(0, b.Feel.ShockwaveCount, "off by default");
             b.Pump(0.01f);
             Assert.AreNotEqual(still, b.ViewCamera.transform.position);
             b.Pump(FeelTuning.ShockwaveSeconds);
             Assert.AreEqual(Vector2.zero, b.Feel.ShakeOffset);
-            Assert.AreEqual(0, b.Feel.ShockwaveCount);
             Assert.AreEqual(0f, Vector3.Distance(still, b.ViewCamera.transform.position), 1e-3f, "the follow focus was not disturbed");
+
+            // 켜면 여전히 나온다(나중에 스킬 이펙트로 쓴다).
+            FeelSetting.Set(FeelSituation.HurtByBossSlam, FeelEffect.Shockwave, true);
+            Hurt(b, "b1", EnemyAttack.Slam);
+            Assert.AreEqual(1, b.Feel.ShockwaveCount);
+            b.Pump(FeelTuning.ShockwaveSeconds + 0.01f);
+            Assert.AreEqual(0, b.Feel.ShockwaveCount);
         }
 
         [UnityTest]

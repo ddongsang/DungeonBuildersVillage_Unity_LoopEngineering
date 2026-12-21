@@ -131,9 +131,15 @@ namespace DBV.Unity
             { "play.fx.col.knockback", "넉백" },
             { "play.fx.col.shake", "흔들림" },
             { "play.fx.col.shockwave", "쇼크웨이브" },
+            { "play.fx.col.blink", "무적 깜빡임" },
             { "play.fx.reset", "기본값" },
             { "play.fx.all_on", "모두 켬" },
             { "play.fx.all_off", "모두 끔" },
+            { "play.fx.stop_scale", "정지 x{0}" },
+            { "play.fx.marker", "예고 바닥 표시" },
+            { "play.fx.marker.normal", "일반 평타 {0}" },
+            { "play.fx.marker.boss_slash", "보스 평타 {0}" },
+            { "play.fx.marker.boss_slam", "보스 내려찍기 {0}" },
         };
 
         internal static readonly Dictionary<string, string> Table = UiText.Merge(Base, UiTextKoEditor.Entries);

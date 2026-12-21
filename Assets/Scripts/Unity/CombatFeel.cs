@@ -10,12 +10,18 @@ namespace DBV.Unity
     /// </summary>
     public sealed class CombatFeel
     {
-        private sealed class Flash
+        /// <summary>
+        /// 한 오브젝트의 색 덧입히기. 흰 반짝(맞은 순간)과 몸 신호(공격 예고 동안 붉게 맥동)가 같은 원래 색을 나눠 쓰므로
+        /// 한 곳에서 합쳐 칠하고, 둘 다 끝나면 원래 블록으로 되돌린다.
+        /// </summary>
+        private sealed class Tint
         {
             public GameObject Target;
-            public float Left;
+            public float FlashLeft;
+            public bool Body;
             public readonly List<Renderer> Renderers = new List<Renderer>();
             public readonly List<MaterialPropertyBlock> Originals = new List<MaterialPropertyBlock>();
+            public readonly List<Color> Bases = new List<Color>();
         }
 
         private sealed class Squash
@@ -64,7 +70,7 @@ namespace DBV.Unity
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
         private readonly Transform _root;
-        private readonly List<Flash> _flashes = new List<Flash>();
+        private readonly List<Tint> _tints = new List<Tint>();
         private readonly List<Squash> _squashes = new List<Squash>();
         private readonly List<Wave> _waves = new List<Wave>();
         private readonly MaterialPropertyBlock _scratch = new MaterialPropertyBlock();
@@ -139,7 +145,41 @@ namespace DBV.Unity
         /// </summary>
         public bool StopsAllowed { get; set; }
 
-        public int FlashCount { get { return _flashes.Count; } }
+        /// <summary>흰 반짝이 진행 중인 오브젝트 수.</summary>
+        public int FlashCount
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < _tints.Count; i++)
+                {
+                    if (_tints[i].FlashLeft > 0f)
+                    {
+                        n++;
+                    }
+                }
+
+                return n;
+            }
+        }
+
+        /// <summary>몸 신호가 켜진 오브젝트 수(시험용).</summary>
+        public int BodySignalCount
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < _tints.Count; i++)
+                {
+                    if (_tints[i].Body)
+                    {
+                        n++;
+                    }
+                }
+
+                return n;
+            }
+        }
 
         public int SquashCount { get { return _squashes.Count; } }
 
@@ -175,6 +215,9 @@ namespace DBV.Unity
                 return new Vector2(Mathf.Sin(w), Mathf.Cos(w * 1.3f)) * a;
             }
         }
+
+        /// <summary>플레이어가 마지막으로 맞은 상황(지금의 무적 깜빡임이 어느 행을 따르는지).</summary>
+        public FeelSituation LastHurt { get; private set; } = FeelSituation.HurtByNormal;
 
         /// <summary>히트 스톱 한 틱을 쓴다. 멈춰야 하면 true.</summary>
         public bool ConsumeHitStop()
@@ -222,6 +265,7 @@ namespace DBV.Unity
                 {
                     bool slam = e.IsBoss && e.Attack == EnemyAttack.Slam;
                     FeelSituation s = !e.IsBoss ? FeelSituation.HurtByNormal : slam ? FeelSituation.HurtByBossSlam : FeelSituation.HurtByBossSlash;
+                    LastHurt = s;
                     Play(s, player, FeelTuning.HitStopHurt, slam ? FeelTuning.ShakeSlam : FeelTuning.ShakeOther);
                     if (player != null)
                     {
@@ -272,7 +316,7 @@ namespace DBV.Unity
         {
             if (StopsAllowed && FeelSetting.Get(situation, FeelEffect.HitStop))
             {
-                HitStopTicks = Mathf.Max(HitStopTicks, stopTicks);
+                HitStopTicks = Mathf.Max(HitStopTicks, stopTicks * FeelSetting.HitStopScale);
             }
 
             if (FeelSetting.Get(situation, FeelEffect.Shake))
@@ -308,13 +352,18 @@ namespace DBV.Unity
             _shakeAge += dt;
             float step = HitStopTicks > 0 ? 0f : dt;
 
-            for (int i = _flashes.Count - 1; i >= 0; i--)
+            for (int i = _tints.Count - 1; i >= 0; i--)
             {
-                _flashes[i].Left -= step;
-                if (_flashes[i].Left <= 0f)
+                Tint tint = _tints[i];
+                tint.FlashLeft = Mathf.Max(0f, tint.FlashLeft - step);
+                if (tint.FlashLeft <= 0f && !tint.Body)
                 {
-                    Restore(_flashes[i]);
-                    _flashes.RemoveAt(i);
+                    Restore(tint);
+                    _tints.RemoveAt(i);
+                }
+                else
+                {
+                    Paint(tint);
                 }
             }
 
@@ -385,12 +434,12 @@ namespace DBV.Unity
         /// <summary>진행 중인 효과를 모두 버리고 바꾼 값을 되돌린다(방 이동, 다시 시작).</summary>
         public void Clear()
         {
-            for (int i = 0; i < _flashes.Count; i++)
+            for (int i = 0; i < _tints.Count; i++)
             {
-                Restore(_flashes[i]);
+                Restore(_tints[i]);
             }
 
-            _flashes.Clear();
+            _tints.Clear();
             for (int i = 0; i < _squashes.Count; i++)
             {
                 if (_squashes[i].Target != null)
@@ -427,16 +476,50 @@ namespace DBV.Unity
 
         private void StartFlash(GameObject target)
         {
-            for (int i = 0; i < _flashes.Count; i++)
+            Tint tint = TintOf(target);
+            tint.FlashLeft = FeelTuning.FlashSeconds;
+            Paint(tint);
+        }
+
+        /// <summary>
+        /// 공격 예고 동안 몸을 붉게 맥동시킨다(몸 신호, docs/specs/m6-7-combat-feel.md §4.1). 바닥 표시를 끈 공격도 읽히게 한다.
+        /// 켜져 있는 동안 매 프레임 불러도 된다.
+        /// </summary>
+        public void SetBodySignal(GameObject target, bool on)
+        {
+            if (target == null)
             {
-                if (_flashes[i].Target == target)
+                return;
+            }
+
+            if (on)
+            {
+                Tint tint = TintOf(target);
+                tint.Body = true;
+                return;
+            }
+
+            for (int i = 0; i < _tints.Count; i++)
+            {
+                if (_tints[i].Target == target)
                 {
-                    _flashes[i].Left = FeelTuning.FlashSeconds;
+                    _tints[i].Body = false;
                     return;
                 }
             }
+        }
 
-            var flash = new Flash { Target = target, Left = FeelTuning.FlashSeconds };
+        private Tint TintOf(GameObject target)
+        {
+            for (int i = 0; i < _tints.Count; i++)
+            {
+                if (_tints[i].Target == target)
+                {
+                    return _tints[i];
+                }
+            }
+
+            var tint = new Tint { Target = target };
             foreach (Renderer renderer in target.GetComponentsInChildren<Renderer>(true))
             {
                 var original = new MaterialPropertyBlock();
@@ -455,27 +538,54 @@ namespace DBV.Unity
                     continue;
                 }
 
-                Color bright = c * FeelTuning.FlashFactor;
-                bright.a = c.a;
-                renderer.GetPropertyBlock(_scratch);
-                _scratch.SetColor(BaseColorId, bright);
-                _scratch.SetColor(ColorId, bright);
-                renderer.SetPropertyBlock(_scratch);
-                flash.Renderers.Add(renderer);
-                flash.Originals.Add(original);
+                tint.Renderers.Add(renderer);
+                tint.Originals.Add(original);
+                tint.Bases.Add(c);
             }
 
-            _flashes.Add(flash);
+            _tints.Add(tint);
+            return tint;
         }
 
-        private static void Restore(Flash flash)
+        /// <summary>흰 반짝이 있으면 그것을, 없으면 몸 신호의 맥동을 원래 색에 곱해 칠한다.</summary>
+        private void Paint(Tint tint)
         {
-            for (int i = 0; i < flash.Renderers.Count; i++)
+            for (int i = 0; i < tint.Renderers.Count; i++)
             {
-                Renderer renderer = flash.Renderers[i];
+                Renderer renderer = tint.Renderers[i];
+                if (renderer == null)
+                {
+                    continue;
+                }
+
+                Color c = tint.Bases[i];
+                Color painted = c;
+                if (tint.FlashLeft > 0f)
+                {
+                    painted = c * FeelTuning.FlashFactor;
+                }
+                else if (tint.Body)
+                {
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(_time * 2f * Mathf.PI * FeelTuning.BodySignalHz);
+                    painted = c * Color.Lerp(Color.white, UiTheme.TelegraphBody, pulse);
+                }
+
+                painted.a = c.a;
+                renderer.GetPropertyBlock(_scratch);
+                _scratch.SetColor(BaseColorId, painted);
+                _scratch.SetColor(ColorId, painted);
+                renderer.SetPropertyBlock(_scratch);
+            }
+        }
+
+        private static void Restore(Tint tint)
+        {
+            for (int i = 0; i < tint.Renderers.Count; i++)
+            {
+                Renderer renderer = tint.Renderers[i];
                 if (renderer != null)
                 {
-                    renderer.SetPropertyBlock(flash.Originals[i].isEmpty ? null : flash.Originals[i]);
+                    renderer.SetPropertyBlock(tint.Originals[i].isEmpty ? null : tint.Originals[i]);
                 }
             }
         }

@@ -16,6 +16,9 @@ namespace DBV.Unity
         public const float FlashFactor = 3f;
         public const float FlashSeconds = 0.1f;
 
+        /// <summary>공격 예고 동안 몸이 붉게 맥동하는 빠르기(초당 횟수).</summary>
+        public const float BodySignalHz = 6f;
+
         public const float SquashRatio = 0.85f;
         public const float SquashSeconds = 0.1f;
 

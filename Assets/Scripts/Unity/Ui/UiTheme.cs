@@ -30,6 +30,8 @@ namespace DBV.Unity
         public static readonly Color TelegraphBase = new Color(0.35f, 0.12f, 0.12f, 1f);
         public static readonly Color TelegraphFill = new Color(0.85f, 0.18f, 0.12f, 1f);
         public static readonly Color TelegraphStrike = new Color(1f, 0.92f, 0.35f, 1f);
+        /// <summary>공격 예고 동안 몸에 곱하는 붉은 색(맥동의 가장 진한 때) [임시].</summary>
+        public static readonly Color TelegraphBody = new Color(1f, 0.4f, 0.35f, 1f);
         /// <summary>맞은 자리의 쇼크웨이브 고리 [임시].</summary>
         public static readonly Color Shockwave = new Color(1f, 0.95f, 0.8f, 1f);
         /// <summary>피해 숫자와 처치 조각 [임시].</summary>

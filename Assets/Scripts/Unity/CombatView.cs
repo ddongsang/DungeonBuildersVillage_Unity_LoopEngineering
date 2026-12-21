@@ -235,7 +235,8 @@ namespace DBV.Unity
             GameObject marker;
             _telegraphs.TryGetValue(e.Id, out marker);
             bool strike = e.State == EnemyState.Strike;
-            if (!e.Alive || (e.State != EnemyState.Telegraph && !strike))
+            FeelMarker kind = !e.IsBoss ? FeelMarker.NormalSlash : e.Attack == EnemyAttack.Slam ? FeelMarker.BossSlam : FeelMarker.BossSlash;
+            if (!e.Alive || (e.State != EnemyState.Telegraph && !strike) || !FeelSetting.GetMarker(kind))
             {
                 if (marker != null)
                 {

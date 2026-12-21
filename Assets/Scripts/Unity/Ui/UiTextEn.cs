@@ -131,9 +131,15 @@ namespace DBV.Unity
             { "play.fx.col.knockback", "Knockback" },
             { "play.fx.col.shake", "Shake" },
             { "play.fx.col.shockwave", "Shockwave" },
+            { "play.fx.col.blink", "Blink" },
             { "play.fx.reset", "Defaults" },
             { "play.fx.all_on", "All on" },
             { "play.fx.all_off", "All off" },
+            { "play.fx.stop_scale", "Stop x{0}" },
+            { "play.fx.marker", "Floor warning" },
+            { "play.fx.marker.normal", "Monster slash {0}" },
+            { "play.fx.marker.boss_slash", "Boss slash {0}" },
+            { "play.fx.marker.boss_slam", "Boss slam {0}" },
         };
 
         internal static readonly Dictionary<string, string> Table = UiText.Merge(Base, UiTextEnEditor.Entries);

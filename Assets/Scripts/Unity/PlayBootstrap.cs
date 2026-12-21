@@ -265,6 +265,19 @@ namespace DBV.Unity
             }
 
             UpdatePlayerLook(time);
+            if (!Peaceful)
+            {
+                IReadOnlyList<CombatEnemy> enemies = Combat.Enemies;
+                for (int i = 0; i < enemies.Count; i++)
+                {
+                    CombatEnemy e = enemies[i];
+                    if (e.RoomId == _roomView.RoomId)
+                    {
+                        _feel.SetBodySignal(_roomView.EntityObject(e.Id), e.Alive && e.State == EnemyState.Telegraph);
+                    }
+                }
+            }
+
             _feel.Advance(dt);
             ApplyShake();
             if (_playHud != null)
@@ -336,7 +349,8 @@ namespace DBV.Unity
 
             _swingStarted = false;
             _lastHp = Combat != null ? Combat.PlayerHp : 0;
-            bool visible = Combat == null || Peaceful || !Combat.Invulnerable || (Combat.InvulnerableTicksLeft / 4) % 2 == 0;
+            bool visible = Combat == null || Peaceful || !Combat.Invulnerable || !FeelSetting.Get(_feel.LastHurt, FeelEffect.Blink)
+                || (Combat.InvulnerableTicksLeft / 4) % 2 == 0;
             if (Combat != null && Combat.PlayerDead)
             {
                 visible = true;

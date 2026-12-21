@@ -80,6 +80,7 @@ namespace DBV.Unity.PlayTests
         {
             PlayBootstrap b = Boot();
             yield return null;
+            FeelSetting.SetMarker(FeelMarker.NormalSlash, true); // 일반 평타의 바닥 표시는 기본이 꺼짐(M6.7 사람 결정)
             bool seen = false;
             for (int t = 0; t < 200 && !seen; t++)
             {
@@ -92,6 +93,7 @@ namespace DBV.Unity.PlayTests
                 }
             }
 
+            FeelSetting.Reset();
             Assert.IsTrue(seen);
         }
 
