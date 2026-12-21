@@ -1,4 +1,4 @@
-# 몬스터 종류. Id는 던전의 적 타입과 같다. Pushable: 맞으면 밀리는가. SlamAttackId는 없으면 비운다.
+# 몬스터 종류. Id는 던전의 적 타입과 같다. Pushable: 맞으면 밀리는가. SlamAttackId가 내려찍기를 안 하면 None을 쓴다(빈 칸은 어느 CSV에서도 안 된다).
 Id,Pushable,SlashAttackId,SlamAttackId
-enemy_basic,true,enemy_slash,
+enemy_basic,true,enemy_slash,None
 boss,false,boss_slash,boss_slam

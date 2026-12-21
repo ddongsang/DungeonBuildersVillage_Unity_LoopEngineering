@@ -381,8 +381,7 @@ namespace DBV.Core.Dungeon.Combat
                 fy = from.FaceY;
             }
 
-            AttackData hit = from.Attack == EnemyAttack.Slam && !string.IsNullOrEmpty(from.Data.SlamAttackId)
-                ? _data.SlamOf(from.Data) : _data.SlashOf(from.Data);
+            AttackData hit = from.Attack == EnemyAttack.Slam ? _data.SlamOf(from.Data) : _data.SlashOf(from.Data);
             int per = fx != 0 && fy != 0 ? hit.KnockbackPerTick * PlayTuning.DiagonalPermille / 1000 : hit.KnockbackPerTick;
             bool knock = !from.IsBoss ? PlayerKnockbackFromEnemy
                 : from.Attack == EnemyAttack.Slam ? PlayerKnockbackFromBossSlam : PlayerKnockbackFromBossSlash;
@@ -521,7 +520,8 @@ namespace DBV.Core.Dungeon.Combat
             int ticks;
             if (e.IsBoss)
             {
-                e.Attack = _random.NextInt(0, 2) == 0 ? EnemyAttack.Slash : EnemyAttack.Slam;
+                // 내려찍기는 데이터가 허용할 때만 고른다(SlamAttackId가 None이면 베기만, 난수도 쓰지 않는다).
+                e.Attack = !e.Data.HasSlam || _random.NextInt(0, 2) == 0 ? EnemyAttack.Slash : EnemyAttack.Slam;
                 ticks = e.Attack == EnemyAttack.Slam ? CombatTuning.BossSlamTelegraphTicks : CombatTuning.BossSlashTelegraphTicks;
             }
             else

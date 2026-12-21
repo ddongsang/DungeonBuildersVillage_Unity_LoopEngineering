@@ -26,7 +26,8 @@ namespace DBV.Core.Tests.Dungeon.Combat
             Assert.AreEqual(150, t.GetAttack("boss_slam").KnockbackPerTick);
             Assert.IsFalse(t.GetEnemy("boss").Pushable);
             Assert.IsTrue(t.GetEnemy("enemy_basic").Pushable);
-            Assert.AreEqual("", t.GetEnemy("enemy_basic").SlamAttackId);
+            Assert.IsFalse(t.GetEnemy("enemy_basic").HasSlam);
+            Assert.IsTrue(t.GetEnemy("boss").HasSlam);
             Assert.AreEqual("player_basic", t.GetCharacter("player").BasicAttackId);
             Assert.AreEqual(500, t.PlayerBasicAttack.KnockbackUnits);
             Assert.AreEqual(1200, t.SlamOf(t.GetEnemy("boss")).KnockbackUnits);
@@ -92,20 +93,20 @@ namespace DBV.Core.Tests.Dungeon.Combat
         [Test]
         public void Parse_RejectsAnUnknownAttackReference()
         {
-            Fails(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,true,nope,\nboss,false,boss_slash,boss_slam\n");
+            Fails(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,true,nope,None\nboss,false,boss_slash,boss_slam\n");
             Fails(null, null, "Id,BasicAttackId\nplayer,nope\n");
         }
 
         [Test]
         public void Parse_RejectsABadBoolean()
         {
-            Fails(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,yes,enemy_slash,\nboss,false,boss_slash,boss_slam\n");
+            Fails(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,yes,enemy_slash,None\nboss,false,boss_slash,boss_slam\n");
         }
 
         [Test]
         public void Parse_RequiresTheBuiltInTypesAndThePlayer()
         {
-            Fails(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,true,enemy_slash,\n");
+            Fails(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,true,enemy_slash,None\n");
             Fails(null, null, "Id,BasicAttackId\nhero,player_basic\n");
         }
 
@@ -114,6 +115,70 @@ namespace DBV.Core.Tests.Dungeon.Combat
         {
             Assert.Throws<CombatDataException>(() => CombatDataTable.Parse(null, CombatTestData.Enemies, CombatTestData.Characters));
             Fails("# 헤더 없음\n");
+        }
+
+        [Test]
+        public void Parse_TheShippedBossIsNotPushable()
+        {
+            CombatDataTable t = Parse();
+            Assert.IsFalse(t.GetEnemy("boss").Pushable);
+            Assert.AreEqual("boss_slam", t.GetEnemy("boss").SlamAttackId);
+        }
+
+        [Test]
+        public void Parse_RejectsBadEnemyAndCharacterRows()
+        {
+            string head = "Id,Pushable,SlashAttackId,SlamAttackId\n";
+            string boss = "boss,false,boss_slash,boss_slam\n";
+            Fails(null, head + "enemy_basic,true,enemy_slash,nope\n" + boss);
+            Fails(null, head + "enemy_basic,true,,\n" + boss);
+            Fails(null, head + "enemy_basic,true,enemy_slash,None\n" + "enemy_basic,true,enemy_slash,None\n" + boss);
+            Fails(null, null, "Id,BasicAttackId\nplayer,player_basic\nplayer,player_basic\n");
+            Fails(null, null, "Id,BasicAttackId\nplayer,\n");
+        }
+
+        [Test]
+        public void Parse_HugeValuesDoNotOverflowTheKnockbackCheck()
+        {
+            // 곱셈이 int 범위를 넘어 래핑돼도 검사를 통과하지 않는다. 큰 값은 통과해야 하고 작은 값은 걸려야 한다.
+            Assert.DoesNotThrow(() => Parse("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,2000000000,4\nboss_slash,600,4\nboss_slam,1200,8\nplayer_basic,500,4\n"));
+            Fails("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,100000000,2147483647\nboss_slash,600,4\nboss_slam,1200,8\nplayer_basic,500,4\n");
+        }
+
+        [Test]
+        public void Parse_AcceptsAUtf8ByteOrderMark()
+        {
+            Assert.AreEqual(500, Parse("\uFEFF" + CombatTestData.Attacks).GetAttack("enemy_slash").KnockbackUnits);
+        }
+
+        [Test]
+        public void Parse_RejectsAnEmptyCellInEveryFile()
+        {
+            string head = "Id,Pushable,SlashAttackId,SlamAttackId\n";
+            string boss = "boss,false,boss_slash,boss_slam\n";
+            StringAssert.Contains("SlamAttackId", Fails(null, head + "enemy_basic,true,enemy_slash,\n" + boss).Message);
+            Fails("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,500,\nboss_slash,600,4\nboss_slam,1200,8\nplayer_basic,500,4\n");
+            Fails(null, null, "Id,BasicAttackId\nplayer,\n");
+        }
+
+        [Test]
+        public void Parse_NoneIsReservedAndOnlyTheSlamColumnMayUseIt()
+        {
+            string head = "Id,Pushable,SlashAttackId,SlamAttackId\n";
+            string boss = "boss,false,boss_slash,boss_slam\n";
+            Assert.DoesNotThrow(() => Parse(null, head + "enemy_basic,true,enemy_slash,None\n" + boss));
+            Fails(null, head + "enemy_basic,true,None,None\n" + boss);
+            Fails(null, null, "Id,BasicAttackId\nplayer,None\n");
+            Fails("Id,KnockbackUnits,KnockbackTicks\nNone,500,4\nenemy_slash,500,4\nboss_slash,600,4\nboss_slam,1200,8\nplayer_basic,500,4\n");
+        }
+
+        [Test]
+        public void Enemy_HasSlamFollowsTheNoneValue()
+        {
+            CombatDataTable t = Parse();
+            Assert.IsFalse(t.GetEnemy("enemy_basic").HasSlam);
+            Assert.IsTrue(t.GetEnemy("boss").HasSlam);
+            Assert.Throws<CombatDataException>(() => t.SlamOf(t.GetEnemy("enemy_basic")));
         }
 
         [Test]

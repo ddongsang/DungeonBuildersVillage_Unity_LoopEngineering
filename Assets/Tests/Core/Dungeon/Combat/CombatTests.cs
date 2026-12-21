@@ -503,12 +503,64 @@ namespace DBV.Core.Tests.Dungeon.Combat
         {
             // 일반 몹을 밀리지 않는 데이터로 바꾸면 안 밀린다.
             Rig r = Make(Build(Open, 1, 2, 7, 1, "exit", E("e1", "enemy_basic", 3, 2)), 1,
-                Table(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,false,enemy_slash,\nboss,false,boss_slash,boss_slam\n"));
+                Table(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,false,enemy_slash,None\nboss,false,boss_slash,boss_slam\n"));
             CombatEnemy e = r.C.Find("e1");
             r.C.DamageForTest("e1", 1);
             Assert.AreEqual(0, e.KnockTicks, "no knockback was scheduled");
             Assert.AreNotEqual(EnemyState.Stagger, e.State);
             Assert.AreEqual(CombatTuning.EnemyHp - 1, e.Hp);
+        }
+
+        [Test]
+        public void ABossWhoseSlamIsNoneNeverSlams()
+        {
+            CombatDataTable noSlam = Table(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,true,enemy_slash,None\nboss,false,boss_slash,None\n");
+            int slashes = 0;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                Rig r = Make(Build(Open, 4, 2, 7, 1, "exit", E("e1", "boss", 3, 2)), seed, noSlam);
+                CombatEnemy boss = r.C.Find("e1");
+                for (int t = 0; t < 400; t++)
+                {
+                    r.Tick(0, 0);
+                    Assert.AreNotEqual(EnemyAttack.Slam, boss.Attack, "seed " + seed + " tick " + t);
+                    if (boss.Attack == EnemyAttack.Slash)
+                    {
+                        slashes++;
+                    }
+                }
+            }
+
+            Assert.Greater(slashes, 0, "the boss still attacks, only with the slash");
+        }
+
+        [TestCase(EnemyAttack.Slash, 600)]
+        [TestCase(EnemyAttack.Slam, 1200)]
+        public void AttackData_TheBossPushesByItsOwnAttackDistance(EnemyAttack attack, int distance)
+        {
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                Rig r = Make(Build(Open, 4, 2, 7, 1, "exit", E("e1", "boss", 3, 2)), seed);
+                for (int t = 0; t < 600; t++)
+                {
+                    if (!r.Tick(0, 0).Any(v => v.Type == CombatEventType.PlayerHurt))
+                    {
+                        continue;
+                    }
+
+                    if (r.C.Find("e1").Attack != attack)
+                    {
+                        break;
+                    }
+
+                    int x = r.M.X, y = r.M.Y;
+                    r.Run(8);
+                    Assert.AreEqual(distance, System.Math.Abs(r.M.X - x) + System.Math.Abs(r.M.Y - y));
+                    return;
+                }
+            }
+
+            Assert.Fail("no " + attack + " landed");
         }
 
         /// <summary>원하는 공격에 처음 맞을 때까지 돌리고 {밀려난 거리, 체력, 무적 틱}을 돌려준다. 보스의 공격 고르기는 시드를 바꿔 찾는다.</summary>

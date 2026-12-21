@@ -48,8 +48,10 @@ namespace DBV.Core.Dungeon.Combat
 
         public string SlashAttackId { get; private set; }
 
-        /// <summary>내려찍기가 없으면 빈 문자열.</summary>
+        /// <summary>내려찍기를 안 하면 CombatDataTable.NoneId("None"). 빈 칸은 CSV에서 허용되지 않는다.</summary>
         public string SlamAttackId { get; private set; }
+
+        public bool HasSlam { get { return SlamAttackId != CombatDataTable.NoneId; } }
     }
 
     /// <summary>플레이어 캐릭터 하나의 값. 스킬이 생기면 공격 id를 더한다.</summary>
@@ -83,6 +85,9 @@ namespace DBV.Core.Dungeon.Combat
         public const string AttackFile = "AttackData.csv";
         public const string EnemyFile = "EnemyData.csv";
         public const string CharacterFile = "CharacterData.csv";
+
+        /// <summary>"없음"을 뜻하는 예약어. 어느 CSV의 Id로도 쓸 수 없고, 허용된 칸(SlamAttackId)에서만 값으로 쓴다.</summary>
+        public const string NoneId = "None";
 
         public const string PlayerId = "player";
         public const string EnemyBasicId = "enemy_basic";
@@ -144,6 +149,11 @@ namespace DBV.Core.Dungeon.Combat
 
         public AttackData SlamOf(EnemyData e)
         {
+            if (!e.HasSlam)
+            {
+                throw new CombatDataException("'" + e.Id + "' has no slam attack (" + NoneId + ")");
+            }
+
             return GetAttack(e.SlamAttackId);
         }
 
@@ -155,7 +165,7 @@ namespace DBV.Core.Dungeon.Combat
                 int units = r.Int("KnockbackUnits", 0);
                 int ticks = r.Int("KnockbackTicks", 1);
                 var a = new AttackData(r.Id, units, ticks);
-                if (units > 0 && units * 100 < ticks * PlayTuning.PlayerSpeed * CombatTuning.KnockbackMinPercentOfPlayerSpeed)
+                if (units > 0 && (long)units * 100 < (long)ticks * PlayTuning.PlayerSpeed * CombatTuning.KnockbackMinPercentOfPlayerSpeed)
                 {
                     throw r.Error("knockback per tick must be at least " + CombatTuning.KnockbackMinPercentOfPlayerSpeed +
                         "% of the player speed (" + units + "/" + ticks + " ticks)");
@@ -176,13 +186,13 @@ namespace DBV.Core.Dungeon.Combat
 
             foreach (EnemyData e in t._enemies.Values)
             {
-                RequireAttack(t, EnemyFile, e.Id, e.SlashAttackId, true);
-                RequireAttack(t, EnemyFile, e.Id, e.SlamAttackId, false);
+                RequireAttack(t, EnemyFile, e.Id, e.SlashAttackId, false);
+                RequireAttack(t, EnemyFile, e.Id, e.SlamAttackId, true);
             }
 
             foreach (CharacterData c in t._characters.Values)
             {
-                RequireAttack(t, CharacterFile, c.Id, c.BasicAttackId, true);
+                RequireAttack(t, CharacterFile, c.Id, c.BasicAttackId, false);
             }
 
             foreach (string need in new[] { EnemyBasicId, BossId })
@@ -201,13 +211,14 @@ namespace DBV.Core.Dungeon.Combat
             return t;
         }
 
-        private static void RequireAttack(CombatDataTable t, string file, string owner, string attackId, bool required)
+        /// <summary>공격 id 칸을 확인한다. noneAllowed가 true인 칸만 None("없음")을 쓸 수 있다.</summary>
+        private static void RequireAttack(CombatDataTable t, string file, string owner, string attackId, bool noneAllowed)
         {
-            if (string.IsNullOrEmpty(attackId))
+            if (attackId == NoneId)
             {
-                if (required)
+                if (!noneAllowed)
                 {
-                    throw new CombatDataException(file + ": '" + owner + "' needs an attack id");
+                    throw new CombatDataException(file + ": '" + owner + "' needs a real attack id here, not " + NoneId);
                 }
 
                 return;
@@ -237,7 +248,7 @@ namespace DBV.Core.Dungeon.Combat
                 throw new CombatDataException(file + ": no content");
             }
 
-            string[] lines = csv.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            string[] lines = csv.TrimStart((char)0xFEFF).Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
             string[] header = null;
             for (int i = 0; i < lines.Length; i++)
             {
@@ -278,9 +289,17 @@ namespace DBV.Core.Dungeon.Combat
                     throw row.Error("expected " + header.Length + " cells but found " + cells.Length);
                 }
 
-                if (row.Id.Length == 0)
+                for (int c = 0; c < cells.Length; c++)
                 {
-                    throw row.Error("empty Id");
+                    if (cells[c].Length == 0)
+                    {
+                        throw row.Error("empty cell in column '" + header[c] + "' (write " + NoneId + " for \"nothing\")");
+                    }
+                }
+
+                if (row.Id == NoneId)
+                {
+                    throw row.Error("'" + NoneId + "' is reserved and cannot be an Id");
                 }
 
                 rows.Add(row);

@@ -17,7 +17,7 @@ namespace DBV.Core.Tests.Dungeon.Combat
 
         public const string Enemies =
             "Id,Pushable,SlashAttackId,SlamAttackId\n" +
-            "enemy_basic,true,enemy_slash,\n" +
+            "enemy_basic,true,enemy_slash,None\n" +
             "boss,false,boss_slash,boss_slam\n";
 
         public const string Characters =
