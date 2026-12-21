@@ -4,17 +4,17 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M6.7 1단계(화면 효과) 점검 통과, PR 생성. 다음: 2단계(규칙): 공격별 넉백 거리를 `AttackDef` 표로, 0.1초 조작 불가 제거, GDD M6.7 문장 수정. 정지 배수(x1/x2/x4)는 사람이 아직 고르지 않음.
+M6.7 2단계(규칙) 구현 끝, 사람 점검 대기(브랜치 `feat/m6-7-attack-rules`, 아직 push 안 함). 다음: 에디터에서 넉백 느낌 확인 후 PR. 정지 배수(x1/x2/x4)는 사람이 아직 고르지 않음. GDD M6.7 문장은 P-FEEL-2 수정안을 사람이 반영.
 
 ## Recently done
+- 2026-12-21: M6.7 2단계 구현(루프, Sonnet, 정상 종료, 브랜치 `feat/m6-7-attack-rules`, push 안 함). 넉백 거리와 시간을 공격별 데이터로 옮김: `AttackData`/`EnemyData`/`CharacterData` + `CombatDataTable`(Core, CSV 문자열을 `Parse`로 검사) + Unity `CombatDataLoader`(`Assets/Resources/Data/Combat/*.csv`, 첫 열 `Id`). 맞은 뒤 입력 잠금 제거(밀림이 입력 이동에 더해짐), 틱당 넉백이 플레이어 최대 이동의 150% 이상이어야 함(표 검사). 보스 안 밀림은 `EnemyData.Pushable=false` 데이터. 검증: `test-core.ps1` 1000/1000, `test-unity.ps1` EditMode 1255/1255, PlayMode 194/194.
 - 2026-12-21: M6.7 1단계 사람 점검 반영(대화 모드, 브랜치 `feat/m6-7-combat-feel`). 효과 기본 조합 확정(반짝은 때리는 행만, 깜빡임은 맞는 행만, 쇼크웨이브 숨김), 예고 바닥 표시는 보스 내려찍기만 두고 나머지는 몸 신호(붉은 맥동), 패널에 깜빡임·히트 스톱 길이·바닥 표시 칸 추가. 검증: `test-core.ps1` 974/974, EditMode 1226/1226, PlayMode 194/194.
 - 2026-12-20: M6.7 전투 손맛 A~C(루프, Sonnet, 정상 종료, 브랜치 `feat/m6-7-combat-feel`, push 안 함). A 예고 표시 `bb4d584`, B 맞는 순간 효과와 `FX` 패널 `af25f15`(Core에 넉백 스위치), C 피해 숫자와 처치 연출 `345085b`. 검증: `test-core.ps1` 974/974, EditMode 1226/1226, PlayMode 188/188, Core 순수성 0건. 사람 점검 전(화면은 눈으로 확인하지 못함).
 - 2026-12-20: `DungeonSolver` 교차 검증 테스트(대화 모드, `test/solver-bruteforce`). 작은 무작위 던전 3만 건에서 독립 전수 탐색과 클리어 가능 여부, 최단 길이, 경로 유효성, 불가 사유가 모두 일치. 솔버 규칙 2곳을 일부러 틀리게 바꿔 실패하는 것을 확인. 검증: `test-core.ps1` 974/974, EditMode 1226/1226. PR #5 머지, AI 리뷰 코멘트 게시 확인(지적 0건).
 - 2026-12-20: Core 불변식 결함 3건 수정(대화 모드, `fix/core-invariants`). 저장 잔액은 `VillageSave.MaxBalance`로 깎고 수령은 입금 성공 뒤에 상태 갱신, 휴면 누적은 `TimeSpan.MaxValue`에서 멈춤, 재개 때 `lastSettle`은 뒤로 가지 않음. 분할 정산 테스트 추가. 검증: `test-core.ps1` 973/973, EditMode 1225/1225.
-- 2026-12-20: PR 검사 2단계(AI 리뷰 코멘트) 작성. `.github/workflows/ai-review.yml`, `.github/ai-review/render.ps1`(위험 점수와 의도·구조·테스트 신호등 표). 필수 검사 아님. 검증: 코멘트 생성 스크립트를 로컬에서 시험. GitHub 실행은 미확인.
 
 ## Next up
-- [ ] PR 검사 3단계: 조건부 자동 머지(2단계가 안정된 뒤)
+- [ ] M6.7 2단계 사람 점검(에디터): 맞은 뒤 이동·공격이 먹는지, 반대로 입력해도 밀리는 느낌(`KnockbackMinPercentOfPlayerSpeed` 150%), 공격별 거리(`Assets/Resources/Data/Combat/*.csv`)가 맞는지. GDD M6.7 문장 수정안은 `docs/PROPOSALS.md` P-FEEL-2에 있다(사람이 반영)
 - [ ] M6.7 2단계(규칙): 공격별 넉백 거리 표(`AttackDef`, 던전 JSON이 아니라 게임 표), 0.1초 조작 불가 제거(공격 입력 잠금도 함께), GDD M6.7 문장 수정, 관련 Core 시험 기대값 조정(사유는 이 결정)
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다

@@ -127,3 +127,46 @@
 상한: 반복 최대 12회. 마감은 기본값을 쓴다.
 종료: end-of-day 스킬을 루프 모드로 실행한다.
 ```
+
+## 11. 2단계: 공격 데이터와 넉백 규칙 (2026-12-21, 사람 결정 반영)
+
+1단계(화면 효과)를 사람이 점검해 통과시킨 뒤 정한 규칙 변경이다. 이 절은 1~10절의 "수치와 규칙은 그대로"를 이 마일스톤 안에서 바꾸는 예외다.
+
+### 11.1 넉백 값은 공격자의 데이터에 속한다
+- 넉백은 공통 수치가 아니라 **공격 데이터(`AttackData`)의 값**이고, 공격 데이터는 **공격하는 쪽의 데이터가 가진다**. 몬스터와 스킬이 늘면 공격마다 넉백이 달라지기 때문이다.
+  - `AttackData`: id, 넉백 거리(units, 1칸 = 1000), 넉백 시간(틱).
+  - `EnemyData`: 타입 id(`enemy_basic`, `boss`), 밀려나는지(`Pushable`, 보스는 false), 베기 공격 id, 내려찍기 공격 id(없으면 비움).
+  - `CharacterData`: id(`player`), 기본 공격 id. 스킬이 생기면 같은 자리에 공격 id를 더한다.
+- 이름 규칙: `*Data` = 한 건의 값 묶음, `*Table` = 그 건들을 id로 찾아 주는 모음. 던전 JSON의 `EntityData`(외부 입력)와 다르다. 이 값들은 게임이 가진 것이고 **던전 JSON에 넣지 않는다**(던전 파일은 신뢰할 수 없는 입력이라, 파일이 넉백 값을 바꾸면 안 된다).
+- `CombatDataTable`(Core, `Combat/`): 세 CSV의 문자열을 받아 `Data`를 만들고(`Parse`), 검사하고, `GetAttack/GetEnemy/GetCharacter(id)`로 찾아 준다. Core는 파일을 읽지 않는다.
+
+### 11.2 값은 CSV에 둔다
+- 위치: `Assets/Resources/Data/Combat/AttackData.csv`, `EnemyData.csv`, `CharacterData.csv` (+ `.meta`). 파일 이름은 `Data` 클래스 이름과 같은 파스칼 표기다. Unity 쪽이 시작할 때 `TextAsset`으로 읽어 문자열을 `Parse`에 넘긴다.
+- 형식: 모든 CSV는 **첫 열이 `Id`**(그 파일 안에서 유일, 이후 값을 `Id`로 찾는다)이고, 열 이름은 `Data` 클래스의 필드 이름과 같은 파스칼 표기(`Id,KnockbackUnits,KnockbackTicks` 등)다. 첫 줄은 헤더, `#`로 시작하는 줄과 빈 줄은 무시, 쉼표 구분, 따옴표 없음, 정수는 문화권과 무관하게 해석. 형식이 틀리면 줄 번호가 든 예외로 시작 단계에서 멈춘다(조용히 기본값으로 가지 않는다).
+- 처음 값(모두 [임시], CSV 한 곳에만 둔다):
+
+| AttackData.csv의 Id | KnockbackUnits | KnockbackTicks | 틱당 이동 |
+|---|---|---|---|
+| `enemy_slash` (일반 몹 베기) | 500 | 4틱 | 125 |
+| `boss_slash` | 600 | 4틱 | 150 |
+| `boss_slam` | 1200 | 8틱 | 150 |
+| `player_basic` | 500 | 4틱 | 125 |
+
+- `EnemyData.csv`: 헤더 `Id,Pushable,SlashAttackId,SlamAttackId`, 줄 `enemy_basic,true,enemy_slash,` / `boss,false,boss_slash,boss_slam`. `CharacterData.csv`: 헤더 `Id,BasicAttackId`, 줄 `player,player_basic`.
+
+### 11.3 조작 불가 제거와 "넉백이 이동을 이긴다"
+- 맞은 뒤 이동과 공격 입력을 막던 시간(`_knockTicks`)을 없앤다. 넉백은 밀림만 남고 입력 이동에 **더해진다**.
+- 불변식: **모든 `AttackData`의 틱당 넉백 이동량 ≥ 플레이어 최대 이동량(`PlayTuning.PlayerSpeed` = 80)의 1.5배(120)**. 반대로 최대 입력을 해도 틱당 40 이상은 밀린다. 1.5배는 [임시]이고 에디터에서 반대 입력 느낌을 보고 정한다.
+- `Parse`가 이 불변식과 다음을 검사하고 어기면 예외: 알 수 없는 공격 id 참조, `Id` 열 없음이나 빈 `Id`, 중복 `Id`, 음수 값, 시간 0 이하, 필요한 몬스터(`enemy_basic`, `boss`)와 `player`가 없음.
+- 유지: 무적 0.8초, 적 경직 0.3초, 예고 시간. 바닥 표시 기본값은 `FeelSetting`(뷰)에 그대로 둔다.
+
+### 11.4 영향
+- 기존 4개 넉백 스위치(`EnemyKnockback` 등)는 "넉백 거리를 0으로" 하는 비교용으로 남긴다. 데이터 값 위에서 동작한다.
+- 보스가 안 밀리는 것은 `EnemyData.Pushable=false` 데이터로 바뀐다. 동작은 같다.
+- `CombatEnemy`에 타입 id를 더해 `EnemyData`를 찾는다(지금은 `IsBoss`만 있다). `CombatSession`은 표를 생성자로 받는다. 기존 호출은 기본 표(내장 문자열이 아니라 같은 CSV 내용을 시험 쪽에서 문자열로 공급)로 맞춘다.
+- GDD M6.7 문장의 "뷰 레이어 한정 …" 예외를 이 규칙 변경에 맞게 고친다(사람 소유 문서라 수정안을 보여 주고 승인받은 뒤 반영).
+
+### 11.5 완료 조건
+- Core 시험: (a) `Parse` 정상, 각 오류 종류별 예외(줄 번호 포함), (b) 공격별 거리, (c) 맞은 직후 이동·공격 입력이 먹는다, (d) 반대 입력으로도 밀린다, (e) 보스는 안 밀린다(데이터), (f) 불변식 위반 데이터는 거부된다.
+- Unity EditMode 시험: 실제 CSV 파일 3개가 `Parse`를 통과한다(불변식 포함).
+- `test-core.ps1`, `test-unity.ps1`(EditMode, PlayMode)이 통과하고, Core 순수성 검사가 통과한다.

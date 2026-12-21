@@ -30,3 +30,15 @@
 - 처치 타격의 흔들림 진폭(다른 행에서 켰을 때)은 0.12, 쇼크웨이브는 맞은 대상의 발밑에서 퍼진다.
 - 히트 스톱 중에도 카메라 따라가기는 계속 돈다(캐릭터 동작과 효과 시간만 멈춘다).
 - GDD·ECONOMY·DUNGEON_SCHEMA 어긋남: 없음(GDD §8 M6.7의 넉백 스위치 예외는 명세 커밋에서 반영).
+
+## P-FEEL-2: M6.7 2단계 루프가 정한 것과 GDD 수정안 (승인 대기)
+
+GDD 수정안(사람 소유 문서라 루프는 고치지 않았다). `docs/design/GDD.md` M6.7 행의 "뷰 레이어 한정(규칙과 수치는 `CombatTuning` 그대로. 예외: 효과 비교용 넉백 스위치, 기본값은 지금과 같다)"를 다음처럼 바꾸자고 제안한다: "1단계는 뷰 레이어 한정(효과 비교용 넉백 스위치만 규칙에 더함). 2단계(명세 §11)에서 규칙을 바꾼다: 넉백 거리와 시간을 공격별 데이터(`AttackData.csv`)로 옮기고, 맞은 뒤 입력 잠금(0.1초)을 없애고, 넉백이 최대 이동보다 크도록 한다." 같은 행의 "바닥 범위 표시"는 기본값이 보스 내려찍기만 켜짐(`FeelSetting`, 1단계 사람 점검 결과)임을 적는 것도 필요하다.
+
+루프가 정한 것:
+- 데이터 위치는 `Assets/Resources/Data/Combat/*.csv`(`Resources.Load`는 시작할 때 한 번). `StreamingAssets`나 ScriptableObject는 쓰지 않았다(Core 문자열 파싱이 가장 단순해서).
+- 불변식 150%(틱당 120)는 `CombatTuning.KnockbackMinPercentOfPlayerSpeed`([임시]). 거리가 0인 공격은 검사에서 뺀다("밀리지 않음").
+- 넉백 시간이 공격마다 달라져서(4틱, 내려찍기 8틱) 옛 5틱(0.1초)과 다르다. 거리는 같다(500/600/1200).
+- `CombatSession` 생성자가 표를 필수로 받는다(기본 표 없음). 시험은 `CombatTestData`의 문자열을 쓰고, 실제 CSV는 EditMode 시험이 따로 검사한다. 두 값이 어긋나면 EditMode의 `TheShippedValuesAreTheSpecValues`가 잡는다.
+- 구 상수 `CombatTuning.KnockbackTicks/KnockbackPerTick`은 지웠다(쓰는 곳 없음).
+- `docs/decisions.md` 후보(루프는 쓰지 않음): "넉백 거리는 게임이 가진 CSV 표(`AttackData`)에 두고 던전 JSON에는 두지 않는다. 값 묶음은 `*Data`, 모음은 `*Table`로 이름 짓는다."
