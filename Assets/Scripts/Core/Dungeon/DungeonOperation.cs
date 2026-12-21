@@ -155,18 +155,25 @@ namespace DBV.Core.Dungeon
             if (!_ledger.TryDebit(_upkeepPerHour, Reasons.DungeonResume)) return false;
 
             DateTime now = _clock.UtcNow;
-            if (now > _dormantSince) _dormantAccumulated += now - _dormantSince;
+            _dormantAccumulated = DormantTotal(now);
             State = OperationState.Active;
-            _lastSettle = now;
+            // 시계가 거꾸로 가도 이미 정산한 시각보다 뒤로 가지 않는다(다시 정산하지 않는다).
+            if (now > _lastSettle) _lastSettle = now;
             return true;
         }
 
         /// <summary>지금까지의 누적 휴면 시간(현재 휴면 중이면 진행 중인 구간 포함).</summary>
         public TimeSpan DormantDuration()
         {
-            if (State == OperationState.Active) return _dormantAccumulated;
-            DateTime now = _clock.UtcNow;
-            return now > _dormantSince ? _dormantAccumulated + (now - _dormantSince) : _dormantAccumulated;
+            return State == OperationState.Active ? _dormantAccumulated : DormantTotal(_clock.UtcNow);
+        }
+
+        /// <summary>지난 누적에 진행 중인 휴면 구간을 더한다. TimeSpan 범위를 넘으면 최댓값에서 멈춘다.</summary>
+        private TimeSpan DormantTotal(DateTime now)
+        {
+            if (now <= _dormantSince) return _dormantAccumulated;
+            TimeSpan current = now - _dormantSince;
+            return current > TimeSpan.MaxValue - _dormantAccumulated ? TimeSpan.MaxValue : _dormantAccumulated + current;
         }
     }
 }

@@ -9,12 +9,11 @@ M6.7 1단계(화면 효과) 점검 통과, PR 생성. 다음: 2단계(규칙): �
 ## Recently done
 - 2026-12-21: M6.7 1단계 사람 점검 반영(대화 모드, 브랜치 `feat/m6-7-combat-feel`). 효과 기본 조합 확정(반짝은 때리는 행만, 깜빡임은 맞는 행만, 쇼크웨이브 숨김), 예고 바닥 표시는 보스 내려찍기만 두고 나머지는 몸 신호(붉은 맥동), 패널에 깜빡임·히트 스톱 길이·바닥 표시 칸 추가. 검증: `test-core.ps1` 974/974, EditMode 1226/1226, PlayMode 194/194.
 - 2026-12-20: M6.7 전투 손맛 A~C(루프, Sonnet, 정상 종료, 브랜치 `feat/m6-7-combat-feel`, push 안 함). A 예고 표시 `bb4d584`, B 맞는 순간 효과와 `FX` 패널 `af25f15`(Core에 넉백 스위치), C 피해 숫자와 처치 연출 `345085b`. 검증: `test-core.ps1` 974/974, EditMode 1226/1226, PlayMode 188/188, Core 순수성 0건. 사람 점검 전(화면은 눈으로 확인하지 못함).
+- 2026-12-20: `DungeonSolver` 교차 검증 테스트(대화 모드, `test/solver-bruteforce`). 작은 무작위 던전 3만 건에서 독립 전수 탐색과 클리어 가능 여부, 최단 길이, 경로 유효성, 불가 사유가 모두 일치. 솔버 규칙 2곳을 일부러 틀리게 바꿔 실패하는 것을 확인. 검증: `test-core.ps1` 974/974, EditMode 1226/1226. PR #5 머지, AI 리뷰 코멘트 게시 확인(지적 0건).
+- 2026-12-20: Core 불변식 결함 3건 수정(대화 모드, `fix/core-invariants`). 저장 잔액은 `VillageSave.MaxBalance`로 깎고 수령은 입금 성공 뒤에 상태 갱신, 휴면 누적은 `TimeSpan.MaxValue`에서 멈춤, 재개 때 `lastSettle`은 뒤로 가지 않음. 분할 정산 테스트 추가. 검증: `test-core.ps1` 973/973, EditMode 1225/1225.
 - 2026-12-20: PR 검사 2단계(AI 리뷰 코멘트) 작성. `.github/workflows/ai-review.yml`, `.github/ai-review/render.ps1`(위험 점수와 의도·구조·테스트 신호등 표). 필수 검사 아님. 검증: 코멘트 생성 스크립트를 로컬에서 시험. GitHub 실행은 미확인.
-- 2026-12-20: PR #1 머지, GitHub에서 `core-check` 통과 코멘트 확인(968/968). `master`에 `core-check`를 머지 필수 검사로 지정. `git-commit` 스킬 push 규칙 갱신(사용자). 임시 PR #2로 실패 코멘트, 머지 차단, 통과 복구를 확인함.
-- 2026-12-20: PR 자동 검사 1단계(대화 모드). `.github/workflows/pr-check.yml` + `.github/pr-check/check.ps1`(Core 테스트, Core 순수성, `.meta` 짝, PR 코멘트). `master`는 PR 필수·force push 금지 룰셋, 작업 브랜치 push와 PR 생성은 에이전트, 머지는 사용자. 검증: 로컬에서 `check.ps1` 통과(968/968), 위반을 넣은 임시 사본에서 세 항목 실패 확인. GitHub 실행은 미확인.
 
 ## Next up
-- [ ] PR 검사 2단계: 첫 AI 리뷰 코멘트 확인
 - [ ] PR 검사 3단계: 조건부 자동 머지(2단계가 안정된 뒤)
 - [ ] M6.7 2단계(규칙): 공격별 넉백 거리 표(`AttackDef`, 던전 JSON이 아니라 게임 표), 0.1초 조작 불가 제거(공격 입력 잠금도 함께), GDD M6.7 문장 수정, 관련 Core 시험 기대값 조정(사유는 이 결정)
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
@@ -23,6 +22,7 @@ M6.7 1단계(화면 효과) 점검 통과, PR 생성. 다음: 2단계(규칙): �
 - [ ] 허용 목록 보강은 2026-11-27에 사용자가 적용함(`-NoProfile` 변형, `Set-Location`, `git show/rev-parse/mv`, `Get-ChildItem`, `Select-String`, `Test-Path`). `Set-Location ...; powershell -NoProfile -File scripts/test-core.ps1`은 프롬프트 없이 통과(757/757)했으나 `defaultMode: auto`라 규칙 덕인지는 미확정. 첫 무인 루프에서 프롬프트가 안 뜨는지 확인하면 이 항목을 닫는다
 
 ## Blocked / Open questions
+- 잔액의 서버 관리: 서버 종류, 도입 마일스톤, 서버가 맡을 계산 범위가 미정(`decisions.md` 2026-12-20).
 - 시뮬레이터는 "수령 → 정산", 게임은 "정산만" 순서다. 게임 순서로 재면 `multi.idle.dormant_ratio`가 0.27로 허용 범위(0.20 미만)를 넘는다. 지금 시험 통과는 게임이 범위를 지킨다는 뜻이 아니다. 플레이해 본 뒤 정하기로 함.
 - 영문 Barlow Condensed 자간이 좁다(사용자 의견, 일단 유지). 영문도 Noto로 바꿀지, 자간 효과를 만들지는 ①b 이후 결정.
 - 루프 중 5시간 한도 도달 후 자동 재개는 2026-12-17에도 일어나지 않았다(사용자가 07:11에 직접 물어 재개, 그 사이 마감 05:00이 지나 마감 정지). 밤 루프는 한도가 마감 전에 풀리는지 보고 시작하거나 마감을 늦춰 준다.
