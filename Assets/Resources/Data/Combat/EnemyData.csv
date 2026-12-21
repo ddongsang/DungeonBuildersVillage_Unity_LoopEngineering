@@ -1,0 +1,4 @@
+# 몬스터 종류. Id는 던전의 적 타입과 같다. Pushable: 맞으면 밀리는가. SlamAttackId는 없으면 비운다.
+Id,Pushable,SlashAttackId,SlamAttackId
+enemy_basic,true,enemy_slash,
+boss,false,boss_slash,boss_slam

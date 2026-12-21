@@ -1,0 +1,7 @@
+# 공격 하나의 값. KnockbackUnits: 맞은 쪽이 밀리는 총 거리(1칸 = 1000), KnockbackTicks: 밀리는 시간(틱, 50틱 = 1초).
+# 틱당 이동량(Units / Ticks)은 플레이어 최대 이동량(80)의 150% 이상이어야 한다. 모든 값은 [임시].
+Id,KnockbackUnits,KnockbackTicks
+enemy_slash,500,4
+boss_slash,600,4
+boss_slam,1200,8
+player_basic,500,4

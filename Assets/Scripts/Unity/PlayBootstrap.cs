@@ -133,7 +133,7 @@ namespace DBV.Unity
 
             Session = created.Session;
             Motion = new PlayerMotion(Session);
-            Combat = new CombatSession(Session, Motion, new SplitMixRandom(CombatSeed));
+            Combat = new CombatSession(Session, Motion, new SplitMixRandom(CombatSeed), CombatDataLoader.Load());
             if (Peaceful)
             {
                 Motion.ExtraBlocked = null;

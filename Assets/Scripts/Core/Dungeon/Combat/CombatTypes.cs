@@ -32,6 +32,8 @@ namespace DBV.Core.Dungeon.Combat
     {
         public string Id;
         public bool IsBoss;
+        /// <summary>데이터 표의 몬스터 종류(enemy_basic, boss).</summary>
+        public EnemyData Data;
         public string RoomId;
         public int SpawnX;
         public int SpawnY;
