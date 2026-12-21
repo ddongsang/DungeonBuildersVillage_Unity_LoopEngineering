@@ -44,6 +44,13 @@ namespace DBV.Unity
         /// <summary>쓰러진 보스의 출현 칸에 남는 징표(docs/specs/_archive/combat-and-look.md §4.3). 밟으면 사라진다.</summary>
         public const string MarkerBossToken = "marker.boss_token";
         public const string Player = "player";
+        /// <summary>적 공격 예고의 바닥 표시(docs/specs/m6-7-combat-feel.md §4.1). 색은 CombatView가 SetColor로 정한다.</summary>
+        public const string FxTelegraphBox = "fx.telegraph_box";
+        public const string FxTelegraphDisc = "fx.telegraph_disc";
+        /// <summary>맞은 자리에서 퍼지는 고리(docs/specs/m6-7-combat-feel.md §4.2). 메시는 코드로 만든다.</summary>
+        public const string FxShockwave = "fx.shockwave";
+        /// <summary>처치 때 튀는 조각(docs/specs/m6-7-combat-feel.md §4.3).</summary>
+        public const string FxShard = "fx.shard";
         public const string VillageGround = "village.ground";
         public const string VillageBackdropId = "village.backdrop";
         public const string VillageLumberYard = "village.lumber_yard";
@@ -122,6 +129,10 @@ namespace DBV.Unity
                 { MarkerSelection, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 0.9f, 0.1f), new Vector3(1.1f, 0.02f, 1.1f), 0.04f) },
                 // 보스 징표(docs/specs/_archive/combat-and-look.md §4.3): 금빛 상자.
                 { MarkerBossToken, new PlaceholderSpec(cube, new Color(1f, 0.8f, 0.2f), new Vector3(0.5f, 0.4f, 0.4f), 0.2f) },
+                { FxTelegraphBox, new PlaceholderSpec(cube, new Color(1f, 1f, 1f), new Vector3(1f, 0.002f, 1f), 0f) },
+                { FxTelegraphDisc, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 1f, 1f), new Vector3(1f, 0.001f, 1f), 0f) },
+                { FxShockwave, new PlaceholderSpec(PrimitiveType.Cylinder, new Color(1f, 1f, 1f), new Vector3(1f, 1f, 1f), 0f) },
+                { FxShard, new PlaceholderSpec(cube, new Color(1f, 1f, 1f), new Vector3(0.15f, 0.15f, 0.15f), 0f) },
                 { Player, new PlaceholderSpec(PrimitiveType.Capsule, new Color(0.2f, 0.6f, 1f), new Vector3(0.6f, 0.5f, 0.6f), 0.5f) },
                 { "entity.key_small", new PlaceholderSpec(PrimitiveType.Sphere, new Color(1f, 0.9f, 0.2f), new Vector3(0.4f, 0.4f, 0.4f), 0.4f) },
                 { "entity.key_boss", new PlaceholderSpec(PrimitiveType.Sphere, new Color(0.9f, 0.2f, 0.2f), new Vector3(0.5f, 0.5f, 0.5f), 0.4f) },
@@ -566,6 +577,60 @@ namespace DBV.Unity
             }
         }
 
+        /// <summary>플레이스홀더의 색을 정한다(곱하지 않는다). 코드 효과용이라 그림자는 끈다.</summary>
+        public static void SetColor(GameObject go, Color color)
+        {
+            var block = new MaterialPropertyBlock();
+            block.SetColor(BaseColorId, color);
+            block.SetColor(ColorId, color);
+            foreach (Renderer renderer in go.GetComponentsInChildren<Renderer>(true))
+            {
+                renderer.SetPropertyBlock(block);
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        /// <summary>고리 메시의 굵기 단계 수(0이 가장 굵다).</summary>
+        public const int RingSteps = 6;
+
+        private static readonly Mesh[] Rings = new Mesh[RingSteps];
+
+        /// <summary>바닥에 눕힌 바깥 반지름 1의 고리. 단계가 올라갈수록 얇다. 한 번 만들어 다시 쓴다.</summary>
+        public static Mesh RingMesh(int step)
+        {
+            if (Rings[step] != null)
+            {
+                return Rings[step];
+            }
+
+            const int segments = 40;
+            float inner = 1f - Mathf.Lerp(0.3f, 0.05f, step / (RingSteps - 1f));
+            var vertices = new Vector3[segments * 2];
+            var normals = new Vector3[segments * 2];
+            var triangles = new int[segments * 6];
+            for (int i = 0; i < segments; i++)
+            {
+                float a = i * 2f * Mathf.PI / segments;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                vertices[i * 2] = dir;
+                vertices[i * 2 + 1] = dir * inner;
+                normals[i * 2] = Vector3.up;
+                normals[i * 2 + 1] = Vector3.up;
+                int next = (i + 1) % segments * 2;
+                int t = i * 6;
+                triangles[t] = i * 2;
+                triangles[t + 1] = i * 2 + 1;
+                triangles[t + 2] = next;
+                triangles[t + 3] = next;
+                triangles[t + 4] = i * 2 + 1;
+                triangles[t + 5] = next + 1;
+            }
+
+            var mesh = new Mesh { name = "DBV Ring " + step, vertices = vertices, normals = normals, triangles = triangles };
+            Rings[step] = mesh;
+            return mesh;
+        }
+
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         private static bool _warnedPreviewMaterial;
 
@@ -644,6 +709,11 @@ namespace DBV.Unity
             }
 
             GameObject go = GameObject.CreatePrimitive(spec.Primitive);
+            if (id == FxShockwave)
+            {
+                go.GetComponent<MeshFilter>().sharedMesh = RingMesh(0);
+            }
+
             go.name = objectName;
             Collider col = go.GetComponent<Collider>();
             if (col != null)
