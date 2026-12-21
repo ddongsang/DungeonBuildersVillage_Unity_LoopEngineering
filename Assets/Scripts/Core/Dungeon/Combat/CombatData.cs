@@ -278,6 +278,22 @@ namespace DBV.Core.Dungeon.Combat
                         throw new CombatDataException(file + ":" + (i + 1) + ": first column must be 'Id'");
                     }
 
+                    for (int a = 0; a < header.Length; a++)
+                    {
+                        if (header[a].Length == 0)
+                        {
+                            throw new CombatDataException(file + ":" + (i + 1) + ": empty column name");
+                        }
+
+                        for (int b = a + 1; b < header.Length; b++)
+                        {
+                            if (header[a] == header[b])
+                            {
+                                throw new CombatDataException(file + ":" + (i + 1) + ": duplicate column '" + header[a] + "'");
+                            }
+                        }
+                    }
+
                     foreach (string need in columns)
                     {
                         if (Array.IndexOf(header, need) < 0)

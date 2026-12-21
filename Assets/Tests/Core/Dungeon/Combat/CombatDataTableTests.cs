@@ -193,6 +193,15 @@ namespace DBV.Core.Tests.Dungeon.Combat
         }
 
         [Test]
+        public void Parse_RejectsADuplicateOrEmptyColumnName()
+        {
+            CombatDataException e = Fails("Id,KnockbackUnits,KnockbackUnits,KnockbackTicks\nenemy_slash,500,999,4\nboss_slash,600,600,4\nboss_slam,1200,1200,8\nplayer_basic,500,500,4\n");
+            StringAssert.Contains("duplicate column 'KnockbackUnits'", e.Message);
+            StringAssert.Contains("AttackData.csv:1", e.Message);
+            Fails(null, "Id,Pushable,SlashAttackId,,SlamAttackId\nenemy_basic,true,enemy_slash,x,None\nboss,false,boss_slash,x,boss_slam\n");
+        }
+
+        [Test]
         public void Get_UnknownIdThrows()
         {
             Assert.Throws<CombatDataException>(() => Parse().GetAttack("nope"));
