@@ -137,6 +137,7 @@ Adapted from FantasyManager_Unity, where these were validated.
 
 ## Branches and pull requests (decided 2026-12-20)
 - Never commit on `master`. Start each task on a branch from an up-to-date `master`, named `<type>/<short-name>` with the commit types above.
+- One task, one branch, one PR: a spec and its implementation stay on the same branch (named for the implementation type, e.g. `feat/`), also when a loop implements it. Do not create a second branch just because the phase changes. Split only if the user wants the spec reviewed and merged first.
 - Conversation mode: after the commit is approved, `git push -u origin <branch>`, then `gh pr create` against `master`. The PR body (Korean) says why and lists the local test results.
 - Loop mode: commit on a work branch only. No push, no PR; the user decides after reading the exit report.
 - **The user merges.** Never merge, approve or enable auto-merge, and never change repository settings or rulesets.
