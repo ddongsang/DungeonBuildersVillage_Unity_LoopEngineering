@@ -182,6 +182,17 @@ namespace DBV.Core.Tests.Dungeon.Combat
         }
 
         [Test]
+        public void Parse_RequiresTheDistanceToDivideEvenlyIntoTicks()
+        {
+            // 500/3은 틱당 166.67이라 정수로 밀면 498만 밀린다. 표의 값과 실제 거리가 어긋나므로 거부한다.
+            CombatDataException e = Fails("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,500,3\nboss_slash,600,4\nboss_slam,1200,8\nplayer_basic,500,4\n");
+            StringAssert.Contains("divisible", e.Message);
+            StringAssert.Contains("AttackData.csv:2", e.Message);
+            CombatDataTable t = Parse("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,480,3\nboss_slash,600,4\nboss_slam,1200,8\nplayer_basic,500,4\n");
+            Assert.AreEqual(480, t.GetAttack("enemy_slash").KnockbackPerTick * t.GetAttack("enemy_slash").KnockbackTicks);
+        }
+
+        [Test]
         public void Get_UnknownIdThrows()
         {
             Assert.Throws<CombatDataException>(() => Parse().GetAttack("nope"));

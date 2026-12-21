@@ -165,6 +165,12 @@ namespace DBV.Core.Dungeon.Combat
                 int units = r.Int("KnockbackUnits", 0);
                 int ticks = r.Int("KnockbackTicks", 1);
                 var a = new AttackData(r.Id, units, ticks);
+                if (units % ticks != 0)
+                {
+                    // 틱당 이동량은 정수라서 나누어떨어져야 실제로 밀리는 거리가 표의 값과 같다.
+                    throw r.Error("KnockbackUnits (" + units + ") must be divisible by KnockbackTicks (" + ticks + ")");
+                }
+
                 if (units > 0 && (long)units * 100 < (long)ticks * PlayTuning.PlayerSpeed * CombatTuning.KnockbackMinPercentOfPlayerSpeed)
                 {
                     throw r.Error("knockback per tick must be at least " + CombatTuning.KnockbackMinPercentOfPlayerSpeed +
