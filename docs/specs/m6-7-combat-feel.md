@@ -142,7 +142,7 @@
 
 ### 11.2 값은 CSV에 둔다
 - 위치: `Assets/Resources/Data/Combat/AttackData.csv`, `EnemyData.csv`, `CharacterData.csv` (+ `.meta`). 파일 이름은 `Data` 클래스 이름과 같은 파스칼 표기다. Unity 쪽이 시작할 때 `TextAsset`으로 읽어 문자열을 `Parse`에 넘긴다.
-- **빈 칸은 어느 CSV에서도 허용하지 않는다**(줄 번호와 열 이름이 든 예외). "없음"은 예약어 `None`으로 적고, `SlamAttackId`에서만 쓸 수 있다(`SlashAttackId`와 `BasicAttackId`는 실제 id 필수). 보스의 공격 고르기는 `SlamAttackId`가 `None`이면 내려찍기를 고르지 않는다(데이터가 정한다, 예외 검사 없음).
+- **빈 칸은 어느 CSV에서도 허용하지 않는다**(줄 번호와 열 이름이 든 예외). 헤더의 열 이름이 비었거나 중복돼도 거부한다. "없음"은 예약어 `None`으로 적고, `SlamAttackId`에서만 쓸 수 있다(`SlashAttackId`와 `BasicAttackId`는 실제 id 필수). 보스의 공격 고르기는 `SlamAttackId`가 `None`이면 내려찍기를 고르지 않는다(데이터가 정한다, 예외 검사 없음).
 - 형식: 모든 CSV는 **첫 열이 `Id`**(그 파일 안에서 유일, 이후 값을 `Id`로 찾는다)이고, 열 이름은 `Data` 클래스의 필드 이름과 같은 파스칼 표기(`Id,KnockbackUnits,KnockbackTicks` 등)다. 첫 줄은 헤더, `#`로 시작하는 줄과 빈 줄은 무시, 쉼표 구분, 따옴표 없음, 정수는 문화권과 무관하게 해석. 형식이 틀리면 줄 번호가 든 예외로 시작 단계에서 멈춘다(조용히 기본값으로 가지 않는다).
 - 처음 값(모두 [임시], CSV 한 곳에만 둔다):
 
