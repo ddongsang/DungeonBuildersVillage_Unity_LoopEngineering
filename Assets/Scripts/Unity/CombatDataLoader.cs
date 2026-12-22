@@ -18,7 +18,7 @@ namespace DBV.Unity
         {
             if (_cached == null)
             {
-                _cached = CombatDataTable.Parse(Read("AttackData"), Read("EnemyData"), Read("CharacterData"));
+                _cached = CombatDataTable.Parse(Read("AttackData"), Read("EnemyData"), Read("CharacterData"), Read("TerrainData"));
             }
 
             return _cached;

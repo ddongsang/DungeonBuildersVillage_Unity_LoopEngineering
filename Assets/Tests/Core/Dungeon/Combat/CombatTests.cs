@@ -11,7 +11,7 @@ using NUnit.Framework;
 namespace DBV.Core.Tests.Dungeon.Combat
 {
     /// <summary>docs/specs/_archive/combat-and-look.md §6 전투와 불변식, §4.3 연결, §8-1(적은 블록 밀기와 링크 도착을 막지 않는다).</summary>
-    public class CombatTests
+    public partial class CombatTests
     {
         private sealed class Rig
         {
@@ -433,9 +433,9 @@ namespace DBV.Core.Tests.Dungeon.Combat
 
         // ---- docs/specs/m6-7-combat-feel.md §11 공격 데이터, 입력 잠금 제거, 넉백이 이동을 이긴다 ----
 
-        private static CombatDataTable Table(string attacks = null, string enemies = null)
+        private static CombatDataTable Table(string attacks = null, string enemies = null, string terrains = null)
         {
-            return CombatDataTable.Parse(attacks ?? CombatTestData.Attacks, enemies ?? CombatTestData.Enemies, CombatTestData.Characters);
+            return CombatDataTable.Parse(attacks ?? CombatTestData.Attacks, enemies ?? CombatTestData.Enemies, CombatTestData.Characters, terrains ?? CombatTestData.Terrains);
         }
 
         /// <summary>플레이어(4,2)가 서 있고 적이 (3,2)에서 다가와 처음 맞는 틱까지 돌린다(입력 없음).</summary>
@@ -454,14 +454,14 @@ namespace DBV.Core.Tests.Dungeon.Combat
             return null;
         }
 
-        [TestCase("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,480,4\nboss_slash,600,4\nboss_slam,1200,8\nplayer_basic,500,4\n", 480)]
-        [TestCase("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,960,4\nboss_slash,600,4\nboss_slam,1200,8\nplayer_basic,500,4\n", 960)]
+        [TestCase("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,480,12\nboss_slash,600,12\nboss_slam,1200,20\nplayer_basic,500,10\n", 480)]
+        [TestCase("Id,KnockbackUnits,KnockbackTicks\nenemy_slash,960,12\nboss_slash,600,12\nboss_slam,1200,20\nplayer_basic,500,10\n", 960)]
         public void AttackData_TheKnockbackDistanceIsTheAttackersValue(string attacks, int distance)
         {
             Rig r = RunUntilHurt(Table(attacks));
             int x = r.M.X;
-            r.Run(8);
-            Assert.AreEqual(distance, r.M.X - x);
+            r.Run(25);
+            Assert.LessOrEqual(System.Math.Abs(distance - (r.M.X - x)), System.Math.Max(2, distance / 100), "slides the floor distance");
         }
 
         [Test]
@@ -471,32 +471,10 @@ namespace DBV.Core.Tests.Dungeon.Combat
             Assert.IsTrue(r.C.KnockedBack);
             int y = r.M.Y;
             List<CombatEvent> ev = r.Tick(0, 1, true);
-            Assert.AreEqual(y + PlayTuning.PlayerSpeed, r.M.Y, "input moves the player while pushed");
+            Assert.AreEqual(y + PlayTuning.PlayerSpeed * 400 / 1000, r.M.Y, "input moves the player at the traction share while pushed");
             Assert.IsTrue(ev.Any(v => v.Type == CombatEventType.Swing), "attack input works while pushed");
         }
 
-        [Test]
-        public void KnockbackBeatsMovement_HoldingTowardTheAttackerStillPushesBack()
-        {
-            Rig r = RunUntilHurt(Table());
-            int x = r.M.X;
-            r.Run(4, -1, 0); // 적 쪽(서쪽)으로 최대 입력
-            Assert.Greater(r.M.X - x, 0, "still pushed east");
-            int perTick = CombatTestData.Table().GetAttack("enemy_slash").KnockbackPerTick;
-            Assert.GreaterOrEqual(r.M.X - x, 4 * (perTick - PlayTuning.PlayerSpeed));
-        }
-
-        [Test]
-        public void EveryAttackInTheTableBeatsTheMaxMoveSpeed()
-        {
-            foreach (AttackData a in CombatTestData.Table().Attacks)
-            {
-                if (a.KnockbackUnits > 0)
-                {
-                    Assert.GreaterOrEqual(a.KnockbackPerTick * 100, PlayTuning.PlayerSpeed * CombatTuning.KnockbackMinPercentOfPlayerSpeed, a.Id);
-                }
-            }
-        }
 
         [Test]
         public void PushableIsDataNotAHardcodedBossCheck()
@@ -506,7 +484,7 @@ namespace DBV.Core.Tests.Dungeon.Combat
                 Table(null, "Id,Pushable,SlashAttackId,SlamAttackId\nenemy_basic,false,enemy_slash,None\nboss,false,boss_slash,boss_slam\n"));
             CombatEnemy e = r.C.Find("e1");
             r.C.DamageForTest("e1", 1);
-            Assert.AreEqual(0, e.KnockTicks, "no knockback was scheduled");
+            Assert.IsFalse(e.Slide.Active, "no slide was scheduled");
             Assert.AreNotEqual(EnemyState.Stagger, e.State);
             Assert.AreEqual(CombatTuning.EnemyHp - 1, e.Hp);
         }
@@ -554,8 +532,8 @@ namespace DBV.Core.Tests.Dungeon.Combat
                     }
 
                     int x = r.M.X, y = r.M.Y;
-                    r.Run(8);
-                    Assert.AreEqual(distance, System.Math.Abs(r.M.X - x) + System.Math.Abs(r.M.Y - y));
+                    r.Run(25);
+                    Assert.LessOrEqual(System.Math.Abs(distance - (System.Math.Abs(r.M.X - x) + System.Math.Abs(r.M.Y - y))), System.Math.Max(2, distance / 100));
                     return;
                 }
             }
@@ -583,7 +561,7 @@ namespace DBV.Core.Tests.Dungeon.Combat
                     }
 
                     int x = r.M.X, y = r.M.Y;
-                    r.Run(8);
+                    r.Run(25);
                     return new[] { System.Math.Abs(r.M.X - x) + System.Math.Abs(r.M.Y - y), r.C.PlayerHp, r.C.InvulnerableTicksLeft };
                 }
             }

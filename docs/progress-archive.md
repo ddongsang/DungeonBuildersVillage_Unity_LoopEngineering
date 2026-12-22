@@ -82,3 +82,4 @@
 - 2026-12-20: PR #1 머지, GitHub에서 `core-check` 통과 코멘트 확인(968/968). `master`에 `core-check`를 머지 필수 검사로 지정. `git-commit` 스킬 push 규칙 갱신(사용자). 임시 PR #2로 실패 코멘트, 머지 차단, 통과 복구를 확인함.
 - 2026-12-20: PR 자동 검사 1단계(대화 모드). `.github/workflows/pr-check.yml` + `.github/pr-check/check.ps1`(Core 테스트, Core 순수성, `.meta` 짝, PR 코멘트). `master`는 PR 필수·force push 금지 룰셋, 작업 브랜치 push와 PR 생성은 에이전트, 머지는 사용자. 검증: 로컬에서 `check.ps1` 통과(968/968), 위반을 넣은 임시 사본에서 세 항목 실패 확인. GitHub 실행은 미확인.
 - 2026-12-20: PR 검사 2단계(AI 리뷰 코멘트) 작성. `.github/workflows/ai-review.yml`, `.github/ai-review/render.ps1`(위험 점수와 의도·구조·테스트 신호등 표). 필수 검사 아님. 검증: 코멘트 생성 스크립트를 로컬에서 시험. GitHub 실행은 미확인.
+- 2026-12-20: Core 불변식 결함 3건 수정(대화 모드, `fix/core-invariants`). 저장 잔액은 `VillageSave.MaxBalance`로 깎고 수령은 입금 성공 뒤에 상태 갱신, 휴면 누적은 `TimeSpan.MaxValue`에서 멈춤, 재개 때 `lastSettle`은 뒤로 가지 않음. 분할 정산 테스트 추가. 검증: `test-core.ps1` 973/973, EditMode 1225/1225.

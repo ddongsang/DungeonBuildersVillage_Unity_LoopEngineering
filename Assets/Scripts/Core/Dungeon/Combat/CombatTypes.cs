@@ -50,9 +50,8 @@ namespace DBV.Core.Dungeon.Combat
         public EnemyAttack Attack;
         /// <summary>이번 타격이 이미 맞혔는가(한 번 타격에 한 번).</summary>
         public bool StrikeLanded;
-        public int KnockX;
-        public int KnockY;
-        public int KnockTicks;
+        /// <summary>맞아서 미끄러지는 중이면 Active(docs/specs/m6-7-knockback-slide.md).</summary>
+        public readonly Slide Slide = new Slide();
         public int FlashTicks;
         /// <summary>보스가 쓰러진 뒤 출현 칸에 남은 징표가 보이는가(밟으면 사라진다).</summary>
         public bool TokenVisible;

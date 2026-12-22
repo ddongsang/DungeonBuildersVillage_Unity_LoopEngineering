@@ -10,15 +10,20 @@ namespace DBV.Core.Tests.Dungeon.Combat
     {
         public const string Attacks =
             "Id,KnockbackUnits,KnockbackTicks\n" +
-            "enemy_slash,500,4\n" +
-            "boss_slash,600,4\n" +
-            "boss_slam,1200,8\n" +
-            "player_basic,500,4\n";
+            "enemy_slash,500,12\n" +
+            "boss_slash,600,12\n" +
+            "boss_slam,1200,20\n" +
+            "player_basic,500,10\n";
 
         public const string Enemies =
             "Id,Pushable,SlashAttackId,SlamAttackId\n" +
             "enemy_basic,true,enemy_slash,None\n" +
             "boss,false,boss_slash,boss_slam\n";
+
+        public const string Terrains =
+            "Id,TractionPermille,FrictionPermille\n" +
+            "floor,400,1000\n" +
+            "ice,150,300\n";
 
         public const string Characters =
             "Id,BasicAttackId\n" +
@@ -26,7 +31,7 @@ namespace DBV.Core.Tests.Dungeon.Combat
 
         public static CombatDataTable Table()
         {
-            return CombatDataTable.Parse(Attacks, Enemies, Characters);
+            return CombatDataTable.Parse(Attacks, Enemies, Characters, Terrains);
         }
     }
 }
