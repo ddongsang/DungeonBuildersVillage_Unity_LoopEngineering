@@ -42,3 +42,12 @@ GDD 수정안(사람 소유 문서라 루프는 고치지 않았다). `docs/desi
 - `CombatSession` 생성자가 표를 필수로 받는다(기본 표 없음). 시험은 `CombatTestData`의 문자열을 쓰고, 실제 CSV는 EditMode 시험이 따로 검사한다. 두 값이 어긋나면 EditMode의 `TheShippedValuesAreTheSpecValues`가 잡는다.
 - 구 상수 `CombatTuning.KnockbackTicks/KnockbackPerTick`은 지웠다(쓰는 곳 없음).
 - `docs/decisions.md`에는 2026-12-21 항목으로 옮겼다(사람 승인).
+
+## P-FEEL-3: M6.7 넉백 슬라이드 루프가 정한 것 (승인 대기)
+
+- 틱당 이동은 속도(milli) 이월 때문에 ±1 흔들릴 수 있어, 명세의 "틱당 이동 단조 비증가"를 "속도 단조 감소"로 고쳤다(`m6-7-knockback-slide.md` §5, §6).
+- PlayMode 조건은 임시 "지면" 토글이 지형 조회를 바꾸는 것까지만 본다. 밀리는 거리는 Core 시험이 본다(PlayMode에서 플레이어를 맞히는 시험 훅이 없어서).
+- 지형 CSV 열은 `SlidePermille`(거리 배율) 대신 `FrictionPermille`(감속 배율)이다(틱마다 읽는 방식으로 정한 사람 결정). 상한은 [임시]: 시간 200틱, 거리 20000, 마찰 100~3000‰, 슬라이드 시간 600틱.
+- 주간 한도는 이번 실행만 사용자가 70%에서 90%로 올렸다(`session.json`에 기록). `CLAUDE.md`에 "`/goal`이 주간 한도를 직접 적을 수 있다"는 조항은 없다. 반복할 거면 사람이 정한다.
+- 문서와 코드 어긋남: 없음(`GDD.md` M6.7 문장 수정안은 P-FEEL-2).
+- 루프가 스테이징 상태를 확인하지 않고 문서 커밋을 해서 Core 코드가 같이 들어갔다(`a1ddfa4`). 앞으로 문서 커밋 전에 `git status`로 스테이징을 확인한다.

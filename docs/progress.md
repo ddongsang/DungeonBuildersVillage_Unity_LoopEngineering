@@ -4,7 +4,7 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M6.7 넉백 슬라이드(브랜치 `feat/m6-7-knockback-slide`) 루프가 Unity 라이선스 만료(198)로 멈춤. Core 구현과 시험(1034/1034)은 끝났고 코드는 커밋 전(새 `.meta`가 Unity 실행 때 생성됨). 다음: Unity Hub 로그인 → `test-unity.ps1`(EditMode, PlayMode) 실행·수정 → 커밋 → PR. 자세한 것은 `docs/BLOCKED.md`.
+M6.7 넉백 슬라이드(브랜치 `feat/m6-7-knockback-slide`) 루프가 Unity 라이선스 만료(198)로 멈춤. Core 구현과 시험(1034/1034)은 끝났고 `a1ddfa4`에 들어갔다(문서 커밋에 섞여 들어간 실수, push 전). Unity 쪽 변경은 커밋 전이고 새 `.meta`는 Unity 실행 때 생성된다. 다음: Unity Hub 로그인 → `test-unity.ps1`(EditMode, PlayMode) 실행·수정 → 커밋 → PR. 자세한 것은 `docs/BLOCKED.md`.
 
 ## Recently done
 - 2026-12-22: M6.7 넉백 슬라이드(루프 Sonnet, 주간 한도 사용자가 90%로 상향, 브랜치 `feat/m6-7-knockback-slide`, **Unity 라이선스 198로 중단**). 명세 `742e594`(마찰 감속 모델, 지형 CSV, 임시 지면 토글). Core: `Slide`(milli 속도, 지형 마찰로 감속, 이월), `TerrainData`/`TerrainData.csv`, `TileLegend.TerrainIdOf`, `PlayerMotion.Tick`(입력 비율), 반대 입력은 0에서 막힘, 150%·나누어떨어짐 검사 교체, `CombatSlideTests` 등. Unity: `FeelPanel` 지면 토글, `PlayBootstrap`, `UiText`, `CombatDataLoader`(4번째 CSV). 검증: `test-core.ps1` 1034/1034. Unity 시험은 못 돌림(코드는 커밋 안 함).
