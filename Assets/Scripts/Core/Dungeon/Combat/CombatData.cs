@@ -13,6 +13,11 @@ namespace DBV.Core.Dungeon.Combat
     {
         public AttackData(string id, int knockbackUnits, int knockbackTicks)
         {
+            if (knockbackTicks < 1)
+            {
+                throw new ArgumentOutOfRangeException("knockbackTicks", "must be at least 1");
+            }
+
             Id = id;
             KnockbackUnits = knockbackUnits;
             KnockbackTicks = knockbackTicks;

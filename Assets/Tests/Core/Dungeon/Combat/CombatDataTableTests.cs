@@ -210,9 +210,11 @@ namespace DBV.Core.Tests.Dungeon.Combat
         [Test]
         public void Parse_RejectsASlideThatWouldLastTooLongOnASlipperyTerrain()
         {
-            // 200틱 / 마찰 100‰ = 2000틱 > 600틱.
+            // 200틱 / 마찰 100‰ = 2000틱 > 600틱(마찰 300‰도 667틱).
             string slippery = "Id,TractionPermille,FrictionPermille\nfloor,400,1000\nice,150,100\n";
-            Fails(Attacks("enemy_slash,500,200"), null, null, slippery);
+            // 처음 속도는 크게(20000 단위) 두어 첫 틱 검사가 아니라 시간 상한 검사만 걸리게 한다.
+            StringAssert.Contains("longer than", Fails(Attacks("enemy_slash,20000,200"), null, null, slippery).Message);
+            StringAssert.Contains("longer than", Fails(Attacks("enemy_slash,20000,200")).Message); // 기본 얼음(300‰)에서도 600틱을 넘는다
             Assert.DoesNotThrow(() => Parse(Attacks("enemy_slash,500,12"), null, null, slippery));
         }
 

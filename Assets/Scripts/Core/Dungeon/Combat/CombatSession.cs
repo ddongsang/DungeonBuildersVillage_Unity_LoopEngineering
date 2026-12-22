@@ -224,8 +224,13 @@ namespace DBV.Core.Dungeon.Combat
             _motion.Tick(inputX, inputY, ground == null ? 1000 : ground.TractionPermille);
             if (ground != null)
             {
-                int step = _slide.Step(ground.FrictionPermille);
                 int inputDx = _motion.X - beforeX, inputDy = _motion.Y - beforeY;
+                if (Math.Abs(inputDx) > PlayTuning.PlayerSpeed || Math.Abs(inputDy) > PlayTuning.PlayerSpeed)
+                {
+                    _slide.Stop(); // 링크로 순간이동했다(입력 한 틱 이동보다 크게 움직임): 보정하지 않고 슬라이드를 끝낸다.
+                }
+
+                int step = _slide.Step(ground.FrictionPermille);
                 int dx = _slide.DirX * step, dy = _slide.DirY * step;
                 if (_slide.DirX != 0 && _slide.DirX * inputDx + step < 0)
                 {

@@ -69,6 +69,9 @@ namespace DBV.Unity
         /// <summary>전투 계층(Peaceful이면 만들기는 하지만 틱하지 않는다).</summary>
         public CombatSession Combat { get; private set; }
 
+        private System.Func<string, int, int, string> _defaultTerrain;
+        private static readonly System.Func<string, int, int, string> AllIce = (room, x, y) => "ice";
+
         public CombatView CombatFx { get { return _combatView; } }
 
         public RoomView Room { get { return _roomView; } }
@@ -134,6 +137,7 @@ namespace DBV.Unity
             Session = created.Session;
             Motion = new PlayerMotion(Session);
             Combat = new CombatSession(Session, Motion, new SplitMixRandom(CombatSeed), CombatDataLoader.Load());
+            _defaultTerrain = Combat.TerrainOf;
             if (Peaceful)
             {
                 Motion.ExtraBlocked = null;
@@ -481,6 +485,7 @@ namespace DBV.Unity
                 return;
             }
 
+            Combat.TerrainOf = FeelSetting.IceGround ? AllIce : _defaultTerrain; // 임시 지면 토글(docs/specs/m6-7-knockback-slide.md §4.5)
             Combat.EnemyKnockback = FeelSetting.Get(FeelSituation.HitNormal, FeelEffect.Knockback);
             Combat.PlayerKnockbackFromEnemy = FeelSetting.Get(FeelSituation.HurtByNormal, FeelEffect.Knockback);
             Combat.PlayerKnockbackFromBossSlash = FeelSetting.Get(FeelSituation.HurtByBossSlash, FeelEffect.Knockback);

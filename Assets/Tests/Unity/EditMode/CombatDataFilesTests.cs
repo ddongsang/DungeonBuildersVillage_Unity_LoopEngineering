@@ -26,7 +26,7 @@ namespace DBV.Unity.EditTests
         [Test]
         public void TheFirstColumnOfEveryFileIsId()
         {
-            foreach (string name in new[] { "AttackData", "EnemyData", "CharacterData" })
+            foreach (string name in new[] { "AttackData", "EnemyData", "CharacterData", "TerrainData" })
             {
                 TextAsset a = Resources.Load<TextAsset>("Data/Combat/" + name);
                 Assert.IsNotNull(a, name);
@@ -55,7 +55,13 @@ namespace DBV.Unity.EditTests
             Assert.AreEqual(500, t.GetAttack("enemy_slash").KnockbackUnits);
             Assert.AreEqual(600, t.GetAttack("boss_slash").KnockbackUnits);
             Assert.AreEqual(1200, t.GetAttack("boss_slam").KnockbackUnits);
-            Assert.AreEqual(8, t.GetAttack("boss_slam").KnockbackTicks);
+            Assert.AreEqual(20, t.GetAttack("boss_slam").KnockbackTicks);
+            Assert.AreEqual(12, t.GetAttack("enemy_slash").KnockbackTicks);
+            Assert.AreEqual(10, t.PlayerBasicAttack.KnockbackTicks);
+            Assert.AreEqual(400, t.GetTerrain("floor").TractionPermille);
+            Assert.AreEqual(1000, t.GetTerrain("floor").FrictionPermille);
+            Assert.AreEqual(150, t.GetTerrain("ice").TractionPermille);
+            Assert.AreEqual(300, t.GetTerrain("ice").FrictionPermille);
             Assert.AreEqual(500, t.PlayerBasicAttack.KnockbackUnits);
             Assert.IsFalse(t.GetEnemy("boss").Pushable);
         }
