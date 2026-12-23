@@ -4,17 +4,17 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M6.7 넉백 슬라이드 구현 끝, 사람 점검 대기(브랜치 `feat/m6-7-knockback-slide`, 아직 push 안 함). 다음: 에디터에서 FX 패널 "지면" 토글로 바닥/얼음 느낌 확인 → 값 조정 → PR. 그 뒤 히트 스톱 값을 다시 정한다. GDD M6.7 문장은 P-FEEL-2 수정안을 사람이 반영.
+M6.7 넉백 슬라이드 구현 끝, 사람이 슬라이드 느낌 확인함(좋아졌다, 얼음은 많이 밀려서 나중에 조정). 브랜치 `feat/m6-7-knockback-slide`는 아직 push 안 함. 다음: PR 만들기 → 머지. 그 뒤 히트 스톱 값 재조정과 얼음 값 조정.
 
 ## Recently done
+- 2026-12-23: M6.7 문서 정리(대화 모드). `GDD.md` M6.7 행을 2단계·슬라이드 규칙에 맞게 수정, `CLAUDE.md`에 주간 한도 조항(기본 70%, `/goal`에 명시하면 그 값), `decisions.md`에 슬라이드 결정(2026-12-22), `PROPOSALS.md`의 P-FEEL-1/2/3 정리. 코드 변경 없음.
 - 2026-12-22: M6.7 넉백 슬라이드 구현(루프 Sonnet, 주간 한도 사용자가 90%로 상향, 브랜치 `feat/m6-7-knockback-slide`, push 안 함. Unity 라이선스 198로 한 번 중단됐다가 사용자 로그인 뒤 이어서 정상 종료). 명세 `742e594`(마찰 감속 모델, 지형 CSV, 임시 지면 토글). Core: `Slide`(milli 속도, 지형 마찰로 감속, 이월), `TerrainData`/`TerrainData.csv`, `TileLegend.TerrainIdOf`, `PlayerMotion.Tick`(입력 비율), 반대 입력은 0에서 막음, 150%·나누어떨어짐 검사를 범위·첫 틱 보장·시간 상한 검사로 교체. Unity: FX 패널 "지면" 토글, `CombatDataLoader` 4번째 CSV. 리뷰어 지적 반영(링크 순간이동, 시험 보강). 검증: `test-core.ps1` 1034/1034, EditMode 1289/1289, PlayMode 196/196. 커밋 `a1ddfa4`(Core, 문서 커밋에 섞임), `2ff425c`.
 - 2026-12-21: M6.7 2단계 구현(루프 Sonnet + 대화 보강, 브랜치 `feat/m6-7-attack-rules`, push 안 함). 넉백 거리와 시간을 공격별 데이터로 옮김: `AttackData`/`EnemyData`/`CharacterData` + `CombatDataTable`(Core, CSV 문자열 `Parse`와 검사) + Unity `CombatDataLoader`(`Assets/Resources/Data/Combat/*.csv`, 첫 열 `Id`, 문자열 id). 빈 칸은 어느 CSV에서도 금지, "없음"은 예약어 `None`(`SlamAttackId`만 허용), 보스는 `SlamAttackId`가 `None`이면 내려찍기를 안 고름. 맞은 뒤 입력 잠금 제거, 틱당 넉백이 플레이어 최대 이동의 150% 이상(`long` 계산). 리뷰어 검토 반영(overflow, BOM, 시험 보강), PR #8의 AI 리뷰 참고 반영(거리가 틱 수로 나누어떨어져야 함, 헤더의 중복·빈 열 이름 거부). 검증: `test-core.ps1` 1012/1012, EditMode 1265/1265, PlayMode 194/194(마지막 두 개는 나누어떨어짐 검사 추가 전 값).
 - 2026-12-21: M6.7 1단계 사람 점검 반영(대화 모드, 브랜치 `feat/m6-7-combat-feel`). 효과 기본 조합 확정(반짝은 때리는 행만, 깜빡임은 맞는 행만, 쇼크웨이브 숨김), 예고 바닥 표시는 보스 내려찍기만 두고 나머지는 몸 신호(붉은 맥동), 패널에 깜빡임·히트 스톱 길이·바닥 표시 칸 추가. 검증: `test-core.ps1` 974/974, EditMode 1226/1226, PlayMode 194/194.
 - 2026-12-20: M6.7 전투 손맛 A~C(루프, Sonnet, 정상 종료, 브랜치 `feat/m6-7-combat-feel`, push 안 함). A 예고 표시 `bb4d584`, B 맞는 순간 효과와 `FX` 패널 `af25f15`(Core에 넉백 스위치), C 피해 숫자와 처치 연출 `345085b`. 검증: `test-core.ps1` 974/974, EditMode 1226/1226, PlayMode 188/188, Core 순수성 0건. 사람 점검 전(화면은 눈으로 확인하지 못함).
-- 2026-12-20: `DungeonSolver` 교차 검증 테스트(대화 모드, `test/solver-bruteforce`). 작은 무작위 던전 3만 건에서 독립 전수 탐색과 클리어 가능 여부, 최단 길이, 경로 유효성, 불가 사유가 모두 일치. 솔버 규칙 2곳을 일부러 틀리게 바꿔 실패하는 것을 확인. 검증: `test-core.ps1` 974/974, EditMode 1226/1226. PR #5 머지, AI 리뷰 코멘트 게시 확인(지적 0건).
 
 ## Next up
-- [ ] M6.7 넉백 슬라이드 사람 점검(에디터): FX 패널의 "지면" 토글로 바닥/얼음 비교, 반대로 입력할 때 덜 밀리는 느낌, 슬라이드 길이(`AttackData.csv`)와 접지력·마찰(`TerrainData.csv`) 값 조정. 그 뒤 히트 스톱 값을 다시 정한다(명세 범위 밖). 시험 공백: 벽·문턱·사망과 넉백이 만나는 Core 시험
+- [ ] M6.7 넉백 슬라이드 사람 점검 남은 것: 슬라이드 느낌은 훨씬 좋아짐, 반대 입력으로 덜 밀리는 느낌은 아직 잘 모르겠음, 얼음(`FrictionPermille` 300)은 많이 밀림(500~600이면 일반 몹 공격 거리 약 1.0~0.8칸)이라 나중에 조정. 값은 `AttackData.csv`와 `TerrainData.csv`. 그 뒤 히트 스톱 값을 다시 정한다(명세 범위 밖). 시험 공백: 벽·문턱·사망과 넉백이 만나는 Core 시험, 링크 순간이동 틱 시험
 - [ ] 몬스터 종류가 늘 때: 일반 몹의 내려찍기와 플레이어가 받는 넉백의 스위치 선택(`IsBoss`)을 데이터로(예고·피해값을 `CombatTuning`에서 데이터로, PR #8 AI 리뷰 참고 2). 새 타일(얼음)은 `DUNGEON_SCHEMA.md` 범례와 에디터 팔레트와 `ArtManifest`가 걸려 별도로 정한다
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
@@ -35,6 +35,7 @@ M6.7 넉백 슬라이드 구현 끝, 사람 점검 대기(브랜치 `feat/m6-7-k
 
 ## Notes for future me
 - 전투 데이터 구조: 값은 CSV(`Assets/Resources/Data/Combat`), 해석과 검사는 `CombatDataTable.Parse`, 읽기는 `CombatDataLoader`(Resources, 캐시). `None`은 예약어. 새 몬스터와 공격은 CSV 행을 더하면 되고, 코드에 넣어야 하는 것은 공격 모양(`CombatTuning`)뿐이다.
+- 주간 한도: 기본 70%, `/goal` 프롬프트에 `주간 한도: N%`를 쓰면 그 값(`CLAUDE.md` 루프 가드, `session.json`의 `weeklyCap`).
 - M6.7 효과 구조: 기본 조합과 바닥 표시 기본값은 `FeelSetting.Reset`, 수치는 `FeelTuning`, 효과는 `CombatFeel`(색 덧입히기는 `Tint` 하나로 흰 반짝과 몸 신호를 합쳐 복원). 패널(`FeelPanel`)은 에디터와 개발 빌드에서만 생기고, 쇼크웨이브 열은 숨겨 두었다(코드는 스킬 이펙트용으로 유지).
 - `gh`는 `C:\Program Files\GitHub CLI\gh.exe`(앱 PATH에 없을 수 있음). 토큰은 이 저장소 전용이며 저장소 설정 변경 권한이 없다.
 - 시점 구조(M6.6): 값은 `ViewPresets`, 현재 값은 `ViewSetting.Current`(바뀌면 `Version`이 오름. 화면은 Version을 보고 다시 맞춘다: `PlayBootstrap.UpdateCamera`(매 프레임, `QuarterViewCamera.PlayFocus`/`PlayFrame`), `EditorBootstrap.TickCamera`, 에디터 방 키에 `|v<Version>`, `LabelFacing`). 키는 화면 기준(`ScreenKey`)이고 격자 방향은 `ViewKeyMap.Map(키, 요)`가 읽을 때 정한다. 시점을 바꾸는 시험은 `TearDown`에서 `ViewSetting.Reset()`을 부른다. 원근 후보는 `CameraFrame.Perspective`이며 `OrthoSize`는 초점 평면의 화면 세로 절반이다(`EditPointer.TryScreenToGround`도 원근을 안다). 마을 카메라는 별개(`VillageView`). 에디터 선택은 `EditGridView.TryPickModel`이 먼저, 지면은 그다음이다.

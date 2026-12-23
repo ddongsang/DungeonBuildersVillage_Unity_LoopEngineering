@@ -52,23 +52,24 @@ A loop runs inside a bounded window and must not starve the user's other project
 
 **State file**: `Logs/loop/session.json` (git-ignored, survives context resets and restarts). Created when the user gives a loop instruction:
 ```json
-{ "goal": "<the /goal text>", "startedAt": "<local ISO 8601 with offset>", "deadline": "<local ISO 8601 with offset>", "deadlineSource": "default|prompt", "model": "<model the user started the loop with>", "escalations": [], "status": "running", "iteration": 0, "stopReason": null }
+{ "goal": "<the /goal text>", "startedAt": "<local ISO 8601 with offset>", "deadline": "<local ISO 8601 with offset>", "deadlineSource": "default|prompt", "weeklyCap": 70, "weeklyCapSource": "default|prompt", "model": "<model the user started the loop with>", "escalations": [], "status": "running", "iteration": 0, "stopReason": null }
 ```
 - `status`: `running` | `stopped-deadline` | `stopped-weekly-cap` | `stopped-done` | `stopped-blocked`.
 - **Default deadline = the first 05:00 (machine local time) after the instruction time** (`deadlineSource: default`). Instructed at 23:00 means next day 05:00. Instructed at 02:00 means the same day 05:00. Read the time with `Get-Date`; never assume it.
 - **The `/goal` prompt may state its own deadline** (an absolute time or a duration, e.g. "deadline: 16:30"). It replaces the default (`deadlineSource: prompt`); convert it to an absolute local time with `Get-Date` and write it to `deadline`. A deadline in the prompt is the user's decision, so it is allowed to be earlier or later than 05:00. Without one, the default applies.
+- **The `/goal` prompt may state its own weekly cap** (e.g. "weekly cap: 90%"). The default is **70** (`weeklyCapSource: default`). A cap stated in the prompt replaces it (`weeklyCapSource: prompt`) and is written to `weeklyCap`. A cap is the user's decision: the agent never raises it by itself, and a cap stated in chat after the loop started counts only if the user says so explicitly. Without a stated cap, 70 applies.
 - **A loop normally ends because its completion conditions are met, not because of the deadline.** The `/goal` prompt states the purpose and verifiable completion conditions (format in `docs/LOOPS.md`). The deadline, the iteration cap and the weekly cap are safety limits. At the end, judge each completion condition from command output only, and list each as met or not met with its evidence in the exit report.
 
 **Guard check** runs at the start of every iteration, and first thing after any resume (see below), before touching code:
 1. Read `Logs/loop/session.json`. If `status` is not `running`, do nothing and wait for the user's instruction.
 2. Now >= `deadline`: do not start a new iteration. Finish the current iteration only if it is already in progress (commit if `test-core.ps1` passes, otherwise leave the tree uncommitted and say so), set `status: stopped-deadline`, run the `end-of-day` skill in loop mode (it writes the exit report).
-3. Call `get_usage`. If `Weekly · all models` `percentUsed` >= **70**: stop, set `status: stopped-weekly-cap`, run the `end-of-day` skill in loop mode (budget is tight: it does only its minimal steps 1, 4 and 6). If usage cannot be read (`unavailable`/`not_applicable`/error), **stop** as well (fail-safe), set `stopReason: usage-unreadable`.
+3. Call `get_usage`. If `Weekly · all models` `percentUsed` >= **`weeklyCap`** (70 unless the `/goal` prompt states another): stop, set `status: stopped-weekly-cap`, run the `end-of-day` skill in loop mode (budget is tight: it does only its minimal steps 1, 4 and 6). If usage cannot be read (`unavailable`/`not_applicable`/error), **stop** as well (fail-safe), set `stopReason: usage-unreadable`.
 4. Otherwise continue. Increment `iteration`.
 
 **Stop reasons and restart**
 - `stopped-deadline`, `stopped-weekly-cap`, `stopped-blocked`, `stopped-done`: the loop never restarts by itself. It resumes only when the user gives a new instruction; a new instruction creates a new window (new `startedAt` and `deadline`).
 - **5-hour rate limit is not a stop reason.** When the session is halted by the 5-hour limit and the app resumes it after the reset, continue the same loop, but run the guard check first. The deadline and weekly cap still apply after a resume.
-- Never raise the 70% threshold or extend the deadline by yourself. Only the user changes them.
+- Never raise the weekly cap (default 70%) or extend the deadline by yourself. Only the user changes them, by stating them in the `/goal` prompt.
 - Do not spawn subagents or extra sessions in loop mode unless the goal requires it (each one spends the shared weekly budget).
 - Exit report additionally states: stop reason, iterations used, and the weekly usage percentage read at the last guard check.
 
@@ -80,8 +81,8 @@ A loop runs inside a bounded window and must not starve the user's other project
   - Not a criterion: large code volume or tedium alone. A tightly specified mechanical task stays on Sonnet.
   - **Budget tiers** (read `Weekly · all models` at the guard check):
     - below 50%: any criterion allows escalation
-    - 50% to below 70%: only criterion (a) allows escalation
-    - 70% or more: the loop stops (rule above), so no escalation
+    - 50% to below the weekly cap (default 70%): only criterion (a) allows escalation
+    - at or above the weekly cap: the loop stops (rule above), so no escalation
   - Limit: at most **3 escalations per `/goal`**. Record each one in `session.json` `escalations` (iteration, model, criterion, reason) and in the exit report.
   - If an escalation is wanted but blocked by the tiers or the limit, do not grind on it with the cheaper model. Record the task in `docs/BLOCKED.md` as "needs a stronger model" and move on, or stop the loop if nothing else is available.
 - Subagent definitions default to `sonnet`; reviews run in an isolated reviewer subagent, and the same criteria decide whether a review runs on Opus.

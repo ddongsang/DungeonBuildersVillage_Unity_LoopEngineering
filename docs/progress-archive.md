@@ -83,3 +83,4 @@
 - 2026-12-20: PR 자동 검사 1단계(대화 모드). `.github/workflows/pr-check.yml` + `.github/pr-check/check.ps1`(Core 테스트, Core 순수성, `.meta` 짝, PR 코멘트). `master`는 PR 필수·force push 금지 룰셋, 작업 브랜치 push와 PR 생성은 에이전트, 머지는 사용자. 검증: 로컬에서 `check.ps1` 통과(968/968), 위반을 넣은 임시 사본에서 세 항목 실패 확인. GitHub 실행은 미확인.
 - 2026-12-20: PR 검사 2단계(AI 리뷰 코멘트) 작성. `.github/workflows/ai-review.yml`, `.github/ai-review/render.ps1`(위험 점수와 의도·구조·테스트 신호등 표). 필수 검사 아님. 검증: 코멘트 생성 스크립트를 로컬에서 시험. GitHub 실행은 미확인.
 - 2026-12-20: Core 불변식 결함 3건 수정(대화 모드, `fix/core-invariants`). 저장 잔액은 `VillageSave.MaxBalance`로 깎고 수령은 입금 성공 뒤에 상태 갱신, 휴면 누적은 `TimeSpan.MaxValue`에서 멈춤, 재개 때 `lastSettle`은 뒤로 가지 않음. 분할 정산 테스트 추가. 검증: `test-core.ps1` 973/973, EditMode 1225/1225.
+- 2026-12-20: `DungeonSolver` 교차 검증 테스트(대화 모드, `test/solver-bruteforce`). 작은 무작위 던전 3만 건에서 독립 전수 탐색과 클리어 가능 여부, 최단 길이, 경로 유효성, 불가 사유가 모두 일치. 솔버 규칙 2곳을 일부러 틀리게 바꿔 실패하는 것을 확인. 검증: `test-core.ps1` 974/974, EditMode 1226/1226. PR #5 머지, AI 리뷰 코멘트 게시 확인(지적 0건).
