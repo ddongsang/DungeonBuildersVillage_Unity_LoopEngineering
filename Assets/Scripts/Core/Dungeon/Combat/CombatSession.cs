@@ -900,6 +900,12 @@ namespace DBV.Core.Dungeon.Combat
             Damage(Find(id), amount);
         }
 
+        /// <summary>시험용: 그 적이 지금 자리에서 플레이어를 바로 때린 것으로 한다(예고와 타격 판정 없이, 방향은 적 위치 기준).</summary>
+        internal void HurtPlayerForTest(string id, int amount)
+        {
+            HurtPlayer(Find(id), amount);
+        }
+
         /// <summary>시험용: 플레이어 체력을 정한다.</summary>
         internal void SetPlayerHpForTest(int hp)
         {
