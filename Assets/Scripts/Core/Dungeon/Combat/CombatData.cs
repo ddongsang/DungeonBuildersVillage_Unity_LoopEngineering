@@ -13,6 +13,11 @@ namespace DBV.Core.Dungeon.Combat
     {
         public AttackData(string id, int knockbackUnits, int knockbackTicks)
         {
+            if (knockbackTicks < 1)
+            {
+                throw new ArgumentOutOfRangeException("knockbackTicks", "must be at least 1");
+            }
+
             Id = id;
             KnockbackUnits = knockbackUnits;
             KnockbackTicks = knockbackTicks;
@@ -26,8 +31,11 @@ namespace DBV.Core.Dungeon.Combat
         /// <summary>밀리는 시간(틱).</summary>
         public int KnockbackTicks { get; private set; }
 
-        /// <summary>틱당 이동량(축 방향 기준).</summary>
-        public int KnockbackPerTick { get { return KnockbackUnits / KnockbackTicks; } }
+        /// <summary>바닥에서 미끄러질 때 처음 속도(milli = 1000분의 1칸 단위 / 틱). docs/specs/m6-7-knockback-slide.md §4.1.</summary>
+        public long InitialSpeedMilli { get { return 2L * KnockbackUnits * 1000 / (KnockbackTicks + 1); } }
+
+        /// <summary>바닥 감속(milli / 틱²). 지형의 FrictionPermille을 곱해 쓴다.</summary>
+        public long FloorDecelMilli { get { return Math.Max(1L, InitialSpeedMilli / KnockbackTicks); } }
     }
 
     /// <summary>몬스터 종류 하나의 값. Id는 던전의 적 타입(enemy_basic, boss)과 같다.</summary>
@@ -68,6 +76,27 @@ namespace DBV.Core.Dungeon.Combat
         public string BasicAttackId { get; private set; }
     }
 
+    /// <summary>
+    /// 지형 하나의 값(docs/specs/m6-7-knockback-slide.md §4.5). 서 있는 칸의 지형이 미끄러짐의 감속과 입력 이동 비율을 정한다.
+    /// </summary>
+    public sealed class TerrainData
+    {
+        public TerrainData(string id, int tractionPermille, int frictionPermille)
+        {
+            Id = id;
+            TractionPermille = tractionPermille;
+            FrictionPermille = frictionPermille;
+        }
+
+        public string Id { get; private set; }
+
+        /// <summary>미끄러지는 동안 입력 이동 비율(‰, 1000 = 평소와 같음).</summary>
+        public int TractionPermille { get; private set; }
+
+        /// <summary>감속 배율(‰, 1000 = 바닥 기준, 작을수록 미끄러움).</summary>
+        public int FrictionPermille { get; private set; }
+    }
+
     /// <summary>CSV 내용이 틀렸다. 메시지에 파일 이름과 줄 번호가 들어 있다.</summary>
     public sealed class CombatDataException : Exception
     {
@@ -85,6 +114,17 @@ namespace DBV.Core.Dungeon.Combat
         public const string AttackFile = "AttackData.csv";
         public const string EnemyFile = "EnemyData.csv";
         public const string CharacterFile = "CharacterData.csv";
+        public const string TerrainFile = "TerrainData.csv";
+
+        /// <summary>바닥 지형 id. 감속 기준(FrictionPermille 1000)이고 필수다.</summary>
+        public const string FloorId = "floor";
+
+        /// <summary>[임시] CSV 값의 상한(docs/specs/m6-7-knockback-slide.md §4.4). long 계산이 넘치지 않고 값이 상식 안에 있게 한다.</summary>
+        public const int MaxKnockbackUnits = 20000;
+        public const int MaxKnockbackTicks = 200;
+        public const int MinFrictionPermille = 100;
+        public const int MaxFrictionPermille = 3000;
+        public const int MaxSlideTicks = 600;
 
         /// <summary>"없음"을 뜻하는 예약어. 어느 CSV의 Id로도 쓸 수 없고, 허용된 칸(SlamAttackId)에서만 값으로 쓴다.</summary>
         public const string NoneId = "None";
@@ -96,6 +136,8 @@ namespace DBV.Core.Dungeon.Combat
         private readonly Dictionary<string, AttackData> _attacks = new Dictionary<string, AttackData>();
         private readonly Dictionary<string, EnemyData> _enemies = new Dictionary<string, EnemyData>();
         private readonly Dictionary<string, CharacterData> _characters = new Dictionary<string, CharacterData>();
+        private readonly Dictionary<string, TerrainData> _terrains = new Dictionary<string, TerrainData>();
+        private readonly Dictionary<string, Row> _attackLines = new Dictionary<string, Row>();
 
         private CombatDataTable()
         {
@@ -123,6 +165,19 @@ namespace DBV.Core.Dungeon.Combat
             }
 
             return e;
+        }
+
+        public IEnumerable<TerrainData> Terrains { get { return _terrains.Values; } }
+
+        public TerrainData GetTerrain(string id)
+        {
+            TerrainData d;
+            if (id == null || !_terrains.TryGetValue(id, out d))
+            {
+                throw new CombatDataException("unknown terrain id: " + id);
+            }
+
+            return d;
         }
 
         public CharacterData GetCharacter(string id)
@@ -157,27 +212,54 @@ namespace DBV.Core.Dungeon.Combat
             return GetAttack(e.SlamAttackId);
         }
 
-        public static CombatDataTable Parse(string attackCsv, string enemyCsv, string characterCsv)
+        public static CombatDataTable Parse(string attackCsv, string enemyCsv, string characterCsv, string terrainCsv)
         {
             var t = new CombatDataTable();
             foreach (Row r in Read(AttackFile, attackCsv, "Id", "KnockbackUnits", "KnockbackTicks"))
             {
-                int units = r.Int("KnockbackUnits", 0);
-                int ticks = r.Int("KnockbackTicks", 1);
-                var a = new AttackData(r.Id, units, ticks);
-                if (units % ticks != 0)
+                int units = r.Int("KnockbackUnits", 0, MaxKnockbackUnits);
+                int ticks = r.Int("KnockbackTicks", 1, MaxKnockbackTicks);
+                Add(t._attacks, r, new AttackData(r.Id, units, ticks));
+                t._attackLines[r.Id] = r;
+            }
+
+            foreach (Row r in Read(TerrainFile, terrainCsv, "Id", "TractionPermille", "FrictionPermille"))
+            {
+                Add(t._terrains, r, new TerrainData(r.Id, r.Int("TractionPermille", 1, 1000), r.Int("FrictionPermille", MinFrictionPermille, MaxFrictionPermille)));
+            }
+
+            if (!t._terrains.ContainsKey(FloorId))
+            {
+                throw new CombatDataException(TerrainFile + ": missing required Id '" + FloorId + "'");
+            }
+
+            if (t._terrains[FloorId].FrictionPermille != 1000)
+            {
+                throw new CombatDataException(TerrainFile + ": '" + FloorId + "' must have FrictionPermille 1000 (the reference)");
+            }
+
+            // 모든 공격 × 모든 지형: 처음엔 반드시 밀리고(접지력 이동량보다 빠른 처음 속도), 미끄러지는 시간이 상한을 넘지 않는다.
+            foreach (AttackData a in t._attacks.Values)
+            {
+                if (a.KnockbackUnits == 0)
                 {
-                    // 틱당 이동량은 정수라서 나누어떨어져야 실제로 밀리는 거리가 표의 값과 같다.
-                    throw r.Error("KnockbackUnits (" + units + ") must be divisible by KnockbackTicks (" + ticks + ")");
+                    continue;
                 }
 
-                if (units > 0 && (long)units * 100 < (long)ticks * PlayTuning.PlayerSpeed * CombatTuning.KnockbackMinPercentOfPlayerSpeed)
+                Row line = t._attackLines[a.Id];
+                foreach (TerrainData ground in t._terrains.Values)
                 {
-                    throw r.Error("knockback per tick must be at least " + CombatTuning.KnockbackMinPercentOfPlayerSpeed +
-                        "% of the player speed (" + units + "/" + ticks + " ticks)");
-                }
+                    if (a.InitialSpeedMilli <= (long)PlayTuning.PlayerSpeed * ground.TractionPermille)
+                    {
+                        throw line.Error("the first tick must push harder than the player can walk on '" + ground.Id +
+                            "' (initial speed " + a.InitialSpeedMilli + " milli <= " + (long)PlayTuning.PlayerSpeed * ground.TractionPermille + ")");
+                    }
 
-                Add(t._attacks, r, a);
+                    if ((long)a.KnockbackTicks * 1000 > (long)MaxSlideTicks * ground.FrictionPermille)
+                    {
+                        throw line.Error("the slide would last longer than " + MaxSlideTicks + " ticks on '" + ground.Id + "'");
+                    }
+                }
             }
 
             foreach (Row r in Read(EnemyFile, enemyCsv, "Id", "Pushable", "SlashAttackId", "SlamAttackId"))
@@ -362,7 +444,7 @@ namespace DBV.Core.Dungeon.Combat
                 return _cells[Array.IndexOf(_header, column)];
             }
 
-            public int Int(string column, int min)
+            public int Int(string column, int min, int max = int.MaxValue)
             {
                 int v;
                 if (!int.TryParse(Text(column), NumberStyles.Integer, CultureInfo.InvariantCulture, out v))
@@ -373,6 +455,11 @@ namespace DBV.Core.Dungeon.Combat
                 if (v < min)
                 {
                     throw Error("'" + column + "' must be at least " + min + " but is " + v);
+                }
+
+                if (v > max)
+                {
+                    throw Error("'" + column + "' must be at most " + max + " but is " + v);
                 }
 
                 return v;

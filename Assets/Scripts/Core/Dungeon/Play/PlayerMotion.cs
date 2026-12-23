@@ -117,6 +117,14 @@ namespace DBV.Core.Dungeon.Play
         /// </summary>
         public List<MotionEvent> Tick(int inputX, int inputY)
         {
+            return Tick(inputX, inputY, 1000);
+        }
+
+        /// <summary>
+        /// 입력 이동 비율(‰)을 받는 Tick. 1000이면 평소와 같다. 미끄러지는 동안의 접지력에 쓴다(docs/specs/m6-7-knockback-slide.md §4.2).
+        /// </summary>
+        public List<MotionEvent> Tick(int inputX, int inputY, int speedPermille)
+        {
             _events.Clear();
             Walking = false;
             _teleported = false;
@@ -136,7 +144,11 @@ namespace DBV.Core.Dungeon.Play
 
             FacingX = ix;
             FacingY = iy;
-            int speed = ix != 0 && iy != 0 ? PlayTuning.PlayerSpeed * PlayTuning.DiagonalPermille / 1000 : PlayTuning.PlayerSpeed;
+            int speed = (ix != 0 && iy != 0 ? PlayTuning.PlayerSpeed * PlayTuning.DiagonalPermille / 1000 : PlayTuning.PlayerSpeed) * speedPermille / 1000;
+            if (speed < 1 && speedPermille > 0)
+            {
+                speed = 1; // 접지력이 아주 작아도 입력은 조금이라도 먹는다.
+            }
             int startX = _x, startY = _y;
             bool blocked = false;
             if (ix != 0)

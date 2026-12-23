@@ -30,6 +30,7 @@ namespace DBV.Unity
         private readonly GameObject _panel;
         private readonly Button[,] _cells = new Button[FeelSetting.SituationCount, FeelSetting.EffectCount];
         private readonly Button _scale;
+        private readonly Button _ground;
         private readonly Button[] _markers = new Button[FeelSetting.MarkerCount];
         private readonly string[] _markerKeys = new string[FeelSetting.MarkerCount];
         private static readonly Vector2 MarkerSize = new Vector2(150f, 26f);
@@ -50,7 +51,7 @@ namespace DBV.Unity
             Place((RectTransform)open.transform, new Vector2(1f, 0.5f), new Vector2(-12f, 0f));
 
             RectTransform panel = UiKit.Rect("FxGrid", root);
-            panel.sizeDelta = new Vector2(LabelWidth + CellWidth * (FeelSetting.EffectCount - 1) + Pad * 2f, RowHeight * (FeelSetting.SituationCount + 3) + Pad * 2f);
+            panel.sizeDelta = new Vector2(LabelWidth + CellWidth * (FeelSetting.EffectCount - 1) + Pad * 2f, RowHeight * (FeelSetting.SituationCount + 4) + Pad * 2f);
             Place(panel, new Vector2(1f, 0.5f), new Vector2(-20f - UiTheme.ButtonSmall.x, 0f));
             Image bg = panel.gameObject.AddComponent<Image>();
             bg.color = UiTheme.PanelBackground;
@@ -122,6 +123,15 @@ namespace DBV.Unity
             Place((RectTransform)_scale.transform, new Vector2(0f, 1f),
                 new Vector2(Pad + (UiTheme.ButtonToggle.x + 8f) * footer.Length, -Pad - RowHeight * (FeelSetting.SituationCount + 2)));
 
+            Cell(UiKit.Label("GroundRow", panel, font, UiTheme.FontSmall, TextAnchor.MiddleLeft), "play.fx.ground", 0f, FeelSetting.SituationCount + 3, LabelWidth);
+            _ground = MakeButton("FxGround", panel, font, UiText.Get("play.fx.ground.floor"), MarkerSize, UiTheme.Cancel, () =>
+            {
+                FeelSetting.ToggleIceGround();
+                Refresh();
+            });
+            Place((RectTransform)_ground.transform, new Vector2(0f, 1f),
+                new Vector2(Pad + LabelWidth, -Pad - RowHeight * (FeelSetting.SituationCount + 3)));
+
             _panel.SetActive(false);
             Refresh();
         }
@@ -130,6 +140,12 @@ namespace DBV.Unity
         public void InvokeMarker(FeelMarker marker)
         {
             _markers[(int)marker].onClick.Invoke();
+        }
+
+        /// <summary>시험용: 임시 지면 버튼을 누른 것처럼 한다.</summary>
+        public void InvokeGround()
+        {
+            _ground.onClick.Invoke();
         }
 
         /// <summary>시험용: 히트 스톱 길이 버튼을 누른 것처럼 한다.</summary>
@@ -167,6 +183,8 @@ namespace DBV.Unity
         private void Refresh()
         {
             UiKit.SetButtonText(_scale, UiText.Format("play.fx.stop_scale", FeelSetting.HitStopScale));
+            UiKit.SetButtonText(_ground, UiText.Get(FeelSetting.IceGround ? "play.fx.ground.ice" : "play.fx.ground.floor"));
+            _ground.targetGraphic.color = FeelSetting.IceGround ? UiTheme.Selected : UiTheme.Cancel;
             for (int m = 0; m < FeelSetting.MarkerCount; m++)
             {
                 bool shown = FeelSetting.GetMarker((FeelMarker)m);

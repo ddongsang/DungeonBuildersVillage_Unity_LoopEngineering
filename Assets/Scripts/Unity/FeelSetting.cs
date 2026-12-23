@@ -37,6 +37,14 @@ namespace DBV.Unity
 
         private static readonly bool[,] Values = new bool[SituationCount, EffectCount];
 
+        /// <summary>임시 지면 토글(docs/specs/m6-7-knockback-slide.md §4.5): 켜면 모든 칸을 얼음으로 취급한다. 얼음 타일이 생기면 지운다 [임시].</summary>
+        public static bool IceGround { get; private set; }
+
+        public static void ToggleIceGround()
+        {
+            IceGround = !IceGround;
+        }
+
         /// <summary>히트 스톱 길이 배수(1, 2, 4). 길이를 비교하는 용도 [임시].</summary>
         public static int HitStopScale { get; private set; }
 
@@ -105,6 +113,7 @@ namespace DBV.Unity
         public static void Reset()
         {
             HitStopScale = 1;
+            IceGround = false;
             for (int s = 0; s < SituationCount; s++)
             {
                 var situation = (FeelSituation)s;

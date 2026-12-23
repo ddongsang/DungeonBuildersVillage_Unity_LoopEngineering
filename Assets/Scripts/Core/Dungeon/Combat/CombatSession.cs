@@ -32,9 +32,8 @@ namespace DBV.Core.Dungeon.Combat
         private int _swingTicks;
         private int _cooldownTicks;
         private int _invulnerableTicks;
-        private int _knockX;
-        private int _knockY;
-        private int _knockTicks;
+        private readonly Slide _slide = new Slide();
+        private readonly Dictionary<string, string[]> _tilesByRoom = new Dictionary<string, string[]>();
         private int _deathTicks;
 
         public CombatSession(DungeonSession session, PlayerMotion motion, IRandom random, CombatDataTable data)
@@ -64,6 +63,12 @@ namespace DBV.Core.Dungeon.Combat
             _random = random;
             _data = data;
             DungeonData d = session.Dungeon;
+            foreach (RoomData tileRoom in d.Rooms)
+            {
+                _tilesByRoom[tileRoom.Id] = tileRoom.Tiles.ToArray();
+            }
+
+            TerrainOf = DefaultTerrainOf;
             foreach (RoomData room in d.Rooms)
             {
                 foreach (EntityData e in room.Entities)
@@ -120,7 +125,18 @@ namespace DBV.Core.Dungeon.Combat
         public int SwingFaceY { get; private set; }
 
         /// <summary>넉백 중(입력은 그대로 받고 밀림이 더해진다, §11.3).</summary>
-        public bool KnockedBack { get { return _knockTicks > 0; } }
+        public bool KnockedBack { get { return _slide.Active; } }
+
+        /// <summary>
+        /// 칸의 지형 id를 돌려주는 조회(docs/specs/m6-7-knockback-slide.md §4.5). 기본은 던전 타일과 TileLegend.TerrainIdOf이고, 시험과
+        /// 임시 "지면" 토글이 바꿔 끼운다. 인자는 방 id와 칸 좌표.
+        /// </summary>
+        public Func<string, int, int, string> TerrainOf { get; set; }
+
+        private string DefaultTerrainOf(string roomId, int cellX, int cellY)
+        {
+            return TileLegend.TerrainIdOf(_tilesByRoom[roomId][cellY][cellX]);
+        }
 
         /// <summary>
         /// 비교용 넉백 스위치(docs/specs/m6-7-combat-feel.md §4.4). 기본은 모두 켜짐. 끄면 밀려나는 거리만 0이고
@@ -196,12 +212,42 @@ namespace DBV.Core.Dungeon.Combat
                 Emit(CombatEventType.Swing, null);
             }
 
-            // 넉백은 입력 이동에 더해진다(입력 잠금 없음). 틱당 밀림이 플레이어 최대 이동보다 커서(표 검사) 반대로 입력해도 밀린다.
-            _motion.Tick(inputX, inputY);
-            if (_knockTicks > 0)
+            // 미끄러지는 동안(docs/specs/m6-7-knockback-slide.md §4.1, §4.2): 입력은 서 있는 칸의 접지력 비율만 먹고, 슬라이드는 같은 칸의
+            // 마찰로 느려진다. 반대 입력은 그 틱의 슬라이드 이동량까지만 깎는다(끌려가지 않는다).
+            TerrainData ground = null;
+            if (_slide.Active)
             {
-                _motion.Displace(_knockX, _knockY);
-                _knockTicks--;
+                ground = _data.GetTerrain(TerrainOf(_session.RoomId, _motion.CenterCellX, _motion.CenterCellY));
+            }
+
+            int beforeX = _motion.X, beforeY = _motion.Y;
+            _motion.Tick(inputX, inputY, ground == null ? 1000 : ground.TractionPermille);
+            if (ground != null)
+            {
+                int inputDx = _motion.X - beforeX, inputDy = _motion.Y - beforeY;
+                if (Math.Abs(inputDx) > PlayTuning.PlayerSpeed || Math.Abs(inputDy) > PlayTuning.PlayerSpeed)
+                {
+                    _slide.Stop(); // 링크로 순간이동했다(입력 한 틱 이동보다 크게 움직임): 보정하지 않고 슬라이드를 끝낸다.
+                }
+
+                int step = _slide.Step(ground.FrictionPermille);
+                int dx = _slide.DirX * step, dy = _slide.DirY * step;
+                if (_slide.DirX != 0 && _slide.DirX * inputDx + step < 0)
+                {
+                    dx = _slide.DirX * (step - (_slide.DirX * inputDx + step));
+                }
+
+                if (_slide.DirY != 0 && _slide.DirY * inputDy + step < 0)
+                {
+                    dy = _slide.DirY * (step - (_slide.DirY * inputDy + step));
+                }
+
+                int slideFromX = _motion.X, slideFromY = _motion.Y;
+                _motion.Displace(dx, dy);
+                if (Math.Abs(_motion.X - slideFromX) < Math.Abs(dx) || Math.Abs(_motion.Y - slideFromY) < Math.Abs(dy))
+                {
+                    _slide.Stop(); // 벽에 막히면 그 자리에서 멈춘다.
+                }
             }
 
             if (_session.RoomId != _lastRoom)
@@ -275,7 +321,7 @@ namespace DBV.Core.Dungeon.Combat
             _swingTicks = 0;
             _cooldownTicks = 0;
             _invulnerableTicks = 0;
-            _knockTicks = 0;
+            _slide.Stop();
             SwingFaceX = 0;
             SwingFaceY = 1;
             foreach (CombatEnemy e in _enemies)
@@ -309,7 +355,7 @@ namespace DBV.Core.Dungeon.Combat
             e.Attack = EnemyAttack.None;
             e.FaceX = 0;
             e.FaceY = 1;
-            e.KnockTicks = 0;
+            e.Slide.Stop();
             e.FlashTicks = 0;
             e.StrikeLanded = false;
             e.Walking = false;
@@ -336,7 +382,7 @@ namespace DBV.Core.Dungeon.Combat
             {
                 e.State = EnemyState.Dead;
                 e.Attack = EnemyAttack.None;
-                e.KnockTicks = 0;
+                e.Slide.Stop();
                 e.Walking = false;
                 if (e.IsBoss)
                 {
@@ -355,10 +401,15 @@ namespace DBV.Core.Dungeon.Combat
             AttackData hit = _data.PlayerBasicAttack;
             int fx, fy;
             Facing8(e.X - _motion.X, e.Y - _motion.Y, out fx, out fy);
-            int per = fx != 0 && fy != 0 ? hit.KnockbackPerTick * PlayTuning.DiagonalPermille / 1000 : hit.KnockbackPerTick;
-            e.KnockX = EnemyKnockback ? fx * per : 0;
-            e.KnockY = EnemyKnockback ? fy * per : 0;
-            e.KnockTicks = hit.KnockbackTicks;
+            if (EnemyKnockback)
+            {
+                e.Slide.Start(hit, fx, fy);
+            }
+            else
+            {
+                e.Slide.Stop();
+            }
+
             e.State = EnemyState.Stagger; // 예고 중이었으면 여기서 끊긴다.
             e.StateTicks = CombatTuning.EnemyStaggerTicks;
             e.Attack = EnemyAttack.None;
@@ -382,19 +433,24 @@ namespace DBV.Core.Dungeon.Combat
             }
 
             AttackData hit = from.Attack == EnemyAttack.Slam ? _data.SlamOf(from.Data) : _data.SlashOf(from.Data);
-            int per = fx != 0 && fy != 0 ? hit.KnockbackPerTick * PlayTuning.DiagonalPermille / 1000 : hit.KnockbackPerTick;
             bool knock = !from.IsBoss ? PlayerKnockbackFromEnemy
                 : from.Attack == EnemyAttack.Slam ? PlayerKnockbackFromBossSlam : PlayerKnockbackFromBossSlash;
-            _knockX = knock ? fx * per : 0;
-            _knockY = knock ? fy * per : 0;
-            _knockTicks = hit.KnockbackTicks;
+            if (knock)
+            {
+                _slide.Start(hit, fx, fy);
+            }
+            else
+            {
+                _slide.Stop();
+            }
+
             _events.Add(new CombatEvent { Type = CombatEventType.PlayerHurt, EnemyId = from.Id, Amount = amount });
             if (PlayerHp == 0)
             {
                 PlayerDead = true;
                 _deathTicks = CombatTuning.DeathTicks;
                 _swingTicks = 0;
-                _knockTicks = 0;
+                _slide.Stop();
                 Emit(CombatEventType.PlayerDied, null);
             }
         }
@@ -409,10 +465,18 @@ namespace DBV.Core.Dungeon.Combat
                 e.FlashTicks--;
             }
 
-            if (e.KnockTicks > 0)
+            if (e.Slide.Active)
             {
-                MoveEnemy(e, e.KnockX, e.KnockY);
-                e.KnockTicks--;
+                // 몬스터도 같은 곡선으로 미끄러진다. 서 있는 칸의 지형이 매 틱 감속을 정한다.
+                TerrainData ground = _data.GetTerrain(TerrainOf(e.RoomId, PlayTuning.CellOf(e.X), PlayTuning.CellOf(e.Y)));
+                int step = e.Slide.Step(ground.FrictionPermille);
+                int dx = e.Slide.DirX * step, dy = e.Slide.DirY * step;
+                int fromX = e.X, fromY = e.Y;
+                MoveEnemy(e, dx, dy);
+                if (Math.Abs(e.X - fromX) < Math.Abs(dx) || Math.Abs(e.Y - fromY) < Math.Abs(dy))
+                {
+                    e.Slide.Stop();
+                }
             }
 
             switch (e.State)
@@ -834,6 +898,12 @@ namespace DBV.Core.Dungeon.Combat
         internal void DamageForTest(string id, int amount)
         {
             Damage(Find(id), amount);
+        }
+
+        /// <summary>시험용: 그 적이 지금 자리에서 플레이어를 바로 때린 것으로 한다(예고와 타격 판정 없이, 방향은 적 위치 기준).</summary>
+        internal void HurtPlayerForTest(string id, int amount)
+        {
+            HurtPlayer(Find(id), amount);
         }
 
         /// <summary>시험용: 플레이어 체력을 정한다.</summary>

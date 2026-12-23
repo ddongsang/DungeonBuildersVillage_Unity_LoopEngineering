@@ -1,0 +1,5 @@
+# 지형. TractionPermille: 미끄러지는 동안 입력 이동 비율(1000 = 평소와 같음). FrictionPermille: 감속 배율(1000 = 바닥 기준, 작을수록 미끄러움).
+# floor는 필수이고 FrictionPermille 1000이다. ice를 쓰는 타일은 아직 없고 FX 패널의 임시 지면 토글이 쓴다. 모든 값은 [임시].
+Id,TractionPermille,FrictionPermille
+floor,400,1000
+ice,150,300

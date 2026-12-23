@@ -27,9 +27,6 @@ namespace DBV.Core.Dungeon.Combat
 
         // 넉백 거리와 시간은 공격별 값이라 여기 없다: CombatDataTable(AttackData.csv), docs/specs/m6-7-combat-feel.md §11.
 
-        /// <summary>[임시] 넉백의 틱당 이동량은 플레이어 최대 이동량의 이 퍼센트 이상이어야 한다(반대로 입력해도 밀리도록, §11.3).</summary>
-        public const int KnockbackMinPercentOfPlayerSpeed = 150;
-
         /// <summary>[임시] 사망 화면을 보여 주고 처음부터 다시 시작할 때까지.</summary>
         public static readonly int DeathTicks = PlayTuning.Ticks(1500);
 
