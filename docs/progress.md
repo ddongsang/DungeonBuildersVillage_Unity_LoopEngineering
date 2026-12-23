@@ -7,14 +7,14 @@
 M6.7 넉백 슬라이드 구현 끝, 사람이 슬라이드 느낌 확인함(좋아졌다, 얼음은 많이 밀려서 나중에 조정). 브랜치 `feat/m6-7-knockback-slide`는 아직 push 안 함. 다음: PR 만들기 → 머지. 그 뒤 히트 스톱 값 재조정과 얼음 값 조정.
 
 ## Recently done
+- 2026-12-23: 슬라이드 시험 공백 보강(대화 모드, 브랜치 `feat/m6-7-knockback-slide`). 링크 순간이동 틱, 치명타와 재시작, y축·대각선·벽 앞 반대 입력, 슬라이드 중 옆 입력 시험 6개(`CombatSlideEdgeTests`)와 시험 훅 `HurtPlayerForTest`. 보호 장치를 끄는 변이 실험으로 시험이 실제로 잡는 것을 확인. 검증: `test-core.ps1` 1040/1040, EditMode 1295/1295.
 - 2026-12-23: M6.7 문서 정리(대화 모드). `GDD.md` M6.7 행을 2단계·슬라이드 규칙에 맞게 수정, `CLAUDE.md`에 주간 한도 조항(기본 70%, `/goal`에 명시하면 그 값), `decisions.md`에 슬라이드 결정(2026-12-22), `PROPOSALS.md`의 P-FEEL-1/2/3 정리. 코드 변경 없음.
 - 2026-12-22: M6.7 넉백 슬라이드 구현(루프 Sonnet, 주간 한도 사용자가 90%로 상향, 브랜치 `feat/m6-7-knockback-slide`, push 안 함. Unity 라이선스 198로 한 번 중단됐다가 사용자 로그인 뒤 이어서 정상 종료). 명세 `742e594`(마찰 감속 모델, 지형 CSV, 임시 지면 토글). Core: `Slide`(milli 속도, 지형 마찰로 감속, 이월), `TerrainData`/`TerrainData.csv`, `TileLegend.TerrainIdOf`, `PlayerMotion.Tick`(입력 비율), 반대 입력은 0에서 막음, 150%·나누어떨어짐 검사를 범위·첫 틱 보장·시간 상한 검사로 교체. Unity: FX 패널 "지면" 토글, `CombatDataLoader` 4번째 CSV. 리뷰어 지적 반영(링크 순간이동, 시험 보강). 검증: `test-core.ps1` 1034/1034, EditMode 1289/1289, PlayMode 196/196. 커밋 `a1ddfa4`(Core, 문서 커밋에 섞임), `2ff425c`.
 - 2026-12-21: M6.7 2단계 구현(루프 Sonnet + 대화 보강, 브랜치 `feat/m6-7-attack-rules`, push 안 함). 넉백 거리와 시간을 공격별 데이터로 옮김: `AttackData`/`EnemyData`/`CharacterData` + `CombatDataTable`(Core, CSV 문자열 `Parse`와 검사) + Unity `CombatDataLoader`(`Assets/Resources/Data/Combat/*.csv`, 첫 열 `Id`, 문자열 id). 빈 칸은 어느 CSV에서도 금지, "없음"은 예약어 `None`(`SlamAttackId`만 허용), 보스는 `SlamAttackId`가 `None`이면 내려찍기를 안 고름. 맞은 뒤 입력 잠금 제거, 틱당 넉백이 플레이어 최대 이동의 150% 이상(`long` 계산). 리뷰어 검토 반영(overflow, BOM, 시험 보강), PR #8의 AI 리뷰 참고 반영(거리가 틱 수로 나누어떨어져야 함, 헤더의 중복·빈 열 이름 거부). 검증: `test-core.ps1` 1012/1012, EditMode 1265/1265, PlayMode 194/194(마지막 두 개는 나누어떨어짐 검사 추가 전 값).
 - 2026-12-21: M6.7 1단계 사람 점검 반영(대화 모드, 브랜치 `feat/m6-7-combat-feel`). 효과 기본 조합 확정(반짝은 때리는 행만, 깜빡임은 맞는 행만, 쇼크웨이브 숨김), 예고 바닥 표시는 보스 내려찍기만 두고 나머지는 몸 신호(붉은 맥동), 패널에 깜빡임·히트 스톱 길이·바닥 표시 칸 추가. 검증: `test-core.ps1` 974/974, EditMode 1226/1226, PlayMode 194/194.
-- 2026-12-20: M6.7 전투 손맛 A~C(루프, Sonnet, 정상 종료, 브랜치 `feat/m6-7-combat-feel`, push 안 함). A 예고 표시 `bb4d584`, B 맞는 순간 효과와 `FX` 패널 `af25f15`(Core에 넉백 스위치), C 피해 숫자와 처치 연출 `345085b`. 검증: `test-core.ps1` 974/974, EditMode 1226/1226, PlayMode 188/188, Core 순수성 0건. 사람 점검 전(화면은 눈으로 확인하지 못함).
 
 ## Next up
-- [ ] M6.7 넉백 슬라이드 사람 점검 남은 것: 슬라이드 느낌은 훨씬 좋아짐, 반대 입력으로 덜 밀리는 느낌은 아직 잘 모르겠음, 얼음(`FrictionPermille` 300)은 많이 밀림(500~600이면 일반 몹 공격 거리 약 1.0~0.8칸)이라 나중에 조정. 값은 `AttackData.csv`와 `TerrainData.csv`. 그 뒤 히트 스톱 값을 다시 정한다(명세 범위 밖). 시험 공백: 벽·문턱·사망과 넉백이 만나는 Core 시험, 링크 순간이동 틱 시험
+- [ ] M6.7 넉백 슬라이드 사람 점검 남은 것: 슬라이드 느낌은 훨씬 좋아짐, 반대 입력으로 덜 밀리는 느낌은 아직 잘 모르겠음, 얼음(`FrictionPermille` 300)은 많이 밀림(500~600이면 일반 몹 공격 거리 약 1.0~0.8칸)이라 나중에 조정. 값은 `AttackData.csv`와 `TerrainData.csv`. 그 뒤 히트 스톱 값을 다시 정한다(명세 범위 밖). PlayMode에서 얼음 토글의 실제 거리 시험은 플레이어를 때리는 PlayMode 도구가 생기면
 - [ ] 몬스터 종류가 늘 때: 일반 몹의 내려찍기와 플레이어가 받는 넉백의 스위치 선택(`IsBoss`)을 데이터로(예고·피해값을 `CombatTuning`에서 데이터로, PR #8 AI 리뷰 참고 2). 새 타일(얼음)은 `DUNGEON_SCHEMA.md` 범례와 에디터 팔레트와 `ArtManifest`가 걸려 별도로 정한다
 - [ ] 휴면 비율 허용 범위(`ECONOMY.md` 83줄)를 정하면 `EconomyTable.MultiIdleDormantRatioMax`와 시뮬레이터의 정산 순서를 게임에 맞춘다
 - [ ] 월드 이름표 가독성(후속, 선택): 외곽선이나 배경판 없이 흰 글자만이라 밝은 지면에서 흐릴 수 있다
