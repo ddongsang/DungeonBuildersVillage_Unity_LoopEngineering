@@ -74,7 +74,7 @@ A loop runs inside a bounded window and must not starve the user's other project
 - Exit report additionally states: stop reason, iterations used, and the weekly usage percentage read at the last guard check.
 
 **Model selection in loops** (decided 2026-11-13; the escalation values below are proposals the user may tune)
-- **Default loop model is Sonnet 5.5.** The sensor (`test-core.ps1`) is the quality gate, so a cheaper model iterating against it is the efficient setup. Opus 5.5 costs about 2x per token and the weekly budget is shared with FantasyManager. Opus was the FantasyManager main-session model because that work was interactive design; loops are different.
+- **Default loop model is Sonnet 5.6.** The sensor (`test-core.ps1`) is the quality gate, so a cheaper model iterating against it is the efficient setup. Opus 5.6 costs about 2x per token and the weekly budget is shared with FantasyManager. Opus was the FantasyManager main-session model because that work was interactive design; loops are different.
 - **The user chooses the loop's model when starting the `/goal`.** If the user already knows the task is judgment-dense, they start that `/goal` on Opus. This is the preferred way, because it is planned instead of discovered mid-loop. The agent does not pick milestones for Opus on its own; the GDD is still `[임시]`, so no milestone is pre-assigned to a model.
 - **Escalation by the agent during a loop is allowed**, by the criteria below, and is a subagent run with a `model` override (the default mechanism: it keeps main context lean and returns to the loop model afterwards). Do not switch the main session's own model during a loop unless the user has explicitly allowed it for that run.
   - Criteria (any one): (a) determinism- or correctness-critical logic where a subtle error would be silently wrong (e.g. state-space search, conservation/invariant logic, defenses against untrusted input); (b) novel design with no existing pattern in the codebase to copy; (c) the same failure has occurred twice and `systematic-debugging` has not found the cause.
@@ -143,7 +143,7 @@ Adapted from FantasyManager_Unity, where these were validated.
 - Loop mode: commit on a work branch only. No push, no PR; the user decides after reading the exit report.
 - **The user merges.** Never merge, approve or enable auto-merge, and never change repository settings or rulesets.
 - `.github/workflows/pr-check.yml` runs `.github/pr-check/check.ps1` (Core tests, Core purity, `.meta` pairs) on every PR and comments the result. It does not compile Unity code, so run `test-unity.ps1` locally when `DBV.Unity` changes.
-- `.github/workflows/ai-review.yml` posts a Claude review comment with a risk score (Sonnet 5.5, subscription token, shares the weekly budget). It is not a required check. Verify its findings before acting on them.
+- `.github/workflows/ai-review.yml` posts a Claude review comment with a risk score (Sonnet 5.6, subscription token, shares the weekly budget). It is not a required check. Verify its findings before acting on them.
 - Do not weaken these checks to make a PR pass (verifier integrity covers `.github/` too).
 
 ## Unity C# pitfalls (applies to `DBV.Unity`; Core must have none of these)
