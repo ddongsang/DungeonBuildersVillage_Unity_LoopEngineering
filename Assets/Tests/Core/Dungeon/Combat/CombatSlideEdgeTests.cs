@@ -9,7 +9,7 @@ using NUnit.Framework;
 namespace DBV.Core.Tests.Dungeon.Combat
 {
     /// <summary>
-    /// docs/specs/m6-7-knockback-slide.md §4.2, §5의 3~4: 슬라이드가 링크, 방 전환, 사망, 축과 대각선, 벽과 만나는 경우.
+    /// docs/specs/_archive/m6-7-knockback-slide.md §4.2, §5의 3~4: 슬라이드가 링크, 방 전환, 사망, 축과 대각선, 벽과 만나는 경우.
     /// 플레이어를 직접 때리는 시험 훅(HurtPlayerForTest)으로 방향과 시작 위치를 정해 결정적으로 본다.
     /// </summary>
     public partial class CombatTests

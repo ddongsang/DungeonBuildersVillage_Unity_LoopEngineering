@@ -25,7 +25,7 @@ namespace DBV.Core.Dungeon.Combat
 
         public static readonly int InvulnerableTicks = PlayTuning.Ticks(800);
 
-        // 넉백 거리와 시간은 공격별 값이라 여기 없다: CombatDataTable(AttackData.csv), docs/specs/m6-7-combat-feel.md §11.
+        // 넉백 거리와 시간은 공격별 값이라 여기 없다: CombatDataTable(AttackData.csv), docs/specs/_archive/m6-7-combat-feel.md §11.
 
         /// <summary>[임시] 사망 화면을 보여 주고 처음부터 다시 시작할 때까지.</summary>
         public static readonly int DeathTicks = PlayTuning.Ticks(1500);

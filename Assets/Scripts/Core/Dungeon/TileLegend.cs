@@ -18,7 +18,7 @@ namespace DBV.Core.Dungeon
 
         /// <summary>
         /// 서 있을 수 있는 타일의 지형 id(Assets/Resources/Data/Combat/TerrainData.csv의 Id). 새 타일 문자를 더하는 사람은 여기서 지형 id도 정한다
-        /// (docs/specs/m6-7-knockback-slide.md §4.5). 벽과 구덩이는 서 있을 수 없어 지형이 없고, 호출하면 예외다(조용히 바닥으로 취급하지 않는다).
+        /// (docs/specs/_archive/m6-7-knockback-slide.md §4.5). 벽과 구덩이는 서 있을 수 없어 지형이 없고, 호출하면 예외다(조용히 바닥으로 취급하지 않는다).
         /// </summary>
         public static string TerrainIdOf(char tile)
         {

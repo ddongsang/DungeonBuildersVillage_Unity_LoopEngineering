@@ -227,7 +227,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 예고 표시(docs/specs/m6-7-combat-feel.md §4.1): 판정 모양(앞 베기는 직사각형, 내려찍기는 원)의 테두리와 바탕 위에
+        /// 예고 표시(docs/specs/_archive/m6-7-combat-feel.md §4.1): 판정 모양(앞 베기는 직사각형, 내려찍기는 원)의 테두리와 바탕 위에
         /// 채움이 적에서 바깥으로 자라 타격 시점에 가득 찬다. 타격 중에는 전체를 밝게 칠한다.
         /// </summary>
         private void SyncTelegraph(CombatEnemy e)

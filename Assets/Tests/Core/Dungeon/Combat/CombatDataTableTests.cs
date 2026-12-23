@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Combat
 {
-    /// <summary>docs/specs/m6-7-combat-feel.md §11.2와 docs/specs/m6-7-knockback-slide.md §4.4~4.5: CSV 해석과 검사.</summary>
+    /// <summary>docs/specs/_archive/m6-7-combat-feel.md §11.2와 docs/specs/_archive/m6-7-knockback-slide.md §4.4~4.5: CSV 해석과 검사.</summary>
     public class CombatDataTableTests
     {
         private const string AttackHead = "Id,KnockbackUnits,KnockbackTicks\n";
@@ -188,7 +188,7 @@ namespace DBV.Core.Tests.Dungeon.Combat
             Assert.Throws<CombatDataException>(() => Parse().GetTerrain("lava"));
         }
 
-        // ---- docs/specs/m6-7-knockback-slide.md §4.4: 범위와 첫 틱 보장과 시간 상한, 지형 CSV ----
+        // ---- docs/specs/_archive/m6-7-knockback-slide.md §4.4: 범위와 첫 틱 보장과 시간 상한, 지형 CSV ----
 
         [Test]
         public void Parse_RejectsValuesOutsideTheAllowedRanges()

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace DBV.Unity.EditTests
 {
-    /// <summary>docs/specs/m6-7-combat-feel.md §11.5: 실제 CSV 파일이 Parse(불변식 포함)를 통과한다.</summary>
+    /// <summary>docs/specs/_archive/m6-7-combat-feel.md §11.5: 실제 CSV 파일이 Parse(불변식 포함)를 통과한다.</summary>
     public class CombatDataFilesTests
     {
         [SetUp]

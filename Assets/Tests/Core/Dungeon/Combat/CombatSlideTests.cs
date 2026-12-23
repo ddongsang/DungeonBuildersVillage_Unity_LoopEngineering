@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace DBV.Core.Tests.Dungeon.Combat
 {
-    /// <summary>docs/specs/m6-7-knockback-slide.md §4.1~4.5: 마찰로 줄어드는 슬라이드, 접지력, 지형.</summary>
+    /// <summary>docs/specs/_archive/m6-7-knockback-slide.md §4.1~4.5: 마찰로 줄어드는 슬라이드, 접지력, 지형.</summary>
     public partial class CombatTests
     {
         /// <summary>미끄러지는 동안 틱마다 이동한 거리. frictions[i]는 i번째 틱의 마찰(‰), 모자라면 마지막 값을 쓴다.</summary>

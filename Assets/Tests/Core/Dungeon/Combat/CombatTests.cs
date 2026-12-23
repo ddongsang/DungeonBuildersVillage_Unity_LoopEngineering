@@ -378,7 +378,7 @@ namespace DBV.Core.Tests.Dungeon.Combat
             Assert.AreEqual(new CellRef("r2", 1, 1), s.Position);
         }
 
-        // ---- docs/specs/m6-7-combat-feel.md §4.4 넉백 스위치 ----
+        // ---- docs/specs/_archive/m6-7-combat-feel.md §4.4 넉백 스위치 ----
 
         [TestCase(true)]
         [TestCase(false)]
@@ -431,7 +431,7 @@ namespace DBV.Core.Tests.Dungeon.Combat
             Assert.IsTrue(r.C.PlayerKnockbackFromBossSlash && r.C.PlayerKnockbackFromBossSlam);
         }
 
-        // ---- docs/specs/m6-7-combat-feel.md §11 공격 데이터, 입력 잠금 제거, 넉백이 이동을 이긴다 ----
+        // ---- docs/specs/_archive/m6-7-combat-feel.md §11 공격 데이터, 입력 잠금 제거, 넉백이 이동을 이긴다 ----
 
         private static CombatDataTable Table(string attacks = null, string enemies = null, string terrains = null)
         {

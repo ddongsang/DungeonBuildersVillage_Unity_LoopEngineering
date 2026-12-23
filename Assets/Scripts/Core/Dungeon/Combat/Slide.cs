@@ -4,7 +4,7 @@ using DBV.Core.Dungeon.Play;
 namespace DBV.Core.Dungeon.Combat
 {
     /// <summary>
-    /// 맞아서 미끄러지는 상태 하나(docs/specs/m6-7-knockback-slide.md §4.1). 속도는 1000분의 1칸 단위(milli)로 가지고, 매 틱 지형의
+    /// 맞아서 미끄러지는 상태 하나(docs/specs/_archive/m6-7-knockback-slide.md §4.1). 속도는 1000분의 1칸 단위(milli)로 가지고, 매 틱 지형의
     /// 마찰만큼 줄어든다. 결정적: 정수와 long뿐이고 나머지는 이월한다. 플레이어와 몬스터가 같은 계산을 쓴다.
     /// </summary>
     public sealed class Slide

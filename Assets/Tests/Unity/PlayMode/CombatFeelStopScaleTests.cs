@@ -5,7 +5,7 @@ using UnityEngine.TestTools;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/m6-7-combat-feel.md §4.4: 히트 스톱 길이 버튼.</summary>
+    /// <summary>docs/specs/_archive/m6-7-combat-feel.md §4.4: 히트 스톱 길이 버튼.</summary>
     public partial class CombatFeelTests
     {
         [UnityTest]

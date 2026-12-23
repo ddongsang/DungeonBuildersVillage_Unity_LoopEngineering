@@ -1,6 +1,6 @@
 # M6.7 전투 손맛 — 구현 명세
 
-> 상태: 1단계(§1~10) 사람 점검 통과, 2단계(§11) 구현됨(사람 점검 대기) · 마지막 업데이트: 2026-12-21
+> 상태: 구현됨(2026-12-23 PR 9 머지로 M6.7 마무리, 넉백 규칙은 `m6-7-knockback-slide.md`가 대체) · 마지막 업데이트: 2026-12-23
 
 ## 0. 루프 준비 점검 (모두 체크되어야 무인 루프에 넘긴다)
 - [x] (a) 열린 결정이 없거나, [임시] 값 하나로 격리돼 있다 (§7, §8)
@@ -115,13 +115,13 @@
 - 프레임마다 할당하지 않는다(효과 오브젝트와 `MaterialPropertyBlock`은 재사용).
 
 ## 10. 구현 상태와 `/goal`
-- 구현 커밋: A `bb4d584`, B `af25f15`, C `345085b`(루프, 2026-12-20), 1단계 사람 점검 반영 `964a00e`(2026-12-21). 2단계(§11): 명세 `80e15c7`, 구현 `cdc36fa`(루프 Sonnet, 2026-12-21).
+- 구현 커밋: A `bb4d584`, B `af25f15`, C `345085b`(루프, 2026-12-20), 1단계 사람 점검 반영 `964a00e`(2026-12-21). 2단계(§11): 명세 `80e15c7`, 구현 `cdc36fa`(루프 Sonnet, 2026-12-21), 리뷰 반영 `cb13a86`, `8eefcef`, `971a71f`(PR 8 머지). §11.3의 "넉백이 이동보다 세야 한다"(150%)는 슬라이드 명세(PR 9)가 대체했다.
 - `/goal` 프롬프트 (선행: 이 명세 커밋, `git status` 깨끗, Unity Editor 닫기. 권장 모델: Sonnet)
 ```
 /goal [M6.7 전투 손맛]
 목적: 때리고 맞는 순간과 적의 공격 예고를 읽기 쉽게 만들고, 효과 조합을 사람이 플레이하며 비교할 수 있게 한다.
-기준 문서: docs/specs/m6-7-combat-feel.md 전체(§4가 규칙, §6이 검증 데이터, §8은 결정 완료).
-범위: Assets/Scripts/Unity, Assets/Scripts/Core/Dungeon/Combat/CombatSession.cs(§4.4의 스위치만), Assets/Tests, docs/specs/m6-7-combat-feel.md(상태와 §10), docs/progress.md, docs/PROPOSALS.md, docs/BLOCKED.md. 범위 밖: 명세 §2의 "범위 밖"과 §9의 변경 금지 파일.
+기준 문서: docs/specs/_archive/m6-7-combat-feel.md 전체(§4가 규칙, §6이 검증 데이터, §8은 결정 완료).
+범위: Assets/Scripts/Unity, Assets/Scripts/Core/Dungeon/Combat/CombatSession.cs(§4.4의 스위치만), Assets/Tests, docs/specs/_archive/m6-7-combat-feel.md(상태와 §10), docs/progress.md, docs/PROPOSALS.md, docs/BLOCKED.md. 범위 밖: 명세 §2의 "범위 밖"과 §9의 변경 금지 파일.
 완료 조건: 명세 §5의 1~5를 모두 만족하고, 각각을 명령 출력으로 판정해 종료 보고에 적는다. 사람 점검 항목은 "사람 확인 필요"로 적고 점검 순서를 함께 쓴다.
 반복 순서: 명세 §2의 A(예고) → B(맞는 순간과 패널) → C(숫자와 처치). 단계마다 test-core.ps1과 test-unity.ps1(EditMode, PlayMode)이 통과하면 커밋한다.
 상한: 반복 최대 12회. 마감은 기본값을 쓴다.

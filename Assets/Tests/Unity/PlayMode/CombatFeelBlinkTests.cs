@@ -5,7 +5,7 @@ using UnityEngine.TestTools;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/m6-7-combat-feel.md §4.2: 무적 깜빡임 토글.</summary>
+    /// <summary>docs/specs/_archive/m6-7-combat-feel.md §4.2: 무적 깜빡임 토글.</summary>
     public partial class CombatFeelTests
     {
         /// <summary>일반 적에게 맞을 때까지 서 있다가, 무적 시간 동안 플레이어가 한 번이라도 사라졌는지 돌려준다.</summary>

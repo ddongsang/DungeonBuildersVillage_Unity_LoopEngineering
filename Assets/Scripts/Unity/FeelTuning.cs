@@ -1,6 +1,6 @@
 namespace DBV.Unity
 {
-    /// <summary>전투 손맛 효과의 수치 (docs/specs/m6-7-combat-feel.md §7). 모두 [임시]. 화면 전용이며 규칙과 무관하다. 길이는 칸, 시간은 초.</summary>
+    /// <summary>전투 손맛 효과의 수치 (docs/specs/_archive/m6-7-combat-feel.md §7). 모두 [임시]. 화면 전용이며 규칙과 무관하다. 길이는 칸, 시간은 초.</summary>
     public static class FeelTuning
     {
         // 히트 스톱(틱, 1/50초)

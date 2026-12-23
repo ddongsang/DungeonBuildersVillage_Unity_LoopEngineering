@@ -5,7 +5,7 @@ using UnityEngine.TestTools;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/m6-7-knockback-slide.md §4.5: 임시 "지면" 토글(바닥/얼음).</summary>
+    /// <summary>docs/specs/_archive/m6-7-knockback-slide.md §4.5: 임시 "지면" 토글(바닥/얼음).</summary>
     public partial class CombatFeelTests
     {
         [UnityTest]
