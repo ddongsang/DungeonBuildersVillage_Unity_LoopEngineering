@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 효과 조합을 플레이하며 비교하는 임시 패널(docs/specs/m6-7-combat-feel.md §4.4). 에디터와 개발 빌드에서만 만든다.
+    /// 효과 조합을 플레이하며 비교하는 임시 패널(docs/specs/_archive/m6-7-combat-feel.md §4.4). 에디터와 개발 빌드에서만 만든다.
     /// 키보드 탐색을 끄고 누른 뒤 선택을 풀어, 공격 키(Space)가 버튼을 누르지 않게 한다.
     /// </summary>
     public sealed class FeelPanel

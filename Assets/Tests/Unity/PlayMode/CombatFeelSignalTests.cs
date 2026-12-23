@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/m6-7-combat-feel.md §4.1: 예고의 몸 신호와 바닥 표시 토글.</summary>
+    /// <summary>docs/specs/_archive/m6-7-combat-feel.md §4.1: 예고의 몸 신호와 바닥 표시 토글.</summary>
     public partial class CombatFeelTests
     {
         private static Color BodyColor(GameObject go)

@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/m6-7-combat-feel.md §6: 피해 숫자, 처치 연출, 방을 다시 그릴 때의 정리.</summary>
+    /// <summary>docs/specs/_archive/m6-7-combat-feel.md §6: 피해 숫자, 처치 연출, 방을 다시 그릴 때의 정리.</summary>
     public partial class CombatFeelTests
     {
         [UnityTest]

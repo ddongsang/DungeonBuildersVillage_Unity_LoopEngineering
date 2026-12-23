@@ -485,7 +485,7 @@ namespace DBV.Unity
                 return;
             }
 
-            Combat.TerrainOf = FeelSetting.IceGround ? AllIce : _defaultTerrain; // 임시 지면 토글(docs/specs/m6-7-knockback-slide.md §4.5)
+            Combat.TerrainOf = FeelSetting.IceGround ? AllIce : _defaultTerrain; // 임시 지면 토글(docs/specs/_archive/m6-7-knockback-slide.md §4.5)
             Combat.EnemyKnockback = FeelSetting.Get(FeelSituation.HitNormal, FeelEffect.Knockback);
             Combat.PlayerKnockbackFromEnemy = FeelSetting.Get(FeelSituation.HurtByNormal, FeelEffect.Knockback);
             Combat.PlayerKnockbackFromBossSlash = FeelSetting.Get(FeelSituation.HurtByBossSlash, FeelEffect.Knockback);

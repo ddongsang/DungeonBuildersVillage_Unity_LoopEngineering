@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 맞는 순간의 효과(docs/specs/m6-7-combat-feel.md §4.2): 히트 스톱, 흰 반짝임, 눌림, 화면 흔들림, 쇼크웨이브.
+    /// 맞는 순간의 효과(docs/specs/_archive/m6-7-combat-feel.md §4.2): 히트 스톱, 흰 반짝임, 눌림, 화면 흔들림, 쇼크웨이브.
     /// 전투 이벤트만 읽고 규칙은 없다. 어떤 효과를 낼지는 FeelSetting이 정한다. 시간은 호출한 쪽이 넘긴다.
     /// </summary>
     public sealed class CombatFeel
@@ -482,7 +482,7 @@ namespace DBV.Unity
         }
 
         /// <summary>
-        /// 공격 예고 동안 몸을 붉게 맥동시킨다(몸 신호, docs/specs/m6-7-combat-feel.md §4.1). 바닥 표시를 끈 공격도 읽히게 한다.
+        /// 공격 예고 동안 몸을 붉게 맥동시킨다(몸 신호, docs/specs/_archive/m6-7-combat-feel.md §4.1). 바닥 표시를 끈 공격도 읽히게 한다.
         /// 켜져 있는 동안 매 프레임 불러도 된다.
         /// </summary>
         public void SetBodySignal(GameObject target, bool on)

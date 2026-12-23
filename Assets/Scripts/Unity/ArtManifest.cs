@@ -44,12 +44,12 @@ namespace DBV.Unity
         /// <summary>쓰러진 보스의 출현 칸에 남는 징표(docs/specs/_archive/combat-and-look.md §4.3). 밟으면 사라진다.</summary>
         public const string MarkerBossToken = "marker.boss_token";
         public const string Player = "player";
-        /// <summary>적 공격 예고의 바닥 표시(docs/specs/m6-7-combat-feel.md §4.1). 색은 CombatView가 SetColor로 정한다.</summary>
+        /// <summary>적 공격 예고의 바닥 표시(docs/specs/_archive/m6-7-combat-feel.md §4.1). 색은 CombatView가 SetColor로 정한다.</summary>
         public const string FxTelegraphBox = "fx.telegraph_box";
         public const string FxTelegraphDisc = "fx.telegraph_disc";
-        /// <summary>맞은 자리에서 퍼지는 고리(docs/specs/m6-7-combat-feel.md §4.2). 메시는 코드로 만든다.</summary>
+        /// <summary>맞은 자리에서 퍼지는 고리(docs/specs/_archive/m6-7-combat-feel.md §4.2). 메시는 코드로 만든다.</summary>
         public const string FxShockwave = "fx.shockwave";
-        /// <summary>처치 때 튀는 조각(docs/specs/m6-7-combat-feel.md §4.3).</summary>
+        /// <summary>처치 때 튀는 조각(docs/specs/_archive/m6-7-combat-feel.md §4.3).</summary>
         public const string FxShard = "fx.shard";
         public const string VillageGround = "village.ground";
         public const string VillageBackdropId = "village.backdrop";

@@ -128,7 +128,7 @@ namespace DBV.Core.Dungeon.Combat
         public bool KnockedBack { get { return _slide.Active; } }
 
         /// <summary>
-        /// 칸의 지형 id를 돌려주는 조회(docs/specs/m6-7-knockback-slide.md §4.5). 기본은 던전 타일과 TileLegend.TerrainIdOf이고, 시험과
+        /// 칸의 지형 id를 돌려주는 조회(docs/specs/_archive/m6-7-knockback-slide.md §4.5). 기본은 던전 타일과 TileLegend.TerrainIdOf이고, 시험과
         /// 임시 "지면" 토글이 바꿔 끼운다. 인자는 방 id와 칸 좌표.
         /// </summary>
         public Func<string, int, int, string> TerrainOf { get; set; }
@@ -139,7 +139,7 @@ namespace DBV.Core.Dungeon.Combat
         }
 
         /// <summary>
-        /// 비교용 넉백 스위치(docs/specs/m6-7-combat-feel.md §4.4). 기본은 모두 켜짐. 끄면 밀려나는 거리만 0이고
+        /// 비교용 넉백 스위치(docs/specs/_archive/m6-7-combat-feel.md §4.4). 기본은 모두 켜짐. 끄면 밀려나는 거리만 0이고
         /// 경직, 무적 틱은 그대로다.
         /// </summary>
         public bool EnemyKnockback { get; set; } = true;
@@ -212,7 +212,7 @@ namespace DBV.Core.Dungeon.Combat
                 Emit(CombatEventType.Swing, null);
             }
 
-            // 미끄러지는 동안(docs/specs/m6-7-knockback-slide.md §4.1, §4.2): 입력은 서 있는 칸의 접지력 비율만 먹고, 슬라이드는 같은 칸의
+            // 미끄러지는 동안(docs/specs/_archive/m6-7-knockback-slide.md §4.1, §4.2): 입력은 서 있는 칸의 접지력 비율만 먹고, 슬라이드는 같은 칸의
             // 마찰로 느려진다. 반대 입력은 그 틱의 슬라이드 이동량까지만 깎는다(끌려가지 않는다).
             TerrainData ground = null;
             if (_slide.Active)

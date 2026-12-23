@@ -121,7 +121,7 @@ namespace DBV.Core.Dungeon.Play
         }
 
         /// <summary>
-        /// 입력 이동 비율(‰)을 받는 Tick. 1000이면 평소와 같다. 미끄러지는 동안의 접지력에 쓴다(docs/specs/m6-7-knockback-slide.md §4.2).
+        /// 입력 이동 비율(‰)을 받는 Tick. 1000이면 평소와 같다. 미끄러지는 동안의 접지력에 쓴다(docs/specs/_archive/m6-7-knockback-slide.md §4.2).
         /// </summary>
         public List<MotionEvent> Tick(int inputX, int inputY, int speedPermille)
         {

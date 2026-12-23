@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/m6-7-combat-feel.md §6: 토글, 흔들림, 쇼크웨이브, 반짝임과 눌림, 히트 스톱, 정리.</summary>
+    /// <summary>docs/specs/_archive/m6-7-combat-feel.md §6: 토글, 흔들림, 쇼크웨이브, 반짝임과 눌림, 히트 스톱, 정리.</summary>
     public partial class CombatFeelTests
     {
         private sealed class FakeInput : IPlayerInput

@@ -1,6 +1,6 @@
 namespace DBV.Unity
 {
-    /// <summary>효과를 따로 켜고 끄는 상황(docs/specs/m6-7-combat-feel.md §4.2).</summary>
+    /// <summary>효과를 따로 켜고 끄는 상황(docs/specs/_archive/m6-7-combat-feel.md §4.2).</summary>
     public enum FeelSituation
     {
         HitNormal,
@@ -21,7 +21,7 @@ namespace DBV.Unity
         Blink
     }
 
-    /// <summary>바닥 예고 표시를 켜고 끄는 공격(docs/specs/m6-7-combat-feel.md §4.1).</summary>
+    /// <summary>바닥 예고 표시를 켜고 끄는 공격(docs/specs/_archive/m6-7-combat-feel.md §4.1).</summary>
     public enum FeelMarker
     {
         NormalSlash,
@@ -37,7 +37,7 @@ namespace DBV.Unity
 
         private static readonly bool[,] Values = new bool[SituationCount, EffectCount];
 
-        /// <summary>임시 지면 토글(docs/specs/m6-7-knockback-slide.md §4.5): 켜면 모든 칸을 얼음으로 취급한다. 얼음 타일이 생기면 지운다 [임시].</summary>
+        /// <summary>임시 지면 토글(docs/specs/_archive/m6-7-knockback-slide.md §4.5): 켜면 모든 칸을 얼음으로 취급한다. 얼음 타일이 생기면 지운다 [임시].</summary>
         public static bool IceGround { get; private set; }
 
         public static void ToggleIceGround()

@@ -6,7 +6,7 @@ using DBV.Core.Dungeon.Play;
 namespace DBV.Core.Dungeon.Combat
 {
     /// <summary>
-    /// 공격 하나의 값(docs/specs/m6-7-combat-feel.md §11.1). 공격하는 쪽의 데이터(EnemyData, CharacterData)가 id로 가진다.
+    /// 공격 하나의 값(docs/specs/_archive/m6-7-combat-feel.md §11.1). 공격하는 쪽의 데이터(EnemyData, CharacterData)가 id로 가진다.
     /// 던전 JSON이 아니라 게임이 가진 표다(던전 파일의 EntityData와 다르다).
     /// </summary>
     public sealed class AttackData
@@ -31,7 +31,7 @@ namespace DBV.Core.Dungeon.Combat
         /// <summary>밀리는 시간(틱).</summary>
         public int KnockbackTicks { get; private set; }
 
-        /// <summary>바닥에서 미끄러질 때 처음 속도(milli = 1000분의 1칸 단위 / 틱). docs/specs/m6-7-knockback-slide.md §4.1.</summary>
+        /// <summary>바닥에서 미끄러질 때 처음 속도(milli = 1000분의 1칸 단위 / 틱). docs/specs/_archive/m6-7-knockback-slide.md §4.1.</summary>
         public long InitialSpeedMilli { get { return 2L * KnockbackUnits * 1000 / (KnockbackTicks + 1); } }
 
         /// <summary>바닥 감속(milli / 틱²). 지형의 FrictionPermille을 곱해 쓴다.</summary>
@@ -77,7 +77,7 @@ namespace DBV.Core.Dungeon.Combat
     }
 
     /// <summary>
-    /// 지형 하나의 값(docs/specs/m6-7-knockback-slide.md §4.5). 서 있는 칸의 지형이 미끄러짐의 감속과 입력 이동 비율을 정한다.
+    /// 지형 하나의 값(docs/specs/_archive/m6-7-knockback-slide.md §4.5). 서 있는 칸의 지형이 미끄러짐의 감속과 입력 이동 비율을 정한다.
     /// </summary>
     public sealed class TerrainData
     {
@@ -119,7 +119,7 @@ namespace DBV.Core.Dungeon.Combat
         /// <summary>바닥 지형 id. 감속 기준(FrictionPermille 1000)이고 필수다.</summary>
         public const string FloorId = "floor";
 
-        /// <summary>[임시] CSV 값의 상한(docs/specs/m6-7-knockback-slide.md §4.4). long 계산이 넘치지 않고 값이 상식 안에 있게 한다.</summary>
+        /// <summary>[임시] CSV 값의 상한(docs/specs/_archive/m6-7-knockback-slide.md §4.4). long 계산이 넘치지 않고 값이 상식 안에 있게 한다.</summary>
         public const int MaxKnockbackUnits = 20000;
         public const int MaxKnockbackTicks = 200;
         public const int MinFrictionPermille = 100;

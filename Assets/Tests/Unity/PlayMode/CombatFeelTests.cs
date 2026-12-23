@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 
 namespace DBV.Unity.PlayTests
 {
-    /// <summary>docs/specs/m6-7-combat-feel.md §6: 전투 손맛(예고, 맞는 순간, 숫자와 처치).</summary>
+    /// <summary>docs/specs/_archive/m6-7-combat-feel.md §6: 전투 손맛(예고, 맞는 순간, 숫자와 처치).</summary>
     public partial class CombatFeelTests
     {
         // 12x7 방: 시작 (1,3), 기본 적 (3,3), 보스 (8,3).
