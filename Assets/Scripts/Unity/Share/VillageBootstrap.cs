@@ -463,9 +463,9 @@ namespace DBV.Unity
         // ---- 건물 눌러 동작 (docs/specs/_archive/village-feedback.md §4.3) ----
 
         /// <summary>
-        /// 화면 좌표를 눌렀을 때의 동작(docs/specs/_archive/village-build-time.md §4.6). 완료 대기 건물은 완료 + 전체 수령,
-        /// 건설 중인 빈 터는 남은 시간 알림, 빈 터는 건설 시작 시도(살 수 없으면 아무 일도 없다), 그 외 건물은 전체 수령.
-        /// 레벨 1 이상 건물을 눌러도 업그레이드는 시작하지 않는다. 건물을 눌렀으면 true.
+        /// 화면 좌표를 눌렀을 때의 동작(docs/specs/m6-8-ui-skin.md §4.6). 완료 아이콘이나 완료 대기 건물은 바로 완료,
+        /// 미수령 아이콘은 바로 전체 수령, 지어진 건물은 전체 수령 + 메뉴 열기, 빈 터는 메뉴만 연다.
+        /// 누르는 것만으로는 자원을 쓰지 않는다. 건물이나 아이콘을 눌렀으면 true, 그 밖은 메뉴를 닫고 false.
         /// </summary>
         public bool ClickWorld(Vector2 screenPosition)
         {
@@ -506,13 +506,13 @@ namespace DBV.Unity
                 return true;
             }
 
+            // 남은 시간은 처음 짓는 터에서만 알린다. 지어진 건물은 수령 문구를 남기고, 남은 시간은 메뉴 이름표가 보여 준다.
             // 지어진 건물은 누르는 것으로 수령까지 끝낸다. 자원을 쓰는 건설과 업그레이드는 메뉴의 버튼을 눌러야 한다.
             if (_game.Model.Level(type) > 0)
             {
                 Collect();
             }
-
-            if (phase == BuildPhase.Building)
+            else if (phase == BuildPhase.Building)
             {
                 Report(UiText.Format("village.build.remaining", VillageHud.TimeText(_game.Model.BuildRemaining(type))));
             }
@@ -1046,6 +1046,16 @@ namespace DBV.Unity
             _dialog = new ConfirmDialog(canvasGo.transform, font);
         }
 
+        /// <summary>왼쪽 아래 메뉴의 글자가 누름을 받는지(시험 훅).</summary>
+        public bool MenuLabelsClickable
+        {
+            get
+            {
+                return _mineButton.GetComponentInChildren<Text>(true).raycastTarget
+                    && _importedButton.GetComponentInChildren<Text>(true).raycastTarget;
+            }
+        }
+
         /// <summary>상자 없이 아이콘과 아래 글자로 된 왼쪽 아래 메뉴 버튼.</summary>
         private Button MenuIconButton(string name, Font font, string label, string iconId, float x, System.Action onClick)
         {
@@ -1060,6 +1070,7 @@ namespace DBV.Unity
 
             Text text = button.GetComponentInChildren<Text>(true);
             text.fontSize = UiTheme.FontMenu;
+            text.raycastTarget = true; // 아이콘 밖으로 나온 글자를 눌러도 버튼이 눌리게
             text.rectTransform.offsetMin = new Vector2(-48f, -28f);
             text.rectTransform.offsetMax = new Vector2(48f, -UiTheme.VillageMenuIcon.y + 4f);
             UiKit.AddOutline(text);

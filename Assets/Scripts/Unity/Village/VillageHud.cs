@@ -252,6 +252,37 @@ namespace DBV.Unity
             _levelUp(type);
         }
 
+        /// <summary>알약에 실제로 보이는 글자.</summary>
+        public string PillText(ResourceType type)
+        {
+            return (type == ResourceType.Wood ? _wood : type == ResourceType.Stone ? _stone : _gold).text;
+        }
+
+        /// <summary>메뉴의 주 버튼에 실제로 보이는 글자.</summary>
+        public string MenuActionText
+        {
+            get { return _action.GetComponentInChildren<Text>(true).text; }
+        }
+
+        public bool MenuActionInteractable
+        {
+            get { return _action.interactable; }
+        }
+
+        /// <summary>메뉴의 주 버튼을 버튼의 onClick으로 누른다. 비활성이면 아무 일도 없다.</summary>
+        public void ClickMenuAction()
+        {
+            if (_menuType.HasValue && _action.interactable)
+            {
+                _action.onClick.Invoke();
+            }
+        }
+
+        public void ClickMenuClose()
+        {
+            _close.onClick.Invoke();
+        }
+
         public string MenuText
         {
             get { return _menuType.HasValue ? _tagText.text : string.Empty; }
