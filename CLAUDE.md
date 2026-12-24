@@ -126,6 +126,7 @@ Adapted from FantasyManager_Unity, where these were validated.
 
 ## Art rules (important)
 - Art resources are **free resources prepared by the human only**. The agent never creates images/models/audio, downloads from the internet, or adds asset store packages.
+  - **Exception: UI icons** (decided 2026-12-23). The agent may draw simple flat 2D UI icons itself, as original work that does not copy any pack. Record the ones used in the game in `ASSET_LICENSES.md` as self-made. The agent may also draw simple **placeholder** UI frames (panel, button, tab, pill, bubble) in `Assets/Art/Ui/`, meant to be overwritten later by human-prepared images of the same file name. 3D models, textures, illustrations and audio stay human-only.
 - If a visual resource is missing: (1) continue with a cube/capsule/solid-color/text-label **placeholder**; (2) add an entry to `ASSET_REQUESTS.md` (ID, purpose, size/format, style, priority); (3) mark only that task `blocked: art` and move on.
 - If new art was added, tell the human to record its source and license in `ASSET_LICENSES.md`.
 - In conversation mode, ask the user directly when art is needed. In loop mode, leave it in the file and summarize in the exit report.

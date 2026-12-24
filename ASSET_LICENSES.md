@@ -15,3 +15,4 @@
 | KayKit Fantasy Weapons Bits 1.0 FREE | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Characters/Weapons/` | 2026-12-16 |
 | KayKit Character Animations 1.1 | Kay Lousberg | https://kaylousberg.com | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/KayKit/Characters/Animations/` | 2026-12-16 |
 | Kenney UI Pack 2.0 | Kenney | https://www.kenney.nl | CC0 (`License.txt` 확인) | 가능 | 아니오(권장) | `Assets/Art/Kenney/UI/` | 2026-12-16 |
+| UI 임시 그림 (틀 6개, 아이콘 6개) | 자체 제작 (에이전트) | 없음 | 저장소 소유 | 가능 | 아니오 | `Assets/Art/Ui/` | 2026-12-23 |
