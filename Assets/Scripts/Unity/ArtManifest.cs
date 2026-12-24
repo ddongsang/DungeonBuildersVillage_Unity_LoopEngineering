@@ -461,8 +461,24 @@ namespace DBV.Unity
         public const string UiIconCheck = "ui.icon_check";
         public const string UiIconCross = "ui.icon_cross";
 
+        // ---- 교체용 UI 그림 (docs/specs/m6-8-ui-skin.md §4.5). 파일은 Assets/Art/Ui/, 지금은 임시 그림이다. ----
+        public const string UiSkinPanel = "ui.skin.panel";
+        public const string UiSkinButton = "ui.skin.button";
+        public const string UiSkinButtonPrimary = "ui.skin.button_primary";
+        public const string UiSkinTitleTab = "ui.skin.title_tab";
+        public const string UiSkinPill = "ui.skin.pill";
+        public const string UiSkinBubble = "ui.skin.bubble";
+        public const string UiSkinIconWood = "ui.skin.icon_wood";
+        public const string UiSkinIconStone = "ui.skin.icon_stone";
+        public const string UiSkinIconGold = "ui.skin.icon_gold";
+        public const string UiSkinIconBuild = "ui.skin.icon_build";
+        public const string UiSkinIconMine = "ui.skin.icon_mine";
+        public const string UiSkinIconImported = "ui.skin.icon_imported";
+
         /// <summary>UI 스프라이트 ID 전부(카탈로그 누락 시험이 쓴다).</summary>
-        public static readonly string[] AllSpriteIds = { UiButton, UiButtonFlat, UiPanel, UiFrame, UiBarBack, UiBarFill, UiDivider, UiIconCheck, UiIconCross };
+        public static readonly string[] AllSpriteIds = { UiButton, UiButtonFlat, UiPanel, UiFrame, UiBarBack, UiBarFill, UiDivider, UiIconCheck, UiIconCross,
+            UiSkinPanel, UiSkinButton, UiSkinButtonPrimary, UiSkinTitleTab, UiSkinPill, UiSkinBubble,
+            UiSkinIconWood, UiSkinIconStone, UiSkinIconGold, UiSkinIconBuild, UiSkinIconMine, UiSkinIconImported };
 
         /// <summary>카탈로그의 UI 스프라이트. 없으면 null(그때는 단색 사각형으로 남는다).</summary>
         public static Sprite UiSprite(string id)

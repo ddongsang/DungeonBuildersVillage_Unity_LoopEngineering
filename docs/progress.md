@@ -4,16 +4,17 @@
 > 짧게 유지한다: Recently done은 최근 7개만 두고 나머지는 `docs/progress-archive.md`로 옮긴다(아카이브는 세션 시작 때 읽지 않는다). 규칙은 `end-of-day` 스킬 참고.
 
 ## Current focus
-M6.7 전투 손맛(PR 8, 9) 머지 완료, 명세 두 개는 `docs/specs/_archive/`로 보관함. 히트 스톱 재조정은 보류. 다음: 손맛 개선(공격 범위부터)은 나중에 다시 테스트, M6.8 이후는 GDD 순서.
+M6.8 UI 스킨(명세 `docs/specs/m6-8-ui-skin.md`): 마을 화면 적용 완료. 남은 것: 팝업, 플레이 HUD, 에디터, 부품 프리팹. 전투 손맛은 개선 마일스톤이 모두 끝난 뒤에 다시 본다(2026-12-23 결정).
 
 ## Recently done
+- 2026-12-24: M6.8 마을 화면(대화 모드, 브랜치 `feat/m6-8-ui-skin`). 교체용 임시 UI 그림(`Assets/Art/Ui`, 같은 이름으로 덮어쓰면 교체), 상시 건물 패널을 없애고 건물을 누르면 메뉴. 완료와 수령은 누르면 바로 실행, 자원을 쓰는 건설과 업그레이드는 메뉴 버튼. `Core` 변경 없음. 검증: `test-core.ps1` 1040/1040, EditMode 1297/1297, PlayMode 199/199, 사용자 화면 확인(한국어). 영어 화면은 확인 전. 건물 위 구슬을 말풍선 아이콘으로 바꾸는 것은 제안만 함. PR #13 AI 리뷰 4건 수정(메뉴 글자 누름, 알약·메뉴 버튼 시험, 수령 문구 덮임, 주석). 수정 뒤 `test-core.ps1` 1040/1040, EditMode 1297/1297, PlayMode 200/200. 구현 리뷰 규칙을 `CLAUDE.md`에 추가하고 M6.8에 적용(막는 문제 0건, 시험 공백과 메뉴 아이콘 가림 수정). PlayMode 203/203. 남은 작은 지적: 아이콘 누름 범위 겹침, 긴 버튼 글자, 일부 화면 크기 값이 `UiTheme` 밖. 임시 UI 그림을 `ASSET_REQUESTS.md`에 등록. 남은 시험 공백: 완료 아이콘 높이(팝업 스킨 작업 때 함께).
 - 2026-12-23: 모델 5.6 반영(대화 모드, 브랜치 `chore/model-5-6`). 루프 기본 Sonnet 5.6, 승격 Opus 5.6, AI 리뷰 `claude-sonnet-5-6`(가격은 5.5와 같아 승격 조건은 유지). 검증: `test-core.ps1` 1040/1040. 새 리뷰 모델의 실제 실행은 아직 확인 전.
 - 2026-12-23: 슬라이드 시험 공백 보강(대화 모드, 브랜치 `feat/m6-7-knockback-slide`). 링크 순간이동 틱, 치명타와 재시작, y축·대각선·벽 앞 반대 입력, 슬라이드 중 옆 입력 시험 6개(`CombatSlideEdgeTests`)와 시험 훅 `HurtPlayerForTest`. 보호 장치를 끄는 변이 실험으로 시험이 실제로 잡는 것을 확인. 검증: `test-core.ps1` 1040/1040, EditMode 1295/1295.
 - 2026-12-23: M6.7 문서 정리(대화 모드). `GDD.md` M6.7 행을 2단계·슬라이드 규칙에 맞게 수정, `CLAUDE.md`에 주간 한도 조항(기본 70%, `/goal`에 명시하면 그 값), `decisions.md`에 슬라이드 결정(2026-12-22), `PROPOSALS.md`의 P-FEEL-1/2/3 정리. 코드 변경 없음.
 - 2026-12-22: M6.7 넉백 슬라이드 구현(루프 Sonnet, 주간 한도 사용자가 90%로 상향, 브랜치 `feat/m6-7-knockback-slide`, push 안 함. Unity 라이선스 198로 한 번 중단됐다가 사용자 로그인 뒤 이어서 정상 종료). 명세 `742e594`(마찰 감속 모델, 지형 CSV, 임시 지면 토글). Core: `Slide`(milli 속도, 지형 마찰로 감속, 이월), `TerrainData`/`TerrainData.csv`, `TileLegend.TerrainIdOf`, `PlayerMotion.Tick`(입력 비율), 반대 입력은 0에서 막음, 150%·나누어떨어짐 검사를 범위·첫 틱 보장·시간 상한 검사로 교체. Unity: FX 패널 "지면" 토글, `CombatDataLoader` 4번째 CSV. 리뷰어 지적 반영(링크 순간이동, 시험 보강). 검증: `test-core.ps1` 1034/1034, EditMode 1289/1289, PlayMode 196/196. 커밋 `a1ddfa4`(Core, 문서 커밋에 섞임), `2ff425c`.
-- 2026-12-21: M6.7 2단계 구현(루프 Sonnet + 대화 보강, 브랜치 `feat/m6-7-attack-rules`, push 안 함). 넉백 거리와 시간을 공격별 데이터로 옮김: `AttackData`/`EnemyData`/`CharacterData` + `CombatDataTable`(Core, CSV 문자열 `Parse`와 검사) + Unity `CombatDataLoader`(`Assets/Resources/Data/Combat/*.csv`, 첫 열 `Id`, 문자열 id). 빈 칸은 어느 CSV에서도 금지, "없음"은 예약어 `None`(`SlamAttackId`만 허용), 보스는 `SlamAttackId`가 `None`이면 내려찍기를 안 고름. 맞은 뒤 입력 잠금 제거, 틱당 넉백이 플레이어 최대 이동의 150% 이상(`long` 계산). 리뷰어 검토 반영(overflow, BOM, 시험 보강), PR #8의 AI 리뷰 참고 반영(거리가 틱 수로 나누어떨어져야 함, 헤더의 중복·빈 열 이름 거부). 검증: `test-core.ps1` 1012/1012, EditMode 1265/1265, PlayMode 194/194(마지막 두 개는 나누어떨어짐 검사 추가 전 값).
 
 ## Next up
+- [ ] M6.8 남은 것: 팝업, 플레이 HUD, 에디터 스킨, 부품 프리팹. 영어 화면 확인. 건물 위 임시 구슬을 말풍선 아이콘으로 바꿀지 결정(명세 범위 밖, 제안 상태)
 - [ ] M6.7 후속(명세는 아카이브됨, `docs/specs/_archive/m6-7-knockback-slide.md` §8 참고): 슬라이드 느낌은 훨씬 좋아짐, 반대 입력으로 덜 밀리는 느낌은 아직 잘 모르겠음, 얼음(`FrictionPermille` 300)은 많이 밀림(500~600이면 일반 몹 공격 거리 약 1.0~0.8칸)이라 나중에 조정. 값은 `AttackData.csv`와 `TerrainData.csv`. 그 뒤 히트 스톱 값을 다시 정한다(명세 범위 밖). PlayMode에서 얼음 토글의 실제 거리 시험은 플레이어를 때리는 PlayMode 도구가 생기면
 - [ ] 공격 범위가 좁아 손맛 테스트가 어렵다(2026-12-23 플레이 의견). 손맛을 다시 보기 전에 먼저 조정(`CombatTuning.PlayerReach` 1100, `PlayerSwingHalfWidth` 500)
 - [ ] 히트 스톱 재조정(보류, 2026-12-23): 전체 정지 방식은 두고 맞을 때의 길이를 줄이거나 끄는 것부터 비교. 여러 마리를 차례로 맞힐 때 끊기는지도 확인(끊기면 "한 번 휘두를 때 정지 한 번" 검토)

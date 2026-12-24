@@ -33,11 +33,13 @@ namespace DBV.Unity
         private const float BuildBarWidth = 3f;       // ArtManifest의 막대 가로 크기와 같다.
         private const float BuildBarHeight = 1.2f;    // 건물 모델에 가리지 않게 건물 앞쪽 낮은 곳
         private const float BuildBarFrontGap = 0.5f;
+        private const float ReadyIconLowHeight = 6.6f; // [temp]
         private const float ReadyIconHeight = 9.6f;   // 미수령 아이콘(7.6)과 겹치지 않는 높이
 
         private const float PickRadius = 3f;         // [임시] 건물을 누른 것으로 치는 기둥 반지름
         private const float PickHeight = 5f;          // [임시] 모델 높이를 못 잴 때의 기둥 높이
         private const float PickHeightMargin = 0.3f;  // [임시] 잰 모델 높이에 더하는 여유
+        private const float IconPickRadius = 1.6f;    // [임시] 건물 위 아이콘을 누른 것으로 치는 반지름
 
         private readonly Transform _root;
         private readonly Dictionary<BuildingType, Vector3> _centers = new Dictionary<BuildingType, Vector3>();
@@ -50,6 +52,9 @@ namespace DBV.Unity
         private readonly Dictionary<BuildingType, GameObject> _buildings = new Dictionary<BuildingType, GameObject>();
         private readonly Dictionary<BuildingType, GameObject> _plots = new Dictionary<BuildingType, GameObject>();
         private readonly Dictionary<BuildingType, TextMesh> _levelLabels = new Dictionary<BuildingType, TextMesh>();
+        private readonly Dictionary<BuildingType, string> _artIds = new Dictionary<BuildingType, string>();
+        private readonly Dictionary<BuildingType, Renderer[]> _markerRenderers = new Dictionary<BuildingType, Renderer[]>();
+        private BuildingType? _hidden;
         private readonly Dictionary<BuildingType, int> _levels = new Dictionary<BuildingType, int>();
         private readonly Dictionary<BuildingType, GameObject> _barBacks = new Dictionary<BuildingType, GameObject>();
         private readonly Dictionary<BuildingType, GameObject> _barFills = new Dictionary<BuildingType, GameObject>();
@@ -108,6 +113,7 @@ namespace DBV.Unity
         /// </summary>
         private void AddBuildingSlot(BuildingType type, GameObject building, VillagePlacement p)
         {
+            _artIds[type] = p.ArtId;
             _buildings[type] = building;
             _centers[type] = p.World;
             _pickHeights[type] = MeasureHeight(building, p.World.y);
@@ -138,6 +144,12 @@ namespace DBV.Unity
             _pendingLabels[type] = amount.GetComponent<TextMesh>();
 
             AddBuildMarkers(type, building, p);
+
+            var markers = new List<Renderer>();
+            markers.AddRange(icon.GetComponentsInChildren<Renderer>(true));
+            markers.AddRange(amount.GetComponentsInChildren<Renderer>(true));
+            markers.AddRange(_readyIcons[type].GetComponentsInChildren<Renderer>(true));
+            _markerRenderers[type] = markers.ToArray();
         }
 
         private void AddBuildMarkers(BuildingType type, GameObject building, VillagePlacement p)
@@ -199,10 +211,65 @@ namespace DBV.Unity
 
             bool isReady = phase == BuildPhase.Ready;
             GameObject ready = _readyIcons[type];
+            if (isReady)
+            {
+                // 미수령 아이콘이 있을 때만 그 위로 올린다. 없으면 건물 바로 위에 둬야 어느 터의 것인지 알 수 있다.
+                float baseY = _pendingBaseY[type] + (_pendingIcons[type].activeSelf ? ReadyIconHeight : ReadyIconLowHeight) - PendingIconHeight;
+                if (!Mathf.Approximately(_readyBaseY[type], baseY))
+                {
+                    _readyBaseY[type] = baseY;
+                    Vector3 position = ready.transform.localPosition;
+                    position.y = baseY;
+                    ready.transform.localPosition = position;
+                }
+            }
+
             if (ready.activeSelf != isReady)
             {
                 ready.SetActive(isReady);
             }
+        }
+
+        /// <summary>
+        /// 메뉴가 열린 건물은 이름표, 레벨 표시, 위쪽 아이콘을 감춘다(메뉴 이름표와 버튼이 같은 일을 하고, 아이콘은 이름표에 가린다). null이면 모두 보인다.
+        /// 아이콘은 렌더러만 꺼서 보일지 말지의 상태(activeSelf)는 그대로 둔다.
+        /// </summary>
+        public void HideMarkersOf(BuildingType? hidden)
+        {
+            _hidden = hidden;
+            foreach (KeyValuePair<BuildingType, TextMesh> pair in _levelLabels)
+            {
+                bool show = hidden != pair.Key;
+                Renderer[] markers = _markerRenderers[pair.Key];
+                for (int i = 0; i < markers.Length; i++)
+                {
+                    markers[i].enabled = show;
+                }
+
+                if (pair.Value.gameObject.activeSelf != show)
+                {
+                    pair.Value.gameObject.SetActive(show);
+                }
+
+                TextMesh name;
+                if (_labels.TryGetValue(_artIds[pair.Key], out name) && name.gameObject.activeSelf != show)
+                {
+                    name.gameObject.SetActive(show);
+                }
+            }
+        }
+
+        /// <summary>건물 위 아이콘과 수치가 그려지는지(시험 훅). 아이콘의 켜짐 상태와는 별개다.</summary>
+        public bool IconsRendered(BuildingType type)
+        {
+            Renderer[] markers = _markerRenderers[type];
+            return markers.Length > 0 && markers[0].enabled;
+        }
+
+        /// <summary>이름표와 레벨 표시가 보이는지(시험 훅).</summary>
+        public bool LabelsShown(BuildingType type)
+        {
+            return _levelLabels[type].gameObject.activeSelf && _labels[_artIds[type]].gameObject.activeSelf;
         }
 
         public bool BuildBarShown(BuildingType type)
@@ -327,6 +394,47 @@ namespace DBV.Unity
             }
 
             return found;
+        }
+
+        /// <summary>
+        /// 레이가 보이는 완료 아이콘이나 미수령 아이콘을 가리키는지 찾는다. ready가 true면 완료 아이콘이다(docs/specs/m6-8-ui-skin.md §4.6).
+        /// </summary>
+        public bool PickIcon(Ray ray, out BuildingType type, out bool ready)
+        {
+            foreach (KeyValuePair<BuildingType, GameObject> pair in _readyIcons)
+            {
+                if (_hidden != pair.Key && pair.Value.activeSelf && Hits(ray, pair.Value.transform.position))
+                {
+                    type = pair.Key;
+                    ready = true;
+                    return true;
+                }
+            }
+
+            ready = false;
+            foreach (KeyValuePair<BuildingType, GameObject> pair in _pendingIcons)
+            {
+                if (_hidden != pair.Key && pair.Value.activeSelf && Hits(ray, pair.Value.transform.position))
+                {
+                    type = pair.Key;
+                    return true;
+                }
+            }
+
+            type = BuildingType.LumberYard;
+            return false;
+        }
+
+        private static bool Hits(Ray ray, Vector3 point)
+        {
+            return Vector3.Cross(ray.direction.normalized, point - ray.origin).sqrMagnitude <= IconPickRadius * IconPickRadius;
+        }
+
+        /// <summary>아이콘의 월드 위치(시험이 화면 좌표를 만들 때 쓴다).</summary>
+        public Vector3 IconPosition(BuildingType type, bool ready)
+        {
+            GameObject icon;
+            return (ready ? _readyIcons : _pendingIcons).TryGetValue(type, out icon) ? icon.transform.position : Vector3.zero;
         }
 
         /// <summary>건물 모델의 실제 높이(지면 기준). 건물을 만든 직후 한 번만 잰다. 렌더러가 없으면 PickHeight.</summary>

@@ -186,6 +186,7 @@ namespace DBV.Unity
             PopupOpen = false;
             MineOpen = false;
             _lastBusy = false;
+            CloseBuildingMenu();
             _catalog.Refresh(_storage);
 
             EnsureCamera();
@@ -311,6 +312,8 @@ namespace DBV.Unity
                 UpdateBuildMarkers();
                 _view.Tick(Time.unscaledTime);
                 _floaters.Tick(Time.unscaledTime);
+                _view.HideMarkersOf(_hud != null ? _hud.MenuType : null);
+                PlaceBuildingMenu();
             }
 
             if (Time.unscaledTime >= _nextDungeonSettle)
@@ -460,9 +463,9 @@ namespace DBV.Unity
         // ---- 건물 눌러 동작 (docs/specs/_archive/village-feedback.md §4.3) ----
 
         /// <summary>
-        /// 화면 좌표를 눌렀을 때의 동작(docs/specs/_archive/village-build-time.md §4.6). 완료 대기 건물은 완료 + 전체 수령,
-        /// 건설 중인 빈 터는 남은 시간 알림, 빈 터는 건설 시작 시도(살 수 없으면 아무 일도 없다), 그 외 건물은 전체 수령.
-        /// 레벨 1 이상 건물을 눌러도 업그레이드는 시작하지 않는다. 건물을 눌렀으면 true.
+        /// 화면 좌표를 눌렀을 때의 동작(docs/specs/m6-8-ui-skin.md §4.6). 완료 아이콘이나 완료 대기 건물은 바로 완료,
+        /// 미수령 아이콘은 바로 전체 수령, 지어진 건물은 전체 수령 + 메뉴 열기, 빈 터는 메뉴만 연다.
+        /// 누르는 것만으로는 자원을 쓰지 않는다. 건물이나 아이콘을 눌렀으면 true, 그 밖은 메뉴를 닫고 false.
         /// </summary>
         public bool ClickWorld(Vector2 screenPosition)
         {
@@ -471,18 +474,41 @@ namespace DBV.Unity
                 return false;
             }
 
+            Ray ray = WorldCamera.ScreenPointToRay(screenPosition);
             BuildingType type;
-            if (!_view.PickBuilding(WorldCamera.ScreenPointToRay(screenPosition), out type))
+            bool readyIcon;
+            if (_view.PickIcon(ray, out type, out readyIcon))
             {
+                CloseBuildingMenu();
+                if (readyIcon)
+                {
+                    CompleteBuild(type);
+                }
+                else
+                {
+                    Collect();
+                }
+
+                return true;
+            }
+
+            if (!_view.PickBuilding(ray, out type))
+            {
+                CloseBuildingMenu();
                 return false;
             }
 
             BuildPhase phase = _game.Model.Phase(type);
             if (phase == BuildPhase.Ready)
             {
+                CloseBuildingMenu();
                 CompleteBuild(type);
+                return true;
             }
-            else if (_game.Model.Level(type) > 0)
+
+            // 남은 시간은 처음 짓는 터에서만 알린다. 지어진 건물은 수령 문구를 남기고, 남은 시간은 메뉴 이름표가 보여 준다.
+            // 지어진 건물은 누르는 것으로 수령까지 끝낸다. 자원을 쓰는 건설과 업그레이드는 메뉴의 버튼을 눌러야 한다.
+            if (_game.Model.Level(type) > 0)
             {
                 Collect();
             }
@@ -490,12 +516,47 @@ namespace DBV.Unity
             {
                 Report(UiText.Format("village.build.remaining", VillageHud.TimeText(_game.Model.BuildRemaining(type))));
             }
-            else
+
+            OpenBuildingMenu(type);
+            return true;
+        }
+
+        private void OpenBuildingMenu(BuildingType type)
+        {
+            if (_hud == null || PopupOpen || MineOpen)
             {
-                StartBuild(type);
+                return;
             }
 
-            return true;
+            _hud.OpenMenu(type);
+            _view.HideMarkersOf(type);
+            PlaceBuildingMenu();
+        }
+
+        private void CloseBuildingMenu()
+        {
+            if (_hud != null)
+            {
+                _hud.CloseMenu();
+            }
+
+            if (_view != null)
+            {
+                _view.HideMarkersOf(null);
+            }
+        }
+
+        private void PlaceBuildingMenu()
+        {
+            if (_hud == null || !_hud.MenuType.HasValue || _view == null || WorldCamera == null)
+            {
+                return;
+            }
+
+            BuildingType type = _hud.MenuType.Value;
+            Vector3 center = _view.BuildingCenter(type);
+            _hud.PlaceMenu(WorldCamera.WorldToScreenPoint(center + Vector3.up * _view.BuildingPickHeight(type)),
+                WorldCamera.WorldToScreenPoint(center));
         }
 
         private void PollWorldClick()
@@ -555,7 +616,7 @@ namespace DBV.Unity
                 int hours = TimeSkipHours[i];
                 _skipButtons[i] = UiKit.Button("TimeSkip" + hours, parent, font, UiText.Format("village.debug.skip", hours),
                     UiTheme.VillageDebugButton, UiTheme.Button, () => SkipTime(hours));
-                PlaceTopLeft((RectTransform)_skipButtons[i].transform, 16f + i * (UiTheme.VillageDebugButton.x + 8f), -172f);
+                PlaceTopLeft((RectTransform)_skipButtons[i].transform, 16f + i * (UiTheme.VillageDebugButton.x + 8f), -60f);
             }
 #endif
         }
@@ -667,6 +728,7 @@ namespace DBV.Unity
                 return;
             }
 
+            CloseBuildingMenu();
             PopupOpen = !PopupOpen;
             if (PopupOpen)
             {
@@ -686,6 +748,7 @@ namespace DBV.Unity
                 return;
             }
 
+            CloseBuildingMenu();
             MineOpen = !MineOpen;
             if (MineOpen)
             {
@@ -791,6 +854,7 @@ namespace DBV.Unity
                 return;
             }
 
+            CloseBuildingMenu();
             _dialog.Show(UiText.Format("village.delete.message", name), null, UiText.Get("common.delete"), () => _actions.Delete(key, Report, RefreshUi));
         }
 
@@ -847,7 +911,10 @@ namespace DBV.Unity
                 PopupOpen = false;
                 MineOpen = false;
                 RefreshUi();
+                return;
             }
+
+            CloseBuildingMenu();
         }
 
         private void Report(string text)
@@ -941,45 +1008,79 @@ namespace DBV.Unity
             GameObject canvasGo = UiKit.CreateCanvas("VillageCanvas", transform);
             _canvasRoot = canvasGo.transform;
 
-            _buildButton = UiKit.Button("BuildDungeon", canvasGo.transform, font, UiText.Get("village.build"), UiTheme.ButtonMain,
-                UiTheme.Button, BuildDungeon);
-            PlaceTopLeft((RectTransform)_buildButton.transform, 16f, -16f);
-            _importedButton = UiKit.Button("ImportedDungeons", canvasGo.transform, font, UiText.Get("village.imported"), UiTheme.ButtonMain,
-                UiTheme.Button, TogglePopup);
-            PlaceTopLeft((RectTransform)_importedButton.transform, 16f, -68f);
+            _mineButton = MenuIconButton("MyDungeons", font, UiText.Get("village.mine"), ArtManifest.UiSkinIconMine, 16f, ToggleMyDungeons);
+            _importedButton = MenuIconButton("ImportedDungeons", font, UiText.Get("village.imported"), ArtManifest.UiSkinIconImported,
+                176f, TogglePopup);
 
-            _mineButton = UiKit.Button("MyDungeons", canvasGo.transform, font, UiText.Get("village.mine"), UiTheme.ButtonMain,
-                UiTheme.Button, ToggleMyDungeons);
-            PlaceTopLeft((RectTransform)_mineButton.transform, 16f, -120f);
+            _buildButton = UiKit.SkinButton("BuildDungeon", canvasGo.transform, font, UiText.Get("village.build"), UiTheme.VillageBuildButton,
+                ArtManifest.UiSkinButtonPrimary, BuildDungeon);
+            RectTransform build = (RectTransform)_buildButton.transform;
+            build.anchorMin = build.anchorMax = build.pivot = new Vector2(1f, 0f);
+            build.anchoredPosition = new Vector2(-16f, 16f);
+            _buildButton.GetComponentInChildren<Text>(true).rectTransform.offsetMin = new Vector2(72f, 0f);
+            _buildButton.GetComponentInChildren<Text>(true).fontSize = UiTheme.FontMenuTitle;
+            RectTransform hammer = UiKit.Icon("Icon", build, ArtManifest.UiSkinIconBuild, UiTheme.VillageBuildIcon).rectTransform;
+            hammer.anchorMin = hammer.anchorMax = new Vector2(0f, 0.5f);
+            hammer.anchoredPosition = new Vector2(46f, 2f);
 
             BuildTimeSkip(canvasGo.transform, font);
 
-            _languageButton = UiKit.Button("Language", canvasGo.transform, font, UiText.Get("lang.switch"), UiTheme.ButtonToggle,
-                UiTheme.Button, ToggleLanguage);
-            RectTransform lr = (RectTransform)_languageButton.transform;
-            lr.anchorMin = new Vector2(1f, 1f);
-            lr.anchorMax = new Vector2(1f, 1f);
-            lr.pivot = new Vector2(1f, 1f);
-            lr.anchoredPosition = new Vector2(-16f, -16f);
+            _languageButton = UiKit.SkinButton("Language", canvasGo.transform, font, UiText.Get("lang.switch"), UiTheme.VillageLanguageButton,
+                ArtManifest.UiSkinButton, ToggleLanguage);
+            PlaceTopLeft((RectTransform)_languageButton.transform, 16f, -16f);
 
-            _statusText = UiKit.Label("Status", canvasGo.transform, font, UiTheme.FontBody, TextAnchor.LowerLeft);
+            _statusText = UiKit.Label("Status", canvasGo.transform, font, UiTheme.FontMenuSmall, TextAnchor.LowerLeft);
             _statusText.rectTransform.anchorMin = new Vector2(0f, 0f);
             _statusText.rectTransform.anchorMax = new Vector2(1f, 0f);
             _statusText.rectTransform.pivot = new Vector2(0f, 0f);
-            _statusText.rectTransform.anchoredPosition = new Vector2(16f, 12f);
+            _statusText.rectTransform.anchoredPosition = new Vector2(16f, 136f);
             _statusText.rectTransform.sizeDelta = new Vector2(-32f, 60f);
+            UiKit.AddOutline(_statusText);
 
             _bannerLabel = UiKit.Label("Banner", canvasGo.transform, font, UiTheme.FontBanner, TextAnchor.MiddleCenter);
             _bannerLabel.rectTransform.anchorMin = new Vector2(0.5f, 1f);
             _bannerLabel.rectTransform.anchorMax = new Vector2(0.5f, 1f);
             _bannerLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _bannerLabel.rectTransform.anchoredPosition = new Vector2(0f, -24f);
+            _bannerLabel.rectTransform.anchoredPosition = new Vector2(0f, -68f);
             _bannerLabel.rectTransform.sizeDelta = new Vector2(800f, 60f);
+            UiKit.AddOutline(_bannerLabel);
 
+            // 팝업과 대화창은 HUD보다 나중에 만들어 위에 그린다.
+            _hud = new VillageHud(canvasGo.transform, font, Collect, OnRowButton);
             _popup = new SharePopup(this, canvasGo.transform, font);
             _minePopup = new MyDungeonsPopup(this, canvasGo.transform, font);
-            _hud = new VillageHud(canvasGo.transform, font, Collect, OnRowButton);
             _dialog = new ConfirmDialog(canvasGo.transform, font);
+        }
+
+        /// <summary>왼쪽 아래 메뉴의 글자가 누름을 받는지(시험 훅).</summary>
+        public bool MenuLabelsClickable
+        {
+            get
+            {
+                return _mineButton.GetComponentInChildren<Text>(true).raycastTarget
+                    && _importedButton.GetComponentInChildren<Text>(true).raycastTarget;
+            }
+        }
+
+        /// <summary>상자 없이 아이콘과 아래 글자로 된 왼쪽 아래 메뉴 버튼.</summary>
+        private Button MenuIconButton(string name, Font font, string label, string iconId, float x, System.Action onClick)
+        {
+            Button button = UiKit.Button(name, _canvasRoot, font, label, UiTheme.VillageMenuIcon, Color.white, onClick);
+            Image image = (Image)button.targetGraphic;
+            image.sprite = ArtManifest.UiSprite(iconId);
+            image.type = Image.Type.Simple;
+            image.preserveAspect = true;
+            RectTransform r = (RectTransform)button.transform;
+            r.anchorMin = r.anchorMax = r.pivot = Vector2.zero;
+            r.anchoredPosition = new Vector2(x + 32f, 40f);
+
+            Text text = button.GetComponentInChildren<Text>(true);
+            text.fontSize = UiTheme.FontMenu;
+            text.raycastTarget = true; // 아이콘 밖으로 나온 글자를 눌러도 버튼이 눌리게
+            text.rectTransform.offsetMin = new Vector2(-48f, -28f);
+            text.rectTransform.offsetMax = new Vector2(48f, -UiTheme.VillageMenuIcon.y + 4f);
+            UiKit.AddOutline(text);
+            return button;
         }
 
         private static void PlaceTopLeft(RectTransform r, float x, float y)

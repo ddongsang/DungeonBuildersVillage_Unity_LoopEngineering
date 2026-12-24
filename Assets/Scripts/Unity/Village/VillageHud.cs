@@ -9,101 +9,99 @@ using CoreResources = DBV.Core.Economy.Resources;
 namespace DBV.Unity
 {
     /// <summary>
-    /// 마을 경제 HUD (docs/specs/_archive/village-economy.md §4.5): 오른쪽 패널에 자원, 미수령과 수령 버튼, 건물 줄(이름, 레벨, 생산, 다음 비용, 버튼).
-    /// 규칙은 없다. 무엇을 보일지는 Refresh에 넘긴 VillageModel(Core)이 정한다. 위치는 화면 오른쪽 고정 [임시].
+    /// 마을 경제 HUD (docs/specs/m6-8-ui-skin.md §4.6): 오른쪽 위 자원 알약 3개와, 건물을 눌렀을 때 그 건물 주위에 뜨는 메뉴(이름표, 주 버튼, 닫기).
+    /// 규칙은 없다. 무엇을 보일지는 Refresh에 넘긴 VillageModel(Core)이 정한다. 건물 상태 문구는 메뉴가 닫혀 있어도 갱신해 둔다.
     /// </summary>
     public sealed class VillageHud
     {
+        private sealed class BuildingState
+        {
+            public string Text = string.Empty;
+            public string Action = "village.action.build";
+            public bool Interactable;
+        }
+
         private static readonly BuildingType[] Buildings = { BuildingType.LumberYard, BuildingType.Quarry };
 
-        private readonly RectTransform _panel;
-        private readonly Text _resources;
-        private readonly Text _pending;
-        private readonly Button _collect;
-        private readonly Dictionary<BuildingType, Text> _rowText = new Dictionary<BuildingType, Text>();
-        private readonly Dictionary<BuildingType, Button> _rowButton = new Dictionary<BuildingType, Button>();
+        private readonly Action _collect;
+        private readonly RectTransform _canvas;
+        private readonly Text _wood;
+        private readonly Text _stone;
+        private readonly Text _gold;
+        private readonly RectTransform _menu;
+        private readonly RectTransform _tag;
+        private readonly Text _tagText;
+        private readonly Button _action;
+        private readonly Button _close;
+        private readonly Action<BuildingType> _levelUp;
+        private readonly Dictionary<BuildingType, BuildingState> _states = new Dictionary<BuildingType, BuildingState>();
+        private string _resourceText = string.Empty;
+        private string _pendingText = string.Empty;
+        private BuildingType? _menuType;
 
         public VillageHud(Transform canvas, Font font, Action collect, Action<BuildingType> levelUp)
         {
-            Vector2 row = UiTheme.VillageBuildingRow;
-            float lineHeight = UiTheme.VillageCollectButton.y;
-            float height = lineHeight * 2f + UiTheme.VillageRowGap * 3f + (row.y + UiTheme.VillageRowGap) * Buildings.Length;
-
-            _panel = UiKit.Rect("VillageEconomyPanel", canvas);
-            _panel.anchorMin = new Vector2(1f, 1f);
-            _panel.anchorMax = new Vector2(1f, 1f);
-            _panel.pivot = new Vector2(1f, 1f);
-            _panel.anchoredPosition = new Vector2(-16f, -UiTheme.VillagePanelTop);
-            _panel.sizeDelta = new Vector2(row.x + 16f, height);
-            Image background = _panel.gameObject.AddComponent<Image>();
-            background.color = UiTheme.Dim;
-            UiKit.SkinPanel(background);
-            background.raycastTarget = false;
-
-            float y = -UiTheme.VillageRowGap;
-            _resources = UiKit.Label("Resources", _panel, font, UiTheme.FontBody, TextAnchor.MiddleLeft);
-            PlaceLine(_resources.rectTransform, y, row.x, lineHeight);
-            y -= lineHeight + UiTheme.VillageRowGap;
-
-            _pending = UiKit.Label("Pending", _panel, font, UiTheme.FontSmall, TextAnchor.MiddleLeft);
-            PlaceLine(_pending.rectTransform, y, row.x - UiTheme.VillageCollectButton.x - 8f, lineHeight);
-            _collect = UiKit.Button("Collect", _panel, font, UiText.Get("village.collect"), UiTheme.VillageCollectButton, UiTheme.Action,
-                collect);
-            PlaceRight((RectTransform)_collect.transform, y);
-            y -= lineHeight + UiTheme.VillageRowGap * 2f;
-
+            _collect = collect;
+            _levelUp = levelUp;
+            _canvas = (RectTransform)canvas;
             foreach (BuildingType type in Buildings)
             {
-                BuildingType captured = type;
-                RectTransform rowRect = UiKit.Rect("Row " + type, _panel);
-                PlaceLine(rowRect, y, row.x, row.y);
-                Image rowImage = rowRect.gameObject.AddComponent<Image>();
-                rowImage.color = UiTheme.Row;
-                rowImage.raycastTarget = false;
-
-                Text text = UiKit.Label("Text", rowRect, font, UiTheme.FontSmall, TextAnchor.MiddleLeft);
-                text.rectTransform.anchorMin = new Vector2(0f, 0f);
-                text.rectTransform.anchorMax = new Vector2(1f, 1f);
-                text.rectTransform.offsetMin = new Vector2(8f, 0f);
-                text.rectTransform.offsetMax = new Vector2(-UiTheme.VillageRowButton.x - 12f, 0f);
-                _rowText[type] = text;
-
-                Button button = UiKit.Button("LevelUp", rowRect, font, UiText.Get("village.action.build"), UiTheme.VillageRowButton,
-                    UiTheme.Action, () => levelUp(captured));
-                RectTransform br = (RectTransform)button.transform;
-                br.anchorMin = new Vector2(1f, 0.5f);
-                br.anchorMax = new Vector2(1f, 0.5f);
-                br.pivot = new Vector2(1f, 0.5f);
-                br.anchoredPosition = new Vector2(-6f, 0f);
-                _rowButton[type] = button;
-                y -= row.y + UiTheme.VillageRowGap;
+                _states[type] = new BuildingState();
             }
+
+            _gold = Pill(canvas, font, "Gold", ArtManifest.UiSkinIconGold, 0);
+            _stone = Pill(canvas, font, "Stone", ArtManifest.UiSkinIconStone, 1);
+            _wood = Pill(canvas, font, "Wood", ArtManifest.UiSkinIconWood, 2);
+
+            _menu = UiKit.Rect("BuildingMenu", canvas);
+            _menu.anchorMin = _menu.anchorMax = new Vector2(0.5f, 0.5f);
+
+            _tag = UiKit.Rect("Tag", _menu);
+            _tag.sizeDelta = UiTheme.VillageMenuTag;
+            Image tagImage = _tag.gameObject.AddComponent<Image>();
+            UiKit.Skin(tagImage, ArtManifest.UiSkinPanel, 1f);
+            _tagText = UiKit.Label("Text", _tag, font, UiTheme.FontMenuSmall, TextAnchor.MiddleCenter);
+            _tagText.color = UiTheme.TextDark;
+            UiKit.Stretch(_tagText.rectTransform);
+
+            _action = UiKit.SkinButton("Action", _menu, font, UiText.Get("village.action.build"), UiTheme.VillageMenuAction,
+                ArtManifest.UiSkinButtonPrimary, InvokeMenuAction);
+            _close = UiKit.SkinButton("Close", _menu, font, string.Empty, UiTheme.VillageMenuClose,
+                ArtManifest.UiSkinBubble, CloseMenu);
+            UiKit.Icon("Cross", _close.transform, ArtManifest.UiIconCross, UiTheme.VillageMenuClose * 0.45f).color = UiTheme.Danger;
+            _menu.gameObject.SetActive(false);
         }
 
-        private void PlaceLine(RectTransform r, float y, float width, float height)
+        private static Text Pill(Transform canvas, Font font, string name, string iconId, int fromRight)
         {
-            r.anchorMin = new Vector2(0f, 1f);
-            r.anchorMax = new Vector2(0f, 1f);
-            r.pivot = new Vector2(0f, 1f);
-            r.anchoredPosition = new Vector2(8f, y);
-            r.sizeDelta = new Vector2(width, height);
-        }
+            Vector2 size = UiTheme.VillagePill;
+            RectTransform pill = UiKit.Rect("Pill " + name, canvas);
+            pill.anchorMin = pill.anchorMax = pill.pivot = new Vector2(1f, 1f);
+            pill.anchoredPosition = new Vector2(-16f - fromRight * (size.x + UiTheme.VillagePillGap), -16f);
+            pill.sizeDelta = size;
+            Image background = pill.gameObject.AddComponent<Image>();
+            background.raycastTarget = false;
+            UiKit.Skin(background, ArtManifest.UiSkinPill, 1f);
 
-        private static void PlaceRight(RectTransform r, float y)
-        {
-            r.anchorMin = new Vector2(1f, 1f);
-            r.anchorMax = new Vector2(1f, 1f);
-            r.pivot = new Vector2(1f, 1f);
-            r.anchoredPosition = new Vector2(-8f, y);
+            Text value = UiKit.Label("Value", pill, font, UiTheme.FontMenu, TextAnchor.MiddleRight);
+            UiKit.Stretch(value.rectTransform);
+            value.rectTransform.offsetMax = new Vector2(-16f, 0f);
+
+            RectTransform icon = UiKit.Icon("Icon", pill, iconId, UiTheme.VillagePillIcon).rectTransform;
+            icon.anchorMin = icon.anchorMax = new Vector2(0f, 0.5f);
+            icon.anchoredPosition = new Vector2(4f, 0f);
+            return value;
         }
 
         /// <summary>화면 값을 다시 쓴다. 미수령은 호출한 쪽이 계산해서 넘긴다(같은 프레임에 두 번 계산하지 않도록).</summary>
         public void Refresh(VillageModel model, CoreResources balances, CoreResources pending)
         {
-            _resources.text = UiText.Format("village.resources", balances.Wood, balances.Stone, balances.Gold);
-            _pending.text = UiText.Format("village.pending", pending.Wood, pending.Stone);
-            _collect.interactable = !pending.IsZero;
-            UiKit.SetButtonText(_collect, UiText.Get("village.collect"));
+            _resourceText = UiText.Format("village.resources", balances.Wood, balances.Stone, balances.Gold);
+            _pendingText = UiText.Format("village.pending", pending.Wood, pending.Stone);
+            CollectInteractable = !pending.IsZero;
+            _wood.text = balances.Wood.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+            _stone.text = balances.Stone.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+            _gold.text = balances.Gold.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
 
             foreach (BuildingType type in Buildings)
             {
@@ -131,11 +129,74 @@ namespace DBV.Unity
                     action = max ? "village.action.max" : level == 0 ? "village.action.build" : "village.action.upgrade";
                 }
 
-                _rowText[type].text = UiText.Format("village.row", BuildingName(type), levelText, rate, status);
-                UiKit.SetButtonText(_rowButton[type], UiText.Get(action));
+                BuildingState state = _states[type];
+                state.Text = UiText.Format("village.row", BuildingName(type), levelText, rate, status);
+                state.Action = action;
                 // 완료 대기는 눌러서 적용하고, 건설 중에는 아무것도 할 수 없다.
-                _rowButton[type].interactable = phase == BuildPhase.Ready || (phase == BuildPhase.None && model.CanStartBuild(type));
+                state.Interactable = phase == BuildPhase.Ready || (phase == BuildPhase.None && model.CanStartBuild(type));
             }
+
+            ApplyMenu();
+        }
+
+        // ---- 건물 메뉴 ----
+
+        /// <summary>메뉴가 열려 있는 건물. 닫혀 있으면 null.</summary>
+        public BuildingType? MenuType
+        {
+            get { return _menuType; }
+        }
+
+        public void OpenMenu(BuildingType type)
+        {
+            _menuType = type;
+            _menu.gameObject.SetActive(true);
+            ApplyMenu();
+        }
+
+        public void CloseMenu()
+        {
+            _menuType = null;
+            _menu.gameObject.SetActive(false);
+        }
+
+        /// <summary>메뉴를 건물의 화면 위치에 맞춘다. 이름표는 꼭대기 위, 주 버튼은 바닥 아래. 매 프레임 불러도 된다(할당 없음).</summary>
+        public void PlaceMenu(Vector2 topScreen, Vector2 bottomScreen)
+        {
+            Vector2 top;
+            Vector2 bottom;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas, topScreen, null, out top)
+                || !RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas, bottomScreen, null, out bottom))
+            {
+                return;
+            }
+
+            _tag.anchoredPosition = new Vector2(top.x, top.y + UiTheme.VillageMenuTag.y);
+            ((RectTransform)_close.transform).anchoredPosition =
+                new Vector2(top.x + UiTheme.VillageMenuTag.x * 0.5f, top.y + UiTheme.VillageMenuTag.y * 1.5f);
+            ((RectTransform)_action.transform).anchoredPosition = new Vector2(bottom.x, bottom.y - UiTheme.VillageMenuAction.y);
+        }
+
+        /// <summary>메뉴의 주 버튼(건설, 업그레이드, 완료)을 누른다. 닫혀 있으면 아무 일도 없다.</summary>
+        public void InvokeMenuAction()
+        {
+            if (_menuType.HasValue)
+            {
+                _levelUp(_menuType.Value);
+            }
+        }
+
+        private void ApplyMenu()
+        {
+            if (!_menuType.HasValue)
+            {
+                return;
+            }
+
+            BuildingState state = _states[_menuType.Value];
+            _tagText.text = state.Text;
+            UiKit.SetButtonText(_action, UiText.Get(state.Action));
+            _action.interactable = state.Interactable;
         }
 
         /// <summary>남은 건설 시간 "H:MM:SS". 1초 미만은 올려서 보여 준다(0:00:00이 건설 중에 뜨지 않게).</summary>
@@ -155,43 +216,76 @@ namespace DBV.Unity
 
         public string ResourceText
         {
-            get { return _resources.text; }
+            get { return _resourceText; }
         }
 
         public string PendingText
         {
-            get { return _pending.text; }
+            get { return _pendingText; }
         }
 
-        public bool CollectInteractable
-        {
-            get { return _collect.interactable; }
-        }
+        public bool CollectInteractable { get; private set; }
 
         public bool LevelUpInteractable(BuildingType type)
         {
-            return _rowButton[type].interactable;
+            return _states[type].Interactable;
         }
 
         public string RowText(BuildingType type)
         {
-            return _rowText[type].text;
+            return _states[type].Text;
         }
 
         public string LevelUpButtonText(BuildingType type)
         {
-            Text label = _rowButton[type].GetComponentInChildren<Text>(true);
-            return label != null ? label.text : null;
+            return UiText.Get(_states[type].Action);
         }
 
+        /// <summary>전체 수령(건물 위 미수령 아이콘이나 지어진 건물을 누르는 것과 같은 동작).</summary>
         public void InvokeCollect()
         {
-            _collect.onClick.Invoke();
+            _collect();
         }
 
         public void InvokeLevelUp(BuildingType type)
         {
-            _rowButton[type].onClick.Invoke();
+            _levelUp(type);
+        }
+
+        /// <summary>알약에 실제로 보이는 글자.</summary>
+        public string PillText(ResourceType type)
+        {
+            return (type == ResourceType.Wood ? _wood : type == ResourceType.Stone ? _stone : _gold).text;
+        }
+
+        /// <summary>메뉴의 주 버튼에 실제로 보이는 글자.</summary>
+        public string MenuActionText
+        {
+            get { return _action.GetComponentInChildren<Text>(true).text; }
+        }
+
+        public bool MenuActionInteractable
+        {
+            get { return _action.interactable; }
+        }
+
+        /// <summary>메뉴의 주 버튼을 버튼의 onClick으로 누른다. 비활성이면 아무 일도 없다.</summary>
+        public void ClickMenuAction()
+        {
+            if (_menuType.HasValue && _action.interactable)
+            {
+                _action.onClick.Invoke();
+            }
+        }
+
+        public void ClickMenuClose()
+        {
+            _close.onClick.Invoke();
+        }
+
+        public string MenuText
+        {
+            get { return _menuType.HasValue ? _tagText.text : string.Empty; }
         }
     }
 }

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>M6.8 UI 시안 · S1 마을</title>
+<style>
+@font-face { font-family: NotoKR; font-weight: bold; src: url(../../../Assets/Art/Resources/Fonts/NotoSansKR/NotoSansKR-Bold.ttf); }
+body { margin: 0; background: #2b2b2b; color: #eee; font-family: NotoKR, sans-serif; font-weight: bold; }
+nav { padding: 8px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+nav button { font: inherit; padding: 4px 10px; cursor: pointer; }
+nav button.on { background: #ffd23c; }
+#wrap { position: relative; overflow: hidden; }
+#stage { width: 1280px; height: 720px; position: relative; transform-origin: 0 0; overflow: hidden; color: #fff; user-select: none; }
+.a { position: absolute; }
+/* 흰 글자 + 진한 외곽선 */
+.out { -webkit-text-stroke: 5px #5a3418; paint-order: stroke fill; white-space: nowrap; }
+.icon { display: block; width: 100%; height: 100%; }
+/* 자원 알약 */
+.pill { top: 16px; height: 42px; width: 190px; border-radius: 22px; background: rgba(70,45,25,.72); border: 3px solid #fff3d2; }
+.pill i { position: absolute; left: -18px; top: -9px; width: 56px; height: 56px; }
+.pill span { position: absolute; right: 18px; top: 4px; font-size: 23px; }
+/* 상자 없는 큰 아이콘 버튼 */
+.menu { cursor: pointer; text-align: center; transition: transform .08s; }
+.menu:hover, .ring:hover, .spot:hover .house { transform: scale(1.07); }
+.menu i { display: block; margin: 0 auto; filter: drop-shadow(0 4px 0 rgba(60,35,10,.35)); }
+.menu b { display: block; margin-top: -10px; position: relative; font-size: 20px; }
+/* 둥근 사각 버튼 */
+.cta { border-radius: 24px; border: 4px solid #fff; background: linear-gradient(#ffe45c, #ffb21e); box-shadow: 0 6px 0 #c9781a, 0 8px 10px rgba(0,0,0,.25); cursor: pointer; }
+/* 건물 원형 메뉴 */
+.halo { border: 6px solid rgba(255,255,255,.92); border-radius: 50%; box-shadow: 0 0 0 3px rgba(90,52,24,.25); box-sizing: border-box; }
+.ring { width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(#fff, #f3e2bd); border: 4px solid #fff; box-shadow: 0 5px 0 #c49a5e; box-sizing: border-box; cursor: pointer; transition: transform .08s; }
+.ring i { position: absolute; inset: 8px; }
+.ring span { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); font-size: 16px; }
+.ring.off { filter: grayscale(1); opacity: .75; }
+.tag { border-radius: 16px; background: rgba(70,45,25,.8); border: 3px solid #fff3d2; padding: 6px 16px; text-align: center; transform: translateX(-50%); white-space: nowrap; font-size: 19px; line-height: 1.35; }
+.tag small { display: block; font-size: 14px; color: #ffe9ad; }
+.bubble { width: 62px; height: 62px; border-radius: 50%; background: #fff; border: 3px solid #5a3418; box-sizing: border-box; padding: 6px; cursor: pointer; animation: bob 1s ease-in-out infinite alternate; }
+.bubble::after { content: ""; position: absolute; left: 21px; bottom: -11px; border: 7px solid transparent; border-top: 9px solid #5a3418; border-bottom: 0; }
+@keyframes bob { to { transform: translateY(-7px); } }
+.spot { cursor: pointer; }
+.house { transition: transform .08s; }
+</style>
+</head>
+<body>
+<nav>
+  <span>건물 상태</span>
+  <button data-state="ready">업그레이드 가능</button>
+  <button data-state="unbuilt">미건설</button>
+  <button data-state="building">건설 중</button>
+  <button data-state="done">완료 대기</button>
+  <button data-state="max">최대</button>
+  <span>언어</span>
+  <button data-lang="ko">한국어</button>
+  <button data-lang="en">English</button>
+  <span style="opacity:.7">← 건물을 눌러 보세요</span>
+</nav>
+<div id="wrap"><div id="stage"></div></div>
+<script src="icons.js"></script>
+<script>
+const TEXT = {
+  ko: { build: '던전 만들기', mine: '내 던전', imported: '가져온 던전', lumber: '벌목장', quarry: '채석장', unbuilt: '미건설', perHour: '/시간', wood: '목재', stone: '석재',
+    upgrade: '업그레이드', doBuild: '건설', building: '건설 중', complete: '완료', collect: '수령', ready: '공사 완료!', max: '최대 레벨', cost: '필요 목재' },
+  en: { build: 'Build Dungeon', mine: 'My Dungeons', imported: 'Imported', lumber: 'Lumber Yard', quarry: 'Quarry', unbuilt: 'Not built', perHour: '/h', wood: 'Wood', stone: 'Stone',
+    upgrade: 'Upgrade', doBuild: 'Build', building: 'Building', complete: 'Complete', collect: 'Collect', ready: 'Ready!', max: 'Max level', cost: 'Wood' },
+};
+const SPOTS = { lumber: { x: 420, y: 330, icon: 'wood', res: 'wood', rate: 60, cost: 200 }, quarry: { x: 830, y: 370, icon: 'stone', res: 'stone', rate: 30, cost: 150 } };
+let lang = 'ko', state = 'ready', open = 'lumber';
+const at = (x, y, w, h) => `left:${x}px;top:${y}px;` + (w ? `width:${w}px;height:${h}px;` : '');
+
+// 게임의 3D 마을 화면 대신 넣은 배경 그림(시안 대상 아님).
+function backdrop() {
+  const tree = (x, y, s) => `<ellipse cx="${x}" cy="${y + 34 * s}" rx="${30 * s}" ry="${9 * s}" fill="#000" opacity=".12"/><rect x="${x - 5 * s}" y="${y + 10 * s}" width="${10 * s}" height="${24 * s}" fill="#9a6a3c"/><circle cx="${x}" cy="${y}" r="${30 * s}" fill="#4fae55"/><circle cx="${x - 8 * s}" cy="${y - 8 * s}" r="${18 * s}" fill="#72c95f"/>`;
+  let trees = '';
+  for (let i = 0; i < 17; i++) trees += tree(i * 82, 30 + (i % 3) * 18, 1.3);
+  [[60, 250], [130, 390], [1190, 260], [1240, 420], [260, 170], [1060, 180], [650, 150]].forEach(([x, y]) => trees += tree(x, y, 1));
+  return `<svg class="a" width="1280" height="720"><rect width="1280" height="720" fill="#a9dc6c"/>
+    <path d="M0 560C300 480 420 560 640 470S1000 500 1280 420" fill="none" stroke="#f3dfae" stroke-width="54"/>${trees}</svg>`;
+}
+function house(key) {
+  const s = SPOTS[key];
+  return `<div class="a spot" data-open="${key}" style="${at(s.x - 90, s.y - 90, 180, 160)}"><svg class="house" width="180" height="160" viewBox="0 0 180 160" stroke="#5a3418" stroke-width="3" stroke-linejoin="round">
+    <ellipse cx="90" cy="142" rx="84" ry="16" fill="#000" opacity=".15" stroke="none"/><path d="M34 70h112v70H34z" fill="#fbe3b4"/><path d="M76 140v-36a14 14 0 0 1 28 0v36z" fill="#b86a2c"/>
+    <path d="M14 74L90 12l76 62z" fill="${key === 'lumber' ? '#e8684a' : '#5b9bd8'}"/></svg></div>`;
+}
+function menu(x, y, icon, label, size, action) {
+  return `<div class="a menu" style="${at(x, y, 150)}" data-act="${action}"><i style="width:${size}px;height:${size}px">${ICONS[icon]}</i><b class="out">${label}</b></div>`;
+}
+function ring(x, y, icon, label, off) {
+  return `<div class="a ring${off ? ' off' : ''}" style="${at(x - 38, y - 38)}"><i>${ICONS[icon]}</i><span class="out">${label}</span></div>`;
+}
+function popup() {
+  if (!open) return '';
+  const s = SPOTS[open], t = TEXT[lang];
+  const level = { unbuilt: t.unbuilt, max: 'Lv 5' }[state] || 'Lv 2';
+  const line = {
+    ready: `${t[s.res]} +${s.rate}${t.perHour}`, unbuilt: `${t.cost} 100`, building: `${t.building} 0:12:40`,
+    done: t.ready, max: `${t[s.res]} +90${t.perHour} · ${t.max}`,
+  }[state];
+  const main = {
+    ready: ['up', t.upgrade, false], unbuilt: ['hammer', t.doBuild, false], building: ['clock', t.building, true],
+    done: ['check', t.complete, false], max: ['up', t.max, true],
+  }[state];
+  let html = `<div class="a halo" style="${at(s.x - 120, s.y - 130, 240, 240)}"></div>` +
+    `<div class="a tag" style="${at(s.x, s.y - 190)}">${t[open]} <span style="color:#ffe45c">${level}</span><small>${line}</small></div>` +
+    `<div data-act="close" class="a ring" style="${at(s.x + 64, s.y - 134)};width:52px;height:52px"><i style="inset:3px">${ICONS.close}</i></div>`;
+  if (state === 'ready' || state === 'max') {
+    html += ring(s.x - 76, s.y + 90, main[0], main[1], main[2]) + ring(s.x + 76, s.y + 90, 'collect', t.collect, false);
+  } else {
+    html += ring(s.x, s.y + 110, main[0], main[1], main[2]);
+  }
+  if (state === 'ready') {
+    html += `<div class="a tag" style="${at(s.x - 76, s.y + 160)};padding:0 10px;font-size:15px"><span style="display:inline-block;width:20px;height:20px;vertical-align:-4px">${ICONS.wood}</span> ${s.cost}</div>`;
+  }
+  return html;
+}
+function render() {
+  const t = TEXT[lang];
+  const pill = (x, icon, value) => `<div class="a pill" style="left:${x}px"><i>${ICONS[icon]}</i><span class="out">${value}</span></div>`;
+  const bubbles = Object.entries(SPOTS).filter(([k]) => k !== open)
+    .map(([k, s]) => `<div class="a bubble" data-open="${k}" style="${at(s.x - 31, s.y - 150)}">${ICONS[s.icon]}</div>`).join('');
+  document.getElementById('stage').innerHTML =
+    backdrop() + house('lumber') + house('quarry') + bubbles +
+    pill(640, 'wood', '1,240') + pill(858, 'stone', '380') + pill(1076, 'gold', '95') +
+    `<div class="a menu" style="${at(16, 14, 62)}"><i style="width:56px;height:56px">${ICONS.globe}</i><b class="out" style="font-size:14px">${lang === 'ko' ? 'EN' : '한'}</b></div>` +
+    menu(10, 590, 'dungeon', t.mine, 92, '') + menu(160, 590, 'chest', t.imported, 92, '') +
+    `<div class="a cta" style="${at(1010, 606, 244, 88)}"><i class="a" style="${at(-30, -30, 116, 116)}">${ICONS.hammer}</i><span class="a out" style="right:16px;top:24px;font-size:${lang === 'ko' ? 25 : 19}px">${t.build}</span></div>` +
+    popup();
+  document.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('on', b.dataset.state === state));
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+}
+function fit() {
+  const s = Math.min(1, document.documentElement.clientWidth / 1280);
+  document.getElementById('stage').style.transform = `scale(${s})`;
+  document.getElementById('wrap').style.height = 720 * s + 'px';
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-state],[data-lang],[data-open],[data-act="close"]');
+  if (!el) return;
+  if (el.dataset.state) { state = el.dataset.state; open = open || 'lumber'; }
+  if (el.dataset.lang) lang = el.dataset.lang;
+  if (el.dataset.open) open = el.dataset.open;
+  if (el.dataset.act === 'close') open = null;
+  render();
+});
+addEventListener('resize', fit);
+render(); fit();
+</script>
+</body>
+</html>

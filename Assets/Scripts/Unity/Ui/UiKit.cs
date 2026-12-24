@@ -141,6 +141,41 @@ namespace DBV.Unity
             return canvasGo;
         }
 
+        /// <summary>교체용 UI 그림(ui.skin.*)을 입힌 버튼. 그림의 색을 그대로 쓰고 글자는 진한 색이다.</summary>
+        public static Button SkinButton(string name, Transform parent, Font font, string label, Vector2 size, string spriteId, Action onClick)
+        {
+            Button button = Button(name, parent, font, label, size, Color.white, onClick);
+            Skin((Image)button.targetGraphic, spriteId, 1f);
+            Text text = button.GetComponentInChildren<Text>(true);
+            if (text != null)
+            {
+                text.color = UiTheme.TextDark;
+                text.fontSize = UiTheme.FontMenu;
+            }
+
+            return button;
+        }
+
+        /// <summary>비율을 지키는 아이콘 그림. 누름을 막지 않는다.</summary>
+        public static Image Icon(string name, Transform parent, string spriteId, Vector2 size)
+        {
+            RectTransform rect = Rect(name, parent);
+            rect.sizeDelta = size;
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.sprite = ArtManifest.UiSprite(spriteId);
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        /// <summary>밝은 배경 위에서도 읽히게 글자에 진한 외곽선을 두른다.</summary>
+        public static void AddOutline(Text text)
+        {
+            Outline outline = text.gameObject.AddComponent<Outline>();
+            outline.effectColor = UiTheme.TextOutline;
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
+        }
+
         /// <summary>버튼 안의 글자(첫 Text)를 바꾼다. 글자가 없는 버튼이면 아무 일도 없다.</summary>
         public static void SetButtonText(Button button, string text)
         {
