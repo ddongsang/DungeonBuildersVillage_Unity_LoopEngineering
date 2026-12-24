@@ -312,7 +312,7 @@ namespace DBV.Unity
                 UpdateBuildMarkers();
                 _view.Tick(Time.unscaledTime);
                 _floaters.Tick(Time.unscaledTime);
-                _view.HideLabelsOf(_hud != null ? _hud.MenuType : null);
+                _view.HideMarkersOf(_hud != null ? _hud.MenuType : null);
                 PlaceBuildingMenu();
             }
 
@@ -529,6 +529,7 @@ namespace DBV.Unity
             }
 
             _hud.OpenMenu(type);
+            _view.HideMarkersOf(type);
             PlaceBuildingMenu();
         }
 
@@ -537,6 +538,11 @@ namespace DBV.Unity
             if (_hud != null)
             {
                 _hud.CloseMenu();
+            }
+
+            if (_view != null)
+            {
+                _view.HideMarkersOf(null);
             }
         }
 

@@ -363,7 +363,8 @@ namespace DBV.Unity.PlayTests
         [Test]
         public void ClickPlot_OpensTheMenu_AndOnlyTheMenuButtonSpends()
         {
-            VillageBootstrap v = Boot(new ManualClock(T0), new MemoryVillageStore());
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
             Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)), "빈 터를 누르면 메뉴");
             Assert.AreEqual(BuildingType.LumberYard, v.Hud.MenuType);
             StringAssert.Contains("Not built", v.Hud.MenuText);
@@ -377,10 +378,16 @@ namespace DBV.Unity.PlayTests
             Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
             Assert.IsNull(v.Hud.MenuType);
 
+            clock.Advance(TimeSpan.FromHours(1));
+            v.RefreshEconomy();
+            Assert.IsTrue(v.Hud.LevelUpInteractable(BuildingType.LumberYard), "업그레이드를 살 수 있는 상태여야 시험이 뜻이 있다");
+            CoreResources expected = v.Game.Balances + v.Game.Pending();
+
             Assert.IsTrue(v.ClickWorld(ScreenOf(v, BuildingType.LumberYard)), "지어진 건물은 수령하고 메뉴");
             Assert.AreEqual(BuildingType.LumberYard, v.Hud.MenuType);
             Assert.AreEqual(1, v.Game.Model.Level(BuildingType.LumberYard));
-            Assert.AreEqual(new CoreResources(30, 0, 0), v.Game.Balances);
+            Assert.AreEqual(BuildPhase.None, v.Game.Model.Phase(BuildingType.LumberYard), "누르기만으로는 업그레이드하지 않는다");
+            Assert.AreEqual(expected, v.Game.Balances);
         }
 
         [Test]
@@ -431,6 +438,83 @@ namespace DBV.Unity.PlayTests
             v.ClickWorld(ScreenOf(v, BuildingType.Quarry));
             v.ToggleMyDungeons();
             Assert.IsNull(v.Hud.MenuType, "팝업이 열리면 닫힌다");
+
+            v.ToggleMyDungeons();
+            v.ClickWorld(ScreenOf(v, BuildingType.Quarry));
+            v.TogglePopup();
+            Assert.IsNull(v.Hud.MenuType, "가져온 던전 팝업도 닫는다");
+        }
+
+        [Test]
+        public void OpenMenu_HidesThatBuildingsLabelsAndIcons()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            BuildNow(v, BuildingType.LumberYard);
+            v.ClickWorld(ScreenOf(v, BuildingType.LumberYard));
+            Assert.IsFalse(v.View.LabelsShown(BuildingType.LumberYard));
+            Assert.IsFalse(v.View.IconsRendered(BuildingType.LumberYard));
+            Assert.IsTrue(v.View.LabelsShown(BuildingType.Quarry));
+            Assert.IsTrue(v.View.IconsRendered(BuildingType.Quarry));
+
+            clock.Advance(TimeSpan.FromHours(1));
+            v.RefreshEconomy();
+            Vector3 p = v.WorldCamera.WorldToScreenPoint(v.View.IconPosition(BuildingType.LumberYard, false));
+            BuildingType picked;
+            bool ready;
+            Assert.IsFalse(v.View.PickIcon(v.WorldCamera.ScreenPointToRay(p), out picked, out ready), "숨긴 아이콘은 눌리지 않는다");
+
+            v.HandleEscape();
+            Assert.IsTrue(v.View.LabelsShown(BuildingType.LumberYard));
+            Assert.IsTrue(v.View.IconsRendered(BuildingType.LumberYard));
+        }
+
+        [Test]
+        public void BuildingMenu_ShowsBuildingCompleteUnaffordableAndMax()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore(), BuildTimeTable.Default);
+            v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            v.ClickWorld(ScreenOf(v, BuildingType.LumberYard));
+            Assert.AreEqual(BuildingType.LumberYard, v.Hud.MenuType, "처음 짓는 터도 메뉴가 뜬다");
+            Assert.AreEqual("Building", v.Hud.MenuActionText);
+            Assert.IsFalse(v.Hud.MenuActionInteractable);
+
+            clock.Advance(TimeSpan.FromMinutes(1));
+            v.RefreshEconomy();
+            Assert.AreEqual("Complete", v.Hud.MenuActionText);
+            v.Hud.ClickMenuAction();
+            Assert.AreEqual("Upgrade", v.Hud.MenuActionText);
+            Assert.IsFalse(v.Hud.MenuActionInteractable, "목재가 모자라면 누를 수 없다");
+
+            for (int i = 0; i < 300 && !v.Game.Model.IsMaxLevel(BuildingType.LumberYard); i++)
+            {
+                clock.Advance(TimeSpan.FromDays(1));
+                v.Hud.InvokeCollect();
+                v.Hud.InvokeLevelUp(BuildingType.LumberYard);
+            }
+
+            Assert.IsTrue(v.Game.Model.IsMaxLevel(BuildingType.LumberYard));
+            Assert.AreEqual("Max", v.Hud.MenuActionText);
+            Assert.IsFalse(v.Hud.MenuActionInteractable);
+        }
+
+        [Test]
+        public void StonePill_FollowsTheStoneBalance()
+        {
+            var clock = new ManualClock(T0);
+            VillageBootstrap v = Boot(clock, new MemoryVillageStore());
+            BuildNow(v, BuildingType.LumberYard);
+            clock.Advance(TimeSpan.FromHours(2));
+            v.Hud.InvokeCollect();
+            BuildNow(v, BuildingType.Quarry);
+            clock.Advance(TimeSpan.FromHours(2));
+            v.Hud.InvokeCollect();
+
+            Assert.Greater(v.Game.Balances.Stone, 0);
+            Assert.AreEqual(v.Game.Balances.Stone.ToString(), v.Hud.PillText(ResourceType.Stone));
+            Assert.AreEqual(v.Game.Balances.Wood.ToString("N0", System.Globalization.CultureInfo.InvariantCulture),
+                v.Hud.PillText(ResourceType.Wood));
         }
 
         [Test]
@@ -457,6 +541,11 @@ namespace DBV.Unity.PlayTests
             clock.Advance(TimeSpan.FromHours(1));
             v.RefreshEconomy();
             Vector3 p = v.WorldCamera.WorldToScreenPoint(v.View.IconPosition(BuildingType.Quarry, true));
+            BuildingType picked;
+            bool ready;
+            Assert.IsTrue(v.View.PickIcon(v.WorldCamera.ScreenPointToRay(p), out picked, out ready), "건물 누르기가 아니라 아이콘이 잡혀야 한다");
+            Assert.IsTrue(ready);
+            Assert.AreEqual(BuildingType.Quarry, picked);
 
             Assert.IsTrue(v.ClickWorld(new Vector2(p.x, p.y)));
             Assert.AreEqual(1, v.Game.Model.Level(BuildingType.Quarry));

@@ -53,6 +53,8 @@ namespace DBV.Unity
         private readonly Dictionary<BuildingType, GameObject> _plots = new Dictionary<BuildingType, GameObject>();
         private readonly Dictionary<BuildingType, TextMesh> _levelLabels = new Dictionary<BuildingType, TextMesh>();
         private readonly Dictionary<BuildingType, string> _artIds = new Dictionary<BuildingType, string>();
+        private readonly Dictionary<BuildingType, Renderer[]> _markerRenderers = new Dictionary<BuildingType, Renderer[]>();
+        private BuildingType? _hidden;
         private readonly Dictionary<BuildingType, int> _levels = new Dictionary<BuildingType, int>();
         private readonly Dictionary<BuildingType, GameObject> _barBacks = new Dictionary<BuildingType, GameObject>();
         private readonly Dictionary<BuildingType, GameObject> _barFills = new Dictionary<BuildingType, GameObject>();
@@ -142,6 +144,12 @@ namespace DBV.Unity
             _pendingLabels[type] = amount.GetComponent<TextMesh>();
 
             AddBuildMarkers(type, building, p);
+
+            var markers = new List<Renderer>();
+            markers.AddRange(icon.GetComponentsInChildren<Renderer>(true));
+            markers.AddRange(amount.GetComponentsInChildren<Renderer>(true));
+            markers.AddRange(_readyIcons[type].GetComponentsInChildren<Renderer>(true));
+            _markerRenderers[type] = markers.ToArray();
         }
 
         private void AddBuildMarkers(BuildingType type, GameObject building, VillagePlacement p)
@@ -222,12 +230,22 @@ namespace DBV.Unity
             }
         }
 
-        /// <summary>메뉴가 열린 건물은 이름표와 레벨 표시를 감춘다(메뉴 이름표가 같은 내용을 보여 준다). null이면 모두 보인다.</summary>
-        public void HideLabelsOf(BuildingType? hidden)
+        /// <summary>
+        /// 메뉴가 열린 건물은 이름표, 레벨 표시, 위쪽 아이콘을 감춘다(메뉴 이름표와 버튼이 같은 일을 하고, 아이콘은 이름표에 가린다). null이면 모두 보인다.
+        /// 아이콘은 렌더러만 꺼서 보일지 말지의 상태(activeSelf)는 그대로 둔다.
+        /// </summary>
+        public void HideMarkersOf(BuildingType? hidden)
         {
+            _hidden = hidden;
             foreach (KeyValuePair<BuildingType, TextMesh> pair in _levelLabels)
             {
                 bool show = hidden != pair.Key;
+                Renderer[] markers = _markerRenderers[pair.Key];
+                for (int i = 0; i < markers.Length; i++)
+                {
+                    markers[i].enabled = show;
+                }
+
                 if (pair.Value.gameObject.activeSelf != show)
                 {
                     pair.Value.gameObject.SetActive(show);
@@ -239,6 +257,19 @@ namespace DBV.Unity
                     name.gameObject.SetActive(show);
                 }
             }
+        }
+
+        /// <summary>건물 위 아이콘과 수치가 그려지는지(시험 훅). 아이콘의 켜짐 상태와는 별개다.</summary>
+        public bool IconsRendered(BuildingType type)
+        {
+            Renderer[] markers = _markerRenderers[type];
+            return markers.Length > 0 && markers[0].enabled;
+        }
+
+        /// <summary>이름표와 레벨 표시가 보이는지(시험 훅).</summary>
+        public bool LabelsShown(BuildingType type)
+        {
+            return _levelLabels[type].gameObject.activeSelf && _labels[_artIds[type]].gameObject.activeSelf;
         }
 
         public bool BuildBarShown(BuildingType type)
@@ -372,7 +403,7 @@ namespace DBV.Unity
         {
             foreach (KeyValuePair<BuildingType, GameObject> pair in _readyIcons)
             {
-                if (pair.Value.activeSelf && Hits(ray, pair.Value.transform.position))
+                if (_hidden != pair.Key && pair.Value.activeSelf && Hits(ray, pair.Value.transform.position))
                 {
                     type = pair.Key;
                     ready = true;
@@ -383,7 +414,7 @@ namespace DBV.Unity
             ready = false;
             foreach (KeyValuePair<BuildingType, GameObject> pair in _pendingIcons)
             {
-                if (pair.Value.activeSelf && Hits(ray, pair.Value.transform.position))
+                if (_hidden != pair.Key && pair.Value.activeSelf && Hits(ray, pair.Value.transform.position))
                 {
                     type = pair.Key;
                     return true;
