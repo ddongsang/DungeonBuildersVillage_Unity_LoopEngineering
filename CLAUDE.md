@@ -70,7 +70,7 @@ A loop runs inside a bounded window and must not starve the user's other project
 - `stopped-deadline`, `stopped-weekly-cap`, `stopped-blocked`, `stopped-done`: the loop never restarts by itself. It resumes only when the user gives a new instruction; a new instruction creates a new window (new `startedAt` and `deadline`).
 - **5-hour rate limit is not a stop reason.** When the session is halted by the 5-hour limit and the app resumes it after the reset, continue the same loop, but run the guard check first. The deadline and weekly cap still apply after a resume.
 - Never raise the weekly cap (default 70%) or extend the deadline by yourself. Only the user changes them, by stating them in the `/goal` prompt.
-- Do not spawn subagents or extra sessions in loop mode unless the goal requires it (each one spends the shared weekly budget).
+- Do not spawn subagents or extra sessions in loop mode unless the goal requires it (each one spends the shared weekly budget). The implementation review is the exception.
 - Exit report additionally states: stop reason, iterations used, and the weekly usage percentage read at the last guard check.
 
 **Model selection in loops** (decided 2026-11-13; the escalation values below are proposals the user may tune)
@@ -117,6 +117,15 @@ Adapted from FantasyManager_Unity, where these were validated.
 - Exit code 198 / `No valid Unity Editor license` means the Hub sign-in lapsed: ask the user to sign in to Hub.
 - Run batchmode in the background (domain reload and import take minutes).
 - Play Mode smoke testing is manual (no Unity Editor MCP exists).
+
+## Implementation review (both modes)
+- When an implementation that changes code is complete and its tests pass, run `unity-csharp-reviewer` **before reporting it done**, against the spec (or GDD milestone item) completion conditions. Docs-only changes are exempt.
+- The reviewer has no shell: give it the target doc, the changed files and the diff.
+- Verify each finding before acting. Fix confirmed ones and rerun the tests. In loop mode, record out-of-scope findings in `docs/PROPOSALS.md`.
+- Review again only after fixing a missing item or a HIGH finding; at most 2 reviews per task.
+- Loop mode: run it once the completion conditions are met, not every iteration. It is an explicit exception to "do not spawn subagents in loop mode". The model follows the escalation criteria and budget tiers.
+- If the review is skipped (deadline, weekly cap, blocked), say so.
+- The completion report (and the loop exit report) must state the review result: findings fixed, findings left, or "not reviewed" with the reason.
 
 ## Verifier integrity (do not cheat)
 - Never delete, disable, or weaken tests (fitting expected values, swallowing exceptions). Change expected values only when GDD/ECONOMY changed, and give the reason in the commit message.
