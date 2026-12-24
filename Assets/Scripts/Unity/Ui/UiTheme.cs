@@ -78,13 +78,22 @@ namespace DBV.Unity
         public static readonly Vector2 PlayOverlay = new Vector2(560f, 140f);
         public const int FontOverlay = 32;
 
-        // ---- 마을 경제 HUD (docs/specs/_archive/village-economy.md §4.5) ----
-        public static readonly Vector2 VillageResourceBar = new Vector2(520f, 34f);
-        public static readonly Vector2 VillageCollectButton = new Vector2(96f, 30f);
-        public static readonly Vector2 VillageBuildingRow = new Vector2(300f, 56f);
-        public static readonly Vector2 VillageRowButton = new Vector2(96f, 30f);
-        public const float VillagePanelTop = 60f;
-        public const float VillageRowGap = 6f;
+        // ---- 마을 HUD와 건물 메뉴 (docs/specs/m6-8-ui-skin.md §4.6) [임시] ----
+        public static readonly Color TextDark = new Color(0.33f, 0.2f, 0.1f, 1f);
+        public static readonly Color TextOutline = new Color(0.33f, 0.2f, 0.1f, 0.95f);
+        public const int FontMenu = 20;
+        public const int FontMenuSmall = 18;
+        public const int FontMenuTitle = 24;
+        public static readonly Vector2 VillagePill = new Vector2(160f, 40f);
+        public static readonly Vector2 VillagePillIcon = new Vector2(48f, 48f);
+        public const float VillagePillGap = 28f;
+        public static readonly Vector2 VillageMenuIcon = new Vector2(76f, 76f);
+        public static readonly Vector2 VillageBuildButton = new Vector2(240f, 72f);
+        public static readonly Vector2 VillageBuildIcon = new Vector2(64f, 64f);
+        public static readonly Vector2 VillageLanguageButton = new Vector2(96f, 36f);
+        public static readonly Vector2 VillageMenuTag = new Vector2(300f, 76f);
+        public static readonly Vector2 VillageMenuAction = new Vector2(160f, 52f);
+        public static readonly Vector2 VillageMenuClose = new Vector2(40f, 40f);
         public static readonly Vector2 VillageDebugButton = new Vector2(64f, 28f); // 개발용 시간 건너뛰기 버튼(Unity Editor에서만)
     }
 }

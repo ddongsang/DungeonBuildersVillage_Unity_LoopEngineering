@@ -197,6 +197,19 @@ namespace DBV.EditorTools
             { ArtManifest.UiDivider, Ui + "divider.png" },
             { ArtManifest.UiIconCheck, Ui + "icon_checkmark.png" },
             { ArtManifest.UiIconCross, Ui + "icon_cross.png" },
+            // 교체용 UI 그림: 임포트 설정은 UiSkinImporter가 맞춘다.
+            { ArtManifest.UiSkinPanel, UiSkinImporter.Dir + "panel.png" },
+            { ArtManifest.UiSkinButton, UiSkinImporter.Dir + "button.png" },
+            { ArtManifest.UiSkinButtonPrimary, UiSkinImporter.Dir + "button_primary.png" },
+            { ArtManifest.UiSkinTitleTab, UiSkinImporter.Dir + "title_tab.png" },
+            { ArtManifest.UiSkinPill, UiSkinImporter.Dir + "pill.png" },
+            { ArtManifest.UiSkinBubble, UiSkinImporter.Dir + "bubble.png" },
+            { ArtManifest.UiSkinIconWood, UiSkinImporter.Dir + "icon_wood.png" },
+            { ArtManifest.UiSkinIconStone, UiSkinImporter.Dir + "icon_stone.png" },
+            { ArtManifest.UiSkinIconGold, UiSkinImporter.Dir + "icon_gold.png" },
+            { ArtManifest.UiSkinIconBuild, UiSkinImporter.Dir + "icon_build.png" },
+            { ArtManifest.UiSkinIconMine, UiSkinImporter.Dir + "icon_mine.png" },
+            { ArtManifest.UiSkinIconImported, UiSkinImporter.Dir + "icon_imported.png" },
         };
 
         private static List<ArtCatalog.SpriteEntry> BuildSprites()

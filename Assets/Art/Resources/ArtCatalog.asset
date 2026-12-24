@@ -516,3 +516,27 @@ MonoBehaviour:
     Sprite: {fileID: 21300000, guid: b0563deefda0665418cd1fd1cd6b2ed3, type: 3}
   - Id: ui.icon_cross
     Sprite: {fileID: 21300000, guid: 5b98d3cc30fe6174b93a5917d0956a51, type: 3}
+  - Id: ui.skin.panel
+    Sprite: {fileID: 21300000, guid: e590648493a8f80459b72bf2aacf78ee, type: 3}
+  - Id: ui.skin.button
+    Sprite: {fileID: 21300000, guid: 837f436a06512d643b10f6beb02de679, type: 3}
+  - Id: ui.skin.button_primary
+    Sprite: {fileID: 21300000, guid: c715399eee4750a42aced6374f83e045, type: 3}
+  - Id: ui.skin.title_tab
+    Sprite: {fileID: 21300000, guid: c1c221a99834ed7489233e9845e76a07, type: 3}
+  - Id: ui.skin.pill
+    Sprite: {fileID: 21300000, guid: 5066bb477f617f54ba35d515f8cd80d9, type: 3}
+  - Id: ui.skin.bubble
+    Sprite: {fileID: 21300000, guid: 33eaff7c022ad4f42981774266f5dfc4, type: 3}
+  - Id: ui.skin.icon_wood
+    Sprite: {fileID: 21300000, guid: 1d371de6c43e3e645a4f40aa3af212f9, type: 3}
+  - Id: ui.skin.icon_stone
+    Sprite: {fileID: 21300000, guid: 79969e9b49cc4a54eacdfc30add78e25, type: 3}
+  - Id: ui.skin.icon_gold
+    Sprite: {fileID: 21300000, guid: a552de06aff2b9f47a378acc9f9023b2, type: 3}
+  - Id: ui.skin.icon_build
+    Sprite: {fileID: 21300000, guid: c76f5f4b106cfb146a2fd7e0e4c4cdb9, type: 3}
+  - Id: ui.skin.icon_mine
+    Sprite: {fileID: 21300000, guid: c86a3530f0ddc204f84b5bebb06439ee, type: 3}
+  - Id: ui.skin.icon_imported
+    Sprite: {fileID: 21300000, guid: 891fc3326f9309c488484f0c41e2b7bd, type: 3}
